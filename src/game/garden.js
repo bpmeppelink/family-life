@@ -49,6 +49,7 @@ export function buildGarden(f) {
     return x > 13.85 && x < Math.min(lawnEdge(y), y > 30.4 ? 18.5 : 99) + j && y > 26.55 + Math.max(0, x - 17.4) ** 2 * 0.35 + j && y < 34.95;
   });
   f.ground([13.55, 26.5, 13.9, 35.0], 'wallTop');
+  f.ground([16.6, 34.4, 18.25, 35.5], 'patio'); // tegels lopen door tot in het gras
   // bladeren en mos hier en daar
   f.area([8.4, 35.4, 21.4, 41.6], (x, y) => (hash(x, y, 2) < 0.5 ? [116, 140, 72] : [94, 122, 58]), (x, y, px, py) => vnoise(px, py, 9, 91) > 0.82 && hash(px, py, 92) < 0.45);
 
@@ -125,11 +126,12 @@ export function buildGarden(f) {
   f.add(F.grassTuft(4), 19.2, 30.2); f.add(F.grassTuft(5), 13.8, 29.2); f.add(F.grassTuft(6), 12.2, 31.7);
 
   // --- lage rand onder het gazon (de stenen rand langs het pad is plat: daar loop je zo overheen) ---
-  f.add(O.brickEdge(5.1, 2, 3), 16.4, 35.5, { base: 35.0 });
-  f.block([14.9, 34.95, 18.7, 35.3]);
+  // doorgang van het gazon naar het terras achterin: tussen de paal en het korte muurtje rechts
+  f.add(O.brickEdge(0.7, 2, 3), 18.6, 35.5, { base: 35.0, solid: [18.3, 34.95, 18.9, 35.3] });
+  f.block([14.9, 34.95, 16.2, 35.3]);
   f.add(F.bramblePost(), 13.75, 35.35, { solid: S(13.75, 35.35, 0.5, 0.4) }); shade(14.0, 35.3, 14, 5);
   f.add(F.zincPot('fern', 6, 1.2), 15.2, 35.1, { solid: S(15.3, 35.1, 1, 0.4) });
-  f.add(F.zincPot('bush', 8, 1.3), 16.0, 35.15); f.add(F.lavender(3), 16.9, 35.1);
+  f.add(F.zincPot('bush', 8, 1.3), 16.0, 35.15); f.add(F.lavender(3), 18.75, 34.95);
 
   // --- schuur, veranda, oprit ---
   f.shedEntity = f.add(O.shed(4.6, 3.6), 9.9, 41.75, { solid: [7.6, 38.0, 12.2, 41.75], group: 'shed' });
@@ -149,10 +151,10 @@ export function buildGarden(f) {
   for (let i = 0; i < 4; i++) f.add(F.hedge(P(2.4), 8, 13, RAMP.hedge, 95 + i), 1 + i * 2.3, 46.2, { base: 46 });
 
   // --- lounge onder de pergola ---
-  f.add(O.loungeSofa(2.7), 18.8, 38.05, { solid: S(18.8, 38.0, 2.7, 0.9) });
+  f.add(O.loungeSofa(2.7), 19.2, 37.75, { solid: S(19.2, 37.7, 2.7, 0.9) });
   f.add(O.loungeSofaSide(2.7), 20.55, 41.2, { solid: [19.8, 38.1, 21.4, 41.2] });
-  f.add(O.woodCube(18), 18.1, 39.75, { solid: S(18.1, 39.75, 1.1, 0.55) }); f.add(O.woodCube(17), 18.7, 40.35, { solid: S(18.7, 40.35, 1.0, 0.5) });
-  f.add(O.fireBowl(), 17.5, 41.15, { solid: S(17.5, 41.15, 1.3, 0.35) });
+  f.add(O.woodCube(18), 18.75, 39.55, { solid: S(18.75, 39.55, 1.1, 0.55) }); f.add(O.woodCube(17), 19.15, 40.15, { solid: S(19.15, 40.15, 1.0, 0.5) });
+  f.add(O.fireBowl(), 17.4, 40.75, { solid: S(17.4, 40.75, 1.2, 0.35) });
   for (const [x, y] of [[16.4, 36.2], [21.2, 36.2], [21.2, 41.3], [16.4, 41.3]]) f.add(O.post(38), x, y, { solid: S(x, y, 0.4, 0.3) });
   const over = (img, x, y) => { const e = f.addOverhead(img, x, y, { group: 'pergola' }); e.zone = SPOTS.pergola; return e; };
   over(O.beamLong(5.1), 16.4, 39.1); over(O.beamLong(5.1), 21.2, 39.1);

@@ -468,7 +468,7 @@ export class Game {
     if (this.phase === 'awake' && (Math.abs(inp.mx) > 0.3 || Math.abs(inp.my) > 0.3) && this.phaseT > 1) this._getUp();
     if (this.phase === 'getup' && this.phaseT > 0.6) {
       this.phase = 'play'; this.phaseT = 0; this.hud.setPlaying(true);
-      this.hud.msg('Kijk eens rond. Rechtsboven staan je opdrachten.\nMet de A-knop doe je iets, onderin kies je gereedschap.', 5);
+      this.hud.msg('Kijk eens rond. In je rugzak linksboven staan je opdrachten.\nMet de A-knop doe je iets, bovenin kies je gereedschap.', 5);
       this.prog.announce();
     }
 

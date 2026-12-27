@@ -37,36 +37,44 @@ const css = () => `
 #l2ui { position: fixed; inset: 0; z-index: 12; pointer-events: none; font-family: 'Jersey 15', 'Courier New', monospace; font-weight: 400; color: #fff; -webkit-user-select: none; user-select: none; --out: 0 2px 0 #100c18, 2px 0 0 #100c18, -2px 0 0 #100c18, 0 -2px 0 #100c18, 2px 2px 0 #100c18; }
 #l2ui button { font-family: inherit; font-weight: inherit; color: inherit; }
 #l2ui .panel { background: rgba(16, 20, 72, 0.94); background-clip: padding-box; border: 12px solid transparent; border-image: url(${goldFrame()}) 32 / 12px stretch; text-shadow: 2px 2px 0 #04061c; }
-#l2top { position: absolute; left: 2vw; top: 2.5vh; display: flex; gap: 10px; align-items: flex-start; text-shadow: var(--out); font-size: clamp(16px, 5.4vh, 26px); line-height: 1.15; }
-#l2tube { width: clamp(14px, 4vh, 18px); height: clamp(58px, 21vh, 92px); background: #100c18; border: 2px solid #100c18; outline: 2px solid #f8f0d8; border-radius: 5px; display: flex; flex-direction: column; justify-content: flex-end; margin: 2px; overflow: hidden; }
+/* links boven: rugzak en opdracht */
+#l2top { position: absolute; left: 1.6vw; top: 1.5vh; display: flex; gap: calc(var(--u) * 4); align-items: center; text-shadow: var(--out); font-size: calc(var(--u) * 11); line-height: 1.1; }
+#l2top .lvl { display: flex; align-items: center; gap: calc(var(--u) * 3); }
+#l2top .xp { width: calc(var(--u) * 26); height: calc(var(--u) * 4); background: #100c18; outline: calc(var(--u) * 0.8) solid #f8f0d8; border-radius: 2px; } #l2top .xp i { display: block; height: 100%; background: #48a8f0; border-top: 1px solid #b8e8ff; box-sizing: border-box; }
+/* rechts boven: zonnewijzer, dag, geluk, tijd en geld */
+#l2clock { position: absolute; right: 1.6vw; top: 1.5vh; display: grid; grid-template-columns: auto auto; color: #5a2410; font-size: calc(var(--u) * 12); line-height: 1; }
+#l2clock .wood { border-width: calc(var(--u) * 4); border-image-width: calc(var(--u) * 4); box-shadow: none; }
+#l2dial { width: calc(var(--u) * 26); height: calc(var(--u) * 48); image-rendering: pixelated; margin-right: calc(var(--u) * -2); }
+#l2clock .box { width: calc(var(--u) * 58); height: calc(var(--u) * 48); box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: center; padding: calc(var(--u) * 1); }
+#l2hearts { display: flex; justify-content: center; gap: calc(var(--u) * 0.7); } #l2hearts img { width: calc(var(--u) * 8.5); }
+#l2money { grid-column: 1 / 3; justify-self: end; width: calc(var(--u) * 58); box-sizing: border-box; margin-top: calc(var(--u) * 1); display: flex; align-items: center; justify-content: space-between; padding: 0 calc(var(--u) * 2); font-size: calc(var(--u) * 13); } #l2money img { width: calc(var(--u) * 9); }
+/* rechts onder: energie */
+#l2tube { position: absolute; right: 1.6vw; bottom: 3vh; width: calc(var(--u) * 14); height: calc(var(--u) * 66); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; border-width: calc(var(--u) * 4) !important; border-image-width: calc(var(--u) * 4) !important; }
+#l2tube b { font-weight: 400; font-size: calc(var(--u) * 10); line-height: 0.9; } #l2tube span { flex: 1; width: 100%; background: #6a3018; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
 #l2en { background: linear-gradient(90deg, #1c8c2c 0 22%, #58e048 22% 60%, #2cb038 60%); border-top: 2px solid #d8ffc0; transition: height 0.4s; }
 #l2en.low { background: linear-gradient(90deg, #a83018 0 22%, #ff7040 22% 60%, #d84828 60%); }
-#l2top .row { display: flex; align-items: center; gap: 6px; margin-bottom: 0.7vh; }
-#l2top .row img { image-rendering: pixelated; }
-#l2top .ic { width: clamp(14px, 4vh, 18px); height: clamp(14px, 4vh, 18px); }
-#l2hearts { gap: 2px !important; } #l2hearts img { width: clamp(16px, 4.7vh, 22px); }
-#l2room { position: absolute; left: 50%; top: 1.5vh; transform: translateX(-50%); padding: 0 1.4vh; font-size: clamp(16px, 5.4vh, 26px); opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
+#l2room { position: absolute; left: 50%; top: calc(1.5vh + var(--u) * 32); transform: translateX(-50%); padding: 0 1.4vh; font-size: clamp(16px, 5.4vh, 26px); opacity: 0; transition: opacity 0.4s; white-space: nowrap; }
 #l2room.show { opacity: 1; }
 #l2msg { position: absolute; left: 50%; bottom: 1.5vh; transform: translateX(-50%); width: min(56vw, 620px); min-height: 19vh; box-sizing: border-box; padding: 0.6vh 2.4vh 1.2vh; font-size: clamp(18px, 6.6vh, 32px); line-height: 1.15; text-align: left; visibility: hidden; white-space: pre-line; z-index: 3; }
 #l2msg.show { visibility: visible; pointer-events: auto; }
 #l2msg .rest { opacity: 0; }
 #l2msg.done::after { content: ''; position: absolute; right: 8px; bottom: 2px; border: 7px solid transparent; border-top: 9px solid #f8d868; border-bottom: 0; animation: l2next 0.7s steps(2) infinite; }
-#l2msg.tip { pointer-events: none; width: auto; max-width: 60vw; min-height: 0; bottom: calc(12vh + 40px); padding: 0 1.4vh; font-size: clamp(16px, 5.2vh, 25px); white-space: pre-line; text-align: center; }
+#l2msg.tip { pointer-events: none; width: auto; max-width: 60vw; min-height: 0; bottom: 4vh; padding: 0 1.4vh; font-size: clamp(16px, 5.2vh, 25px); white-space: pre-line; text-align: center; }
 #l2msg.tip::after { display: none; }
 @keyframes l2next { 50% { transform: translateY(4px); } }
 #l2fade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 0.4s; }
-#l2hot { position: absolute; left: 50%; bottom: 1.5vh; transform: translateX(-50%); display: flex; gap: calc(var(--u) * 1); pointer-events: auto; padding: calc(var(--u) * 1); }
-#l2hot.under { visibility: hidden !important; }
-#l2hot .sl { width: calc(var(--u) * 27); height: calc(var(--u) * 27); } #l2hot .sl img { width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
-#l2act { position: absolute; right: 3vw; bottom: 4vh; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: auto; }
+/* midden boven: gereedschap in een smalle balk */
+#l2hot { position: absolute; left: 50%; top: 1.5vh; transform: translateX(-50%); display: flex; pointer-events: auto; border-width: calc(var(--u) * 4) !important; border-image-width: calc(var(--u) * 4) !important; box-shadow: none !important; }
+#l2hot .sl { width: calc(var(--u) * 20); height: calc(var(--u) * 20); } #l2hot .sl img { width: calc(var(--u) * 16); height: calc(var(--u) * 16); } #l2hot .sl i { font-size: calc(var(--u) * 9); }
+#l2hot .sl::after { content: ''; position: absolute; inset: calc(var(--u) * -6) 0 calc(var(--u) * -10); }
+#l2act { position: absolute; right: calc(1.6vw + var(--u) * 22); bottom: 4vh; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: auto; }
 #l2act .btn { width: clamp(62px, 20vh, 92px); height: clamp(62px, 20vh, 92px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9080, #d83038 58%, #901820); border: 3px solid #100c18; outline: 3px solid #f8d868; outline-offset: -5px; box-shadow: 0 4px 0 #100c18; font-size: clamp(34px, 12vh, 58px); text-shadow: 0 3px 0 #58101c; display: flex; align-items: center; justify-content: center; padding: 0; }
 #l2act .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #100c18; }
 #l2act.off .btn { filter: grayscale(0.85) brightness(0.9); opacity: 0.7; }
 #l2act .lbl { padding: 0 6px; line-height: 1.1; font-size: clamp(15px, 4.7vh, 22px); white-space: nowrap; }
 #l2act.off .lbl { opacity: 0; }
-#l2tasksBtn { position: absolute; right: 2vw; top: 1.5vh; pointer-events: auto; width: calc(var(--u) * 32); height: calc(var(--u) * 32); padding: 0; } #l2tasksBtn img { width: calc(var(--u) * 22); height: calc(var(--u) * 22); }
-#l2top .lv { margin-left: 8px; } #l2top .xp { width: 54px; height: 9px; background: #100c18; outline: 2px solid #f8f0d8; border-radius: 2px; margin-left: 2px; } #l2top .xp i { display: block; height: 100%; background: #48a8f0; border-top: 2px solid #b8e8ff; box-sizing: border-box; }
-#l2quest { display: block; background: none; border: 0; padding: 2px 0; text-align: left; text-shadow: inherit; pointer-events: auto; max-width: 32vw; color: #ffe890; font-size: 0.92em; line-height: 1.05; }
+#l2tasksBtn { flex: none; pointer-events: auto; width: calc(var(--u) * 27); height: calc(var(--u) * 27); padding: 0; } #l2tasksBtn img { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
+#l2quest { display: block; background: none; border: 0; padding: 2px 0; text-align: left; text-shadow: inherit; pointer-events: auto; max-width: 25vw; color: #ffe890; font-size: 1em; line-height: 1.05; }
 `;
 
 export const TOOLS = [
@@ -86,14 +94,14 @@ export class Hud {
     const ui = this.el = document.createElement('div');
     ui.id = 'l2ui'; ui.className = 'fl';
     ui.innerHTML = `
-      <div id="l2top"><div id="l2tube"><div id="l2en"></div></div><div>
-        <div class="row t"></div>
-        <div class="row" id="l2hearts">${'<img alt="">'.repeat(5)}</div>
-        <div class="row"><img class="ic coin" alt=""><span class="coins"></span><span class="lv"></span><span class="xp"><i></i></span></div>
+      <div id="l2top"><button id="l2tasksBtn" class="wbtn" aria-label="Menu"></button><div>
         <button id="l2quest"></button>
+        <div class="lvl"><span class="lv"></span><span class="xp"><i></i></span></div>
       </div></div>
+      <div id="l2clock"><canvas id="l2dial" width="26" height="48"></canvas><div class="box wood"><div class="d"></div><div id="l2hearts">${'<img alt="">'.repeat(5)}</div><div class="t"></div></div>
+        <div id="l2money" class="wood"><img class="coin" alt=""><span class="coins"></span></div></div>
+      <div id="l2tube" class="wood"><b>E</b><span><i id="l2en"></i></span></div>
       <div id="l2room" class="wood"></div>
-      <button id="l2tasksBtn" class="wbtn" aria-label="Menu"></button>
       <div id="l2msg" class="panel"></div>
       <div id="l2hot" class="wood"></div>
       <div id="l2act" class="off"><button class="btn">A</button><div class="lbl wood"></div></div>
@@ -101,7 +109,7 @@ export class Hud {
     this.$ = (s) => ui.querySelector(s);
     const coin = document.createElement('canvas'); coin.width = coin.height = 8;
     const c = coin.getContext('2d'); c.fillStyle = '#8a5a10'; c.fillRect(1, 0, 6, 8); c.fillRect(0, 1, 8, 6); c.fillStyle = '#f8c830'; c.fillRect(1, 1, 6, 6); c.fillStyle = '#fff0a0'; c.fillRect(2, 2, 2, 2); c.fillStyle = '#c89010'; c.fillRect(4, 3, 1, 3);
-    this.$('#l2top .coin').src = this.coinUrl = coin.toDataURL(); this.$('#l2tasksBtn').innerHTML = `<img src="${backpackIcon().toDataURL()}">`;
+    this.$('#l2money .coin').src = this.coinUrl = coin.toDataURL(); this.$('#l2tasksBtn').innerHTML = `<img src="${backpackIcon().toDataURL()}">`;
     this.hearts = [0, 1, 2].map(heart);
     this.icons = {};
     for (const t of TOOLS) this.icons[t.id] = toolImg(t.id).toDataURL();
@@ -120,7 +128,7 @@ export class Hud {
     const act = this.$('#l2act .btn');
     act.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.g.action(); });
     this.$('#l2tasksBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('bag'); });
-    for (const id of ['#l2hot', '#l2act']) this.$(id).addEventListener('pointerdown', (e) => e.stopPropagation());
+    for (const id of ['#l2hot', '#l2act', '#l2top']) this.$(id).addEventListener('pointerdown', (e) => e.stopPropagation());
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); if (this.mini.game && this.mini.game.tap) { this.mini.game.tap(...this.mini.ptr); return; } if (this._dlgOpen) return; this.g.action(); }
       const n = parseInt(e.key, 10); if (n >= 1 && n <= TOOLS.length) this.g.selectTool(TOOLS[n - 1].id, true);
@@ -130,15 +138,29 @@ export class Hud {
   }
   mount() { document.body.append(this.el, this.menus.el, this.mini.el); }
   setPlaying(on) {
-    for (const s of ['#l2top', '#l2tasksBtn', '#l2hot', '#l2act']) this.$(s).style.visibility = on ? 'visible' : 'hidden';
+    for (const s of ['#l2top', '#l2clock', '#l2tube', '#l2hot', '#l2act']) this.$(s).style.visibility = on ? 'visible' : 'hidden';
+  }
+  // halve zonnewijzer: boven de ochtendzon, onder de maan; k = deel van de dag (6 uur tot middernacht)
+  _dial(k) {
+    const x = this.$('#l2dial').getContext('2d'), cx = 25.5, cy = 24, t = Math.max(0, Math.min(1, k)); x.clearRect(0, 0, 26, 48);
+    const sky = ['#ffd890', '#b8e4ff', '#78c4f8', '#58a8f0', '#f0a868', '#a868a8', '#4858a8', '#283878'];
+    for (let j = 0; j < 48; j++) for (let i = 0; i < 26; i++) {
+      const d = Math.hypot(i + 0.5 - cx, j + 0.5 - cy); if (d > 24) continue;
+      x.fillStyle = d > 23 ? '#4a1c10' : d > 22 ? '#ffc070' : d > 20 ? '#d07428' : d > 19 ? '#4a1c10' : sky[Math.min(7, Math.floor((Math.atan2(j + 0.5 - cy, cx - i) / Math.PI + 0.5) * 8))]; x.fillRect(i, j, 1, 1);
+    }
+    const dot = (a, b, rad, c) => { x.fillStyle = c; for (let j = -rad; j <= rad; j++) for (let i = -rad; i <= rad; i++) if (i * i + j * j <= rad * rad + 1) x.fillRect(a + i, b + j, 1, 1); };
+    dot(17, 12, 2, '#fff0a0'); dot(17, 36, 2, '#f0f0ff'); x.fillStyle = '#283878'; x.fillRect(18, 34, 2, 3);
+    for (const [a, b] of [[12, 30], [22, 39], [11, 26]]) { x.fillStyle = '#ffffff'; x.fillRect(a, b, 1, 1); }
+    const a = (t - 0.5) * Math.PI * 0.94; for (let q = 0; q < 17; q++) { const px = Math.round(cx - 1 - Math.cos(a) * q), py = Math.round(cy + Math.sin(a) * q); x.fillStyle = '#4a1c10'; x.fillRect(px - 1, py - 1, 3, 3); }
+    for (let q = 0; q < 16; q++) { x.fillStyle = q > 11 ? '#ffe058' : '#f08c30'; x.fillRect(Math.round(cx - 1 - Math.cos(a) * q), Math.round(cy + Math.sin(a) * q), 1, 1); }
   }
   update() {
     const g = this.g, s = g.state;
     const h = Math.floor(s.time / 60) % 24, m = Math.floor(s.time % 60 / 10) * 10;
     const days = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
-    const txt = `${days[(s.day - 1) % 7]} · dag ${s.day}  ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    if (txt !== this._t) { this.$('#l2top .t').textContent = txt; this._t = txt; }
-    this.$('#l2top .coins').textContent = s.coins;
+    const txt = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, day = `${days[(s.day - 1) % 7]}. ${s.day}`;
+    if (day + txt !== this._t) { this._t = day + txt; this.$('#l2clock .d').textContent = day; this.$('#l2clock .t').textContent = txt; this._dial((s.time / 60 - 6) / 18); }
+    this.$('#l2money .coins').textContent = s.coins;
     this.$('#l2top .lv').textContent = `Niv. ${s.level}`; this.$('#l2top .xp i').style.width = `${Math.round(g.prog.xpPart() * 100)}%`;
     const q = g.prog.quest, qt = q && g.phase === 'play' ? `► ${q.title}${q.n > 1 ? ` ${Math.min(s.quest.n, q.n)}/${q.n}` : ''}` : '';
     if (qt !== this._q) { this._q = qt; this.$('#l2quest').textContent = qt; }
@@ -163,13 +185,12 @@ export class Hud {
   }
   // bericht dat niet verloren mag gaan: wacht tot het vorige venster weg is
   say(text) { this._queue.push(text); }
-  // Korte aanwijzingen verschijnen klein boven de gereedschappen; de rest als groot tekstvenster onderin, letter voor letter.
+  // Korte aanwijzingen verschijnen klein onderin; de rest als groot tekstvenster onderin, letter voor letter.
   msg(text, sec = 0) {
     const el = this.$('#l2msg'), tip = sec > 0 && sec <= 2;
     this.hideMsg();
     el.className = `panel show${tip ? ' tip' : ''}`;
     if (tip) { el.textContent = text; this._msgT = setTimeout(() => this.hideMsg(), sec * 1000); return; }
-    this.$('#l2hot').classList.add('under');
     const a = document.createElement('span'), b = document.createElement('span'); b.className = 'rest'; el.replaceChildren(a, b);
     let n = 0; this._skip = false; this._step = () => { this._skip = true; step(); };
     const step = () => {
@@ -183,7 +204,7 @@ export class Hud {
   }
   // true als er nog letters kwamen; die staan er dan in een keer
   finishTyping() { if (!this._step) return false; this._step(); return true; }
-  hideMsg() { this._step = null; clearTimeout(this._msgT); clearInterval(this._typeT); this.$('#l2msg').className = 'panel'; this.$('#l2hot').classList.remove('under'); }
+  hideMsg() { this._step = null; clearTimeout(this._msgT); clearInterval(this._typeT); this.$('#l2msg').className = 'panel'; }
   room(name) {
     const el = this.$('#l2room');
     if (!name) { el.classList.remove('show'); return; }
