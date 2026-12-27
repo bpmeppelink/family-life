@@ -8,6 +8,7 @@ import './studiogames.js';
 import { Regina, STUDIO_AT, UNLOCK } from './regina.js';
 import { Weather } from './weather.js';
 import { Doorbell, DOOR } from './doorbell.js';
+import { Patricia } from './patricia.js';
 import { weedPlant, weedSign, fillWeedBed, isWeedTile, WEED_BED } from './weed.js';
 import { buildGround, buildAttic, IN, GROUND, LOFT } from './house.js';
 import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
@@ -32,7 +33,7 @@ function newState() {
     seeds: { wortel: 6, sla: 6, tomaat: 3, aardbei: 0, pompoen: 0 },
     bag: {}, crate: {}, farm: [], chickens: [true, true], fed: false, eggs: 0, petted: [false, false],
     chores: null, layout: LAYOUT,
-    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, sulk: 0, helped: 0,
+    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0,
   };
 }
 
@@ -58,7 +59,7 @@ export class Game {
     this.tool = 'hand'; this.seedKind = 'wortel';
     this.busy = 0; this.particles = [];
     this.state = newState();
-    this.prog = new Progress(this); this.regina = new Regina(this); this.weather = new Weather(this); this.bell = new Doorbell(this);
+    this.prog = new Progress(this); this.regina = new Regina(this); this.weather = new Weather(this); this.bell = new Doorbell(this); this.pat = new Patricia(this);
   }
   get maxWater() { return this.state.level >= 3 ? 40 : 20; }
 
@@ -85,7 +86,7 @@ export class Game {
     this.tidy = charSheet(); this.messy = charSheet(true); this.loads = { trash: trashBag(), laundry: laundryBasket(), side: laundryBasket(true) };
     this.toolImgs = {}; for (const k of ['hoe', 'can', 'seeds', 'vacuum', 'sponge', 'hand']) this.toolImgs[k] = toolIcon(k);
     this.prodImgs = {}; for (const k of Object.keys(ITEMS)) this.prodImgs[k] = itemIcon(k);
-    this.weedImg = weedSprite(); this.farm.sprites.wiet = [0, 1, 2, 3, 4].map(weedPlant); this.lockImg = padlock(); this.toolImgs.beer = beerMug();
+    this.weedImg = weedSprite(); this.farm.sprites.wiet = [0, 1, 2, 3, 4, 5, 6].map(weedPlant); this.lockImg = padlock(); this.toolImgs.beer = beerMug();
     this.rackImgs = [dryingRack(false), dryingRack(true)];
     this.player = { x: SPOTS.start[0] * PPM, y: SPOTS.start[1] * PPM, dir: 'down', u: 0.25, wx: 0, moving: false, carry: null };
     this.cam = { x: 0, y: 0 };
@@ -270,7 +271,7 @@ export class Game {
       s.happy = Math.min(100, s.happy + 2 * Object.keys(s.decor).length);
       this.farm.newDay(); const slip = s.today.slip;
       s.day += 1; s.time = 6 * 60 + 30;
-      const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100);
+      this.pat.night(); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100);
       s.water = this.maxWater;
       this._newDayChores(); this.bell.morning(slip);
       this._placeInBed();
@@ -414,7 +415,8 @@ export class Game {
     if (this.floorIdx !== TUIN) return null;
     const s = this.state;
     const [tx, ty] = this._tile(), t = this.farm.get(tx, ty);
-    if (this.farm.ready(tx, ty)) return { label: t.crop === 'wiet' ? 'Wiet oogsten' : 'Oogsten', tile: true, fn: () => this._work(0.35, 'pop', 'hand', () => { const k = this.farm.harvest(tx, ty); s.bag[k] = (s.bag[k] || 0) + (Math.random() < 0.04 * this.prog.skill('tuin') ? 2 : 1); s.happy = Math.min(100, s.happy + 2); this._pop(tx, ty, k); this._gain(4); this.prog.ev('harvest', 1, k); if (k === 'wiet' && !s.sniff) { s.sniff = true; this.hud.say('Regina: Wat zijn dat voor tomatenplanten, Frans? Ze ruiken helemaal niet naar tomaat.\nFrans: Eh... een oud ras.'); } }) };
+    if (this.farm.ready(tx, ty)) return { label: t.crop === 'wiet' ? 'Wiet oogsten' : 'Oogsten', tile: true, fn: () => this._work(0.35, 'pop', 'hand', () => { const big = t.big, k = this.farm.harvest(tx, ty); s.bag[k] = (s.bag[k] || 0) + (big ? 1 : 0) + (Math.random() < 0.04 * this.prog.skill('tuin') ? 2 : 1); s.happy = Math.min(100, s.happy + 2); this._pop(tx, ty, k); this._gain(4); this.prog.ev('harvest', 1, k); if (k === 'wiet' && !s.sniff) { s.sniff = true; this.hud.say('Regina: Wat zijn dat voor tomatenplanten, Frans? Ze ruiken helemaal niet naar tomaat.\nFrans: Eh... een oud ras.'); } }) };
+    if (t && t.crop === 'wiet' && !(this.tool === 'can' && !t.watered)) return { label: 'Wiet bekijken', tile: true, fn: () => this.hud.msg(t.age === 3 ? 'Wat is deze plant gegroeid! Maar plukken kan pas als de zon er een paar uur op heeft geschenen.' : 'Deze plant is nog klein. Geef hem water of wacht op een bui, daarna moet de zon erop schijnen.', 5) };
     if (this.tool === 'hoe' && !t && !this._inRun(tx, ty) && this.farm.farmable(tx, ty)) return { label: 'Schoffelen', tile: true, fn: () => this._work(0.4, 'hoe', 'hoe', () => { this.farm.till(tx, ty); if (s.level < 6) s.energy = Math.max(0, s.energy - 2); this._dirt(tx, ty); this._gain(1); this.prog.ev('hoe'); }) };
     if (this.tool === 'can' && t && !t.watered) return { label: s.water > 0 ? (t.crop === 'wiet' ? 'Wiet water geven' : 'Water geven') : 'De gieter is leeg', tile: true, fn: () => {
       if (s.water <= 0) { this.sound.sfx('bad'); this.hud.msg('De gieter is leeg. Vul hem bij de regenton naast de keukendeur.', 2.5); return; }
@@ -606,7 +608,7 @@ export class Game {
     this._low = this.phase === 'play' ? Math.max(0, (this._low || 0) - dt * 1.2) : 1;
     this._snapCam();
     if (this.phase === 'play' && s.chores) { this.weather.update(dt); this.bell.update(dt); } this.tipsy = Math.max(0, (this.tipsy || 0) - dt);
-    this.regina.update(dt);
+    this.regina.update(dt); if (this.state.chores) this.pat.update(dt);
     this.hud.update();
   }
 
@@ -783,6 +785,7 @@ export class Game {
     if (at) arrow(at[0], at[1] - 1.7, '#ffd840');
     ready = this.floorIdx === TUIN && this.state.orders.some((o) => this.prog.ready(o));
     if (reg && reg.find) { const w = this._where(reg.find); if (w && !(at && Math.hypot(at[0] - w[0], at[1] - w[1]) < 0.5)) arrow(w[0], w[1] - 1.9, '#ff80b8'); }
+    const pat = this.pat.cur, pw = pat && pat.find ? this._where(pat.find) : null; if (pw) arrow(pw[0], pw[1] - 1.9, '#ffa030');
     if (ready && !(q && q.find && q.find.test('Prikbord'))) arrow(SPOTS.board[0], SPOTS.board[1] - 2.1, '#68e070');
   }
 

@@ -40,7 +40,7 @@ export class Regina {
     const g = this.g, calm = this._calm(); g.hud.regina(this.offer && calm ? this.offer : null, this.cur);
     if (!calm) return;
     if (this.offer) { this.show -= dt; if (this.show <= 0) this.accept(); return; }
-    if (this.cur || hour(g) >= 22) return;
+    if (this.cur || hour(g) >= 22 || g.pat.busy) return; // Patricia is net aan de beurt
     this.wait -= dt; if (this.wait > 0) return;
     if (this.again && this.again.can(g, g.state.chores)) { this.offer = this.again; this.again = null; this.show = SHOW; g.sound.sfx('quest'); return; } // straks is nu
     const c = g.state.chores, list = TASKS.filter((t) => t.id !== this.last && t.can(g, c)); if (!list.length) { this.wait = PAUSE; return; }

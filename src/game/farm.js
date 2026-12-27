@@ -9,6 +9,12 @@ export const CROPS = {
   aardbei: { name: 'Aardbei', seeds: 'aardbeienzaadjes', sow: 'Aardbeien', days: 4, price: 25, seed: 10, regrow: 3 },
   pompoen: { name: 'Pompoen', seeds: 'pompoenzaadjes', sow: 'Pompoenen', days: 6, price: 60, seed: 20, regrow: 0 },
 };
+// wiet groeit van water (een bui of de gieter) en is daarna pas te plukken als de zon er een paar uur op heeft geschenen
+export function growWeed(t, rain = false) {
+  if (t.age >= 4) { if (!rain) return; t.big = true; } // was hij al rijp? Dan maakt een bui hem nog groter
+  if (t.age !== 3) { t.age = 3; t.sun = 0; }
+}
+export const SUN = 1.5; // uren zon
 export const CROP_KEYS = Object.keys(CROPS);
 CROPS.wiet = { name: 'Wiet', days: 4, price: 45, regrow: 2 }; // staat vast in de linkerbak, niet te koop als zaadje
 
@@ -83,7 +89,7 @@ export class Farm {
     this.tiles.set(this.key(tx, ty), { tx, ty, watered: false, crop: null, age: 0, dry: 0 });
     return true;
   }
-  water(tx, ty) { const t = this.get(tx, ty); if (!t || t.watered) return false; t.watered = true; return true; }
+  water(tx, ty) { const t = this.get(tx, ty); if (!t || t.watered) return false; t.watered = true; if (t.crop === 'wiet') growWeed(t); return true; }
   plant(tx, ty, kind) { const t = this.get(tx, ty); if (!t || t.crop) return false; t.crop = kind; t.age = 0; return true; }
   stage(t) { const c = CROPS[t.crop]; return t.age >= c.days ? 4 : t.age === 0 ? 0 : Math.min(3, 1 + Math.floor((t.age / c.days) * 3)); }
   ready(tx, ty) { const t = this.get(tx, ty); return !!(t && t.crop && this.stage(t) === 4); }
@@ -91,12 +97,12 @@ export class Farm {
     const t = this.get(tx, ty);
     if (!t || !t.crop || this.stage(t) !== 4) return null;
     const kind = t.crop, c = CROPS[kind];
-    if (c.regrow) t.age = c.days - c.regrow; else { t.crop = null; t.age = 0; }
+    t.big = false; if (c.regrow) t.age = c.days - c.regrow; else { t.crop = null; t.age = 0; }
     return kind;
   }
   newDay() {
     for (const [k, t] of this.tiles) {
-      const wet = t.watered || t.wet; if (t.crop && wet) t.age++; t.wet = false;
+      const wet = t.watered || t.wet; if (t.crop && wet && t.crop !== 'wiet') t.age++; t.wet = false;
       if (!t.crop && !wet) { t.dry++; if (t.dry > 2) { this.tiles.delete(k); continue; } } else t.dry = 0;
       t.watered = false;
     }
@@ -118,7 +124,7 @@ export class Farm {
     const out = [];
     for (const t of this.tiles.values()) {
       if (!t.crop) continue;
-      const img = this.sprites[t.crop][this.stage(t)];
+      const st = this.stage(t), img = this.sprites[t.crop][t.big && st > 2 ? st + 2 : st];
       const x = t.tx * PPM + 1, y = t.ty * PPM + 15 - img.height + 2;
       if (x - cx > vw || y - cy > vh || x + 16 < cx || y + 20 < cy) continue;
       out.push({ base: t.ty * PPM + 14, drawFn: (ctx) => ctx.drawImage(img, x - cx - ((img.width - 16) >> 1), y - cy) });

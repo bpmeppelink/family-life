@@ -128,7 +128,7 @@ export class Progress {
       if (this.skill(k.id) > old) this.g.hud.say(`Je krijgt een ster voor ${k.name.toLowerCase()}! Dat is ster ${this.skill(k.id)} van de 10.\n${k.perk}`);
     }
     for (const o of s.orders) if (o.ev && keys.includes(o.ev) && o.have < o.n) { o.have = Math.min(o.n, o.have + n); if (o.have === o.n) this.g.hud.say(`Klaar: ${o.title}!\n${o.who} heeft je beloning op het prikbord gehangen.`); }
-    this.g.regina.ev(kind, n);
+    this.g.regina.ev(kind, n); this.g.pat.ev(kind, n);
     const q = this.quest;
     if (q && keys.includes(q.ev)) { s.quest.n += n; this._check(); }
   }

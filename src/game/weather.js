@@ -1,5 +1,6 @@
 // Het weer: zon, regen en af en toe onweer. Elke dag ligt vast (dag-nummer), zodat het na opnieuw laden hetzelfde blijft.
 import { rng } from './pix.js';
+import { growWeed, SUN } from './farm.js';
 
 // wanneer valt er een bui? uren van de dag; null = droog
 export function shower(day) {
@@ -16,10 +17,15 @@ export class Weather {
     const g = this.g, s = g.state, h = s.time / 60, b = shower(s.day), on = !!b && h > b.from && h < b.to; this.now = b;
     this.k += Math.max(-dt * 0.3, Math.min(dt * 0.3, (on ? 1 : 0) - this.k)); // trekt rustig op en weg
     g.sound.rain(this.k, g.floorIdx === 0 ? 0 : 1);
-    if (this.raining && s.rained !== s.day) { s.rained = s.day; s.grown = 0; g.hud.say(b && b.storm ? 'Het gaat onweren! Je planten krijgen vanzelf water.' : 'Het regent. Je planten krijgen vanzelf water!'); }
+    if (this.raining && s.rained !== s.day) { for (const t of g.farm.tiles.values()) if (t.crop === 'wiet') growWeed(t, true); s.rained = s.day; s.grown = 0; g.hud.say(b && b.storm ? 'Het gaat onweren! Je planten krijgen vanzelf water.' : 'Het regent. Je planten krijgen vanzelf water!'); }
     if (this.raining) for (const t of g.farm.tiles.values()) t.wet = true;
+    if (this.k < 0.1 && h > 7 && h < 20) { // zon op de wietplanten
+      const past = Math.max(0, Math.min(1, h - (this.h || h))); let ripe = 0; for (const t of g.farm.tiles.values()) if (t.crop === 'wiet' && t.age === 3) { t.sun = (t.sun || 0) + past; if (t.sun >= SUN) { t.age = 4; ripe++; } }
+      if (ripe) g.hud.say('De zon heeft zijn werk gedaan: er is wiet rijp om te plukken!');
+    }
+    this.h = h;
     if (!on && s.rained === s.day && s.grown !== s.day && this.k < 0.1) { // de bui is over: alles schiet omhoog
-      s.grown = s.day; s.chores.weeds = s.chores.weeds.concat(g._makeWeeds(9, s.day * 13 + 5)); g.regina.weedy(); g.hud.say('De bui is over. Kijk nou, het onkruid schiet de grond uit!');
+      s.grown = s.day; s.chores.weeds = s.chores.weeds.concat(g._makeWeeds(9, s.day * 13 + 5)); g.regina.weedy(); g.hud.say('De bui is over. Kijk nou, het onkruid schiet de grond uit! De wiet is ook flink gegroeid. Nu nog wat zon.');
     }
     this.flash = Math.max(0, this.flash - dt * 2.6);
     if (this.k > 0.7 && b && b.storm) { this.next -= dt; if (this.next <= 0) { this.next = 7 + Math.random() * 9; this.flash = 1; this.bolt = null; const far = 0.4 + Math.random() * 1.6; g.sound.thunder(far); } }
