@@ -15,7 +15,7 @@ import { Patricia } from './patricia.js';
 import { Party, GATE as PARTY_GATE } from './party.js';
 import { weedPlant, fillWeedBed } from './weed.js';
 import { buildGround, buildAttic, IN, GROUND, LOFT } from './house.js';
-import { umbrella, vacuumLayers, VAC } from './sprites.js';
+import { umbrella, vacuumLayers, VAC, rowFrames, ROW_FRAMES, ROW_TOP } from './sprites.js';
 import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
 import { Sound } from './sound.js';
 import { Farm, CROPS, CROP_KEYS } from './farm.js';
@@ -357,7 +357,7 @@ export class Game {
     if (c.bath !== false || s.today.slip) add(HUIS, IN.bath, 1.2, 'In bad gaan', () => this._work(2.0, 'water', 'sponge', () => { c.bath = false; s.energy = Math.min(100, s.energy + 30); s.happy = Math.min(100, s.happy + 4); this.sound.sfx('done'); this.hud.msg(this.bell.washed() ? 'Alle sporen zijn weg. Regina heeft niks gemerkt.' : 'Heerlijk! Je hebt weer energie.', 2); this._gain(3); this.prog.ev('bath'); }));
     if (c.row !== false) add(ZOLDER, IN.rower, 1.4, 'Roeien', () => {
       if (s.energy < 15) { this.sound.sfx('bad'); this.hud.msg('Daar ben je nu te moe voor.', 2); return; }
-      this._work(2.0, 'scrub', 'hand', () => { c.row = false; s.energy -= 10; s.happy = Math.min(100, s.happy + 6); this.hud.msg('Lekker gesport!', 2); this._gain(8); this.prog.ev('row'); });
+      this._row(() => { c.row = false; s.energy -= 10; s.happy = Math.min(100, s.happy + 6); this.hud.msg('Lekker gesport!', 2); this._gain(8); this.prog.ev('row'); });
     });
     this.rooms.actions(add); this.weather.actions(add);
     add(HUIS, IN.cooker, 1.0, 'Koken', () => this.hud.menus.kitchen());
@@ -487,6 +487,15 @@ export class Game {
     this.sound.sfx('pop'); this.busy = 4.5; this.busyTool = null; this._busyDone = () => { this.tvOn = -1; p.sit = false; [p.x, p.y, p.dir] = back; done(); };
   }
   _work(sec, snd, tool, done) { this.state.energy = Math.max(0, this.state.energy - this.weather.toil()); this.busy = sec; this.busyTool = tool; this.sound.sfx(snd); this._busyDone = done; }
+  // op de roeitrainer: Frans zit op het bankje en roeit vier slagen
+  _row(done) {
+    const e = this.floors[ZOLDER].props.rower.e, idle = e.img, y = e.y, F = rowFrames(this.sheet === this.messy); let was = -1;
+    this.busy = 5.6; this.busyTool = null; this.player.row = () => {
+      const u = ((5.6 - this.busy) / 1.4) % 1, k = u < 0.36 ? u / 0.36 : 1 - (u - 0.36) / 0.64, n = Math.floor((5.6 - this.busy) / 1.4); if (n !== was) { was = n; this.sound.sfx('scrub'); } // vlot trekken, rustig terug
+      e.img = F[Math.round(k * (ROW_FRAMES - 1))]; e.y = y - ROW_TOP;
+    };
+    this._busyDone = () => { this.player.row = null; e.img = idle; e.y = y; done(); };
+  }
   _slaughter(hen, idx) {
     hen.alive = false; this.state.chickens[idx] = false;
     this.state.bag.vlees = (this.state.bag.vlees || 0) + 1;
@@ -720,6 +729,7 @@ export class Game {
     const c = this.state.chores;
     if (c && this.floorIdx === HUIS) { const w = f.props.washer; w.e.img = c.laundry === 'washing' ? w.run[Math.floor(this.t * 12) % 2] : w.idle; const k = f.props.stove; if (this.state.stove) { k.e.img = k.lit[Math.floor(this.t * 11) % k.lit.length]; k.glow.img = k.glows[Math.round(1 + Math.sin(this.t * 5) * 0.7 + Math.sin(this.t * 13) * 0.6)] || k.glows[1]; } }
 
+    if (p.row) p.row();
     if (this.floorIdx === HUIS) f.props.vacuumSpot.e.alpha = this.tool === 'vacuum' ? 0 : 1; // de stofzuiger staat er niet als Frans hem vast heeft
     if (this.floorIdx === STUDIO) {
       const a = f.props, on = this.tvOn >= 0; a.tv.e.img = on ? a.tv.on[this.tvOn][Math.floor(this.t * 8) % 24] : a.tv.off; a.arcade.e.img = a.arcade.frames[Math.floor(this.t * 6) % 13];
@@ -738,7 +748,7 @@ export class Game {
     const wetOn = garden && ph === 'play' && this.weather.k > 0.3 && !(this.busy > 0) && !p.carry;
     if (vacOn || wetOn) { const h = vacOn ? 4 : 3; img = p.moving ? this.sheet[p.dir + 'Hold' + h][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)] : this.sheet[p.dir + 'HoldIdle' + h]; }
     const toolImg = this.busy > 0 && !p.sit ? this.toolImgs[this.busyTool || 'hand'] : null;
-    actors.push({ base: p.y, sh: ph === 'play' ? { img, x: p.x - ox, y: p.y - oy } : null, drawFn: (g) => {
+    if (!p.row) actors.push({ base: p.y, sh: ph === 'play' ? { img, x: p.x - ox, y: p.y - oy } : null, drawFn: (g) => {
       if (!garden) for (const [w, h] of [[26, 8], [20, 12]]) { g.fillStyle = 'rgba(255,240,190,0.16)'; g.fillRect(sx(p.x - w / 2), sy(p.y - h / 2 - 1), w, h); }
       g.fillStyle = 'rgba(20,30,10,0.3)'; g.fillRect(sx(p.x - 5), sy(p.y - 1), 10, 2); g.fillRect(sx(p.x - 4), sy(p.y - 2), 8, 4);
       const px = sx(p.x - ox), py = sy(p.y - oy);

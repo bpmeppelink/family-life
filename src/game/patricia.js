@@ -2,6 +2,7 @@
 // Nee zeggen kost niets, ze probeert het gewoon opnieuw.
 // Regina en Patricia vragen nooit tegelijk iets, en een klusje van Patricia vervalt als je het te lang laat liggen.
 import { STUDIO_AT } from './regina.js';
+import { rng } from './pix.js';
 
 const dry = (g) => [...g.farm.tiles.values()].filter((t) => t.crop && !t.watered).length;
 export const TASKS = [
@@ -37,10 +38,13 @@ const CHAT = [
   { id: 'yoga', q: 'Ik doe yoga voor het open raam en mijn benen liggen in mijn nek. Wat doe jij?', a: [['Onkruid wieden', 'Dan bukken we tegelijk. Gezellig!'], ['Afwassen', 'Ik hou wel van een man met natte handen.']] },
   { id: 'geheim', q: 'Zeg Frans, kun jij een geheim bewaren?', a: [['Ja, hoor', 'Mooi. Achterdeur, tien uur, en trek je schoenen uit op de mat.'], ['Nee, sorry', 'Jammer. Het was een heel leuk geheim. Met een strikje eromheen.']] },
 ];
+// hooguit drie appjes per dag: ochtend, middag en vroege avond. Op een feestdag twee, want dan komt de uitnodiging er nog bij.
+export const appHours = (day) => { const r = rng(day * 4391 + 11); for (let i = 0; i < 5; i++) r(); const l = [8.8 + r() * 1.7, 13.2 + r() * 1.8, 18 + r() * 1.5]; return day % 3 === 1 ? l.slice(0, 2) : l; };
+const APART = 180; // minuten op de klok tussen twee appjes
 const FIRST = 40, PAUSE = 38, SHOW = 22, LIMIT = 110; // seconden
 
 export class Patricia {
-  constructor(game) { this.g = game; this.wait = FIRST; this.show = 0; this.offer = null; this.done = []; this.said = null; this.held = 0; this.turn = 0; }
+  constructor(game) { this.g = game; this.wait = FIRST; this.show = 0; this.offer = null; this.done = []; this.said = null; this.held = 0; }
   get cur() { const r = this.g.state.pat; return r ? TASKS.find((t) => t.id === r.id) : null; }
   get busy() { return !!(this.offer || this.cur); }
   pick(l) { const m = l.filter((x) => x !== this.said); this.said = m[Math.floor(Math.random() * m.length)]; return this.said; }
@@ -50,12 +54,14 @@ export class Patricia {
     if (this.offer) { this.show -= dt; if (this.show <= 0) this.refuse(); return; }
     if (this.cur) { s.pat.t -= dt; if (s.pat.t <= 0) { s.pat = null; this.wait = PAUSE; g.hud.say(`Patricia: ${this.pick(LATE)}`); } return; }
     this.held = r.cur ? this.held + dt : 0; this.wait -= dt;
+    const n = s.today.app || 0, at = appHours(s.day)[n]; if (at === undefined || s.time < Math.max(at * 60, (s.today.appAt || 0) + APART)) return;
     if (this.wait > 0 || r.offer || (r.cur && this.held < 60) || g.bell.waiting || g.bell.away || s.time >= 22 * 60) return;
-    const eve = s.time > 19 * 60, chats = CHAT.filter((c) => (!c.eve || eve) && !this.done.includes(c.id)); // twee klusjes, dan een kletspraatje
-    if (this.turn++ % 3 === 2 && chats.length) { this.send({ kind: 'chat', ...chats[Math.floor(Math.random() * chats.length)] }); return; }
+    const eve = s.time > 19 * 60, chats = CHAT.filter((c) => (!c.eve || eve) && !this.done.includes(c.id)); // twee klusjes, en 's avonds een kletspraatje
+    const count = (ok) => { if (ok) { s.today.app = n + 1; s.today.appAt = s.time; } };
+    if (n === 2 && chats.length) { count(this.send({ kind: 'chat', ...chats[Math.floor(Math.random() * chats.length)] })); return; }
     const fits = (t) => t.can(g, s.chores) && !(r.cur && r.cur.ev === t.ev); let list = TASKS.filter((t) => fits(t) && !this.done.includes(t.id));
     if (!list.length) { this.done = []; list = TASKS.filter(fits); } if (!list.length) { this.wait = 20; return; }
-    this.send(list[Math.floor(Math.random() * list.length)]);
+    count(this.send(list[Math.floor(Math.random() * list.length)]));
   }
   // een appje versturen: de telefoon trilt en links verschijnt een melding
   send(m) { const g = this.g; if (this.offer || g.regina.offer || !g.regina._calm()) return false; this.offer = m; if (m.id) this.done.push(m.id); this.show = SHOW; g.sound.sfx('app'); return true; }
@@ -74,7 +80,7 @@ export class Patricia {
     if (!t || t.ev !== kind) return;
     s.pat.have += n; if (s.pat.have < (t.n || 1)) return;
     s.pat = null; this.wait = PAUSE; s.coins += 10; s.happy = Math.min(100, s.happy + 3);
-    const comes = Math.random() < 0.35 && g.bell.thanks(); // soms komt ze zelf langs om je te bedanken
+    const comes = Math.random() < 0.2 && g.bell.thanks(); // soms komt ze zelf langs om je te bedanken
     g.hud.say(`Patricia: ${this.pick(comes ? COMES : THANKS)}\nJe krijgt 10 munten.`); g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8);
   }
 }

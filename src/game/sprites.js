@@ -205,6 +205,30 @@ export const CARRY = {
   laundry: { down: [-1, 15], up: [-1, 14, true], left: [-11, 13], right: [15, 13] },
 };
 
+// Frans op de roeitrainer, van inhaal (0) tot doorgetrokken (ROW_FRAMES - 1). Het toestel staat 14 px lager in het vak dan het losse meubel.
+export const ROW_FRAMES = 6, ROW_TOP = 14;
+export function rowFrames(messy = false) {
+  const limb = (p, x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) p.rect(Math.round(x0 + ((x1 - x0) * i) / n) - 1, Math.round(y0 + ((y1 - y0) * i) / n) - 1, 3, 3, c); };
+  const frames = Array.from({ length: ROW_FRAMES }, (_, i) => makeSprite(54, 24 + ROW_TOP, (p, w, h, x) => {
+    x.translate(0, ROW_TOP); MESSY = messy;
+    const k = i / (ROW_FRAMES - 1), slide = Math.min(1, k * 1.35), hip = Math.round(27 + slide * 9), lean = Math.round(-1 + k * 3), pull = k > 0.7, bx = hip - 9, by = -10; // eerst de benen, dan de rug, dan de armen
+    // toestel: rail, vliegwiel met draaiende spaken, scherm en voetplaat
+    p.rect(12, 16, 36, 3, '#3a3d44'); p.rect(12, 16, 36, 1, '#7c828c'); p.rect(43, 19, 3, 4, '#26282d'); p.rect(4, 21, 12, 2, '#26282d'); p.ellipse(9, 13, 8, 8, '#1f2025'); p.ellipse(9, 13, 6, 6, '#3a3d44');
+    for (let q = 0; q < 3; q++) { const a = (q / 3) * Math.PI + i * 0.35; p.line(9 - Math.cos(a) * 5, 13 - Math.sin(a) * 5, 9 + Math.cos(a) * 5, 13 + Math.sin(a) * 5, '#5c626e'); } p.ellipse(9, 13, 2, 2, '#8c929c');
+    p.line(14, 8, 18, 0, '#26282d'); p.line(15, 8, 19, 0, '#26282d'); p.rect(15, 0, 8, 5, '#1f2025'); p.rect(16, 1, 6, 3, i % 2 ? '#8cd8a8' : '#6cb898'); p.rect(17, 2, 1 + Math.round(k * 3), 1, '#1f4038');
+    p.rect(hip - 5, 12, 10, 3, '#1f2025'); p.rect(hip - 5, 12, 10, 1, '#5c606a'); p.rect(hip - 3, 15, 6, 1, '#26282d');
+    // benen: voeten vast op de plaat, de knie zakt als hij naar achteren schuift
+    const fx = 20, fy = 13, hy = 11, d = Math.hypot(hip - fx, hy - fy), up = Math.sqrt(Math.max(0, 8.6 * 8.6 - (d / 2) ** 2)), kx = (hip + fx) / 2 - up * 0.1, ky = (hy + fy) / 2 - up;
+    limb(p, hip + 1, hy, kx + 2, ky, JEANSD); limb(p, kx + 2, ky, fx + 2, fy, JEANSD);
+    // bovenlijf: kijkt naar het scherm, armen gestrekt of tegen de borst
+    const hx = pull ? bx + 5 + lean : bx + lean, hv = pull ? by + 17 : by + 16; p.line(14, 10, hx, hv, '#b8bcc8');
+    for (const [y, n, s] of [[-2, 14, lean], [12, 5, Math.round(lean / 2)], [17, 5, 0]]) { x.save(); x.beginPath(); x.rect(bx + s - 4, by + y, 26, n); x.clip(); x.translate(bx + s, by); drawChar(p, 'left', null, pull ? { armUp: 4 } : { hold: 2 }); x.restore(); }
+    limb(p, hip, hy, kx, ky, JEANS); limb(p, kx, ky, fx, fy, JEANS); p.rect(fx - 3, fy - 2, 3, 6, SHOE); p.rect(fx - 3, fy - 2, 1, 6, SHOEL); p.rect(fx - 4, fy + 2, 7, 2, SHOE); p.rect(fx - 5, fy - 3, 1, 8, '#26282d');
+    p.rect(hx - 1, hv - 2, 2, 5, '#3a2a20'); p.rect(hx - 1, hv - 2, 1, 4, '#8c6040');
+  }));
+  MESSY = false; return frames;
+}
+
 // Rode slee-stofzuiger: Frans houdt de zuigbuis vast, de slee rolt achter hem aan. Twee lagen: achter en voor het poppetje.
 // Tekenvak 56 x 56 met het poppetje op (VAC, VAC); naar rechts is het spiegelbeeld van naar links.
 export const VAC = 20;

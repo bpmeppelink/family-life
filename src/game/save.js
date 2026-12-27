@@ -30,7 +30,7 @@ export class Saver {
     this.t = EVERY; if (!this.ok) return false; const g = this.g, s = g.state, p = g.player;
     if (g.phase === 'play' && !p.sit && !g._switching) s.pos = { floor: g.floorIdx, x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, tool: g.tool, seed: g.seedKind };
     const R = g.regina, P = g.pat, id = (t) => (t ? t.id : null);
-    s.live = { regina: { offer: id(R.offer), again: id(R.again), last: R.last || null, wait: R.wait }, pat: { offer: P.offer ? (P.offer.kind ? P.offer : { id: P.offer.id }) : null, done: P.done, turn: P.turn, wait: P.wait }, bell: { ask: g.bell.ask, gap: g.bell.gap || 0, extra: !!g.bell.extra } };
+    s.live = { regina: { offer: id(R.offer), again: id(R.again), last: R.last || null, wait: R.wait }, pat: { offer: P.offer ? (P.offer.kind ? P.offer : { id: P.offer.id }) : null, done: P.done, wait: P.wait }, bell: { ask: g.bell.ask, gap: g.bell.gap || 0, extra: !!g.bell.extra } };
     return this.write();
   }
   write() {
@@ -44,7 +44,7 @@ export class Saver {
     const g = this.g, s = g.state, l = s.live, q = s.pos, p = g.player;
     if (l) {
       Object.assign(g.regina, { offer: find(REGINA, l.regina.offer), again: find(REGINA, l.regina.again), last: l.regina.last, wait: Math.max(5, l.regina.wait), show: 14 });
-      const o = l.pat.offer; Object.assign(g.pat, { offer: o ? (o.kind ? o : find(PATRICIA, o.id)) : null, done: l.pat.done || [], turn: l.pat.turn || 0, wait: Math.max(5, l.pat.wait), show: 22 });
+      const o = l.pat.offer; Object.assign(g.pat, { offer: o ? (o.kind ? o : find(PATRICIA, o.id)) : null, done: l.pat.done || [], wait: Math.max(5, l.pat.wait), show: 22 });
       if (g.regina.offer) g.pat.offer = null; Object.assign(g.bell, l.bell);
     }
     if (!q || !g.floors[q.floor] || !g._fits(g.floors[q.floor], q.x, q.y)) return false;

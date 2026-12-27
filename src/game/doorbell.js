@@ -37,8 +37,8 @@ const open = () => makeSprite(16, 37, (p) => {
   p.rect(0, 0, 16, 37, '#ffffff'); p.rect(1, 1, 14, 36, '#a8dcf0'); p.rect(1, 15, 14, 22, '#6cb050'); p.rect(4, 26, 8, 11, '#c8b49c'); p.rect(1, 1, 2, 36, '#245244'); lady(p);
 }, { outline: false });
 
-// ze belt twee keer per dag aan, 's ochtends en later op de middag, elke dag op een ander moment. Al vanaf dag 1.
-export const bellHours = (day) => { const r = rng(day * 7717 + 3); for (let i = 0; i < 5; i++) r(); return [10.8 + r() * 2.2, 15.5 + r() * 3]; };
+// ze belt een keer per dag aan, om en om 's ochtends en 's middags, elke dag op een ander moment. Al vanaf dag 1.
+export const bellHours = (day) => { const r = rng(day * 7717 + 3); for (let i = 0; i < 5; i++) r(); const early = 10.8 + r() * 2.2, late = 15.5 + r() * 3; return [day % 2 ? early : late]; };
 
 export class Doorbell {
   constructor(game) { this.g = game; this.ring = 0; this.again = 0; this.ask = 0; this.img = null; }
