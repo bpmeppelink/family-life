@@ -123,10 +123,8 @@ export function buildGarden(f) {
   f.add(F.hosta(), 19.3, 29.3, { solid: S(19.3, 29.3, 0.9, 0.3) });
   f.add(F.bush(24, 21, RAMP.bright, 22), 21.0, 28.5, { solid: S(21, 28.5, 1, 0.5) });
   f.add(F.grassTuft(4), 19.2, 30.2); f.add(F.grassTuft(5), 13.8, 29.2); f.add(F.grassTuft(6), 12.2, 31.7);
-  f.block([18.95, 26.6, 19.35, 29.0]);
 
-  // --- lage muurtjes rond het gazon ---
-  f.block([13.55, 27.6, 13.9, 34.2]); // muurtje langs het pad (boven en onder kun je het gazon op)
+  // --- lage rand onder het gazon (de stenen rand langs het pad is plat: daar loop je zo overheen) ---
   f.add(O.brickEdge(5.1, 2, 3), 16.4, 35.5, { base: 35.0 });
   f.block([14.9, 34.95, 18.7, 35.3]);
   f.add(F.bramblePost(), 13.75, 35.35, { solid: S(13.75, 35.35, 0.5, 0.4) }); shade(14.0, 35.3, 14, 5);
