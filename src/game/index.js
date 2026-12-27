@@ -393,7 +393,9 @@ export class Game {
     from[k] -= m; if (!from[k]) delete from[k]; to[k] = (to[k] || 0) + m; this.sound.sfx(n > 0 ? 'coin' : 'pop'); if (n > 0 && !s.today['kist:' + k]) { s.today['kist:' + k] = 1; this.prog.ev('sell', m); }
   }
   get muted() { return localStorage.getItem('family-life-stil') === '1'; }
-  setMuted(on) { localStorage.setItem('family-life-stil', on ? '1' : '0'); if (this.sound) this.sound.master.gain.value = on ? 0 : 0.9; }
+  setMuted(on) { localStorage.setItem('family-life-stil', on ? '1' : '0'); if (this.sound) this.sound.master.gain.value = on ? 0 : 0.9; if (this.music) this.music.sync(); }
+  // muziek hoor je alleen binnen, en niet door de radio, de tv of je eigen instrument heen
+  get wantsMusic() { return this.floorIdx !== TUIN && !this.rooms.radio && !(this.tvOn >= 0) && !(this.hud.mini.game && /^(piano|drums|gitaar|dans)$/.test(this.hud.mini.key || '')); }
   // ---------- koken ----------
   _cook(k) {
     const s = this.state, q = RECIPES[k];

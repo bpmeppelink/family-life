@@ -1,10 +1,12 @@
-// Muziek op het startscherm: twee stukken die elkaar afwisselen. Tijdens het spelen is het stil.
+// Muziek: twee stukken die elkaar afwisselen, op het startscherm en als Frans binnen is (huis, zolder, studio). Buiten is het stil.
+// Toch geen muziek meer tijdens het spelen? Zet BINNEN op false.
+export const BINNEN = true;
 const TRACKS = [new URL('../music/deel1.m4a', import.meta.url).href, new URL('../music/deel2.m4a', import.meta.url).href];
-const KEY = 'family-life-muziek', MUTE = 'family-life-stil', VOLUME = 0.5, PAUSE = 1.5; // PAUSE: seconden stilte tussen twee stukken
+const KEY = 'family-life-muziek', MUTE = 'family-life-stil', VOLUME = 0.5, ZACHT = 0.3, PAUSE = 1.5; // ZACHT: volume tijdens het spelen; PAUSE: seconden stilte tussen twee stukken
 
 export class Music {
   constructor() {
-    this.n = 0; this.el = new Audio(); this.el.preload = 'auto'; this.el.volume = VOLUME; this.done = false; this.src = [...TRACKS];
+    this.n = 0; this.el = new Audio(); this.el.preload = 'auto'; this.el.volume = VOLUME; this.want = true; this.quiet = false; this.src = [...TRACKS];
     this.el.addEventListener('ended', () => { this.n = (this.n + 1) % TRACKS.length; this.el.src = this.src[this.n]; setTimeout(() => this.sync(), PAUSE * 1000); });
     // terug van een andere app: gewoon verder spelen
     document.addEventListener('visibilitychange', () => this.sync()); window.addEventListener('pageshow', () => this.sync());
@@ -16,12 +18,15 @@ export class Music {
   set on(v) { localStorage.setItem(KEY, v ? 'aan' : 'uit'); if (v) localStorage.setItem(MUTE, '0'); this.sync(); }
   // speelt als het mag; geeft false als de browser eerst een tik wil
   sync() {
-    if (this.done || !this.on || document.hidden || !this.el.src) { this.el.pause(); return Promise.resolve(true); }
+    if (this.quiet || !this.on || document.hidden || !this.el.src) { this.el.pause(); return Promise.resolve(true); }
     return this.el.play().then(() => true, () => false);
   }
-  // rustig wegdraaien als het spel begint
-  end() {
-    if (this.done) return; this.done = true;
-    const v = this.el.volume, t0 = performance.now(), id = setInterval(() => { const k = 1 - (performance.now() - t0) / 1500; if (k <= 0) { clearInterval(id); this.el.pause(); this.el.removeAttribute('src'); } else this.el.volume = v * k; }, 40);
+  // elk beeldje tijdens het spelen: rustig opkomen of wegdraaien, en verdergaan waar het stuk gebleven was
+  play(want, dt) {
+    want = want && BINNEN;
+    if (want !== this.want) { this.want = want; if (want) { if (this.quiet) this.el.volume = 0; this.quiet = false; this.sync(); } }
+    const v = this.el.volume, to = want ? ZACHT : 0; if (v === to || this.quiet) return;
+    const n = v < to ? Math.min(to, v + dt * 0.3) : Math.max(0, v - dt * 0.35); this.el.volume = n;
+    if (!want && (n < 0.01 || this.el.volume === v)) { this.quiet = true; this.el.volume = 0; this.el.pause(); } // op een iPhone ligt het volume vast: dan meteen stil
   }
 }

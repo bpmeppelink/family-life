@@ -106,7 +106,7 @@ export class Menus {
   can(k) { return Object.entries(RECIPES[k].need).every(([i, n]) => (this.s.bag[i] || 0) >= n); }
   t_options() {
     const mute = this.g.muted;
-    return `<div class="side" style="justify-content:center;gap:calc(var(--u)*7)">${this.btn(`Geluid: ${mute ? 'uit' : 'aan'}`, 'mute')}${this.btn('Opslaan en naar het startscherm', 'quit', { go: true })}<p>Je spel wordt vanzelf opgeslagen, ook als je gaat slapen.</p></div>`;
+    return `<div class="side" style="justify-content:center;gap:calc(var(--u)*7)">${this.btn(`Geluid: ${mute ? 'uit' : 'aan'}`, 'mute')}${this.btn(`Muziek: ${this.g.music.on ? 'aan' : 'uit'}`, 'music')}${this.btn('Opslaan en naar het startscherm', 'quit', { go: true })}<p>Je spel wordt vanzelf opgeslagen, ook als je gaat slapen.</p></div>`;
   }
 
   // ---------- fornuis ----------
@@ -184,6 +184,7 @@ export class Menus {
     if (a === 'sellall') { for (const k of Object.keys(s.bag)) g.moveCrate(k, s.bag[k]); return this.draw(); }
     if (a === 'give') { this.close(); return g.prog.give(s.orders[+v]); }
     if (a === 'mute') { g.setMuted(!g.muted); return this.draw(); }
+    if (a === 'music') { g.music.on = !g.music.on; g.setMuted(g.muted); return this.draw(); }
     if (a === 'quit') { g._save(); location.reload(); }
     return undefined;
   }

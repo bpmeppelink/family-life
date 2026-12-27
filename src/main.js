@@ -27,7 +27,7 @@ button('Nieuw spel', !hasSave, () => (hasSave ? game.hud.menus.ask('Opnieuw begi
 
 // Het startscherm verschijnt samen met de muziek. Een browser speelt pas geluid na een tik: mag het meteen, dan is het startscherm er
 // direct; anders staat er eerst een klein openingsscherm waar je op tikt.
-const music = new Music(), cover = document.createElement('div'); cover.className = 'cover'; cover.innerHTML = `<img src="${homeHeart()}" alt=""><p>Even laden...</p>`; startEl.append(cover);
+const music = game.music = new Music(), cover = document.createElement('div'); cover.className = 'cover'; cover.innerHTML = `<img src="${homeHeart()}" alt=""><p>Even laden...</p>`; startEl.append(cover);
 const note = document.createElement('button'); note.className = 'wbtn musicbtn'; const label = () => { note.textContent = `Muziek ${music.on ? 'aan' : 'uit'}`; }; label();
 note.addEventListener('click', (e) => { e.stopPropagation(); music.on = !music.on; label(); }); startEl.append(note);
 const open = () => { if (!startEl.classList.contains('wait')) { music.sync(); return; } startEl.classList.remove('wait'); title.t = 0; };
@@ -54,7 +54,7 @@ async function begin(fresh) {
   starting = true;
   await goFullscreenLandscape();
   game.start({ fresh }); if (fresh) game._save();
-  running = true; music.end();
+  running = true;
   startEl.classList.add('hidden');
 }
 
@@ -64,7 +64,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if (!running) { title.t += Math.max(0, dt); title.render(); return; }
-  game.update(dt);
+  game.update(dt); music.play(game.wantsMusic, dt);
   game.render();
 }
 requestAnimationFrame(frame);
