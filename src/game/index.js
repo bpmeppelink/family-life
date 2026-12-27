@@ -521,7 +521,7 @@ export class Game {
     this.chickens.setState(s.fed, s.eggs);
     this.chickens.list.forEach((h, i) => { h.alive = s.chickens[i]; });
     for (const k of Object.keys(DECOR)) this.decor[k].alpha = s.decor[k] ? 1 : 0;
-    p.stove.e.img = s.stove ? p.stove.lit : p.stove.cold;
+    p.stove.e.img = s.stove ? p.stove.lit[0] : p.stove.cold; p.stove.glow.alpha = s.stove ? 1 : 0;
     this.player.carry = c.trash === 'carry' ? 'trash' : c.laundry === 'carry' ? 'laundry' : null;
   }
 
@@ -713,7 +713,7 @@ export class Game {
     const hr = this.state.time / 60;
     f.sunK = garden || hr < 7 ? 0 : hr < 9 ? (hr - 7) / 2 : hr < 16 ? 1 : Math.max(0, 1 - (hr - 16) / 3);
     const c = this.state.chores;
-    if (c && this.floorIdx === HUIS) { const w = f.props.washer; w.e.img = c.laundry === 'washing' ? w.run[Math.floor(this.t * 12) % 2] : w.idle; }
+    if (c && this.floorIdx === HUIS) { const w = f.props.washer; w.e.img = c.laundry === 'washing' ? w.run[Math.floor(this.t * 12) % 2] : w.idle; const k = f.props.stove; if (this.state.stove) { k.e.img = k.lit[Math.floor(this.t * 11) % k.lit.length]; k.glow.img = k.glows[Math.round(1 + Math.sin(this.t * 5) * 0.7 + Math.sin(this.t * 13) * 0.6)] || k.glows[1]; } }
 
     if (this.floorIdx === STUDIO) {
       const a = f.props, on = this.tvOn >= 0; a.tv.e.img = on ? a.tv.on[this.tvOn][Math.floor(this.t * 8) % 24] : a.tv.off; a.arcade.e.img = a.arcade.frames[Math.floor(this.t * 6) % 13];

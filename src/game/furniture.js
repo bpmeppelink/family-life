@@ -39,14 +39,30 @@ export function cabinet(wM, dM, h, top, front, { doors = 0, planks = false, draw
 }
 
 // ---------- woonkamer ----------
-export function stove(lit = true) {
+// het vuur achter het glas (11 x 13 pixels): vlammen die onderaan vastzitten en met hun punten heen en weer zwaaien. k loopt van 0 tot 1 en sluit rond.
+export const FIRE_FRAMES = 24;
+const FLAMES = [[1.8, 7, 1.7, 2, 0.4], [5.2, 11.5, 2.5, 1, 0], [8.7, 8, 1.8, 2, 2.6], [3.6, 9, 1.6, 3, 4.1], [7.0, 9.5, 1.6, 3, 1.2]]; // midden, hoogte, breedte, tempo, verschuiving
+function fire(p, X, Y, k) {
+  const T = k * Math.PI * 2, base = Y + 11, layer = (size, c) => {
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 11; x++) if (FLAMES.some(([m, h, w, n, o]) => {
+      const H = h * size * (1 + 0.16 * Math.sin(T * (n + 1) + o * 2)), u = y / H; if (u >= 1) return false;
+      const sway = (2.3 * Math.sin(T * n + o) + 0.9 * Math.sin(T * (n + 2) + o * 3 - u * 2)) * Math.pow(u, 1.2); return Math.abs(x + 0.5 - m - sway) < w * size * Math.pow(1 - u, 0.7);
+    })) p.px(X + x, base - y, c);
+  };
+  p.rect(X, Y, 11, 13, '#1c0c0c'); p.rect(X, Y + 5, 11, 8, '#3c1410'); layer(1, '#c83410'); layer(0.8, '#f07818'); layer(0.58, '#fcc030'); layer(0.34, '#fff4b0');
+  for (const [x, n, o] of [[2, 1, 0.1], [8, 1, 0.55], [5, 2, 0.3]]) { const q = (k * n + o) % 1; if (q < 0.75) p.px(X + x + Math.round(Math.sin(q * 9 + o * 7)), Y + 9 - Math.round(q * 11), q < 0.4 ? '#ffe070' : '#f07818'); } // vonkjes
+  p.rect(X + 1, Y + 10, 9, 3, '#5c2c1c'); p.rect(X + 1, Y + 10, 9, 1, '#a04c20'); for (let i = 0; i < 5; i++) p.px(X + 1 + i * 2, Y + 11 + (i % 2), Math.sin(T * 2 + i * 2.1) > 0 ? '#ffa030' : '#c83c14'); p.rect(X, Y + 12, 11, 1, '#e85818');
+}
+// gloed op de vloer voor de kachel, gerasterd
+export const fireGlow = (n) => makeSprite(34, 18, (p) => { for (let y = 0; y < 18; y++) for (let x = 0; x < 34; x++) { const d = Math.hypot((x - 17) / (14 + n), (y - 2) / (13 + n)); if (d < 0.55 || (d < 0.8 && (x + y) % 2 === 0) || (d < 1 && x % 2 === 0 && y % 2 === 0)) p.px(x, y, d < 0.55 ? 'rgba(255,176,64,0.30)' : 'rgba(255,150,48,0.30)'); } }, { outline: false });
+export function stove(lit = true, k = 0) {
   return makeSprite(19, 54, (p) => {
     for (let y = 22; y < 52; y++) for (let x = 0; x < 19; x++) { const c = ['#8d8f90', '#a3a4a2', '#77797c', '#b2b1ac'][Math.floor(hash(Math.floor(x / 5), Math.floor(y / 5), 4) * 4)]; p.px(x, y, (x % 5 === 4 || y % 5 === 4) ? '#63656a' : c); }
     p.rect(0, 49, 19, 5, '#26262a'); p.rect(0, 49, 19, 1, '#4c4c52');
     p.rect(8, 0, 3, 32, '#1a1a1e'); p.rect(8, 0, 1, 32, '#46464e');
-    p.rect(3, 28, 13, 23, '#202024'); p.rect(3, 28, 13, 2, '#4a4a52'); p.rect(3, 28, 1, 23, '#3a3a42'); p.rect(5, 33, 9, 10, '#0e0e10');
+    p.rect(3, 28, 13, 23, '#202024'); p.rect(3, 28, 13, 2, '#4a4a52'); p.rect(3, 28, 1, 23, '#3a3a42'); p.rect(3, 30, 13, 15, '#101014'); p.rect(4, 31, 11, 13, '#0e0e10');
     if (!lit) { p.rect(6, 40, 7, 3, '#4a3426'); p.rect(6, 40, 7, 1, '#6a4c36'); p.rect(5, 45, 9, 1, '#46464e'); p.rect(4, 51, 2, 2, '#121214'); p.rect(13, 51, 2, 2, '#121214'); return; }
-    p.rect(6, 39, 7, 4, '#d8541c'); p.rect(7, 37, 2, 4, '#f08a2c'); p.rect(9, 35, 2, 6, '#f8b840'); p.rect(8, 41, 3, 2, '#fff0a0'); p.rect(5, 45, 9, 1, '#46464e'); p.rect(4, 51, 2, 2, '#121214'); p.rect(13, 51, 2, 2, '#121214');
+    fire(p, 4, 31, k); p.rect(5, 45, 9, 1, '#46464e'); p.rect(4, 51, 2, 2, '#121214'); p.rect(13, 51, 2, 2, '#121214');
   });
 }
 export function basketLogs() { return makeSprite(13, 9, (p) => { p.ellipse(6, 5, 6, 3, '#26262a'); for (const [x, y] of [[2, 1], [6, 0], [8, 2]]) { p.rect(x, y, 4, 3, '#b08050'); p.px(x + 1, y + 1, '#e0b880'); } }); }
