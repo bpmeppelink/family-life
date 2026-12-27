@@ -26,7 +26,7 @@ function newState() {
     seeds: { wortel: 6, sla: 6, tomaat: 3, aardbei: 0, pompoen: 0 },
     bag: {}, crate: {}, farm: [], chickens: [true, true], fed: false, eggs: 0, petted: [false, false],
     chores: null, layout: LAYOUT,
-    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false,
+    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {},
   };
 }
 
@@ -95,7 +95,7 @@ export class Game {
 
   // fresh = nieuw spel ; anders verder met een opgeslagen spel als dat er is
   start({ fresh = true } = {}) {
-    this.sound = new Sound(); this.sound.resume();
+    this.sound = new Sound(); this.sound.resume(); if (this.muted) this.sound.master.gain.value = 0;
     const saved = !fresh && this._load();
     if (saved) {
       this.phase = 'play'; this.hud.setPlaying(true);
@@ -145,7 +145,7 @@ export class Game {
     if (c && c.plants) c.plants = c.plants.filter((i) => i < this.floors[HUIS].props.plants.length + this.floors[ZOLDER].props.plants.length);
     this.state.layout = LAYOUT;
   }
-  resetSave() { try { localStorage.removeItem(SAVE_KEY); } catch { /* */ } location.href = location.pathname; }
+  static hasSave() { try { return !!JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')?.day; } catch { return false; } }
 
   // ================= dag / klusjes =================
   _makeDust(n, day) { // stofplekken op vrije vloer, verdeeld over de kamers
@@ -215,7 +215,7 @@ export class Game {
   _choreDone(text, ev = null) {
     const s = this.state;
     s.happy = Math.min(100, s.happy + 4);
-    s.energy = Math.max(0, s.energy - 2);
+    if (this.prog.skill('huis') < 3) s.energy = Math.max(0, s.energy - 2);
     this.sound.sfx('done'); this._gain(6);
     const left = this.choreList().filter((c) => !c.done).length;
     if (left === 0 && !s.allDoneBonus) { s.allDoneBonus = true; s.happy = Math.min(100, s.happy + 10); s.coins += 25; this.hud.say('Alle klusjes gedaan! Je voelt je heerlijk. ♥\nJe krijgt 25 munten.'); this._gain(20); this.prog.ev('alldone'); }
@@ -239,7 +239,7 @@ export class Game {
       const undone = this.choreList().filter((c) => !c.done).length;
       s.happy = Math.max(0, s.happy - undone * 3);
       const alive = s.chickens.filter(Boolean).length;
-      if (s.fed) s.eggs += alive;
+      if (s.fed) for (let i = 0; i < alive; i++) s.eggs += Math.random() < 0.05 * this.prog.skill('dieren') ? 2 : 1;
       s.fed = false; s.allDoneBonus = false;
       s.happy = Math.min(100, s.happy + 2 * Object.keys(s.decor).length);
       this.farm.newDay();
@@ -291,11 +291,11 @@ export class Game {
     const add = (floor, [x, y], r, label, fn, tool = 'sponge') => out.push({ floor, x, y, r, label, fn, tool });
     if (!c) return out;
     const p0 = this.floors[HUIS].props, p1 = this.floors[ZOLDER].props;
-    if (c.dishes) add(HUIS, [p0.sink.x, p0.sink.y], 0.9, 'Afwassen', () => this._work(1.2, 'scrub', 'sponge', () => { c.dishes = false; this._applyVisuals(); this._choreDone('De afwas is gedaan.', 'dishes'); }));
+    if (c.dishes) add(HUIS, [p0.sink.x, p0.sink.y], 0.9, 'Afwassen', () => this.hud.mini.play('afwas', () => { c.dishes = false; this._applyVisuals(); this._choreDone('De afwas is gedaan.', 'dishes'); }));
     if (c.trash === 'full') add(HUIS, [p0.trash.x, p0.trash.y], 0.8, 'Vuilniszak pakken', () => { c.trash = 'carry'; this._applyVisuals(); this.hud.msg('Breng de vuilniszak naar de kliko\'s bij de schuur.', 2.5); });
     if (c.trash === 'carry') add(0, SPOTS.bins, 1.1, 'Vuilnis weggooien', () => { c.trash = 'none'; c.trashDone = true; this._applyVisuals(); this.sound.sfx('hoe'); this._choreDone('Vuilnis staat buiten.', 'trash'); });
     if (c.bed) add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Bed opmaken', () => this._work(0.9, 'scrub', 'hand', () => { c.bed = false; this._applyVisuals(); this._choreDone('Bed opgemaakt.', 'bed'); }));
-    else add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Slapen', () => this.hud.dialog(s.time < 18 * 60 ? 'Nu al gaan slapen? De dag is nog niet om.' : 'Gaan slapen?', [{ label: 'Slapen', fn: () => this._sleep() }, { label: 'Nog niet' }]));
+    else add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Slapen', () => this.hud.menus.ask(s.time < 18 * 60 ? 'Nu al gaan slapen? De dag is nog niet om.' : 'Gaan slapen?', [{ label: 'Slapen', fn: () => this._sleep() }, { label: 'Nog niet' }]));
     if (c.laundry === 'full') add(HUIS, [p0.basket.x, p0.basket.y], 0.9, 'Was in de machine', () => { c.laundry = 'washing'; c.washT = 40; this.sound.sfx('wash'); this._applyVisuals(); this.hud.msg('De wasmachine draait. Kom straks terug.', 2.5); });
     if (c.laundry === 'wet') add(HUIS, [p0.washer.x, p0.washer.y], 0.9, 'Was eruit halen', () => { c.laundry = 'carry'; this._applyVisuals(); this.hud.msg('Hang de was op aan het droogrek op het terras.', 2.5); });
     if (c.laundry === 'carry') add(0, SPOTS.rack, 1.1, 'Was ophangen', () => this._work(1.0, 'scrub', 'hand', () => { c.laundry = 'none'; c.rack = true; this._applyVisuals(); this._choreDone('De was hangt te drogen in de zon.', 'laundry'); }));
@@ -305,12 +305,12 @@ export class Game {
       s.water--; this._work(0.6, 'water', 'can', () => { c.plants = c.plants.filter((i) => i !== q.i); c.plantsDone = true; this._choreDone('De plant heeft water.', 'plant2'); });
     });
     const wy = HY + HD + 0.45;
-    for (const [k, rr] of [['kitchen', KITCHEN_WIN], ['kdoor', KITCHEN_DOOR], ['ldoor', LIVING_DOOR], ['living', LIVING_WIN]]) if (c.windows[k]) add(0, [HX + (rr[0] + rr[1]) / 2, wy], 1.0, 'Raam lappen', () => this._work(1.2, 'scrub', 'sponge', () => { c.windows[k] = false; this._applyVisuals(); this._choreDone('Het raam glimt weer.', 'window'); }));
+    for (const [k, rr] of [['kitchen', KITCHEN_WIN], ['kdoor', KITCHEN_DOOR], ['ldoor', LIVING_DOOR], ['living', LIVING_WIN]]) if (c.windows[k]) add(0, [HX + (rr[0] + rr[1]) / 2, wy], 1.0, 'Raam lappen', () => this.hud.mini.play('ramen', () => { c.windows[k] = false; this._applyVisuals(); this._choreDone('Het raam glimt weer.', 'window'); }));
     if (s.water < this.maxWater) add(0, SPOTS.barrel, 0.9, 'Gieter vullen', () => { s.water = this.maxWater; this.sound.sfx('water'); this.hud.msg('De gieter is vol.', 1.5); });
     const sellable = Object.values(s.bag).reduce((a, b) => a + b, 0);
-    add(0, SPOTS.crate, 1.0, sellable ? `Verkoopkist (${sellable})` : 'Verkoopkist', () => this._sell());
+    add(0, SPOTS.crate, 1.0, sellable ? `Verkoopkist (${sellable})` : 'Verkoopkist', () => this.hud.menus.crate());
     add(0, SPOTS.board, 1.1, 'Prikbord', () => this.prog.openBoard());
-    if (c.pears) add(0, SPOTS.pear, 1.1, 'Peren plukken', () => this._work(0.8, 'pop', 'hand', () => { c.pears = false; s.bag.peer = (s.bag.peer || 0) + 3; this.hud.msg('Drie rijpe peren geplukt!', 2); this._gain(3); this.prog.ev('pear'); }));
+    if (c.pears) add(0, SPOTS.pear, 1.1, 'Peren plukken', () => this.hud.mini.play('peren', (n) => { c.pears = false; s.bag.peer = (s.bag.peer || 0) + n; this.hud.msg(n === 1 ? 'Een peer in je rugzak.' : `${n} peren in je rugzak!`, 2); this._gain(3); this.prog.ev('pear'); }));
     for (const w of c.weeds || []) add(0, [w[0] / PPM, w[1] / PPM - 0.2], 0.65, 'Onkruid wieden', () => this._work(0.4, 'hoe', 'hand', () => {
       c.weeds = c.weeds.filter((q) => q !== w); for (let k = 0; k < 6; k++) this.particles.push({ x: w[0], y: w[1] - 3, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 30, t: 0.5, c: k % 2 ? '#7a9a28' : '#8a5a34' });
       s.energy = Math.max(0, s.energy - 1); this.prog.ev('weed'); if (c.weeds.length) this._gain(2); else this._choreDone('Geen onkruid meer te zien.');
@@ -325,65 +325,42 @@ export class Game {
       if (s.energy < 15) { this.sound.sfx('bad'); this.hud.msg('Daar ben je nu te moe voor.', 2); return; }
       this._work(2.0, 'scrub', 'hand', () => { c.row = false; s.energy -= 10; s.happy = Math.min(100, s.happy + 6); this.hud.msg('Lekker gesport!', 2); this._gain(8); this.prog.ev('row'); });
     });
-    add(HUIS, IN.cooker, 1.0, 'Koken', () => this._kitchen());
-    for (const q of [SPOTS.shedDoor, SPOTS.seedStand]) add(0, q, 1.3, 'Winkel', () => this._store());
+    add(HUIS, IN.cooker, 1.0, 'Koken', () => this.hud.menus.kitchen());
+    for (const q of [SPOTS.shedDoor, SPOTS.seedStand]) add(0, q, 1.3, 'Winkel', () => this.hud.menus.shop());
     if (s.chickens.some(Boolean) && !s.fed) add(0, [FEEDER.x, FEEDER.y - 0.1], 0.9, 'Kippen voeren', () => this._work(0.8, 'cluck', 'hand', () => { s.fed = true; this._applyVisuals(); this._choreDone('De kippen pikken tevreden het voer op.', 'feed'); }));
     if (s.eggs > 0) add(0, [COOP.x, COOP.y + 0.15], 1.0, `Eieren rapen (${s.eggs})`, () => { s.bag.ei = (s.bag.ei || 0) + s.eggs; this.hud.msg(`${s.eggs} ${s.eggs === 1 ? 'ei' : 'eieren'} geraapt!`, 2); const n = s.eggs; s.eggs = 0; this.sound.sfx('pop'); s.happy = Math.min(100, s.happy + 3); this._applyVisuals(); this._gain(2 * n); this.prog.ev('egg', n); });
     return out;
   }
 
-  _store() {
-    this.hud.dialog(`Welkom in het winkeltje van de schuur! Je hebt ${this.state.coins} munten.`, [{ label: 'Zaadjes', fn: () => this._shop() }, { label: 'Voor de tuin', fn: () => this._decorShop() }, { label: 'Klaar' }]);
+  buyDecor(k) {
+    const s = this.state, d = DECOR[k]; if (s.decor[k] || s.coins < d.price) return;
+    s.coins -= d.price; s.decor[k] = true; this.sound.sfx('coin'); this._applyVisuals();
+    this.hud.say(`${d.name} gekocht! Kijk maar eens in je tuin. Je wordt er elke dag een beetje gelukkiger van.`); this._gain(10); this.prog.ev('decor');
   }
-  _decorShop() {
-    const s = this.state;
-    const opts = Object.entries(DECOR).map(([k, d]) => ({ label: s.decor[k] ? `${d.name} ✔` : `${d.name} · ${d.price}`, icon: decorImg(k).toDataURL(), disabled: s.decor[k] || s.coins < d.price, keep: true,
-      fn: () => { if (s.decor[k] || s.coins < d.price) return; s.coins -= d.price; s.decor[k] = true; this.sound.sfx('coin'); this._applyVisuals(); this.hud.closeDialog(); this.hud.say(`${d.name} gekocht! Kijk maar eens in je tuin. Je wordt er elke dag een beetje gelukkiger van.`); this._gain(10); this.prog.ev('decor'); } }));
-    this.hud.dialog(`Iets moois voor de tuin? Je hebt ${s.coins} munten.`, [...opts, { label: 'Terug', fn: () => this._store() }]);
+  buySeed(k) { const s = this.state; if (s.coins < CROPS[k].seed) return; s.coins -= CROPS[k].seed; s.seeds[k] = (s.seeds[k] || 0) + 1; this.sound.sfx('coin'); this.seedKind = k; }
+  // n > 0: van rugzak naar verkoopkist, n < 0: terug
+  moveCrate(k, n) {
+    const s = this.state, [from, to] = n > 0 ? [s.bag, s.crate] : [s.crate, s.bag], m = Math.min(Math.abs(n), from[k] || 0); if (!m) return;
+    from[k] -= m; if (!from[k]) delete from[k]; to[k] = (to[k] || 0) + m; this.sound.sfx(n > 0 ? 'coin' : 'pop'); if (n > 0 && !s.today['kist:' + k]) { s.today['kist:' + k] = 1; this.prog.ev('sell', m); }
   }
-  _sell() {
-    const s = this.state, keys = Object.keys(s.bag).filter((k) => s.bag[k] > 0);
-    if (!keys.length) { this.hud.msg('Leg hier oogst, eieren en gerechten in.\nMorgenochtend krijg je het geld.', 3); return; }
-    const put = (k, n) => { s.bag[k] -= n; if (!s.bag[k]) delete s.bag[k]; s.crate[k] = (s.crate[k] || 0) + n; this.sound.sfx('coin'); this.prog.ev('sell', n); };
-    const total = Object.entries(s.crate).reduce((a, [k, n]) => a + n * ITEMS[k].price, 0);
-    this.hud.dialog(`Wat wil je verkopen? In de kist zit nu voor ${total} munten. Morgenochtend krijg je het geld.`, [
-      ...keys.map((k) => ({ label: `${ITEMS[k].name} ${s.bag[k]}× · ${ITEMS[k].price}`, icon: this.hud.produce[k], keep: true, fn: () => { put(k, 1); if (Object.keys(s.bag).length) this._sell(); else this.hud.closeDialog(); } })),
-      { label: 'Alles', fn: () => { for (const k of keys) if (s.bag[k]) put(k, s.bag[k]); } }, { label: 'Klaar' }]);
-  }
+  get muted() { return localStorage.getItem('family-life-stil') === '1'; }
+  setMuted(on) { localStorage.setItem('family-life-stil', on ? '1' : '0'); if (this.sound) this.sound.master.gain.value = on ? 0 : 0.9; }
   // ---------- koken ----------
-  _kitchen() {
-    const s = this.state;
-    const can = (q) => Object.entries(q.need).every(([k, n]) => (s.bag[k] || 0) >= n);
-    const known = Object.entries(RECIPES).filter(([k, q]) => q.level <= s.level && (k !== 'stoofpot' || s.bag.vlees));
-    this.hud.dialog('Wat ga je koken?', [...known.map(([k, q]) => ({ label: `${q.name}: ${Object.entries(q.need).map(([i, n]) => amount(n, i)).join(', ')}`, icon: this.hud.produce[k], disabled: !can(q), fn: () => this._cook(k) })), { label: 'Terug' }]);
-  }
   _cook(k) {
     const s = this.state, q = RECIPES[k];
-    this.sound.sfx('sizzle');
-    this.hud.timing(`${q.name}: tik als het streepje in het groene vlak staat!`, (score) => {
+    this.hud.mini.play('koken', (score) => {
       for (const [i, n] of Object.entries(q.need)) { s.bag[i] -= n; if (!s.bag[i]) delete s.bag[i]; }
-      const n = score === 2 ? 2 : 1;
-      s.bag[k] = (s.bag[k] || 0) + n; s.chores.dishes = true; this._applyVisuals();
-      this.sound.sfx(score ? 'done' : 'bad'); this._pop(Math.floor(this.player.x / PPM), Math.floor(this.player.y / PPM) - 1, k);
-      const txt = ['Oei, een beetje aangebrand, maar nog te eten.', 'Dat ruikt heerlijk!', 'Perfect gekookt! Het is genoeg voor twee porties.'][score];
-      this.hud.dialog(`${txt}\nWat doe je met ${n === 2 ? 'de porties' : 'het gerecht'}?`, [{ label: 'Eentje opeten', fn: () => { this._eat(k); done(); } }, { label: 'Bewaren', fn: () => done() }]);
+      const n = score === 2 ? 2 : 1; s.bag[k] = (s.bag[k] || 0) + n; s.chores.dishes = true; this._applyVisuals();
       const done = () => { this._gain(score === 2 ? 14 : 8); this.prog.ev('cook', 1, k); };
-    });
+      const txt = ['Een beetje aangebrand, maar nog te eten.', 'Dat ruikt heerlijk!', 'Perfect! Het is genoeg voor twee porties.'][score];
+      this.hud.menus.ask(`${txt}\nWat doe je met ${n === 2 ? 'de porties' : 'het gerecht'}?`, [{ label: 'Opeten', fn: () => { this._eat(k); done(); } }, { label: 'Bewaren', fn: done }], this.hud.produce[k]);
+    }, { recipe: k, skill: this.prog.skill('koken') });
   }
   _eat(k) {
     const s = this.state, q = RECIPES[k]; if (!s.bag[k]) return;
     s.bag[k]--; if (!s.bag[k]) delete s.bag[k];
     s.energy = Math.min(100, s.energy + q.energy); s.happy = Math.min(100, s.happy + q.happy);
     this.sound.sfx('eat'); this._hearts(this.player.x, this.player.y - 34); this.hud.msg(`Smullen! ${q.name} geeft je ${q.energy} energie.`, 2); this.prog.ev('eat');
-  }
-
-  _shop() {
-    const s = this.state;
-    const opts = CROP_KEYS.map((k) => ({ label: `${CROPS[k].name} · ${CROPS[k].seed}`, icon: this.prodImgs[k].toDataURL(), disabled: s.coins < CROPS[k].seed, keep: true,
-      fn: () => { if (s.coins < CROPS[k].seed) return; s.coins -= CROPS[k].seed; s.seeds[k] = (s.seeds[k] || 0) + 1; this.sound.sfx('coin'); this.seedKind = k; this._shop(); } }));
-    opts.push({ label: 'Terug', fn: () => this._store() });
-    const have = CROP_KEYS.filter((k) => s.seeds[k]).map((k) => `${CROPS[k].name} ${s.seeds[k]}`).join(', ') || 'geen';
-    this.hud.dialog(`Zaadjes kopen (munten per zakje). Je hebt ${s.coins} munten.\nIn je zak: ${have}`, opts);
   }
 
   // wat doet de A-knop nu?
@@ -400,7 +377,7 @@ export class Game {
     if (this.floorIdx !== TUIN) return null;
     const s = this.state;
     const [tx, ty] = this._tile(), t = this.farm.get(tx, ty);
-    if (this.farm.ready(tx, ty)) return { label: 'Oogsten', tile: true, fn: () => this._work(0.35, 'pop', 'hand', () => { const k = this.farm.harvest(tx, ty); s.bag[k] = (s.bag[k] || 0) + 1; s.happy = Math.min(100, s.happy + 2); this._pop(tx, ty, k); this._gain(4); this.prog.ev('harvest', 1, k); }) };
+    if (this.farm.ready(tx, ty)) return { label: 'Oogsten', tile: true, fn: () => this._work(0.35, 'pop', 'hand', () => { const k = this.farm.harvest(tx, ty); s.bag[k] = (s.bag[k] || 0) + (Math.random() < 0.04 * this.prog.skill('tuin') ? 2 : 1); s.happy = Math.min(100, s.happy + 2); this._pop(tx, ty, k); this._gain(4); this.prog.ev('harvest', 1, k); }) };
     if (this.tool === 'hoe' && !t && !this._inRun(tx, ty) && this.farm.farmable(tx, ty)) return { label: 'Schoffelen', tile: true, fn: () => this._work(0.4, 'hoe', 'hoe', () => { this.farm.till(tx, ty); if (s.level < 6) s.energy = Math.max(0, s.energy - 2); this._dirt(tx, ty); this._gain(1); this.prog.ev('hoe'); }) };
     if (this.tool === 'can' && t && !t.watered) return { label: s.water > 0 ? 'Water geven' : 'Gieter is leeg', tile: true, fn: () => {
       if (s.water <= 0) { this.sound.sfx('bad'); this.hud.msg('De gieter is leeg. Vul hem bij de regenton naast de keukendeur.', 2.5); return; }
@@ -414,7 +391,7 @@ export class Game {
     const hen = this.chickens.near(fx, fy + 4, 13);
     if (hen) {
       const idx = this.chickens.list.indexOf(hen);
-      if (this.tool === 'hoe') return { label: `${hen.name} slachten`, fn: () => this.hud.dialog(`Wil je ${hen.name} echt slachten? Dat maakt je niet gelukkig…`, [{ label: 'Ja, slachten', fn: () => this._slaughter(hen, idx) }, { label: 'Nee!' }]) };
+      if (this.tool === 'hoe') return { label: `${hen.name} slachten`, fn: () => this.hud.menus.ask(`Wil je ${hen.name} echt slachten? Dat maakt je niet gelukkig…`, [{ label: 'Ja, slachten', fn: () => this._slaughter(hen, idx) }, { label: 'Nee!' }]) };
       if (!s.petted[idx]) return { label: `${hen.name} aaien`, fn: () => { s.petted[idx] = true; s.happy = Math.min(100, s.happy + 3); this.sound.sfx('cluck'); this._hearts(hen.x, hen.y - 12); this.hud.msg(`${hen.name} kakelt tevreden.`, 1.8); this._gain(2); this.prog.ev('pet'); } };
     }
     return null;

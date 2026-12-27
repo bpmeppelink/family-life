@@ -7,7 +7,7 @@ export const GATE = [32.8, 34.0];                  // opening aan de gazonkant (
 export const COOP = { x: 20.4, y: 32.9 };          // voetpunt van het hok
 export const FEEDER = { x: 20.6, y: 34.4 };
 
-function hen(frame, color) {
+export function hen(frame, color) {
   return makeSprite(10, 10, (p) => {
     const w = color, wd = color === '#f4f0e6' ? '#c8c0b0' : '#8a4a20';
     if (frame === 2) { // pikken

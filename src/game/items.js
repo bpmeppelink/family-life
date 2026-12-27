@@ -1,31 +1,31 @@
 // Alles wat in je rugzak past: oogst, eieren, peren en gerechten. Prijs = wat de verkoopkist ervoor geeft.
 import { makeSprite } from './pix.js';
-import { CROPS, CROP_KEYS, produceIcon } from './farm.js';
+import { CROPS, CROP_KEYS } from './farm.js';
+import { drawIcon } from './icons.js';
 
-const bowl = (soup, dot) => (p) => { p.ellipse(6, 5, 5, 2, '#f4f0e4'); p.ellipse(6, 5, 4, 1, soup); p.px(4, 5, dot); p.px(7, 4, dot); p.rect(2, 7, 9, 2, '#d8d0c0'); p.rect(3, 9, 7, 2, '#b8b0a0'); p.rect(5, 1, 1, 2, '#ffffff'); p.rect(8, 0, 1, 2, '#ffffff'); };
-const pie = (fruit, light) => (p) => { p.ellipse(6, 6, 5, 3, '#c88a44'); p.ellipse(6, 5, 4, 2, fruit); for (const [x, y] of [[4, 4], [7, 4], [6, 6]]) p.px(x, y, light); p.rect(2, 8, 9, 2, '#a86a30'); p.rect(3, 10, 7, 1, '#e8e4d8'); };
 
 const other = {
-  ei: { name: 'Ei', plural: 'eieren', price: 10, draw: (p) => { p.ellipse(6, 6, 3, 4, '#f8ecd8'); p.ellipse(6, 7, 4, 3, '#f8ecd8'); p.rect(4, 4, 2, 2, '#ffffff'); p.rect(4, 10, 5, 1, '#d8c0a0'); } },
-  peer: { name: 'Peer', plural: 'peren', price: 8, draw: (p) => { p.ellipse(6, 8, 4, 3, '#c8c840'); p.ellipse(6, 5, 2, 3, '#c8c840'); p.rect(4, 6, 2, 3, '#f0f088'); p.rect(6, 0, 1, 2, '#6a4a2a'); p.rect(7, 1, 3, 1, '#4aa838'); } },
-  vlees: { name: 'Kip', plural: 'stukken kip', price: 40, draw: (p) => { p.ellipse(5, 5, 4, 3, '#c87838'); p.rect(3, 3, 3, 1, '#e8a060'); p.line(8, 8, 10, 10, '#f4f0e4'); p.rect(10, 9, 2, 2, '#f4f0e4'); } },
+  ei: { desc: 'Vers uit het kippenhok, nog een beetje warm.', name: 'Ei', plural: 'eieren', price: 10 },
+  peer: { desc: 'Rijp en zoet, van je eigen oude perenboom.', name: 'Peer', plural: 'peren', price: 8 },
+  vlees: { desc: 'Van je eigen erf. Daar moet je even van slikken.', name: 'Kip', plural: 'stukken kip', price: 40 },
 };
 // gerechten: need = ingrediënten, energy/happy = wat je ervan krijgt als je het opeet, level = vanaf welk niveau je het recept kent
 export const RECIPES = {
-  gebakkenei: { name: 'Gebakken ei', plural: 'gebakken eieren', price: 18, need: { ei: 1 }, energy: 25, happy: 3, level: 1, draw: (p) => { p.ellipse(5, 6, 5, 4, '#3a3c44'); p.ellipse(5, 6, 4, 3, '#ffffff'); p.ellipse(5, 5, 1, 1, '#f8b820'); p.rect(10, 6, 2, 1, '#8a5a30'); } },
-  salade: { name: 'Salade', plural: 'salades', price: 46, need: { sla: 1, tomaat: 1 }, energy: 25, happy: 6, level: 1, draw: (p) => { p.ellipse(6, 4, 5, 3, '#6ac848'); p.px(3, 3, '#c8f890'); p.rect(5, 3, 2, 2, '#e83a2a'); p.rect(8, 4, 2, 2, '#e83a2a'); p.rect(1, 6, 11, 3, '#c89058'); p.rect(3, 9, 7, 2, '#8a5a30'); } },
-  wortelsoep: { name: 'Wortelsoep', plural: 'kommen wortelsoep', price: 45, need: { wortel: 2 }, energy: 35, happy: 5, level: 1, draw: bowl('#f09030', '#6ac040') },
-  tomatensoep: { name: 'Tomatensoep', plural: 'kommen tomatensoep', price: 60, need: { tomaat: 2 }, energy: 40, happy: 6, level: 2, draw: bowl('#e04028', '#f8f0d8') },
-  omelet: { name: 'Omelet', plural: 'omeletten', price: 62, need: { ei: 2, tomaat: 1 }, energy: 50, happy: 6, level: 2, draw: (p) => { p.ellipse(6, 7, 5, 3, '#e8e4d8'); p.ellipse(6, 5, 4, 3, '#f8d048'); p.rect(3, 4, 2, 1, '#fff0a0'); p.rect(6, 5, 2, 1, '#e83a2a'); p.px(8, 4, '#4aa838'); } },
-  perentaart: { name: 'Perentaart', plural: 'perentaarten', price: 60, need: { peer: 3, ei: 1 }, energy: 40, happy: 10, level: 3, draw: pie('#d8d058', '#fff8b0') },
-  stoofpot: { name: 'Stoofpot', plural: 'stoofpotten', price: 85, need: { vlees: 1, wortel: 1 }, energy: 70, happy: 6, level: 3, draw: (p) => { p.rect(1, 4, 10, 7, '#b83828'); p.rect(1, 4, 10, 1, '#f07858'); p.ellipse(6, 3, 5, 1, '#7a4a28'); p.px(4, 3, '#f09030'); p.px(8, 3, '#f09030'); p.rect(0, 5, 1, 2, '#701c14'); p.rect(11, 5, 1, 2, '#701c14'); } },
-  aardbeientaart: { name: 'Aardbeientaart', plural: 'aardbeientaarten', price: 130, need: { aardbei: 3, ei: 1 }, energy: 50, happy: 15, level: 4, draw: pie('#e8304a', '#ffd0d8') },
-  pompoensoep: { name: 'Pompoensoep', plural: 'kommen pompoensoep', price: 120, need: { pompoen: 1, wortel: 1 }, energy: 80, happy: 10, level: 5, draw: bowl('#e87818', '#fff0c0') },
+  gebakkenei: { desc: 'Krokant randje, zachte dooier.', name: 'Gebakken ei', plural: 'gebakken eieren', price: 18, need: { ei: 1 }, energy: 25, happy: 3, level: 1 },
+  salade: { desc: 'Knapperig, fris en van eigen grond.', name: 'Salade', plural: 'salades', price: 46, need: { sla: 1, tomaat: 1 }, energy: 25, happy: 6, level: 1 },
+  wortelsoep: { desc: 'Naar het recept van oma.', name: 'Wortelsoep', plural: 'kommen wortelsoep', price: 45, need: { wortel: 2 }, energy: 35, happy: 5, level: 1 },
+  tomatensoep: { desc: 'Met een wolkje room.', name: 'Tomatensoep', plural: 'kommen tomatensoep', price: 60, need: { tomaat: 2 }, energy: 40, happy: 6, level: 2 },
+  omelet: { desc: 'Goudgeel en luchtig.', name: 'Omelet', plural: 'omeletten', price: 62, need: { ei: 2, tomaat: 1 }, energy: 50, happy: 6, level: 2 },
+  perentaart: { desc: 'Ruikt naar zondagmiddag.', name: 'Perentaart', plural: 'perentaarten', price: 60, need: { peer: 3, ei: 1 }, energy: 40, happy: 10, level: 3 },
+  stoofpot: { desc: 'Uren gepruttel in de rode pan.', name: 'Stoofpot', plural: 'stoofpotten', price: 85, need: { vlees: 1, wortel: 1 }, energy: 70, happy: 6, level: 3 },
+  aardbeientaart: { desc: 'Daar komt de hele straat op af.', name: 'Aardbeientaart', plural: 'aardbeientaarten', price: 130, need: { aardbei: 3, ei: 1 }, energy: 50, happy: 15, level: 4 },
+  pompoensoep: { desc: 'Dik, romig en oranje.', name: 'Pompoensoep', plural: 'kommen pompoensoep', price: 120, need: { pompoen: 1, wortel: 1 }, energy: 80, happy: 10, level: 5 },
 };
 const cropPlural = { wortel: 'wortels', sla: 'kroppen sla', tomaat: 'tomaten', aardbei: 'aardbeien', pompoen: 'pompoenen' };
 
-export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS[k], plural: cropPlural[k], draw: null }])), ...other, ...RECIPES };
-export const itemIcon = (k) => (ITEMS[k].draw ? makeSprite(12, 12, ITEMS[k].draw) : produceIcon(k));
+const cropDesc = { wortel: 'Zoet, stevig en recht uit de grond.', sla: 'Een volle krop met knapperige blaadjes.', tomaat: 'Zongerijpt. De plant blijft vruchten geven.', aardbei: 'Klein zomerkoninkje. De plant blijft vruchten geven.', pompoen: 'Een joekel! Veel geduld, veel munten.' };
+export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS[k], plural: cropPlural[k], desc: cropDesc[k] }])), ...other, ...RECIPES };
+export const itemIcon = (k) => drawIcon(k);
 export const amount = (n, k) => `${n} ${n === 1 ? ITEMS[k].name.toLowerCase() : ITEMS[k].plural}`;
 
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----

@@ -24,6 +24,16 @@ export const STORY = [
   { title: 'Het buurtfeest', who: 'De hele buurt', ev: 'cook', n: 4, fresh: true, find: /Koken/, coins: 150, text: 'We houden een feest in jouw tuin! Kook vier gerechten, dan nemen wij de slingers mee.', decor: 'vlaggetjes', end: 'Wat een feest! De buurt hangt een vlaggenlijn aan je gevel. Dit is nu echt jouw Happy Home. ♥' },
 ];
 
+// vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel
+export const SKILLS = [
+  { id: 'tuin', name: 'Tuinieren', ev: { hoe: 1, plant: 1, water: 1, harvest: 4, weed: 2, pear: 4 }, perk: 'Tuinieren: per niveau 4% kans op een dubbele oogst.' },
+  { id: 'koken', name: 'Koken', ev: { cook: 10, eat: 1 }, perk: 'Koken: het groene vlak bij het koken wordt per niveau breder.' },
+  { id: 'huis', name: 'Huishouden', ev: { dust: 1, dishes: 5, window: 4, bed: 3, trash: 4, laundry: 6, plant2: 2, stove: 3 }, perk: 'Huishouden: vanaf niveau 3 kosten klusjes geen energie meer.' },
+  { id: 'dieren', name: 'Dieren', ev: { feed: 6, egg: 3, pet: 3 }, perk: 'Dieren: per niveau 5% kans op een extra ei.' },
+  { id: 'buurt', name: 'Buurt', ev: { order: 12, sell: 1 }, perk: 'Buurt: per niveau 3% meer munten voor briefjes.' },
+];
+export const skillLevel = (x) => { let l = 0; while (l < 10 && x >= 10 * (l + 1) + 5 * l * (l + 1)) l++; return l; };
+
 const NEED = (l) => 50 + l * 40;               // ervaring van niveau l naar l + 1
 const TITLES = ['Nieuwkomer', 'Klusser', 'Tuinier', 'Thuiskok', 'Goede buur', 'Tuinheld', 'Buurtheld', 'Happy Homie'];
 const PERKS = { 3: 'Je krijgt een grote gieter: 40 keer water!', 4: 'Nieuwe schoenen: je loopt sneller.', 6: 'Een gouden schoffel: schoffelen kost geen energie meer.' };
@@ -52,10 +62,16 @@ export class Progress {
   get s() { return this.g.state; }
   get quest() { return STORY[this.s.quest.i] || null; }
 
+  skill(id) { return skillLevel(this.s.skills[id] || 0); }
+  xpNeed() { return NEED(this.s.level); }
   // iets is gebeurd: telt mee voor de verhaallijn en de briefjes. sub = bijvoorbeeld welk gerecht
   ev(kind, n = 1, sub = null) {
     const s = this.s, keys = sub ? [kind, `${kind}:${sub}`] : [kind];
     for (const k of keys) s.today[k] = (s.today[k] || 0) + n;
+    for (const k of SKILLS) if (k.ev[kind]) {
+      const old = this.skill(k.id); s.skills[k.id] = (s.skills[k.id] || 0) + k.ev[kind] * n;
+      if (this.skill(k.id) > old) this.g.hud.say(`${k.name} is nu niveau ${this.skill(k.id)}!`);
+    }
     for (const o of s.orders) if (o.ev && keys.includes(o.ev) && o.have < o.n) { o.have = Math.min(o.n, o.have + n); if (o.have === o.n) this.g.hud.say(`Klaar: "${o.title}". ${o.who} heeft je beloning op het prikbord gehangen.`); }
     const q = this.quest;
     if (q && keys.includes(q.ev)) { s.quest.n += n; this._check(); }
@@ -117,24 +133,14 @@ export class Progress {
   }
   have(o) { return o.item ? Math.min(o.n, this.s.bag[o.item] || 0) : o.have; }
   ready(o) { return this.have(o) >= o.n; }
-  openBoard() {
-    const s = this.s, hud = this.g.hud;
-    this.ev('board');
-    if (!s.orders.length) { hud.dialog('Het prikbord is leeg. Morgen hangen er nieuwe briefjes.', [{ label: 'Terug' }]); return; }
-    const opts = s.orders.map((o) => ({ label: `${this.ready(o) ? '★ ' : ''}${o.who}: ${o.title} (${this.have(o)}/${o.n})`, icon: o.item ? hud.produce[o.item] : null, wide: true, fn: () => this._note(o) }));
-    hud.dialog('Briefjes van de buurt', [...opts, { label: 'Terug' }]);
-  }
-  _note(o) {
-    const s = this.s, ok = this.ready(o);
-    this.g.hud.dialog(`${o.who} schrijft:\n${o.text}\nBeloning: ${o.coins} munten en 15 ervaring.`, [
-      { label: ok ? (o.item ? 'Meegeven' : 'Beloning pakken') : `Nog niet klaar (${this.have(o)}/${o.n})`, disabled: !ok, fn: () => {
-        if (o.item) { s.bag[o.item] -= o.n; if (!s.bag[o.item]) delete s.bag[o.item]; }
-        s.orders = s.orders.filter((q) => q !== o); s.coins += o.coins; s.happy = Math.min(100, s.happy + 4);
-        this.g.sound.sfx('coin'); this.g._confetti();
-        this.g.hud.say(`${o.who}: Dank je wel, wat fijn!\nJe krijgt ${o.coins} munten.`);
-        this.xp(15); this.ev('order');
-      } },
-      { label: 'Terug', fn: () => this.openBoard() },
-    ]);
+  openBoard() { this.ev('board'); this.g.hud.menus.board(); }
+  give(o) {
+    const s = this.s; if (!o || !this.ready(o)) return;
+    if (o.item) { s.bag[o.item] -= o.n; if (!s.bag[o.item]) delete s.bag[o.item]; }
+    const coins = Math.round(o.coins * (1 + 0.03 * this.skill('buurt')));
+    s.orders = s.orders.filter((q) => q !== o); s.coins += coins; s.happy = Math.min(100, s.happy + 4);
+    this.g.sound.sfx('coin'); this.g._confetti();
+    this.g.hud.say(`${o.who}: Dank je wel, wat fijn!\nJe krijgt ${coins} munten.`);
+    this.xp(15); this.ev('order');
   }
 }

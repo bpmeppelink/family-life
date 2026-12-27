@@ -13,15 +13,6 @@
     #game canvas { display: block; width: 100%; height: 100%; }
     body, button { font-family: 'Jersey 15', 'Courier New', monospace; color: #fff; }
 
-    #start { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; text-align: center; cursor: pointer; transition: opacity 0.8s;
-      background: linear-gradient(rgba(16, 20, 72, 0.5), rgba(16, 20, 72, 0.15) 45%, rgba(16, 20, 72, 0.6));
-      --out: 0 3px 0 #100c18, 3px 0 0 #100c18, -3px 0 0 #100c18, 0 -3px 0 #100c18, 3px 3px 0 #100c18, 0 6px 0 #100c18; text-shadow: var(--out); }
-    #start.hidden { opacity: 0; pointer-events: none; }
-    #start h1 { margin: 0; font-weight: 400; line-height: 0.9; white-space: nowrap; font-size: clamp(56px, 24vh, 150px); color: #ffd840; }
-    #start h2 { margin: 0 0 20vh; font-weight: 400; line-height: 1; font-size: clamp(28px, 11vh, 70px); }
-    #start p { margin: 0; font-size: clamp(24px, 8.5vh, 48px); animation: pulse 1.6s steps(2) infinite; }
-    @keyframes pulse { 50% { opacity: 0.45; } }
-
     #joy-base { position: fixed; z-index: 11; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.18);
       background: rgba(255,255,255,0.04); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
     #joy-knob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.18); }
@@ -32,11 +23,7 @@
 <body>
   <div id="game"></div>
   <div id="joy-base"><div id="joy-knob"></div></div>
-  <div id="start">
-    <h1>%VITE_GAME_NAME%</h1>
-    <h2>%VITE_GAME_PART%</h2>
-    <p id="start-text">Laden…</p>
-  </div>
+  <div id="fstart" class="fl"></div>
   <div id="rotate">Draai je telefoon een kwartslag<br />(liggend scherm)</div>
   <script type="module" src="/src/main.js"></script>
 </body>
