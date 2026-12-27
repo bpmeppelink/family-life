@@ -80,8 +80,8 @@ export class Patricia {
     const g = this.g, s = g.state, t = this.cur; if (this.offer && this.offer.ev && this.offer.ev === kind) { this.offer = null; this.wait = 20; }
     if (!t || t.ev !== kind) return;
     s.pat.have += n; if (s.pat.have < (t.n || 1)) return;
-    s.pat = null; this.wait = PAUSE; s.coins += 10; s.happy = Math.min(100, s.happy + 3);
+    s.pat = null; this.wait = PAUSE; s.coins += 5; s.happy = Math.min(100, s.happy + 3);
     const comes = Math.random() < 0.2 && g.bell.thanks(); // soms komt ze zelf langs om je te bedanken
-    g.hud.say(`Patricia: ${this.pick(comes ? COMES : THANKS)}\nJe krijgt 10 munten.`); g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8);
+    g.hud.say(`Patricia: ${this.pick(comes ? COMES : THANKS)}\nJe krijgt 5 munten.`); g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8);
   }
 }

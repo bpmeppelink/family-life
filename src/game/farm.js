@@ -3,11 +3,11 @@ import { makeSprite, shade, PPM } from './pix.js';
 import { C } from './world.js';
 
 export const CROPS = {
-  wortel: { name: 'Wortel', seeds: 'wortelzaadjes', sow: 'Wortels', days: 3, price: 15, seed: 5, regrow: 0 },
-  sla: { name: 'Sla', seeds: 'slazaadjes', sow: 'Sla', days: 3, price: 12, seed: 4, regrow: 0 },
-  tomaat: { name: 'Tomaat', seeds: 'tomatenzaadjes', sow: 'Tomaten', days: 5, price: 20, seed: 8, regrow: 2 },
-  aardbei: { name: 'Aardbei', seeds: 'aardbeienzaadjes', sow: 'Aardbeien', days: 4, price: 25, seed: 10, regrow: 3 },
-  pompoen: { name: 'Pompoen', seeds: 'pompoenzaadjes', sow: 'Pompoenen', days: 6, price: 60, seed: 20, regrow: 0 },
+  wortel: { name: 'Wortel', seeds: 'wortelzaadjes', sow: 'Wortels', days: 3, price: 8, seed: 4, regrow: 0 },
+  sla: { name: 'Sla', seeds: 'slazaadjes', sow: 'Sla', days: 3, price: 7, seed: 3, regrow: 0 },
+  tomaat: { name: 'Tomaat', seeds: 'tomatenzaadjes', sow: 'Tomaten', days: 5, price: 9, seed: 12, regrow: 2 },
+  aardbei: { name: 'Aardbei', seeds: 'aardbeienzaadjes', sow: 'Aardbeien', days: 4, price: 11, seed: 18, regrow: 3 },
+  pompoen: { name: 'Pompoen', seeds: 'pompoenzaadjes', sow: 'Pompoenen', days: 6, price: 32, seed: 14, regrow: 0 },
 };
 // wiet groeit van water (een bui of de gieter) en is daarna pas te plukken als de zon er een paar uur op heeft geschenen
 export function growWeed(t, rain = false) {
@@ -16,7 +16,7 @@ export function growWeed(t, rain = false) {
 }
 export const SUN = 1.5; // uren zon
 export const CROP_KEYS = Object.keys(CROPS);
-CROPS.wiet = { name: 'Wiet', days: 4, price: 45, regrow: 2 }; // staat vast in de linkerbak, niet te koop als zaadje
+CROPS.wiet = { name: 'Wiet', days: 4, price: 15, regrow: 2 }; // staat vast in de linkerbak, niet te koop als zaadje
 
 // ---- plantjes in 5 groeistadia (0 = zaadje ... 4 = oogstklaar) ----
 function cropSprite(kind, st) {
@@ -103,7 +103,7 @@ export class Farm {
   }
   newDay() {
     for (const [k, t] of this.tiles) {
-      const wet = t.watered || t.wet; if (t.crop && wet && t.crop !== 'wiet') t.age++; t.wet = false;
+      const wet = t.watered || t.wet; t.grew = !!(t.crop && wet && t.crop !== 'wiet'); if (t.grew) t.age++; t.wet = false;
       if (!t.crop && !wet) { t.dry++; if (t.dry > 2) { this.tiles.delete(k); continue; } } else t.dry = 0;
       t.watered = false;
     }

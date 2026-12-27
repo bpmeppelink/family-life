@@ -22,7 +22,7 @@ export const STORY = [
   { title: 'Iets moois voor de tuin', who: 'Buurjongen Sem', ev: 'decor', n: 1, find: /Winkel/, coins: 20, text: 'Je tuin is netjes, maar er mag wel iets grappigs in. Bij het kraampje op de oprit verkopen ze kabouters!' },
   { title: 'De kachel aan', who: 'Buurman Manny', ev: 'stove', n: 1, find: /Kachel|Hout pakken/, coins: 25, text: 'Er gaat niets boven een brandende kachel. Pak hout uit het houthok bij de containers en steek de kachel in de woonkamer aan.' },
   { title: 'Spic en span', who: 'Buurvrouw Patricia', ev: 'alldone', n: 1, coins: 60, text: 'Een man die al zijn klusjes op één dag doet, daar krijg ik het heet van. De mijne komt niet eens van de bank. Lukt het jou wel? Ik kijk graag.', end: 'Buurvrouw Patricia: Poeh. Ik moet even gaan liggen. Kom je mee?\nFrans: Eh... ik geloof dat Regina belt.' },
-  { title: 'Het buurtfeest', who: 'De hele buurt', ev: 'cook', n: 4, fresh: true, find: /Koken/, coins: 150, text: 'We geven een feest in jouw tuin! Kook vier gerechten, dan zorgen wij voor de slingers.', decor: 'vlaggetjes', end: 'Wat een feest! De buurt heeft een vlaggenlijn aan je gevel gehangen. Nu is dit echt jouw Happy Home. ♥' },
+  { title: 'Het buurtfeest', who: 'De hele buurt', ev: 'cook', n: 4, fresh: true, find: /Koken/, coins: 75, text: 'We geven een feest in jouw tuin! Kook vier gerechten, dan zorgen wij voor de slingers.', decor: 'vlaggetjes', end: 'Wat een feest! De buurt heeft een vlaggenlijn aan je gevel gehangen. Nu is dit echt jouw Happy Home. ♥' },
   { title: 'Frans in concert', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: /Piano spelen|Drummen|Gitaar spelen/, coins: 60, text: 'Dus jij hebt een geluiddichte studio, stouterd? Handig, want ik kan nogal luid zijn. Speel eens drie nummers op de piano, de gitaar of het drumstel.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Frans! Mijn man raakt nooit de juiste snaar.\nFrans: Eh... biertje?' },
 ];
 
@@ -112,17 +112,19 @@ const ASK = [
   (w) => `Voor de buurtlunch heb ik nog ${w} nodig. Ik betaal er goed voor.`,
 ];
 const JOBS = [
-  { ev: 'weed', n: 4, title: 'Onkruid wieden', text: 'Dat onkruid waait zo mijn tuin in! Wil jij vier plukjes weghalen?', coins: 25 },
-  { ev: 'pet', n: 2, title: 'Kippen aaien', text: 'Kippen leggen beter als ze aandacht krijgen. Aai ze twee keer.', coins: 20 },
-  { ev: 'window', n: 1, title: 'Ramen lappen', text: 'Ik kan niet meer bij je naar binnen kijken. Lap eens een raam!', coins: 20 },
-  { ev: 'dust', n: 6, title: 'Stofzuigen', text: 'Ik moet niezen als ik bij jou op bezoek kom. Zuig jij zes stofwolkjes op?', coins: 25 },
-  { ev: 'pear', n: 1, title: 'Peren plukken', text: 'De perenboom hangt vol. Pluk hem leeg voordat de vogels het doen!', coins: 20 },
-  { ev: 'water', n: 6, title: 'Planten water geven', text: 'Het wordt warm vandaag. Geef zes plantjes in je moestuin water.', coins: 25 },
-  { ev: 'cook', n: 1, title: 'Iets lekkers koken', text: 'Ik ruik bij jou nooit eens iets lekkers. Ga eens koken!', coins: 25 },
-  { ev: 'bath', n: 1, title: 'In bad gaan', text: 'Je hebt zo hard gewerkt. Neem eens een warm bad.', coins: 15 },
+  { ev: 'weed', n: 4, title: 'Onkruid wieden', text: 'Dat onkruid waait zo mijn tuin in! Wil jij vier plukjes weghalen?', coins: 15 },
+  { ev: 'pet', n: 2, title: 'Kippen aaien', text: 'Kippen leggen beter als ze aandacht krijgen. Aai ze twee keer.', coins: 12 },
+  { ev: 'window', n: 1, title: 'Ramen lappen', text: 'Ik kan niet meer bij je naar binnen kijken. Lap eens een raam!', coins: 12 },
+  { ev: 'dust', n: 6, title: 'Stofzuigen', text: 'Ik moet niezen als ik bij jou op bezoek kom. Zuig jij zes stofwolkjes op?', coins: 15 },
+  { ev: 'pear', n: 1, title: 'Peren plukken', text: 'De perenboom hangt vol. Pluk hem leeg voordat de vogels het doen!', coins: 12 },
+  { ev: 'water', n: 6, title: 'Planten water geven', text: 'Het wordt warm vandaag. Geef zes plantjes in je moestuin water.', coins: 15 },
+  { ev: 'cook', n: 1, title: 'Iets lekkers koken', text: 'Ik ruik bij jou nooit eens iets lekkers. Ga eens koken!', coins: 15 },
+  { ev: 'bath', n: 1, title: 'In bad gaan', text: 'Je hebt zo hard gewerkt. Neem eens een warm bad.', coins: 10 },
 ];
 
 const topic = (o) => (o.ev === 'water:wiet' || (RECIPES[o.item] && RECIPES[o.item].high) ? 'wiet' : o.ev === 'pear' ? 'peer' : o.ev === 'cook' || RECIPES[o.item] ? 'koken' : o.item || o.ev); // waar gaat het briefje over?
+
+const worth = (k, n) => (k === 'wiet' ? 25 * n : Math.round((ITEMS[k].price * n * 1.5) / 5) * 5 + 5); // een briefje betaalt beter dan de verkoopkist
 
 export class Progress {
   constructor(game) { this.g = game; }
@@ -170,9 +172,9 @@ export class Progress {
   xp(n) {
     const s = this.s; s.xp += this.g.score.gain(n);
     while (s.xp >= NEED(s.level)) {
-      s.xp -= NEED(s.level); s.level++; s.coins += 25;
+      s.xp -= NEED(s.level); s.level++; s.coins += 20;
       const rec = Object.values(RECIPES).filter((r) => r.level === s.level && !r.need.vlees).map((r) => r.name.toLowerCase());
-      const lines = [`Niveau ${s.level}: ${levelTitle(s.level)}! Je krijgt 25 munten.`];
+      const lines = [`Niveau ${s.level}: ${levelTitle(s.level)}! Je krijgt 20 munten.`];
       if (PERKS[s.level]) lines.push(PERKS[s.level]);
       if (rec.length) lines.push(`${rec.length > 1 ? 'Nieuwe recepten' : 'Nieuw recept'}: ${rec.join(' en ')}.`);
       this.g.sound.sfx('quest'); this.g.hud.say(lines.join('\n'));
@@ -183,7 +185,7 @@ export class Progress {
 
   // ---------- briefjes op het prikbord ----------
   // oude briefjes krijgen de nieuwe namen en teksten; de opdracht en de voortgang blijven staan
-  renameNeighbours() { for (const o of this.s.orders) { o.who = OLD_WHO[o.who] || o.who; if (o.item) o.title = cap(amount(o.n, o.item)); o.text = noteText(o); }
+  renameNeighbours() { for (const o of this.s.orders) { o.who = OLD_WHO[o.who] || o.who; if (o.item) { o.title = cap(amount(o.n, o.item)); o.coins = Math.min(o.coins, worth(o.item, o.n)); } o.text = noteText(o); }
     this.s.orders = this.s.orders.filter((o) => o.who !== MAN || topic(o) === 'wiet' || (o.ev && o.have >= o.n));
     this.s.orders = this.s.orders.filter((o, i, l) => l.findIndex((q) => topic(q) === topic(o)) === i); this.fillBoard(rng(this.s.day * 313 + 11)); }
   fillBoard(r) {
@@ -193,13 +195,13 @@ export class Progress {
       const has = (w) => s.orders.some((o) => o.who === w), who = !has(PAT) ? PAT : !has(MAN) ? MAN : !has(ANI) && r() < 0.6 ? ANI : WHO[Math.floor(r() * WHO.length)]; // Patricia en Manny hebben altijd wel iets nodig
       if (s.orders.some((o) => o.who === who)) continue;
       let o;
-      if (who === MAN) { const n = 1 + Math.floor(r() * 2), dish = Object.keys(RECIPES).filter((k) => RECIPES[k].high && RECIPES[k].level <= s.level); o = dish.length && r() < 0.35 ? this._mannyDish(dish[Math.floor(r() * dish.length)]) : r() < 0.6 ? { item: 'wiet', n, title: cap(amount(n, 'wiet')), coins: 60 * n } : { ev: 'water:wiet', n: 4, title: 'Wietplanten water geven', coins: 35, have: 0 }; }
+      if (who === MAN) { const n = 1 + Math.floor(r() * 2), dish = Object.keys(RECIPES).filter((k) => RECIPES[k].high && RECIPES[k].level <= s.level); o = dish.length && r() < 0.35 ? this._mannyDish(dish[Math.floor(r() * dish.length)]) : r() < 0.6 ? { item: 'wiet', n, title: cap(amount(n, 'wiet')), coins: 25 * n } : { ev: 'water:wiet', n: 4, title: 'Wietplanten water geven', coins: 15, have: 0 }; }
       else if (r() < 0.4) { const j = JOBS[Math.floor(r() * JOBS.length)]; o = { ...j, have: 0 }; }
       else {
-        const dishes = Object.keys(RECIPES).filter((k) => RECIPES[k].level <= s.level && k !== 'stoofpot' && !RECIPES[k].high); // wietgerechten zijn alleen voor Manny
+        const dishes = Object.keys(RECIPES).filter((k) => RECIPES[k].level <= s.level && k !== 'stoofpot' && !RECIPES[k].high && !RECIPES[k].oven); // wietgerechten zijn alleen voor Manny
         const pool = r() < 0.35 ? dishes : [...CROP_KEYS.slice(0, s.level > 3 ? 5 : 3), 'ei', 'peer'];
         const item = pool[Math.floor(r() * pool.length)], n = RECIPES[item] || item === 'pompoen' ? 1 : 2 + Math.floor(r() * 3);
-        o = { item, n, title: cap(amount(n, item)), coins: Math.round((ITEMS[item].price * n * 1.5) / 5) * 5 + 5 };
+        o = { item, n, title: cap(amount(n, item)), coins: worth(item, n) };
       }
       if (s.orders.some((q) => topic(q) === topic(o))) continue;
       o = { ...o, who, day: s.day }; o.text = noteText(o);

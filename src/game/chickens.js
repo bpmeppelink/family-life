@@ -39,12 +39,12 @@ function wireH(wM) { const w = Math.round(wM * PPM); return makeSprite(w, 8, (p)
 function wireV(hM) { const h = Math.round(hM * PPM); return makeSprite(2, h + 8, (p) => { p.rect(0, 0, 1, h + 8, '#c8ccc8'); for (let y = 0; y < h + 8; y += 8) p.rect(0, y, 2, 2, '#8a6a48'); }, { outline: false }); }
 
 export class Chickens {
-  constructor(floor, names = ['Henny', 'Kakel']) {
+  constructor(floor, names = ['Henny', 'Kakel', 'Truus']) {
     this.f = floor;
-    this.frames = { wit: [0, 1, 2].map((i) => hen(i, '#f4f0e6')), bruin: [0, 1, 2].map((i) => hen(i, '#b86a30')) };
+    this.frames = { wit: [0, 1, 2].map((i) => hen(i, '#f4f0e6')), bruin: [0, 1, 2].map((i) => hen(i, '#b86a30')), zwart: [0, 1, 2].map((i) => hen(i, '#5c6078')) };
     this.coopImgs = [coopSprite(false), coopSprite(true)];
     this.feederImgs = [feederSprite(false), feederSprite(true)];
-    this.list = names.map((n, i) => ({ name: n, color: i ? 'bruin' : 'wit', x: (19.3 + i * 0.6) * PPM, y: (33.3 + i * 0.8) * PPM, tx: 0, ty: 0, wait: Math.random() * 2, t: Math.random() * 5, flip: false, peck: 0, alive: true, petted: false }));
+    this.list = names.map((n, i) => ({ name: n, color: ['wit', 'bruin', 'zwart'][i], x: (19.3 + i * 0.6) * PPM, y: (33.3 + i * 0.8) * PPM, tx: 0, ty: 0, wait: Math.random() * 2, t: Math.random() * 5, flip: false, peck: 0, alive: i < 2, petted: false }));
     // hok, voerbak, gaas
     this.coopE = floor.add(this.coopImgs[0], COOP.x, COOP.y, { solid: [COOP.x - 0.75, COOP.y - 0.6, COOP.x + 0.75, COOP.y] });
     this.feederE = floor.add(this.feederImgs[0], FEEDER.x, FEEDER.y, { solid: [FEEDER.x - 0.35, FEEDER.y - 0.25, FEEDER.x + 0.35, FEEDER.y] });
@@ -62,7 +62,7 @@ export class Chickens {
     for (const c of this.list) {
       if (!c.alive) continue;
       c.t += dt;
-      if (night) { c.x += ((COOP.x + (c.color === 'wit' ? -0.3 : 0.3)) * PPM - c.x) * Math.min(1, dt * 2); c.y += ((COOP.y + 0.25) * PPM - c.y) * Math.min(1, dt * 2); c.hidden = true; continue; }
+      if (night) { c.x += ((COOP.x + ({ wit: -0.3, bruin: 0.3, zwart: 0 }[c.color])) * PPM - c.x) * Math.min(1, dt * 2); c.y += ((COOP.y + 0.25) * PPM - c.y) * Math.min(1, dt * 2); c.hidden = true; continue; }
       c.hidden = false;
       if (c.peck > 0) { c.peck -= dt; continue; }
       const dp = Math.hypot(player.x - c.x, player.y - c.y);

@@ -3,7 +3,7 @@ export const GAMES = { koken: 'Koken', afwas: 'Afwassen', ramen: 'Ramen lappen',
 export const keyOf = (kind, data) => (kind === 'jam' ? data.kind : kind);
 // at = zo vaak drie sterren. Met elke medaille wordt het spel ook iets moeilijker.
 export const MEDALS = [{ name: 'brons', at: 2, coins: 25 }, { name: 'zilver', at: 6, coins: 50 }, { name: 'goud', at: 12, coins: 100 }];
-const COINS = [0, 0, 2, 5], XP = [0, 1, 2, 4], PAID = 3; // de eerste drie potjes van elk spel per dag leveren iets op
+const COINS = [0, 0, 1, 3], XP = [0, 1, 2, 4], PAID = 3; // de eerste drie potjes van elk spel per dag leveren iets op
 export const secs = (n) => `${n.toFixed(1).replace('.', ',')} sec`;
 
 // geluk: vanaf vier hartjes is Frans blij, met een hartje of minder is hij somber. Met wat speling, zodat het niet heen en weer springt.

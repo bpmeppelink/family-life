@@ -40,9 +40,9 @@ const STILL = ['Ik zeg niks. Ik zucht alleen.', 'Het klusje is er nog steeds, h�
 const LATE_DONE = ['Beter laat dan nooit. Kom hier, dikke kus.', 'Kijk, het kan dus wel! Volgende keer op tijd, hè?', 'Eindelijk! Ik wilde net een zoekactie starten.'];
 export const clock = (m) => `${Math.floor(m / 60) % 24}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
-// na zoveel klusjes voor Regina gaat de studio open, en daarna komt er steeds iets bij
-export const STUDIO_AT = 3, UNLOCK = { piano: 5, drums: 7, game: 9, bier: 11 };
-const GIFT = { 3: 'De sleutel van de studio ligt onder de bloempot, schat. Je hebt hem verdiend!', 5: 'Ga maar lekker pianospelen, je hebt het verdiend.', 7: 'Je mag nu ook drummen. Denk je wel aan de buren?', 9: 'Je mag op de gamekast. Eén potje, hè?', 11: 'Vooruit, je mag nu ook een biertje tappen. Eentje!' };
+// de studio en de biertap zijn meteen open; na zoveel klusjes voor Regina komt er steeds iets bij
+export const STUDIO_AT = 0, UNLOCK = { bier: 0, piano: 3, drums: 5, game: 7 };
+const GIFT = { 3: 'Ga maar lekker pianospelen, je hebt het verdiend.', 5: 'Je mag nu ook drummen. Denk je wel aan de buren?', 7: 'Je mag op de gamekast. Eén potje, hè?' };
 export const COST = { later: 10, no: 20 }; // geluk: 20 is een heel hartje
 const FIRST = 35, PAUSE = 50, SHOW = 14; // seconden: tot het eerste appje, tussen twee appjes, en hoelang het in beeld blijft
 
@@ -100,8 +100,8 @@ export class Regina {
     if (this.again && this.again.ev === kind) this.again = null;
     if (!t || t.ev !== kind) return;
     s.regina.have += n; if (s.regina.have < this.need(t)) return;
-    const late = !!s.regina.late, pay = late ? 5 : 10, low = g.score.mood === 0; s.regina = null; s.coins += pay; const back = s.sulk || 0; s.happy = Math.min(100, s.happy + 3 + back); s.sulk = 0; this.wait = PAUSE; s.helped = (s.helped || 0) + 1; g._applyVisuals();
-    const gift = GIFT[s.helped], next = Object.keys(GIFT).map(Number).find((n) => n > s.helped), what = { 3: 'mag je de studio in', 5: 'mag je pianospelen', 7: 'mag je drummen', 9: 'mag je gamen', 11: 'mag je een biertje tappen' }[next];
+    const late = !!s.regina.late, pay = late ? 2 : 5, low = g.score.mood === 0; s.regina = null; s.coins += pay; const back = s.sulk || 0; s.happy = Math.min(100, s.happy + 3 + back); s.sulk = 0; this.wait = PAUSE; s.helped = (s.helped || 0) + 1; g._applyVisuals();
+    const gift = GIFT[s.helped], next = Object.keys(GIFT).map(Number).find((n) => n > s.helped), what = { 3: 'mag je pianospelen', 5: 'mag je drummen', 7: 'mag je gamen' }[next];
     g.hud.say(`Regina appt: ${late ? pick(LATE_DONE) : low ? pick(KORT) : back ? pick(MADE_UP) : OWN[t.id] && Math.random() < 0.5 ? OWN[t.id] : pick(THANKS)}\nJe krijgt ${back ? 'je geluk terug en ' : ''}${pay} munten${late ? ', want je was te laat' : ''}.${next && !gift ? `\nNog ${next - s.helped === 1 ? 'één klusje' : `${next - s.helped} klusjes`} en je mag ${what.replace('mag je ', '')}.` : ''}`); if (gift) { g.hud.say(`Regina appt: ${gift}`); g.sound.sfx('quest'); g._confetti(); } g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8);
   }
 }
