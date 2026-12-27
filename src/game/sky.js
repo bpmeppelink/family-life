@@ -16,12 +16,12 @@ export function lightAt(h) { h = ((h % 24) + 24) % 24; let i = 1; while (LIGHT[i
 
 // rond schijnsel in een paar heldere stappen, met een raster ertussen
 const glows = new Map();
-function glow(r, col) {
-  const key = r + col.join(); if (glows.has(key)) return glows.get(key);
-  const c = canvas(r * 2, Math.round(r * 1.7)), g = c.getContext('2d'), d = g.createImageData(c.width, c.height), N = 5;
+function glow(r, col, calm = false) {
+  const key = r + col.join() + calm; if (glows.has(key)) return glows.get(key);
+  const c = canvas(r * 2, Math.round(r * 1.7)), g = c.getContext('2d'), d = g.createImageData(c.width, c.height), N = calm ? 12 : 5; // calm = veel kleine stapjes zonder raster: binnen leek het raster op vlekken op de vloer
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
     const q = 1 - Math.hypot(x + 0.5 - r, (y + 0.5 - c.height / 2) / 0.85) / r; if (q <= 0) continue;
-    const v = Math.min(1, Math.pow(q, 1.25) * 1.5) * N, s = Math.min(N, Math.floor(v) + (v % 1 > dith(x, y) ? 1 : 0)) / N, i = (y * c.width + x) * 4;
+    const v = Math.min(1, Math.pow(q, 1.25) * 1.5) * N, s = Math.min(N, Math.floor(v) + (!calm && v % 1 > dith(x, y) ? 1 : 0)) / N, i = (y * c.width + x) * 4;
     d.data[i] = col[0] * s; d.data[i + 1] = col[1] * s; d.data[i + 2] = col[2] * s; d.data[i + 3] = 255;
   }
   g.putImageData(d, 0, 0); glows.set(key, c); return c;
@@ -113,7 +113,7 @@ export class Sky {
     if (out) this._air(ctx, cx, cy, W, H, h, dark);
     // licht: eerst de kleur van het uur, daarna de lampen erbij, en dat over de tekening
     const lm = (this.lm ||= canvas(8, 8)); if (lm.width !== W + 2 || lm.height !== H + 2) { lm.width = W + 2; lm.height = H + 2; } const x = lm.getContext('2d');
-    let c = lightAt(h); const k = Math.max(w.k, w.over * 0.6) * 0.62; c = c.map((v, i) => v * lerp(1, [0.52, 0.62, 0.8][i], out ? k : k * 0.35)); if (!out) c = c.map((v) => lerp(v, 255, 0.42)); if (g.floorIdx === 3) c = [255, 255, 255].map((v, i) => lerp(v, c[i], 0.35));
+    let c = lightAt(h); const k = Math.max(w.k, w.over * 0.6) * 0.62; c = c.map((v, i) => v * lerp(1, [0.52, 0.62, 0.8][i], out ? k : k * 0.35)); if (!out) c = c.map((v, i) => lerp(v, [255, 236, 206][i], 0.8)); // binnen brandt overal licht: egaal en warm if (g.floorIdx === 3) c = [255, 255, 255].map((v, i) => lerp(v, c[i], 0.35));
     if (c[0] > 252 && c[1] > 248 && c[2] > 236) { if (w.mist > 0.02 && out) this._mist(ctx, cx, cy, W, H); return; }
     x.globalCompositeOperation = 'source-over'; x.fillStyle = `rgb(${c.map((v) => Math.round(v)).join()})`; x.fillRect(0, 0, W + 2, H + 2);
     const need = Math.max(dark, out ? Math.max(0, w.k - 0.5) * 0.7 : w.k * 0.6); const L = [];
@@ -125,8 +125,8 @@ export class Sky {
     }
     // bij onweer knipperen de lampen soms even
     const dip = w.flash > 0.3 && !out ? 0.35 : 1; x.globalCompositeOperation = 'lighter'; const see = L.filter(([a, b, r]) => a - r < cx + W && a + r > cx && b - r < cy + H && b + r > cy);
-    for (const [a, b, r, q] of see) { const im = glow(r, q); x.globalAlpha = Math.min(1, need * 1.25) * dip; x.drawImage(im, Math.round(a - cx - r), Math.round(b - cy - im.height / 2)); } x.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(lm, 0, 0); ctx.globalCompositeOperation = 'screen'; if (!this.low) for (const [a, b, r, q] of see) if (q !== MOON && q !== ROOM) { const im = glow(r, q); ctx.globalAlpha = 0.13 * need * dip; ctx.drawImage(im, Math.round(a - cx - r), Math.round(b - cy - im.height / 2)); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    for (const [a, b, r, q] of see) { const im = glow(r, q, !out); x.globalAlpha = Math.min(1, need * 1.25) * dip * (out ? 1 : 0.4); x.drawImage(im, Math.round(a - cx - r), Math.round(b - cy - im.height / 2)); } x.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(lm, 0, 0); ctx.globalCompositeOperation = 'screen'; if (!this.low) for (const [a, b, r, q] of see) if (q !== MOON && q !== ROOM) { const im = glow(r, q, !out); ctx.globalAlpha = 0.13 * need * dip; ctx.drawImage(im, Math.round(a - cx - r), Math.round(b - cy - im.height / 2)); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if (out && dark > 0.55 && w.k < 0.3) for (const f of this.flies) { // vuurvliegjes
       const t = g.t * 0.6 + f.o, on = Math.sin(t * 2.6); if (on < 0) continue; const a = Math.round(f.x + Math.sin(t) * 16 - cx), b = Math.round(f.y + Math.cos(t * 0.8) * 9 - cy); ctx.fillStyle = on > 0.5 ? 'rgba(220,255,110,0.35)' : 'rgba(220,255,110,0.18)'; ctx.fillRect(a - 1, b, 3, 1); ctx.fillRect(a, b - 1, 1, 3); ctx.fillStyle = on > 0.5 ? '#f8ffb0' : '#b8dc50'; ctx.fillRect(a, b, 1, 1);
     }

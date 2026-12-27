@@ -5,6 +5,7 @@ import { Floor } from './world.js';
 import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCHEN_DOOR, LIVING_DOOR, KITCHEN_WIN, LIVING_WIN, SPOTS, BEDS, PLOT, inPlot, inBed } from './garden.js';
 import { buildStudio, studioSign, stall, ST, STUDIO_SIZE, PROGS } from './studio.js';
 import './studiogames.js';
+import './dance.js';
 import { RoomWork } from './roomwork.js';
 import { Regina, STUDIO_AT, UNLOCK } from './regina.js';
 import { Weather, forecast } from './weather.js';
@@ -14,7 +15,7 @@ import { Patricia } from './patricia.js';
 import { Party, GATE as PARTY_GATE } from './party.js';
 import { weedPlant, fillWeedBed } from './weed.js';
 import { buildGround, buildAttic, IN, GROUND, LOFT } from './house.js';
-import { umbrella } from './sprites.js';
+import { umbrella, vacuumLayers, VAC } from './sprites.js';
 import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
 import { Sound } from './sound.js';
 import { Farm, CROPS, CROP_KEYS } from './farm.js';
@@ -592,9 +593,9 @@ export class Game {
       const vac = this.tool === 'vacuum' && this.floorIdx === HUIS;
       this.sound.vacuum(vac && p.moving);
       if (vac && c) {
-        const [fx, fy] = this._front(8);
+        const [fx, fy] = this._front(8), [nx, ny] = this._front(17);
         const before = c.dust.length;
-        c.dust = c.dust.filter((d) => Math.hypot(d.x - fx, d.y - (fy + 4)) > 9);
+        c.dust = c.dust.filter((d) => Math.hypot(d.x - fx, d.y - (fy + 4)) > 9 && Math.hypot(d.x - nx, d.y - (ny + 4)) > 9); // vlak voor je voeten of onder de zuigmond
         if (c.dust.length < before) { this._gain(1); this.prog.ev('dust', before - c.dust.length); this.sound.sfx('dust'); s.energy = Math.max(0, s.energy - 0.5); if (c.dust.length === 0) this._choreDone('Het hele huis is gestofzuigd!', 'vacuumed'); }
       }
     } else if (this.sound) this.sound.vacuum(false);
@@ -719,6 +720,7 @@ export class Game {
     const c = this.state.chores;
     if (c && this.floorIdx === HUIS) { const w = f.props.washer; w.e.img = c.laundry === 'washing' ? w.run[Math.floor(this.t * 12) % 2] : w.idle; const k = f.props.stove; if (this.state.stove) { k.e.img = k.lit[Math.floor(this.t * 11) % k.lit.length]; k.glow.img = k.glows[Math.round(1 + Math.sin(this.t * 5) * 0.7 + Math.sin(this.t * 13) * 0.6)] || k.glows[1]; } }
 
+    if (this.floorIdx === HUIS) f.props.vacuumSpot.e.alpha = this.tool === 'vacuum' ? 0 : 1; // de stofzuiger staat er niet als Frans hem vast heeft
     if (this.floorIdx === STUDIO) {
       const a = f.props, on = this.tvOn >= 0; a.tv.e.img = on ? a.tv.on[this.tvOn][Math.floor(this.t * 8) % 24] : a.tv.off; a.arcade.e.img = a.arcade.frames[Math.floor(this.t * 6) % 13];
     }
@@ -732,8 +734,10 @@ export class Game {
     else if (p.carry) { const h = p.carry === 'trash' ? 1 : 2; img = p.moving ? this.sheet[p.dir + 'Hold' + h][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)] : this.sheet[p.dir + 'HoldIdle' + h]; }
     else if (p.moving) img = this.sheet[p.dir][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)];
     else img = this.sheet[p.dir + (this.t % 3.7 < 0.13 ? 'Blink' : 'Idle')];
+    const vacOn = this.tool === 'vacuum' && ph === 'play' && this.floorIdx === HUIS && !(this.busy > 0) && !p.carry;
+    const wetOn = garden && ph === 'play' && this.weather.k > 0.3 && !(this.busy > 0) && !p.carry;
+    if (vacOn || wetOn) { const h = vacOn ? 4 : 3; img = p.moving ? this.sheet[p.dir + 'Hold' + h][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)] : this.sheet[p.dir + 'HoldIdle' + h]; }
     const toolImg = this.busy > 0 && !p.sit ? this.toolImgs[this.busyTool || 'hand'] : null;
-    const vacOn = this.tool === 'vacuum' && ph === 'play' && this.floorIdx === HUIS;
     actors.push({ base: p.y, sh: ph === 'play' ? { img, x: p.x - ox, y: p.y - oy } : null, drawFn: (g) => {
       if (!garden) for (const [w, h] of [[26, 8], [20, 12]]) { g.fillStyle = 'rgba(255,240,190,0.16)'; g.fillRect(sx(p.x - w / 2), sy(p.y - h / 2 - 1), w, h); }
       g.fillStyle = 'rgba(20,30,10,0.3)'; g.fillRect(sx(p.x - 5), sy(p.y - 1), 10, 2); g.fillRect(sx(p.x - 4), sy(p.y - 2), 8, 4);
@@ -743,16 +747,19 @@ export class Game {
         g.fillStyle = '#3c2014'; g.fillRect(px + 3, ay - 1, 11, 4); g.fillRect(px + 5, ay + 3, 7, 2); g.fillRect(px + 7, ay + 5, 3, 2);
         g.fillStyle = '#ffd840'; g.fillRect(px + 4, ay, 9, 2); g.fillRect(px + 6, ay + 2, 5, 2); g.fillRect(px + 8, ay + 4, 1, 2);
       }
-      if (vacOn && p.dir !== 'down') g.drawImage(this.toolImgs.vacuum, px + (p.dir === 'left' ? 9 : p.dir === 'right' ? -9 : 0), py + 17);
+      const vac = vacOn && (this.vacImgs ||= vacuumLayers())[p.dir], buzz = p.moving ? Math.floor(this.t * 14) % 2 : 0;
+      if (vac) g.drawImage(vac.back, px - VAC, py - VAC);
+      const pole = p.dir === 'left' ? 1 : 15, sway = p.moving ? Math.floor(p.u * WALK_FRAMES) % 2 : 0;
+      if (wetOn) { g.fillStyle = '#3a2418'; g.fillRect(px + pole, py - 2 + sway, 2, 19); g.fillStyle = '#c89858'; g.fillRect(px + pole, py - 2 + sway, 1, 18); }
       if (toolImg && p.dir === 'up') g.drawImage(toolImg, px, py + 4);
       const load = p.carry && !(this.busy > 0) ? CARRY[p.carry][p.dir] : null, bob = p.moving ? 1 - Math.floor(p.u * WALK_FRAMES) % 2 : 0;
       const loadImg = p.carry === 'trash' ? this.loads.trash : p.dir === 'left' || p.dir === 'right' ? this.loads.side : this.loads.laundry;
       if (load && load[2]) g.drawImage(loadImg, px + load[0], py + load[1] + bob);
       g.drawImage(img, px, py);
       if (toolImg && p.dir !== 'up') g.drawImage(toolImg, px + DIRV[p.dir][0] * 9, py + 11 + DIRV[p.dir][1] * 5 - (Math.floor(this.busy * 10) % 2));
-      if (vacOn && p.dir === 'down') g.drawImage(this.toolImgs.vacuum, px, py + 22);
+      if (vac) g.drawImage(vac.front, px - VAC + (p.dir === 'left' || p.dir === 'right' ? buzz : 0), py - VAC + (p.dir === 'down' ? buzz : 0));
       if (load && !load[2]) g.drawImage(loadImg, px + load[0], py + load[1] + bob);
-      if (garden && ph === 'play' && this.weather.k > 0.3 && !(this.busy > 0) && !p.carry) g.drawImage(this.umbrella ||= umbrella(), px - 5, py - 9 + bob);
+      if (wetOn) g.drawImage(this.umbrella ||= umbrella(), px + (p.dir === 'left' ? -10 : -1), py - 12 + sway);
     } });
     if (garden) {
       actors.push(...this.farm.actors(cx, cy, this.vw, this.vh));

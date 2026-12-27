@@ -30,11 +30,11 @@ export class Party {
   }
   ask(q, yes) { this.g.hud.menus.ask(`Patricia: ${q}`, [{ label: yes, fn: () => this.dance() }, { label: 'Naar huis', fn: () => this.leave(`Patricia: ${pick(BYE)}`) }], portrait('Patricia')); }
   dance() {
-    const g = this.g, s = g.state; this.dancing = true; g.hud.mini.play('jam', (st) => {
+    const g = this.g, s = g.state; this.dancing = true; g.hud.mini.play('dans', (st) => {
       this.dancing = false; this.round++; s.energy = Math.max(4, s.energy - 12); s.happy = Math.min(100, s.happy + 2 + st * 2); s.time += 40; g.prog.xp(3 + st * 2);
       if (this.round >= 3 || s.time >= 24.5 * 60) g.hud.menus.ask(`Patricia: ${pick(LAST)}`, [{ label: 'Nee, naar huis', fn: () => this.leave(`Patricia: ${pick(BYE)}`) }, { label: 'Nog even blijven', fn: () => this.stay() }], portrait('Patricia'));
       else this.ask(pick(MORE[st > 1 ? 1 : 0]), 'Nog een dansje');
-    }, { kind: 'dans', nr: this.round });
+    }, { nr: this.round });
   }
   stay() { const g = this.g; g.hud.fade(true, 'Tien minuten later...'); g.sound.sfx('sleep'); setTimeout(() => { g.bell.cheat(); this.leave(`Patricia: ${pick(AFTER)}`, true); }, 2800); }
   leave(line, slip = false) {

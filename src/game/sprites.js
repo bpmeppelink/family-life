@@ -50,15 +50,16 @@ function plaid(rect, x, y, w, h, oy, dark = false) {
 // Staand poppetje. Met walk = { swing, bob } krijg je alleen het bovenlijf (armzwaai -3..3, lijf 0 of 1 px omlaag);
 // de lopende benen komen uit walkLegs.
 export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, hold = 0 } = {}) {
-  // hold: 1 = een zak in een hand (die arm hangt stil), 2 = met twee handen iets voor je uit dragen
+  // hold: 1 = een zak in een hand (die arm hangt stil), 2 = met twee handen iets voor je uit dragen, 3 = een arm omhoog met de paraplu, 4 = de zuigbuis vast
   const idle = !walk, o = walk ? walk.dip : 0, sw = walk && hold !== 2 ? walk.swing : 0;
   if (dir === 'down' || dir === 'up') {
     const P = (x, y, w, h, c) => p.rect(x, y, w, h, c);
     if (idle) for (const [x, c] of dir === 'down' ? [[4, JEANS], [8, JEANSD]] : [[4, JEANSD], [8, JEANS]]) { P(x, 20, 4, 8, c); P(x, 28, 4, 2, SHOE); P(x, 28, 4, 1, SHOEL); }
-    let aL = Math.trunc(sw * 0.67), aR = -aL; if (hold === 1) { if (dir === 'down') aL = 0; else aR = 0; }
+    let aL = Math.trunc(sw * 0.67), aR = -aL; if (hold === 1 || hold === 4) { if (dir === 'down') aL = 0; else aR = 0; }
     if (hold === 2) { plaid(P, 2, 13 + o, 2, 4, o); plaid(P, 12, 13 + o, 2, 4, o, true); } else {
     plaid(P, 2, 13 + o, 2, 6 + aL - armUp, o); P(2, 19 + o + aL - armUp, 2, 2, SK);
-    plaid(P, 12, 13 + o, 2, 6 + aR - armUp, o, true); P(12, 19 + o + aR - armUp, 2, 2, SKD);
+    if (hold === 3) { plaid(P, 12, 13 + o, 2, 4, o, true); plaid(P, 13, 14 + o, 2, 3, o, true); P(14, 12 + o, 2, 3, SKD); P(14, 12 + o, 1, 2, SK); }
+    else { plaid(P, 12, 13 + o, 2, 6 + aR - armUp, o, true); P(12, 19 + o + aR - armUp, 2, 2, SKD); }
     }
     plaid(P, 4, 12 + o, 8, 8, o); plaid(P, 10, 13 + o, 2, 7, o, true);
     P(4, 20 + o, 8, 1, BELT);
@@ -91,6 +92,8 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
     plaid(R, 5, 12 + o, 7, 8, o); plaid(R, 10, 13 + o, 2, 7, o, true); R(5, 20 + o, 7, 1, BELT);
     if (armUp) { R(4, 13, 3, 7 - armUp, RED); for (let y = 14; y < 20 - armUp; y += 2) R(4, y, 3, 1, REDM); R(4, 20 - armUp, 3, 2, SK); }
     else if (hold === 2) { R(5, 13 + o, 4, 3, RED); R(5, 15 + o, 4, 1, REDM); R(1, 15 + o, 6, 3, RED); R(1, 17 + o, 6, 1, REDM); R(3, 15 + o, 1, 3, REDM); R(-1, 15 + o, 2, 3, SK); }
+    else if (hold === 3) { R(6, 13 + o, 3, 4, RED); R(6, 16 + o, 3, 1, REDM); R(3, 14 + o, 3, 3, RED); R(5, 14 + o, 1, 3, REDM); R(1, 13 + o, 2, 3, SK); }
+    else if (hold === 4) { for (let y = 0; y < 6; y++) { const x = 6 - Math.round(y * 0.7); R(x, 13 + o + y, 3, 1, y % 3 === 2 ? REDM : RED); } R(1, 18 + o, 3, 3, SK); R(1, 20 + o, 3, 1, SKD); }
     // de mouw is wat lichter met dwarsbanen, zodat de arm loskomt van de ruit op het lijf
     else for (let y = 0; y < 8; y++) { // elleboog: de onderarm buigt iets extra naar voren
       const x = 7 - Math.round(((hold === 1 ? 0 : sw) * 1.25 * y) / 7 + (walk && y > 4 ? 0.6 : 0)), hand = y > 5;
@@ -163,7 +166,7 @@ export function charSheet(messy = false) {
     sheet[d] = Array.from({ length: WALK_FRAMES }, (_, f) => makeSprite(16, 32, (p) => { walkLegs(p, d, f); drawChar(p, d, { swing: ARM_SWING[f], dip: walkDip(f) }); }));
     sheet[d + 'Blink'] = makeSprite(16, 30, (p) => drawChar(p, d, null, { eyesClosed: true }));
     sheet[d + 'Idle'] = makeSprite(16, 30, (p) => drawChar(p, d));
-    for (const h of [1, 2]) { // met een vuilniszak (1) of de wasmand (2)
+    for (const h of [1, 2, 3, 4]) { // met een vuilniszak (1), de wasmand (2), de paraplu (3) of de stofzuiger (4)
       sheet[d + 'Hold' + h] = Array.from({ length: WALK_FRAMES }, (_, f) => makeSprite(16, 32, (p) => { walkLegs(p, d, f); drawChar(p, d, { swing: ARM_SWING[f], dip: walkDip(f) }, { hold: h }); }));
       sheet[d + 'HoldIdle' + h] = makeSprite(16, 30, (p) => drawChar(p, d, null, { hold: h }));
     }
@@ -202,7 +205,24 @@ export const CARRY = {
   laundry: { down: [-1, 15], up: [-1, 14, true], left: [-11, 13], right: [15, 13] },
 };
 
-// rode paraplu voor in de regen; steel loopt achter het hoofd langs
+// Rode slee-stofzuiger: Frans houdt de zuigbuis vast, de slee rolt achter hem aan. Twee lagen: achter en voor het poppetje.
+// Tekenvak 56 x 56 met het poppetje op (VAC, VAC); naar rechts is het spiegelbeeld van naar links.
+export const VAC = 20;
+const vacLayer = (draw) => makeSprite(56, 56, (p, w, h, x) => { x.translate(VAC - 1, VAC - 1); draw(p); });
+const sled = (p, x, y) => { p.rect(x + 1, y, 11, 8, '#d83840'); p.rect(x, y + 2, 13, 5, '#d83840'); p.rect(x + 1, y, 10, 2, '#ff8878'); p.rect(x + 1, y + 6, 11, 2, '#982030'); p.rect(x + 4, y + 3, 5, 2, '#f0e0c0'); p.rect(x + 1, y + 8, 3, 2, '#30343e'); p.rect(x + 9, y + 8, 3, 2, '#30343e'); };
+const hose = (p, pts) => pts.slice(1).forEach(([x, y], i) => { p.line(pts[i][0], pts[i][1], x, y, '#50586c'); p.line(pts[i][0], pts[i][1] + 1, x, y + 1, '#343a4c'); });
+const tube = (p, x0, y0, x1, y1) => { p.line(x0, y0, x1, y1, '#e8ecf4'); p.line(x0 + 1, y0, x1 + 1, y1, '#98a4b8'); };
+export function vacuumLayers() {
+  const side = { back: vacLayer((p) => { hose(p, [[19, 23], [17, 18], [12, 16], [6, 17], [2, 19]]); sled(p, 18, 20); }), front: vacLayer((p) => { p.line(3, 18, 5, 17, '#343a4c'); tube(p, 2, 19, -7, 27); p.rect(-13, 27, 9, 3, '#404858'); p.rect(-13, 27, 9, 1, '#8890a8'); p.rect(1, 19, 2, 2, '#f0b088'); }) };
+  const flip = (c) => { const q = document.createElement('canvas'); q.width = c.width; q.height = c.height; const x = q.getContext('2d'); x.scale(-1, 1); x.drawImage(c, -(VAC * 2 + 16), 0); return q; };
+  return {
+    left: side, right: { back: flip(side.back), front: flip(side.front) },
+    down: { back: vacLayer((p) => { hose(p, [[20, 14], [16, 11], [10, 13], [4, 17]]); sled(p, 16, 12); }), front: vacLayer((p) => { hose(p, [[-1, 16], [2, 18]]); tube(p, 2, 20, 3, 33); p.rect(-2, 33, 11, 3, '#404858'); p.rect(-2, 33, 11, 1, '#8890a8'); p.rect(2, 19, 2, 2, '#f0b088'); }) },
+    up: { back: vacLayer((p) => { tube(p, 13, 19, 17, 11); p.rect(12, 8, 11, 3, '#404858'); p.rect(12, 8, 11, 1, '#8890a8'); }), front: vacLayer((p) => { hose(p, [[13, 20], [17, 24], [15, 29], [10, 31]]); sled(p, 0, 30); }) },
+  };
+}
+
+// rode paraplu voor in de regen; Frans houdt de steel vast
 export const umbrella = () => makeSprite(28, 13, (p) => {
   for (let y = 0; y < 10; y++) { const w = Math.round(13 * Math.sqrt(1 - ((9 - y) / 10) ** 2)); for (let x = -w; x < w; x++) { const seg = Math.floor(((x / Math.max(1, w)) + 1) * 2.5); p.px(14 + x, 1 + y, y < 3 ? '#f07868' : seg % 2 ? (x > 4 ? '#a02030' : '#c83040') : (x > 4 ? '#b8a898' : '#f0e4d0')); } }
   for (const x of [3, 8, 14, 19, 24]) p.rect(x - 1, 11, 2, 1, '#782028'); p.rect(13, 0, 2, 1, '#f8d878');
