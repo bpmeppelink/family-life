@@ -48,6 +48,7 @@ export const seedIcon = (k) => makeSprite(16, 16, (p, w, h, ctx) => { // zaadzak
   ctx.drawImage(drawIcon(k), 3, 4, 10, 10);
 });
 export const star = (c = ['#a85c08', '#f0a818', '#ffe058', '#fffbd0']) => makeSprite(14, 14, (p) => { p.poly([[7, 0], [9.2, 4.6], [14, 5.2], [10.6, 8.6], [11.6, 13.6], [7, 11.2], [2.4, 13.6], [3.4, 8.6], [0, 5.2], [4.8, 4.6]], c[1]); p.poly([[7, 2], [8, 6], [7, 10], [4, 11], [5, 8], [2, 6], [5.4, 5.6]], c[2]); p.rect(6, 4, 1, 3, c[3]); });
+export const cup = () => makeSprite(16, 16, (p) => { p.rect(1, 2, 14, 1, '#a86c18'); p.rect(1, 2, 2, 5, '#e8a828'); p.rect(13, 2, 2, 5, '#a86c18'); p.rect(2, 6, 3, 2, '#e8a828'); p.rect(11, 6, 3, 2, '#a86c18'); p.poly([[3, 1], [13, 1], [12, 8], [9, 11], [7, 11], [4, 8]], '#f0b020'); p.rect(4, 1, 2, 7, '#fff098'); p.rect(3, 1, 10, 1, '#fffbd0'); p.rect(7, 10, 2, 3, '#c88418'); p.rect(4, 13, 8, 2, '#8c4c20'); p.rect(4, 13, 8, 1, '#d8904c'); });
 export const pin = (c) => makeSprite(6, 7, (p) => { orb(p, 3, 2.6, 2.8, 2.6, c); p.rect(3, 5, 1, 2, '#707888'); });
 // gereedschap op 16 x 16, met dezelfde belichting
 const metal = ['#50586c', '#8c96ac', '#c4ccdc', '#ffffff'];

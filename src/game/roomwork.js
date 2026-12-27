@@ -84,7 +84,7 @@ export class RoomWork {
     const ok = (text, ev) => { this.visuals(); g._choreDone(text, ev); };
     for (const [k, b] of Object.entries(BEDS)) if (h.bed[k]) add(b.floor, b.at, b.r, b.label, () => g._work(0.9, 'scrub', 'hand', () => { h.bed[k] = false; ok(b.text, 'bed2'); }));
     if (h.vouw) add(HUIS, [13.1, 13.9], 1.1, 'Kleren opvouwen', () => hud.mini.play('vouwen', () => { h.vouw = false; ok('De kleren liggen netjes op een stapel.', 'fold'); }));
-    if (h.mail) add(HUIS, [14.9, 5.5], 1.2, 'Mailtjes lezen', () => hud.mini.play('mail', (st) => { h.mail = false; s.coins += st * 5; g.sound.sfx('coin'); ok(`Je inbox is leeg! Je verdient ${st * 5} munten.`, 'mail'); }));
+    if (h.mail) add(HUIS, [14.9, 5.5], 1.2, 'Mailtjes lezen', () => hud.mini.play('mail', (st) => { h.mail = false; s.coins += st * 5; g.sound.sfx('coin'); ok(st ? `Je inbox is leeg! Je verdient ${st * 5} munten.` : 'Je inbox is leeg, maar de baas betaalt niks.', 'mail'); }));
     if (h.spiegel) add(HUIS, [3.7, 19.8], 0.9, 'Spiegel poetsen', () => hud.mini.play('spiegel', () => { h.spiegel = false; ok('De spiegel glimt weer.', 'mirror'); }));
     if (h.douche !== false || s.today.slip) add(HUIS, [1.8, 21.1], 1.0, 'Douchen', () => g._work(1.8, 'water', 'sponge', () => { h.douche = false; s.energy = Math.min(100, s.energy + 12); s.happy = Math.min(100, s.happy + 3); g.sound.sfx('done'); hud.msg(g.bell.washed() ? 'Alle sporen zijn weg. Regina heeft niks gemerkt.' : 'Lekker fris! Je zong het hele liedje, en best goed ook.', 2.5); g._gain(3); g.prog.ev('shower'); }));
     if (h.wc) add(HUIS, [6.6, 17.6], 1.0, 'Wc ontstoppen', () => hud.mini.play('plopper', () => { h.wc = false; ok('De wc spoelt weer door. Het badeendje mag weg.', 'plunge'); }));

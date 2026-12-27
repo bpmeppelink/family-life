@@ -29,7 +29,7 @@ Object.assign(MiniGames.prototype, {
   // ---------- muziek: tik een baan aan als de noot op de streep is; elke rake noot speelt de melodie ----------
   jam({ kind, nr = 0 }) {
     const disco = kind === 'dans', snd = disco ? 'drums' : kind;
-    const song = SONGS[kind][nr % SONGS[kind].length], beat = 60 / (song.bpm * Math.min(1, 0.74 + nr * 0.05)), lead = 2.8; // begint rustig, elke keer iets vlotter
+    const song = SONGS[kind][nr % SONGS[kind].length], beat = 60 / (song.bpm * (Math.min(1, 0.74 + nr * 0.05) + this.lvl * 0.05)), lead = 2.8; // begint rustig, elke keer iets vlotter
     const notes = song.notes.map((n) => ({ ...n, lane: LANE[n.k], at: lead + n.t * beat }));
     const last = notes[notes.length - 1].at, man = this.g.sheet;
     const bg = layer(disco ? (p) => { // de feestkamer van Patricia
@@ -39,7 +39,7 @@ Object.assign(MiniGames.prototype, {
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const l = (y >> 3) % 2 * 8; p.px(x, y, y > 140 ? (y % 9 === 0 ? '#3a2018' : hash(x >> 3, y, 2) > 0.7 ? '#6a4028' : '#5c3420') : y % 8 === 7 || (x + l) % 16 === 15 ? '#241c34' : hash((x + l) >> 4, y >> 3, 3) > 0.6 ? '#443458' : '#3a2c4c'); }
       neon(p, 'STUDIO', 8, 32, '#a02878', '#ffb0e8', 3); p.rect(4, 104, 26, 40, '#20222a'); p.rect(5, 105, 24, 5, '#d0a848'); for (let y = 112; y < 142; y++) for (let x = 6; x < 28; x++) p.px(x, y, (x + y) % 2 ? '#50463c' : '#6c6050');
     });
-    const G = { text: `${song.name}: tik mee op de maat!`, combo: 0, hit: 0, flash: [0, 0, 0, 0], t0: this.time };
+    const G = { text: `${song.name}: tik mee op de maat!`, combo: 0, hit: 0, stray: 0, was: [-9, -9, -9, -9], flash: [0, 0, 0, 0], t0: this.time };
     // Alles loopt op de echte klok, niet op beeldjes: een haperend beeld kost je dan nooit een noot.
     const clock = () => performance.now() / 1000, ctx = this.g.sound && this.g.sound.ctx;
     const late = Math.min(0.2, Math.max(0, (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0)); // het beeld wacht op het geluid
@@ -52,9 +52,9 @@ Object.assign(MiniGames.prototype, {
       let n = near(l, t);
       if (!n && side < 0.4 && l > 0) n = near(l - 1, t); if (!n && side > 0.6 && l < 3) n = near(l + 1, t); // net over de rand telt ook
       G.flash[n ? n.lane : l] = 0.18;
-      if (!n) { if (this.g.sound) this.g.sound.note(snd, F[LKEY[l]], snd === 'drums' ? 'kshx'[l] : LKEY[l], 0.35); return; } // los tikken mag: je hoort het zacht, zonder straf
+      if (!n) { if (this.g.sound) this.g.sound.note(snd, F[LKEY[l]], snd === 'drums' ? 'kshx'[l] : LKEY[l], 0.35); if (t > lead - 0.4 && t < last + 0.3 && t - G.was[l] > 0.2) { G.stray++; G.combo = 0; } return; } // een paar keer mis is niet erg, maar rammen kost sterren
       const off = Math.abs(n.at - t); bias = Math.max(-0.12, Math.min(0.16, bias + (raw - n.at - bias) * 0.12)); localStorage.setItem(BIAS, bias.toFixed(3));
-      n.done = true; G.hit++; G.combo++; G.good = off < 0.11 ? 'Perfect!' : 'Goed!'; G.goodT = 0.4; G.bob = 0.14; if (this.g.sound) this.g.sound.note(snd, F[n.k] || 0, n.k); this.puff(LX + n.lane * LW + LW / 2, LINE, COL[n.lane], 9, 90, 120, 2);
+      n.done = true; G.was[n.lane] = t; G.hit++; G.combo++; G.good = off < 0.11 ? 'Perfect!' : 'Goed!'; G.goodT = 0.4; G.bob = 0.14; if (this.g.sound) this.g.sound.note(snd, F[n.k] || 0, n.k); this.puff(LX + n.lane * LW + LW / 2, LINE, COL[n.lane], 9, 90, 120, 2);
     };
     G.tap = (x, y, stamp) => { const u = (x - LX) / LW; if (u < -0.6) return; const l = Math.max(0, Math.min(3, Math.floor(u))); G.press(l, u - l, stamp); };
     G.key = (c) => { const l = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(c); if (l >= 0) G.press(l); };
@@ -96,7 +96,7 @@ Object.assign(MiniGames.prototype, {
       if (snd === 'drums') for (let l = 0; l < 4; l++) text(x, (disco ? ['LINKS', 'DRAAI', 'KLAP', 'HUP'] : ['BOEM', 'TAK', 'TS', 'KSJ'])[l], LX + l * LW + 21, LINE + 25, 12, '#ffffff');
       G.goodT = Math.max(0, (G.goodT || 0) - dt); if (G.goodT) text(x, G.good, LX + LW * 2, 92 + G.goodT * 20, 22, G.good === 'Perfect!' ? '#ffe858' : '#c8ff98'); if (G.combo > 3) text(x, `${G.combo} op rij`, 44, 66, 17, '#ffffff');
       if (t < lead - 0.3) text(x, t < 0.9 ? 'Klaar?' : t < 1.6 ? 'En...' : disco ? 'Dansen!' : 'Spelen!', LX + LW * 2, 92, 26, '#ffffff');
-      if (t > last + 0.7 && !this.over) { const k = G.hit / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; this.finish(s, disco ? ['Je danst als een tuinhek', 'Je heupen komen los!', 'Iedereen kijkt naar jou!', 'De koning van de dansvloer!'][s] : ['De kippen vonden het mooi', 'Dat swingt al een beetje!', 'Wat een optreden!', 'De hele buurt klapt!'][s], s); }
+      if (t > last + 0.7 && !this.over) { const k = (G.hit - Math.max(0, G.stray - notes.length * 0.1) * 0.35) / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; this.finish(s, disco ? ['Je danst als een tuinhek', 'Je heupen komen los!', 'Iedereen kijkt naar jou!', 'De koning van de dansvloer!'][s] : ['De kippen vonden het mooi', 'Dat swingt al een beetje!', 'Wat een optreden!', 'De hele buurt klapt!'][s], s); }
     };
     return G;
   },
@@ -110,12 +110,12 @@ Object.assign(MiniGames.prototype, {
       p.rect(0, 118, W, 8, '#e0a868'); p.rect(0, 118, W, 2, '#ffe0b0'); for (let y = 126; y < H; y++) for (let x = 0; x < W; x++) p.px(x, y, x % 24 === 0 ? '#3c2010' : hash(x >> 1, y >> 4, 6) > 0.7 ? '#94603a' : '#885632'); p.rect(96, 114, 74, 6, '#8c94a8'); p.rect(96, 114, 74, 1, '#f0f4ff'); for (let x = 100; x < 168; x += 6) p.rect(x, 116, 3, 2, '#30343e');
       p.rect(126, 24, 14, 14, '#9c6c20'); p.rect(60, 24, 18, 92, '#c89838'); p.rect(62, 24, 5, 92, '#fff0a8'); p.rect(74, 24, 4, 92, '#8c5c18'); p.rect(56, 110, 26, 8, '#a87820'); p.rect(56, 24, 86, 14, '#e8b848'); p.rect(56, 24, 86, 3, '#fff4b8'); p.rect(56, 35, 86, 3, '#a87820'); p.rect(128, 38, 9, 10, '#d8dcec'); p.rect(128, 38, 3, 10, '#ffffff');
     });
-    const G = { text: 'Vasthouden, en loslaten bij de streep!', lv: 0, v: 0, foam: 0 }, goal = 0.84;
+    const G = { text: 'Vasthouden, en loslaten bij de streep!', lv: 0, v: 0, foam: 0 }, goal = this.lvl ? 0.6 + Math.random() * 0.26 : 0.84, tol = 1 - this.lvl * 0.12; // met een medaille zit de streep steeds ergens anders
     G.auto = () => { G.lv = goal; G.touched = true; G.release = true; }; G.key = (c) => { if (c === 'Space') G.kb = !G.kb; };
     G.draw = (x, dt) => {
       const P = new Pen(x), pour = (this.down || G.kb) && this.time > 0.35 && !this.over; x.drawImage(bg, 0, 0);
       if (pour) { G.touched = true; G.v = Math.min(0.5, G.v + dt * 0.45); G.lv += (0.14 + G.v) * dt; G.foam = Math.min(1, G.foam + dt * 1.4); if (this.time - (G.s || 0) > 0.25) { G.s = this.time; this.sfx('water'); } }
-      else { G.v = 0; if (G.touched && !this.over && !G.kb && (G.lv > 0.12 || G.release)) { const d = Math.abs(G.lv - goal), s = d < 0.045 ? 3 : d < 0.1 ? 2 : d < 0.22 ? 1 : 0; this.finish(s, ['Dat is meer schuim dan bier', 'Proost! Nog even oefenen', 'Proost! Mooi getapt', 'Perfect getapt. Proost!'][s], s); } }
+      else { G.v = 0; if (G.touched && !this.over && !G.kb && (G.lv > 0.12 || G.release)) { const d = Math.abs(G.lv - goal), s = d < 0.045 * tol ? 3 : d < 0.1 * tol ? 2 : d < 0.22 ? 1 : 0; this.finish(s, ['Dat is meer schuim dan bier', 'Proost! Nog even oefenen', 'Proost! Mooi getapt', 'Perfect getapt. Proost!'][s], s); } }
       if (G.lv > 1.06 && !this.over) { this.puff(133, 60, ['#ffffff', '#f0b838'], 26, 120, 200, 3, 1); this.finish(0, 'Oeps, hij loopt over!', 0); }
       const a = pour ? 14 : 0; P.rect(129 + a / 2, 19 + a / 2, 7, 22 - a / 2, '#5c1c18'); P.rect(130 + a / 2, 19 + a / 2, 5, 20 - a / 2, '#d83830'); P.rect(130 + a / 2, 20 + a / 2, 2, 14 - a / 2, '#ff9888');
       const top = 58, bot = 112, hh = bot - top, lv = Math.min(1.02, G.lv), y = bot - hh * lv; if (pour) { P.rect(131, 48, 3, Math.max(2, y - 48), '#f8c848'); P.rect(131, 48, 1, Math.max(2, y - 48), '#fff4b0'); }
@@ -136,7 +136,7 @@ Object.assign(MiniGames.prototype, {
     G.tap = () => { if (G.y <= 0.5 && !G.dead) { G.v = 218; G.y = 1; this.sfx('pop'); } }; G.key = (c) => c === 'Space' && G.tap(); G.auto = () => { G.score = 12; G.dead = 0.01; };
     G.draw = (x, dt) => {
       const P = new Pen(x), go = !G.dead && !this.over; x.drawImage(bg, 0, 0);
-      if (go) { G.sp = Math.min(190, 92 + G.score * 4.5); G.x += G.sp * dt; G.v -= 560 * dt; G.y = Math.max(0, G.y + G.v * dt); if (!G.y) G.v = 0; G.next -= dt; if (G.next <= 0) { G.next = 0.95 + Math.random() * 0.75; G.ob.push({ x: G.x + W, k: Math.random() * 3 | 0 }); } }
+      if (go) { G.sp = Math.min(190, 92 + this.lvl * 8 + G.score * 4.5) + Math.min(45, Math.max(0, G.score - 20)); G.x += G.sp * dt; G.v -= 560 * dt; G.y = Math.max(0, G.y + G.v * dt); if (!G.y) G.v = 0; G.next -= dt; if (G.next <= 0) { G.next = 0.95 + Math.random() * 0.75; G.ob.push({ x: G.x + W, k: Math.random() * 3 | 0 }); } }
       for (let i = 0; i < 4; i++) { const a = ((i * 90 - G.x * 0.2) % 360 + 360) % 360 - 50; P.ellipse(a, 56 + (i % 2) * 16, 16, 5, '#ffffff'); P.ellipse(a + 8, 52 + (i % 2) * 16, 9, 5, '#ffffff'); }
       for (let i = 0; i < 7; i++) { const a = ((i * 54 - G.x * 0.45) % 378 + 378) % 378 - 40; P.rect(a - 2, 108, 5, 22, '#6a4020'); P.ellipse(a, 100, 15, 13, '#38883c'); P.ellipse(a - 4, 96, 8, 6, '#60b048'); }
       for (let i = 0; i < 12; i++) { const a = ((i * 26 - G.x) % 312 + 312) % 312 - 20; P.rect(a, 129, 2, 3, '#b8f070'); P.rect(a + 9, 152, 6, 3, '#5c3820'); }
@@ -146,7 +146,7 @@ Object.assign(MiniGames.prototype, {
       G.ob = G.ob.filter((o) => o.x - G.x > -40);
       if (!this.over || this.over > 1.2) { const hop = go && G.y === 0 ? Math.abs(Math.sin(this.time * 16)) * 2 : 0; x.save(); x.translate(cx, gy + 4 - G.y - hop); x.scale(2, 2); if (G.dead) x.rotate(0.5); x.drawImage(chick, -chick.width / 2, -chick.height); x.restore(); }
       text(x, `${G.score}`, 24, 54, 28, '#ffffff'); if (best) text(x, `record ${best}`, 14, 70, 13, '#fff0a0', 'left');
-      if (G.dead && !this.over) { G.dead -= dt; if (G.dead <= 0) { const s = G.score >= 20 ? 3 : G.score >= 10 ? 2 : G.score >= 4 ? 1 : 0; this.finish(G.score, G.score > best ? `Nieuw record: ${G.score}!` : `Je sprong ${G.score} keer!`, s); } }
+      if (G.dead && !this.over) { G.dead -= dt; if (G.dead <= 0) { const s = G.score >= 20 ? 3 : G.score >= 10 ? 2 : G.score >= 4 ? 1 : 0; this.finish(G.score, G.score > best ? `Nieuw record: ${G.score}!` : `Je sprong ${G.score} keer!`, s, G.score); } }
     };
     return G;
   },

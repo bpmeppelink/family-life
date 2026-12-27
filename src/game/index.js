@@ -21,6 +21,7 @@ import { Progress } from './quests.js';
 import { Chickens, RUN, COOP, FEEDER } from './chickens.js';
 import { Hud } from './hud.js';
 import { Saver, SAVE_KEY } from './save.js';
+import { Score, SOMBER } from './score.js';
 
 const SPEED = 3.6 * PPM;         // px per seconde
 const MIN_PER_SEC = 10 / 7;        // 10 spelminuten per 7 seconden
@@ -35,7 +36,7 @@ function newState() {
     seeds: { wortel: 6, sla: 6, tomaat: 3, aardbei: 0, pompoen: 0 },
     bag: {}, crate: {}, farm: [], chickens: [true, true], fed: false, eggs: 2, layAt: null, petted: [false, false],
     chores: null, layout: LAYOUT,
-    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0,
+    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0, stars: {},
   };
 }
 
@@ -61,7 +62,7 @@ export class Game {
     this.tool = 'hand'; this.seedKind = 'wortel';
     this.busy = 0; this.particles = [];
     this.state = newState();
-    this.prog = new Progress(this); this.regina = new Regina(this); this.weather = new Weather(this); this.bell = new Doorbell(this); this.pat = new Patricia(this); this.party = new Party(this); this.saver = new Saver(this);
+    this.score = new Score(this); this.prog = new Progress(this); this.regina = new Regina(this); this.weather = new Weather(this); this.bell = new Doorbell(this); this.pat = new Patricia(this); this.party = new Party(this); this.saver = new Saver(this);
   }
   get maxWater() { return this.state.level >= 3 ? 40 : 20; }
 
@@ -241,7 +242,7 @@ export class Game {
   // klusje klaar: geluk, ervaring en een tel voor de opdrachten (ev)
   _choreDone(text, ev = null) {
     const s = this.state;
-    s.happy = Math.min(100, s.happy + 4);
+    s.happy = Math.min(100, s.happy + 3);
     if (this.prog.skill('huis') < 3) s.energy = Math.max(0, s.energy - 2);
     this.sound.sfx('done'); this._gain(6);
     const left = this.choreList().filter((c) => !c.done).length;
@@ -251,7 +252,7 @@ export class Game {
   }
 
   // ervaring verdienen, met een klein '+5' dat boven je hoofd opstijgt
-  _gain(xp) { const p = this.player; this.particles.push({ x: p.x, y: p.y - 36, vx: 0, vy: -14, t: 1.1, text: `+${xp}` }); this.prog.xp(xp); }
+  _gain(xp) { const p = this.player; this.particles.push({ x: p.x, y: p.y - 36, vx: 0, vy: -14, t: 1.1, text: `+${this.score.gain(xp)}` }); this.prog.xp(xp); }
   _confetti() { const p = this.player, c = ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff']; for (let i = 0; i < 26; i++) this.particles.push({ x: p.x + (Math.random() - 0.5) * 20, y: p.y - 34, vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 50, t: 1 + Math.random() * 0.5, c: c[i % 5] }); }
 
   _sleep(passedOut = false) {
@@ -264,14 +265,14 @@ export class Game {
       for (const [k, n] of Object.entries(s.crate)) earned += n * ITEMS[k].price;
       s.crate = {}; s.coins += earned;
       const undone = this.choreList().filter((c) => !c.done).length;
-      s.happy = Math.max(0, s.happy - undone * 3);
+      const low = this.score.mood === SOMBER; s.happy = Math.max(0, s.happy - undone * 3 - 10); // elke nacht zakt je geluk wat; versiering in de tuin vangt dat op
       const alive = s.chickens.filter(Boolean).length;
       if (s.fed && s.layAt !== -1) for (let i = 0; i < alive; i++) s.eggs += Math.random() < 0.05 * this.prog.skill('dieren') ? 2 : 1;
       s.layAt = null; s.fed = false; s.allDoneBonus = false;
       s.happy = Math.min(100, s.happy + 2 * Object.keys(s.decor).length);
       this.farm.newDay(); const slip = s.today.slip;
       s.day += 1; s.time = 6 * 60 + 30;
-      this.pat.night(); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100); const late = s.late; s.late = false;
+      this.pat.night(); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100, low ? 70 : 100); const late = s.late; s.late = false;
       s.water = this.maxWater;
       this._newDayChores(); this.bell.morning(slip);
       this._placeInBed();
@@ -280,6 +281,7 @@ export class Game {
       this.hud.fade(false);
       const lines = [passedOut ? 'Je viel om van de slaap…' : 'Goedemorgen!', `Dag ${s.day}.`];
       if (couch) lines.push('Regina was nog boos en nam niet op. Je hebt de halve nacht liggen piekeren.');
+      if (low) lines.push('Je bent somber en moe wakker geworden. Vandaag iets leuks doen?');
       if (late) { lines.push('Je hoofd bonkt nog na van het feest.'); this.hud.say('Regina belt: Waar was je gisteravond? Je nam niet op.\nFrans: Ik heb Patricia nog geholpen met opruimen.\nRegina: Wat attent van je!'); }
       if (earned) { lines.push(`De verkoopkist bracht ${earned} munten op.`); setTimeout(() => this.sound.sfx('coin'), 500); }
       if (s.eggs) lines.push(s.eggs === 1 ? 'Er ligt een ei in het kippenhok.' : 'De kippen hebben eieren gelegd.');
@@ -375,11 +377,11 @@ export class Game {
   }
 
   buyDecor(k) {
-    const s = this.state, d = DECOR[k]; if (s.decor[k] || s.coins < d.price) return;
-    s.coins -= d.price; s.decor[k] = true; this.sound.sfx('coin'); this._applyVisuals();
+    const s = this.state, d = DECOR[k], price = this.score.price(d.price); if (s.decor[k] || s.coins < price) return;
+    s.coins -= price; s.decor[k] = true; this.sound.sfx('coin'); this._applyVisuals();
     this.hud.say(`${d.name} gekocht! Kijk maar eens in je tuin. Daar word je elke dag een beetje gelukkiger van.`); this._gain(10); this.prog.ev('decor');
   }
-  buySeed(k) { const s = this.state; if (s.coins < CROPS[k].seed) return; s.coins -= CROPS[k].seed; s.seeds[k] = (s.seeds[k] || 0) + 1; this.sound.sfx('coin'); this.seedKind = k; }
+  buySeed(k) { const s = this.state; const price = this.score.price(CROPS[k].seed); if (s.coins < price) return; s.coins -= price; s.seeds[k] = (s.seeds[k] || 0) + 1; this.sound.sfx('coin'); this.seedKind = k; }
   // n > 0: van rugzak naar verkoopkist, n < 0: terug
   moveCrate(k, n) {
     const s = this.state, [from, to] = n > 0 ? [s.bag, s.crate] : [s.crate, s.bag], m = Math.min(Math.abs(n), from[k] || 0); if (!m) return;
@@ -570,7 +572,7 @@ export class Game {
         if (Math.abs(a - axis) < 0.26) a = axis;
         if (this.tipsy > 0) a += Math.sin(this.t * 2.3) * 0.5; // een biertje te veel: Frans slingert
         mx = Math.cos(a); my = Math.sin(a); if (Math.abs(mx) < 0.01) mx = 0; if (Math.abs(my) < 0.01) my = 0;
-        const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1);
+        const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1) * this.score.speed;
         const x0 = p.x, y0 = p.y;
         if (mx) this._move(mx * sp * dt, 0); if (my) this._move(0, my * sp * dt);
         const moved = Math.hypot(p.x - x0, p.y - y0);
@@ -627,7 +629,7 @@ export class Game {
     this._low = this.phase === 'play' ? Math.max(0, (this._low || 0) - dt * 1.2) : 1;
     this._snapCam();
     if (this.phase === 'play' && s.chores) { this.weather.update(dt); this.bell.update(dt); } this.tipsy = Math.max(0, (this.tipsy || 0) - dt);
-    this.rooms.update(dt); this.regina.update(dt); if (this.state.chores) { this.pat.update(dt); this.party.update(dt); }
+    this.rooms.update(dt); if (this.phase === 'play') this.score.update(); this.regina.update(dt); if (this.state.chores) { this.pat.update(dt); this.party.update(dt); }
     this.hud.update(); if (this.phase === 'play') this.saver.update(dt);
   }
 

@@ -60,7 +60,7 @@ Object.assign(MiniGames.prototype, {
       p.rect(50, 12, 138, 2, '#fff4e8'); p.rect(196, 136, 62, 26, '#4a2414'); p.rect(198, 138, 58, 22, '#a86830'); p.rect(198, 138, 58, 2, '#e8b070'); // plankje voor de stapel
       p.poly([[4, 122], [42, 122], [38, 164], [8, 164]], '#4a2c14'); for (let y = 124; y < 162; y++) for (let x = 6 + ((y - 124) >> 4); x < 40 - ((y - 124) >> 4); x++) p.px(x, y, ((x >> 2) + (y >> 2)) % 2 ? '#c89048' : '#e8bc78');
     });
-    const G = { text: 'Veeg met de pijl mee om te vouwen!', n: 0, i: 0, t: -1, inn: 0, out: 0, stack: [] };
+    const G = { par: [9.5, 14], text: 'Veeg met de pijl mee om te vouwen!', n: 0, i: 0, t: -1, inn: 0, out: 0, stack: [] };
     let cur, part, back, from = null; const folds = () => (CLOTHES[G.n].broek ? FOLDS2 : FOLDS);
     const load = () => { cur = CLOTHES[G.n].make(); G.i = 0; G.inn = 1; }; load();
     const cut = (f) => { // het stuk dat omslaat, van voren en gespiegeld
@@ -110,13 +110,15 @@ Object.assign(MiniGames.prototype, {
     const G = { text: `Mailtje 1 van ${list.length}: antwoorden of weggooien?`, n: 0, good: 0, t: 0, wait: 0, inn: 1 };
     const pick = (k) => { if (G.wait > 0 || G.inn > 0) return; const m = list[G.n], ok = (k === 'weg') === (m.k === 'spam'); G.k = k; G.ok = ok; G.good += ok ? 1 : 0; G.wait = 1.9; this.cap.textContent = m[k]; this.sfx(ok ? 'pop' : 'bad'); this.puff(k === 'ja' ? 194 : 70, 130, ok ? ['#ffffff', '#a0f080'] : ['#f05040', '#702020'], 10, 80, 60); };
     G.tap = (x, y) => { for (const [k, [a, b, w, h]] of Object.entries(BT)) if (x > a - 5 && x < a + w + 5 && y > b - 6 && y < b + h + 14) { G.press = [k, 0.15]; pick(k); } };
+    const end = () => { G.wait = 1e9; const n = list.length, st = G.good === n ? 3 : G.good === n - 1 ? 2 : G.good > n / 2 ? 1 : 0; this.finish(st, ['De inbox is leeg, maar vraag niet hoe.', 'De inbox is leeg. Dat kan beter.', 'De inbox is leeg. Bijna alles ging goed.', 'Inbox leeg! De baas is tevreden.'][st], st); };
+    G.quit = () => { if (!G.n && !(G.wait > 0)) return false; end(); return true; }; // wat je laat liggen, telt als fout
     G.auto = () => { G.inn = 0; pick(list[G.n].k === 'spam' ? 'weg' : 'ja'); G.wait = Math.min(G.wait, 0.05); };
     G.draw = (x, dt) => {
       x.drawImage(bg, 0, 0); const P = new Pen(x), m = list[G.n];
       for (const [k, l] of [['weg', 'Weggooien'], ['ja', 'Antwoorden']]) { const [a, b, w] = BT[k]; text(x, l, a + 28 + (w - 32) / 2, b + 19, 15, '#1c1018', 'center'); text(x, l, a + 28 + (w - 32) / 2, b + 18, 15, '#ffffff', 'center'); }
       if (G.press) { const [a, b, w, h] = BT[G.press[0]]; x.globalAlpha = 0.35; P.rect(a, b, w, h, '#ffffff'); x.globalAlpha = 1; G.press[1] -= dt; if (G.press[1] <= 0) G.press = null; }
       for (let i = 0; i < list.length; i++) P.rect(24 + i * 9, 111, 6, 4, i < G.n || (i === G.n && G.wait > 0) ? '#a0f080' : '#18345c');
-      if (G.wait > 0) { G.wait -= dt; if (G.wait <= 0) { if (G.n + 1 < list.length) { G.n++; G.inn = 1; this.cap.textContent = `Mailtje ${G.n + 1} van ${list.length}: antwoorden of weggooien?`; } else { G.wait = 1e9; const st = G.good === list.length ? 3 : G.good >= list.length - 2 ? 2 : 1; this.finish(st, st === 3 ? 'Inbox leeg! De baas is tevreden.' : 'De inbox is leeg. Bijna alles ging goed.', st); } } }
+      if (G.wait > 0) { G.wait -= dt; if (G.wait <= 0) { if (G.n + 1 < list.length) { G.n++; G.inn = 1; this.cap.textContent = `Mailtje ${G.n + 1} van ${list.length}: antwoorden of weggooien?`; } else end(); } }
       G.inn = Math.max(0, G.inn - dt * 4); if (G.wait > 1e6) return;
       const gone = G.wait > 0 ? Math.max(0, 1.1 - G.wait) : 0, dx = Math.round(gone * gone * (G.k === 'ja' ? 260 : -260)), dy = Math.round(-G.inn * 40); x.save(); x.beginPath(); x.rect(15, 11, 234, 98); x.clip();
       const a = 24 + dx, b = 24 + dy; P.rect(a - 2, b - 2, 220, 85, '#14243c'); P.rect(a, b, 216, 81, '#fffaf0'); P.rect(a, b, 216, 38, '#e4d8c4'); P.rect(a, b + 38, 216, 1, '#a89880'); x.drawImage(icons[m.k], a + 4, b + 4); text(x, 'Van:', a + 40, b + 15, 15, '#8c7860'); text(x, m.van, a + 40, b + 31, 15, '#2a1c38');
@@ -133,7 +135,7 @@ Object.assign(MiniGames.prototype, {
       const im = this.g.sheet.downIdle, k = 5, hh = 17; g.save(); g.beginPath(); for (let y = 14; y < 147; y++) { const ny = (y + 0.5 - 80) / 65, w = Math.round(Math.sqrt(Math.max(0, 1 - ny * ny)) * 61); g.rect(132 - w, y, w * 2, 1); } g.clip(); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, im.width, hh, Math.round(132 - (im.width * k) / 2), 147 - hh * k, im.width * k, hh * k); g.restore();
     });
     const front = layer((p, g) => { g.globalAlpha = 0.25; p.poly([[92, 52], [112, 30], [120, 30], [84, 72]], '#ffffff'); p.poly([[84, 84], [128, 32], [132, 32], [84, 92]], '#ffffff'); });
-    return this._wipe({ clean: () => bg, front, areas: [[70, 14, 124, 132, true]], tool: this._big('sponge', 2), r: 14, text: 'Poets de spiegel met je vinger!', done: 'Kijk eens aan, wat een knappe vent!', paint: (p, [ax, ay, aw, ah]) => {
+    return this._wipe({ par: [6, 10], clean: () => bg, front, areas: [[70, 14, 124, 132, true]], tool: this._big('sponge', 2), r: 14, text: 'Poets de spiegel met je vinger!', done: 'Kijk eens aan, wat een knappe vent!', paint: (p, [ax, ay, aw, ah]) => {
       const r = rng(5 + Math.floor(Math.random() * 99)); for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) { const nx = (x - aw / 2 + 0.5) / (aw / 2), ny = (y - ah / 2 + 0.5) / (ah / 2); if (nx * nx + ny * ny >= 1) continue; const k = hash((x + ax) >> 1, (y + ay) >> 1, 7); p.px(ax + x, ay + y, k > 0.75 ? 'rgba(200,212,210,0.96)' : k > 0.35 ? 'rgba(178,194,194,0.96)' : 'rgba(160,178,180,0.96)'); }
       for (let i = 0; i < 24; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 0.78, x = ax + aw / 2 + Math.cos(a) * d * aw / 2, y = ay + ah / 2 + Math.sin(a) * d * ah / 2, s = 2 + r() * 4; p.ellipse(x, y, s, s, i % 4 ? '#f4f8f4' : '#8ce0d0'); if (i % 3 === 0) p.rect(x - 1, y, 2, s * 3, i % 4 ? '#f4f8f4' : '#8ce0d0'); }
       p.ctx.globalAlpha = 1;
@@ -149,7 +151,7 @@ Object.assign(MiniGames.prototype, {
       p.ellipse(132, 104, 76, 42, '#5a6070'); p.ellipse(132, 102, 74, 40, '#fbfaf4'); p.ellipse(132, 106, 70, 36, '#d8d8d0'); p.ellipse(132, 102, 60, 30, '#8c94a0'); p.ellipse(132, 103, 58, 28, '#c4ccd0');
       p.rect(214, 122, 30, 34, '#5a6070'); p.rect(216, 124, 26, 30, '#fffaf0'); p.ellipse(229, 124, 14, 5, '#5a6070'); p.ellipse(229, 124, 12, 4, '#fffaf0'); p.ellipse(229, 124, 4, 2, '#a88c68'); // wc-rol
     });
-    const G = { text: 'Tik zo snel als je kunt om te pompen!', k: 0, push: 0, n: 0, end: 0 };
+    const G = { par: [5, 8], text: 'Tik zo snel als je kunt om te pompen!', k: 0, push: 0, n: 0, end: 0 };
     G.tap = () => { if (G.end) return; G.push = 1; G.n++; G.k = Math.min(1, G.k + 0.085); this.sfx(G.n % 2 ? 'scrub' : 'water'); this.puff(132, 96, ['#a8d8e8', '#ffffff', '#78a088'], 7, 110, 170, 3); if (G.k > 0.55 && !G.half) { G.half = true; this.cap.textContent = 'Er zit beweging in! Nog even!'; } if (G.k >= 1) { G.end = 0.01; this.sfx('water'); for (let i = 0; i < 40; i++) this.fx.push({ x: 132, y: 92, vx: (Math.random() - 0.5) * 190, vy: -90 - Math.random() * 130, g: 260, t: 1.3, c: ['#48a8e0', '#a8e0f8', '#ffffff'][i % 3], s: 3 }); } };
     G.auto = () => G.tap();
     G.draw = (x, dt) => {

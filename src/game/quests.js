@@ -166,7 +166,7 @@ export class Progress {
   }
 
   xp(n) {
-    const s = this.s; s.xp += n;
+    const s = this.s; s.xp += this.g.score.gain(n);
     while (s.xp >= NEED(s.level)) {
       s.xp -= NEED(s.level); s.level++; s.coins += 25;
       const rec = Object.values(RECIPES).filter((r) => r.level === s.level && !r.need.vlees).map((r) => r.name.toLowerCase());
@@ -210,7 +210,7 @@ export class Progress {
   give(o) {
     const s = this.s; if (!o || !this.ready(o)) return;
     if (o.item) { s.bag[o.item] -= o.n; if (!s.bag[o.item]) delete s.bag[o.item]; }
-    const coins = Math.round(o.coins * (1 + 0.03 * this.skill('buurt')));
+    const coins = Math.round(o.coins * (1 + 0.03 * this.skill('buurt')) * this.g.score.pay);
     s.orders = s.orders.filter((q) => q !== o); s.coins += coins; s.happy = Math.min(100, s.happy + 4);
     this.g.sound.sfx('coin'); this.g._confetti();
     this.g.hud.say(`${o.who}: ${o.who === PAT ? PAT_THX[(s.day + o.n + o.coins) % PAT_THX.length] : o.who === MAN ? MAN_THX[(s.day + o.n) % 4] : o.who === ANI ? ANI_THX[(s.day + o.n) % 4] : 'Dank je wel, wat fijn!'}\nJe krijgt ${coins} munten.`);

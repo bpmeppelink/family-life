@@ -4,6 +4,7 @@ import { drawIcon, orb, star, TOOL_DRAW } from './icons.js';
 import { RECIPES } from './items.js';
 import { RAMP, leaves, clump } from './art.js';
 import { CROSS } from './ui.js';
+import { keyOf, secs } from './score.js';
 
 const W = 264, H = 176;
 const layer = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d')), c.getContext('2d')); return c; };
@@ -16,28 +17,40 @@ export class MiniGames {
     this.el.innerHTML = `<div class="win wood"><canvas width="${W}" height="${H}"></canvas><div class="cap wood"></div><button class="wbtn x" aria-label="Stoppen" style="padding:0;width:calc(var(--u)*24);height:calc(var(--u)*24)"><span style="width:calc(var(--u)*14);display:block">${CROSS}</span></button></div>`;
     this.cv = this.el.querySelector('canvas'); this.ctx = this.cv.getContext('2d'); this.cap = this.el.querySelector('.cap');
     const at = (e) => { const r = this.cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
-    this.el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (e.target.closest('.x')) { this.stop(null); return; } const [x, y] = at(e); this.ptr = [x, y]; this.down = true; if (this.game && this.time > 0.35 && !this.over) this.game.tap && this.game.tap(x, y, e.timeStamp); });
+    this.el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (e.target.closest('.x')) { this.leave(); return; } const [x, y] = at(e); this.ptr = [x, y]; this.down = true; this.began = true; if (this.game && this.time > 0.35 && !this.over) this.game.tap && this.game.tap(x, y, e.timeStamp); });
     this.el.addEventListener('pointermove', (e) => { const [x, y] = at(e); if (this.down && this.game && this.game.drag && !this.over) this.game.drag(x, y, this.ptr); this.ptr = [x, y]; });
     for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, () => { this.down = false; });
   }
   sfx(k) { if (this.g.sound) this.g.sound.sfx(k); }
+  // op het kruisje getikt: is de uitslag er al, dan geldt die. Sommige spellen (quit) tellen mee zodra je begonnen bent.
+  leave() { if (this.over) this.stop(this.result); else if (this.game && !(this.game.quit && this.game.quit())) this.stop(null); }
   // cb(resultaat); null = weggetikt, dan verandert er niets
   play(kind, cb, data) {
     this.hud.hideMsg(); this.hud._dlgOpen = true; this.g.input.enabled = false; this.cb = cb; this.fx = []; this.time = 0; this.over = 0; this.ptr = [W / 2, H / 2]; this.down = false;
+    this.key = keyOf(kind, data); this.lvl = this.g.score.medals(this.key); this.stars = 0; this.pts = null; this.low = false; this.began = false; this.used = (this.carry ||= {})[this.key] || 0; // wie wegtikt en opnieuw begint, houdt zijn tijd
     this.game = this[kind](data); this.cap.textContent = this.game.text; this.el.classList.add('show');
     let last = performance.now(); cancelAnimationFrame(this.raf);
     const run = (now) => { this.raf = requestAnimationFrame(run); this.frame(Math.min(0.05, (now - last) / 1000)); last = now; }; this.raf = requestAnimationFrame(run);
   }
-  stop(result) { cancelAnimationFrame(this.raf); this.el.classList.remove('show'); this.game = null; this.hud._dlgOpen = false; this.g.input.enabled = true; if (result !== null) this.cb(result); }
-  finish(result, text, stars) { if (this.over) return; this.over = 1.7; this.result = result; this.cap.textContent = text; this.stars = stars; this.sfx(stars ? 'quest' : 'bad'); for (let i = 0; i < 30; i++) this.fx.push({ x: W / 2, y: 70, vx: (Math.random() - 0.5) * 190, vy: -60 - Math.random() * 110, g: 210, t: 1.6, c: ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff'][i % 5], s: 3 }); }
+  stop(result) { const par = this.game && this.game.par; if (par) this.carry[this.key] = result === null ? this.used : 0; if (result !== null) this.g.score.award(this.key, this.stars, this.pts, this.low);
+    cancelAnimationFrame(this.raf); this.el.classList.remove('show'); this.game = null; this.hud._dlgOpen = false; this.g.input.enabled = true; if (result !== null) this.cb(result); }
+  // par = [seconden voor drie sterren, voor twee]; elke medaille maakt de tijd wat krapper
+  parStars() { const [a, b] = this.game.par, k = 1 - this.lvl * 0.12; return this.used <= a * k ? 3 : this.used <= b * k ? 2 : 1; }
+  finish(result, text, stars, pts = null) { if (this.over) return; if (this.game.par) { stars = this.parStars(); pts = Math.round(this.used * 10) / 10; this.low = true; }
+    this.pts = pts; this.win = this.g.score.look(this.key, stars, pts, this.low); this.over = 2; this.top = 2; this.result = result; this.cap.textContent = text; this.stars = stars; this.sfx(stars ? 'quest' : 'bad'); for (let i = 0; i < 30; i++) this.fx.push({ x: W / 2, y: 70, vx: (Math.random() - 0.5) * 190, vy: -60 - Math.random() * 110, g: 210, t: 1.6, c: ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff'][i % 5], s: 3 }); }
   puff(x, y, c, n = 6, sp = 40, g = 0, s = 2, t = 0.7) { for (let i = 0; i < n; i++) this.fx.push({ x, y, vx: (Math.random() - 0.5) * sp, vy: (Math.random() - 0.7) * sp, g, t: t * (0.6 + Math.random() * 0.6), c: Array.isArray(c) ? c[i % c.length] : c, s }); }
   frame(dt) {
-    const x = this.ctx; x.imageSmoothingEnabled = false; x.globalAlpha = 1; this.time += dt; this.game.draw(x, dt);
+    const x = this.ctx; x.imageSmoothingEnabled = false; x.globalAlpha = 1; this.time += dt; if (this.game.par && this.began && !this.over) this.used += dt; this.game.draw(x, dt);
+    if (this.game.par && !this.over) for (let i = 0, n = this.parStars(); i < 3; i++) x.drawImage(i < n ? STAR : STAR0, 5 + i * 16, H - 18); // zo zie je hoeveel sterren je nog kunt halen
     for (const q of this.fx) { q.t -= dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; x.globalAlpha = Math.min(1, q.t * 3); if (q.spark) { x.fillStyle = q.c; const s = q.t > 0.3 ? 2 : 1; x.fillRect(Math.round(q.x) - s, Math.round(q.y), s * 2 + 1, 1); x.fillRect(Math.round(q.x), Math.round(q.y) - s, 1, s * 2 + 1); } else { x.fillStyle = q.c; x.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s); } }
     x.globalAlpha = 1; this.fx = this.fx.filter((q) => q.t > 0);
     if (this.over) {
-      this.over -= dt; const t = 1.7 - this.over;
+      this.over -= dt; const t = this.top - this.over;
       for (let i = 0; i < 3; i++) { const k = Math.min(1, Math.max(0, (t - 0.12 - i * 0.18) * 6)), z = k < 1 ? 5 - 2 * k : 3, im = i < this.stars ? STAR : STAR0; if (k > 0) x.drawImage(im, Math.round(W / 2 + (i - 1) * 54 - (im.width * z) / 2), Math.round(76 - (i === 1 ? 10 : 0) - (im.height * z) / 2), im.width * z, im.height * z); }
+      if (t > 0.7) {
+        const w = this.win, l = [w.record ? 'Nieuw record!' : '', this.low ? secs(this.pts) : '', w.coins ? `+${w.coins} munten` : ''].filter(Boolean).join('   '); x.font = '19px "Jersey 15"'; x.textAlign = 'center';
+        x.fillStyle = '#2a1410'; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 2]]) x.fillText(l, W / 2 + a, 122 + b); x.fillStyle = w.record ? '#ffe858' : '#ffffff'; x.fillText(l, W / 2, 122);
+      }
       if (this.over <= 0) this.stop(this.result);
     }
   }
@@ -60,9 +73,9 @@ export class MiniGames {
     });
     const steps = [bake ? 'Tik als de oven heet is!' : 'Tik om alles in de pan te doen!', bake ? 'Nu bakken tot het goudbruin is!' : 'Roer op het juiste moment!', 'Haal het op tijd van het vuur!'];
     const G = { text: steps[0], step: 0, score: 0, hold: 0, fill: 0, stir: 0, mark: [], fly: [], drop: 0 };
-    const zone = () => { G.mid = 0.3 + Math.random() * 0.5; G.w = 0.13 + skill * 0.008; G.speed = 0.75 + G.step * 0.17; G.t0 = this.time + Math.random() * 0.4; }; zone();
+    const zone = () => { G.mid = 0.3 + Math.random() * 0.5; G.w = (0.13 + skill * 0.008) * (1 - this.lvl * 0.1); G.speed = (0.75 + G.step * 0.17) * (1 + this.lvl * 0.12); G.t0 = this.time + Math.random() * 0.4; }; zone();
     const pos = () => { const t = ((this.time - G.t0) * G.speed + 2) % 2; return t < 1 ? t : 2 - t; };
-    G.pos = pos;
+    G.pos = pos; G.quit = () => { if (!G.mark.length) return false; this.finish(0, 'Weggelopen! Nu is het aangebrand', 0); return true; };
     G.tap = () => {
       if (G.hold > 0 || G.step > 2) return; const d = Math.abs(pos() - G.mid), s = d < 0.045 ? 2 : d < G.w ? 1 : 0; G.score += s; G.mark.push(s); G.at = pos(); G.hold = 0.75;
       G.word = ['Oei!', 'Goed!', 'Perfect!'][s]; this.sfx(s ? (G.step === 0 ? 'sizzle' : 'pop') : 'bad'); this.puff(132, 88, s ? ['#ffffff', '#fff0a0', col] : ['#504848', '#302828'], 14, 90, 60, 3);
@@ -71,7 +84,7 @@ export class MiniGames {
     G.auto = () => { G.t0 = this.time - G.mid / G.speed; G.tap(); };
     G.draw = (x, dt) => {
       const t = this.time; x.drawImage(bg, 0, 0); const P = new Pen(x);
-      if (G.hold > 0) { G.hold -= dt; if (G.hold <= 0) { G.step++; if (G.step < 3) { zone(); this.cap.textContent = steps[G.step]; } else { const st = G.score >= 5 ? 3 : G.score >= 3 ? 2 : G.score >= 1 ? 1 : 0; this.finish(st === 3 ? 2 : st ? 1 : 0, ['Een beetje aangebrand', 'Net gelukt!', 'Dat ruikt heerlijk!', 'Perfect gekookt!'][st], st); } } }
+      if (G.hold > 0 && !(this.over && G.step < 2)) { G.hold -= dt; if (G.hold <= 0) { G.step++; if (G.step < 3) { zone(); this.cap.textContent = steps[G.step]; } else { const st = G.score >= 5 ? 3 : G.score >= 3 ? 2 : G.score >= 1 ? 1 : 0; this.finish(st === 3 ? 2 : st ? 1 : 0, ['Een beetje aangebrand', 'Net gelukt!', 'Dat ruikt heerlijk!', 'Perfect gekookt!'][st], st); } } }
       if (G.fill && G.fill < 1) G.fill = Math.min(1, G.fill + dt * 1.6); G.stir = Math.max(0, G.stir - dt);
       for (let i = 0; i < 11; i++) { const h = 7 + Math.sin(t * 13 + i * 2.1) * 3 + (G.step === 1 ? 4 : 0), fx = 97 + i * 6.6; P.rect(fx, 134 - h, 4, h, '#e8501c'); P.rect(fx + 1, 134 - h * 0.7, 2, h * 0.7, '#f8a828'); P.rect(fx + 1, 134 - h * 0.35, 2, h * 0.35, '#fff4a0'); }
       if (G.drop) G.drop = Math.min(1, G.drop + dt * 2);
@@ -93,14 +106,14 @@ export class MiniGames {
       for (let i = X(0); i < X(1); i++) { const k = (i - mx - 3) / (mw - 6); let c = mix([88, 152, 224], [232, 72, 40], k); if (G.step < 3 && Math.abs(k - G.mid) < G.w) c = [92, 200, 64]; if (G.step < 3 && Math.abs(k - G.mid) < 0.045) c = [255, 224, 72]; P.rect(i, my + 2, 1, 12, c); P.rect(i, my + 2, 1, 3, mix(c, [255, 255, 255], 0.45)); P.rect(i, my + 12, 1, 2, mix(c, [40, 10, 30], 0.35)); }
       const m = X(G.hold > 0 || G.step > 2 ? G.at : pos()); P.poly([[m - 6, my - 8], [m + 7, my - 8], [m + 0.5, my + 3]], '#2a1410'); P.poly([[m - 4, my - 7], [m + 5, my - 7], [m + 0.5, my + 1]], '#ffffff'); P.rect(m - 1, my, 3, 17, '#2a1410'); P.rect(m, my, 1, 16, '#ffffff');
       for (let i = 0; i < 3; i++) { const v = G.mark[i]; orb(P, 116 + i * 16, 36, 6, 6, v === 2 ? ['#c07008', '#f8b820', '#ffe058', '#ffffff'] : v === 1 ? ['#1f6a28', '#38a038', '#78d850', '#e0ffc0'] : v === 0 ? ['#301818', '#5c3030', '#804444', '#b08080'] : ['#a89878', '#c8b898', '#dcd0b0', '#fff8e0']); }
-      if (G.hold > 0 && G.word) { x.font = '20px "Jersey 15"'; x.textAlign = 'center'; const y = 100 - (0.75 - G.hold) * 26; x.fillStyle = '#2a1410'; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 2]]) x.fillText(G.word, 132 + a, y + b); x.fillStyle = ['#ff9880', '#c8ff98', '#ffe858'][G.mark[G.mark.length - 1]]; x.fillText(G.word, 132, y); }
+      if (G.hold > 0 && G.word && !this.over) { x.font = '20px "Jersey 15"'; x.textAlign = 'center'; const y = 100 - (0.75 - G.hold) * 26; x.fillStyle = '#2a1410'; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 2]]) x.fillText(G.word, 132 + a, y + b); x.fillStyle = ['#ff9880', '#c8ff98', '#ffe858'][G.mark[G.mark.length - 1]]; x.fillText(G.word, 132, y); }
     };
     return G;
   }
 
   // ---------- schoonvegen: veeg met je vinger het vuil weg ----------
-  _wipe({ clean, areas, tool, r, text, done, paint, front }) { // areas = [x, y, w, h, rond?]
-    const G = { text, n: 0 }, C = 4; let cells, dirt, total;
+  _wipe({ par, clean, areas, tool, r, text, done, paint, front }) { // areas = [x, y, w, h, rond?]
+    const G = { text, n: 0, par }, C = 4; let cells, dirt, total;
     const load = () => {
       const [ax, ay, aw, ah, round] = areas[G.n]; cells = new Set(); dirt = canvas(W, H); const g = dirt.getContext('2d'), p = new Pen(g); paint(p, areas[G.n], G.n);
       for (let y = ay; y < ay + ah; y += C) for (let x = ax; x < ax + aw; x += C) { const nx = (x + 2 - ax - aw / 2) / (aw / 2), ny = (y + 2 - ay - ah / 2) / (ah / 2); if (!round || nx * nx + ny * ny < 0.9) cells.add(y * 1000 + x); }
@@ -141,7 +154,7 @@ export class MiniGames {
     });
     const front = layer((p, g) => { for (const [x, w] of [[104, 5], [155, 5]]) { p.rect(x, 22, w, 122, '#18382e'); p.rect(x + 1, 22, w - 2, 122, '#2c6450'); p.rect(x + 1, 22, 1, 122, '#58987c'); } p.rect(52, 62, 160, 6, '#18382e'); p.rect(52, 63, 160, 4, '#2c6450'); p.rect(52, 63, 160, 1, '#58987c'); g.globalAlpha = 0.2; for (const [x, w] of [[70, 9], [84, 4], [172, 10]]) p.poly([[x, 26], [x + w, 26], [x + w - 28, 140], [x - 28, 140]], '#ffffff'); });
     const sq = this._big('sponge', 2);
-    return this._wipe({ clean: () => bg, front, areas: [[56, 26, 152, 114]], tool: sq, r: 15, text: 'Veeg het raam schoon met je vinger!', done: 'Het raam glimt weer!', paint: (p, [ax, ay, aw, ah]) => {
+    return this._wipe({ clean: () => bg, front, par: [6, 10], areas: [[56, 26, 152, 114]], tool: sq, r: 15, text: 'Veeg het raam schoon met je vinger!', done: 'Het raam glimt weer!', paint: (p, [ax, ay, aw, ah]) => {
       const r = rng(9 + Math.floor(Math.random() * 99)); p.ctx.globalAlpha = 0.72; for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) { const k = hash((x + ax) >> 1, (y + ay) >> 1, 7); p.px(ax + x, ay + y, k > 0.6 ? '#a89870' : k > 0.25 ? '#988860' : '#b8a880'); }
       p.ctx.globalAlpha = 0.9; for (let i = 0; i < 16; i++) { const x = ax + 10 + r() * (aw - 24), y = ay + 8 + r() * (ah - 30), s = 3 + r() * 7; p.ellipse(x, y, s, s * 0.7, i % 3 ? '#7c6844' : '#645434'); p.rect(x - 1, y, 2, s * 2.2, '#7c6844'); } p.ctx.globalAlpha = 1;
       for (const [x, y] of [[ax + 24, ay + ah - 34], [ax + 96, ay + 58]]) { p.ellipse(x, y, 4, 4, '#d8ccb0'); p.rect(x - 1, y + 2, 2, 8, '#d8ccb0'); }
@@ -157,7 +170,7 @@ export class MiniGames {
     });
     const cv = canvas(W, H);
     const clean = (n, t) => { const g = cv.getContext('2d'), p = new Pen(g); g.drawImage(base, 0, 0); for (let i = 0; i < 26; i++) { const x = 54 + (i * 37) % 156, y = 36 + (i * 53) % 122 + Math.sin(t * 1.5 + i) * 1.5, s = 3 + (i % 4) * 1.6; orb(p, x, y, s, s, ['#90c8e8', '#d0ecfc', '#f4fcff', '#ffffff']); } for (let i = 0; i < n; i++) { p.ellipse(244, 142 - i * 9, 17, 6, '#5a6478'); p.ellipse(244, 141 - i * 9, 16, 5, '#ffffff'); p.ellipse(244, 141 - i * 9, 12, 3, ['#4878c0', '#d85848', '#58a048'][i]); } plate(g, 132, 96, n); return cv; };
-    return this._wipe({ clean, areas: [0, 1, 2].map(() => [84, 50, 96, 92, true]), tool: this._big('sponge', 2), r: 13, text: 'Boen drie borden schoon!', done: 'De afwas is klaar!', paint: (p, [ax, ay, aw, ah], n) => {
+    return this._wipe({ par: [9, 14], clean, areas: [0, 1, 2].map(() => [84, 50, 96, 92, true]), tool: this._big('sponge', 2), r: 13, text: 'Boen drie borden schoon!', done: 'De afwas is klaar!', paint: (p, [ax, ay, aw, ah], n) => {
       const cs = [['#c83c20', '#e86030', '#f8a050'], ['#6a4020', '#94602c', '#c08840'], ['#5c7c28', '#88a838', '#c0d868']][n], r = rng(31 + n * 7); for (let i = 0; i < 46; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 0.84, x = ax + aw / 2 + Math.cos(a) * d * (aw / 2 - 5), y = ay + ah / 2 + Math.sin(a) * d * (ah / 2 - 5), s = 3 + r() * 6; p.ellipse(x, y, s, s * 0.8, cs[i % 3 ? 1 : 0]); p.ellipse(x - 1, y - 1, s * 0.5, s * 0.35, cs[2]); }
     } });
   }
@@ -181,16 +194,18 @@ export class MiniGames {
     G.draw = (x, dt) => {
       const t = this.time, P = new Pen(x); if (G.to != null) G.x += (Math.max(26, Math.min(W - 26, G.to)) - G.x) * Math.min(1, dt * 16);
       x.drawImage(bg, 0, 0);
-      if (!this.over) { G.next -= dt; if (G.next <= 0 && G.made < 14) { G.made++; G.next = 0.72 - G.made * 0.018; G.fall.push({ x: 40 + Math.random() * 184, y: 38 + Math.random() * 12, vy: 0, wait: 0.45, bad: G.made > 2 && Math.random() < 0.24, r: Math.random() * 6 }); } }
-      for (const f of G.fall) { if (f.wait > 0) { f.wait -= dt; f.sh = Math.round(Math.sin(t * 40) * 1.5); if (f.wait <= 0) this.puff(f.x, f.y, ['#58a838', '#90d050'], 4, 30, 60); } else { f.sh = 0; f.vy += 135 * dt; f.y += f.vy * dt; }
+      if (!this.over) { G.next -= dt; if (G.next <= 0 && G.made < 14) { G.made++; G.next = (0.72 - G.made * 0.018) * (1 - this.lvl * 0.08); G.fall.push({ x: 40 + Math.random() * 184, y: 38 + Math.random() * 12, vy: 0, wait: 0.45, bad: G.made > 2 && Math.random() < 0.24, r: Math.random() * 6 }); } }
+      for (const f of G.fall) { if (f.wait > 0) { f.wait -= dt; f.sh = Math.round(Math.sin(t * 40) * 1.5); if (f.wait <= 0) this.puff(f.x, f.y, ['#58a838', '#90d050'], 4, 30, 60); } else { f.sh = 0; f.vy += 135 * (1 + this.lvl * 0.25) * dt; f.y += f.vy * dt; }
         if (!f.done && f.y > 138 && f.y < 152 && Math.abs(f.x - G.x) < 25) { f.done = true; f.gone = true; G.bounce = 0.15; if (f.bad) { G.got = Math.max(0, G.got - 1); this.sfx('bad'); this.puff(f.x, 140, ['#6a4020', '#4a2c18'], 8, 60, 90); } else { G.got++; this.sfx('pop'); this.puff(f.x, 138, ['#ffffff', '#fff090', '#e4e450'], 9, 70, 60); } }
         if (f.y > 164 && !f.gone) { f.gone = true; this.puff(f.x, 164, f.bad ? '#6a4020' : '#d8d848', 6, 46, 100); } }
       G.bounce = Math.max(0, G.bounce - dt); const by = 146 + (G.bounce > 0 ? 3 : 0), fr = basket(P, Math.round(G.x), by);
       for (let i = 0; i < Math.min(5, G.got); i++) x.drawImage(pear, Math.round(G.x) - 22 + i * 7, by - 11 + (i % 2) * 2); fr();
       for (const f of G.fall) if (!f.gone) x.drawImage(f.bad ? bad : pear, Math.round(f.x - 9 + f.sh), Math.round(f.y - 9)); G.fall = G.fall.filter((f) => !f.gone);
       P.rect(6, 148, 48, 22, '#4a1c10'); P.rect(7, 149, 46, 20, '#e88c34'); P.rect(9, 151, 42, 16, '#fcd494'); x.drawImage(pear, 10, 150); x.font = '15px "Jersey 15"'; x.textAlign = 'left'; x.fillStyle = '#5a2410'; x.fillText(`${G.got}`, 32, 164);
-      if (G.made >= 14 && !G.fall.length && !this.over) { const s = G.got >= 9 ? 3 : G.got >= 6 ? 2 : G.got ? 1 : 0; this.finish(Math.max(1, Math.ceil(G.got / 2)), G.got ? G.got === 1 ? 'Eén peer gevangen!' : `${G.got} peren gevangen!` : 'Er lag er nog één in het gras.', s); }
+      if (G.made >= 14 && !G.fall.length) end();
     };
+    const end = () => { const s = G.got >= 9 ? 3 : G.got >= 6 ? 2 : G.got >= 4 ? 1 : 0; this.finish(Math.max(1, Math.ceil(G.got / 2)), G.got ? G.got === 1 ? 'Eén peer gevangen!' : `${G.got} peren gevangen!` : 'Er lag er nog één in het gras.', s, G.got); };
+    G.quit = () => { if (G.made < 3) return false; end(); return true; };
     G.auto = () => { G.got = 8; G.made = 14; G.fall = []; };
     return G;
   }
