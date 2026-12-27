@@ -58,8 +58,8 @@ export class MiniGames {
 
   // ---------- koken: drie keer op tijd tikken ----------
   koken({ recipe, skill = 0 }) {
-    const q = RECIPES[recipe], soup = /soep|stoof/.test(recipe), bake = /taart/.test(recipe), ings = Object.entries(q.need).flatMap(([k, n]) => Array(n).fill(k)).slice(0, 4).map(drawIcon), dish = drawIcon(recipe);
-    const col = { gebakkenei: '#fff8e8', salade: '#6cc048', wortelsoep: '#f0982c', tomatensoep: '#e8442c', omelet: '#f8d048', perentaart: '#e4dc58', stoofpot: '#8c4a24', aardbeientaart: '#f04a5c', pompoensoep: '#f0a028' }[recipe];
+    const q = RECIPES[recipe], soup = /soep|stoof/.test(recipe), bake = /taart|cake/.test(recipe), ings = Object.entries(q.need).flatMap(([k, n]) => Array(n).fill(k)).slice(0, 4).map(drawIcon), dish = drawIcon(recipe);
+    const col = { gebakkenei: '#fff8e8', salade: '#6cc048', wortelsoep: '#f0982c', tomatensoep: '#e8442c', omelet: '#f8d048', perentaart: '#e4dc58', stoofpot: '#8c4a24', aardbeientaart: '#f04a5c', pompoensoep: '#f0a028', wietomelet: '#d8d048', wietsoep: '#68b040', spacecake: '#7a4424' }[recipe];
     const bg = layer((p) => {
       for (let y = 0; y < 104; y++) for (let x = 0; x < W; x++) { const e = x % 16 === 15 || y % 16 === 15, l = x % 16 === 0 || y % 16 === 0, k = hash(x >> 4, y >> 4, 3); p.px(x, y, e ? '#c0b494' : l ? '#fffcec' : k > 0.92 ? '#a8d0c8' : k > 0.84 ? '#f0c8a0' : k > 0.5 ? '#f4ecd4' : '#efe4c8'); }
       p.rect(0, 20, 78, 5, '#a86830'); p.rect(0, 20, 78, 1, '#e8b070'); p.rect(0, 25, 78, 2, '#5a3018'); p.rect(186, 20, 78, 5, '#a86830'); p.rect(186, 20, 78, 1, '#e8b070'); p.rect(186, 25, 78, 2, '#5a3018');

@@ -36,6 +36,7 @@ const CHAT = [
   { id: 'gordijn', q: 'Ik heb nieuwe gordijnen. Heel dunne. Kijk vanavond maar eens of je erdoorheen kunt kijken.', a: [['Ik kijk niet, hoor', 'Dat zei je gisteren ook, en toen zwaaide je.'], ['Mooie kleur', 'Zie je wel dat je kijkt!']] },
   { id: 'kast', q: 'Regina vertelde dat jij zo goed kunt schroeven. Ik heb nog een heel losse kast staan.', a: [['Leen mijn boor maar', 'Ik leen liever de man die eraan vastzit.'], ['Vraag het Manny', 'Manny? Die valt in slaap voordat hij hem vastheeft.']] },
   { id: 'yoga', q: 'Ik doe yoga voor het open raam en mijn benen liggen in mijn nek. Wat doe jij?', a: [['Onkruid wieden', 'Dan bukken we tegelijk. Gezellig!'], ['Afwassen', 'Ik hou wel van een man met natte handen.']] },
+  { id: 'kruidig', can: (s) => s.baked, q: 'Wat ruikt het kruidig bij jou, Frans. Bewaar je een stukje voor me? Ik word er altijd zo lekker los van.', a: [['Het is oregano', 'Tuurlijk, schat. En ik ben de tandarts.'], ['Alleen voor Manny', 'Manny valt er alleen maar van in slaap. Ik juist niet.']] },
   { id: 'geheim', q: 'Zeg Frans, kun jij een geheim bewaren?', a: [['Ja, hoor', 'Mooi. Achterdeur, tien uur, en trek je schoenen uit op de mat.'], ['Nee, sorry', 'Jammer. Het was een heel leuk geheim. Met een strikje eromheen.']] },
 ];
 // hooguit drie appjes per dag: ochtend, middag en vroege avond. Op een feestdag twee, want dan komt de uitnodiging er nog bij.
@@ -56,7 +57,7 @@ export class Patricia {
     this.held = r.cur ? this.held + dt : 0; this.wait -= dt;
     const n = s.today.app || 0, at = appHours(s.day)[n]; if (at === undefined || s.time < Math.max(at * 60, (s.today.appAt || 0) + APART)) return;
     if (this.wait > 0 || r.offer || (r.cur && this.held < 60) || g.bell.waiting || g.bell.away || s.time >= 22 * 60) return;
-    const eve = s.time > 19 * 60, chats = CHAT.filter((c) => (!c.eve || eve) && !this.done.includes(c.id)); // twee klusjes, en 's avonds een kletspraatje
+    const eve = s.time > 19 * 60, chats = CHAT.filter((c) => (!c.eve || eve) && (!c.can || c.can(s)) && !this.done.includes(c.id)); // twee klusjes, en 's avonds een kletspraatje
     const count = (ok) => { if (ok) { s.today.app = n + 1; s.today.appAt = s.time; } };
     if (n === 2 && chats.length) { count(this.send({ kind: 'chat', ...chats[Math.floor(Math.random() * chats.length)] })); return; }
     const fits = (t) => t.can(g, s.chores) && !(r.cur && r.cur.ev === t.ev); let list = TASKS.filter((t) => fits(t) && !this.done.includes(t.id));

@@ -10,6 +10,7 @@ import { RoomWork } from './roomwork.js';
 import { Regina, STUDIO_AT, UNLOCK } from './regina.js';
 import { Weather, forecast } from './weather.js';
 import { Sky } from './sky.js';
+import { High } from './high.js';
 import { Doorbell, DOOR } from './doorbell.js';
 import { Patricia } from './patricia.js';
 import { Party, GATE as PARTY_GATE } from './party.js';
@@ -39,7 +40,7 @@ function newState() {
     seeds: { wortel: 6, sla: 6, tomaat: 3, aardbei: 0, pompoen: 0 },
     bag: {}, crate: {}, farm: [], chickens: [true, true], fed: false, eggs: 2, layAt: null, petted: [false, false],
     chores: null, layout: LAYOUT,
-    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0, stars: {},
+    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0, stars: {}, high: null, baked: false,
   };
 }
 
@@ -84,7 +85,7 @@ export class Game {
     buildAttic(f1); f1.bake();
     buildGround(f2); this.bell.build(f2); f2.bake();
     const f3 = new Floor(STUDIO_SIZE.w, STUDIO_SIZE.h, dark); buildStudio(f3); f3.bake();
-    this.floors = [f0, f1, f2, f3]; this.rooms = new RoomWork(this); this.sky = new Sky(this);
+    this.floors = [f0, f1, f2, f3]; this.rooms = new RoomWork(this); this.sky = new Sky(this); this.high = new High(this);
     this.farm = new Farm(f0);
     f0.drawUnder = (ctx, cx, cy) => this.farm.drawSoil(ctx, cx, cy);
     f2.drawUnder = (ctx, cx, cy) => this._drawDust(ctx, cx, cy);
@@ -275,7 +276,7 @@ export class Game {
       s.happy = Math.min(100, s.happy + 2 * Object.keys(s.decor).length);
       this.farm.newDay(); const slip = s.today.slip;
       s.day += 1; s.time = 6 * 60 + 30;
-      this.pat.night(); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100, low ? 70 : 100); const late = s.late; s.late = false;
+      this.pat.night(); this.high.night(); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100, low ? 70 : 100); const late = s.late; s.late = false;
       s.water = this.maxWater;
       this._newDayChores(); this.bell.morning(slip);
       this._placeInBed();
@@ -397,7 +398,7 @@ export class Game {
     const s = this.state, q = RECIPES[k];
     this.hud.mini.play('koken', (score) => {
       for (const [i, n] of Object.entries(q.need)) { s.bag[i] -= n; if (!s.bag[i]) delete s.bag[i]; }
-      const n = score === 2 ? 2 : 1; s.bag[k] = (s.bag[k] || 0) + n; s.chores.dishes = true; this._applyVisuals();
+      const n = score === 2 ? 2 : 1; s.bag[k] = (s.bag[k] || 0) + n; if (q.high) s.baked = true; s.chores.dishes = true; this._applyVisuals();
       const done = () => { this._gain(score === 2 ? 14 : 8); this.prog.ev('cook', 1, k); };
       const txt = ['Een beetje aangebrand, maar nog te eten.', 'Dat ruikt heerlijk!', 'Perfect! Je hebt genoeg voor twee porties.'][score];
       this.hud.menus.ask(`${txt}\nWil je ${n === 2 ? 'er nu een ' : 'het nu '}opeten of ${n === 2 ? 'alles ' : 'het '}bewaren?`, [{ label: 'Opeten', fn: () => { this._eat(k); done(); } }, { label: 'Bewaren', fn: done }], this.hud.produce[k]);
@@ -406,8 +407,11 @@ export class Game {
   _eat(k) {
     const s = this.state, q = RECIPES[k]; if (!s.bag[k]) return;
     s.bag[k]--; if (!s.bag[k]) delete s.bag[k];
-    s.energy = Math.min(100, s.energy + q.energy); s.happy = Math.min(100, s.happy + q.happy);
-    this.sound.sfx('eat'); this._hearts(this.player.x, this.player.y - 34); this.hud.msg(`Smullen! Je krijgt er ${q.energy} energie van.`, 2); this.prog.ev('eat');
+    const more = q.high ? 1 : this.high.munchies, energy = Math.round(q.energy * more);
+    s.energy = Math.min(100, s.energy + energy); s.happy = Math.min(100, s.happy + Math.round(q.happy * more));
+    this.sound.sfx('eat'); this._hearts(this.player.x, this.player.y - 34);
+    if (q.high) this.high.eat(q.high); else { this.high.snack(); this.hud.msg(more > 1 ? `Dit is het lekkerste wat Frans ooit heeft gegeten! Je krijgt er ${energy} energie van.` : `Smullen! Je krijgt er ${energy} energie van.`, more > 1 ? 3 : 2); }
+    this.prog.ev('eat');
   }
 
   // wat doet de A-knop nu?
@@ -584,7 +588,7 @@ export class Game {
         if (Math.abs(a - axis) < 0.26) a = axis;
         if (this.tipsy > 0) a += Math.sin(this.t * 2.3) * 0.5; // een biertje te veel: Frans slingert
         mx = Math.cos(a); my = Math.sin(a); if (Math.abs(mx) < 0.01) mx = 0; if (Math.abs(my) < 0.01) my = 0;
-        const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1) * this.score.speed;
+        const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1) * this.score.speed * this.high.speed;
         const x0 = p.x, y0 = p.y;
         if (mx) this._move(mx * sp * dt, 0); if (my) this._move(0, my * sp * dt);
         const moved = Math.hypot(p.x - x0, p.y - y0);
@@ -634,7 +638,7 @@ export class Game {
         if (cr.hop > 0) cr.hop -= dt;
       }
     }
-    this.sky.update(dt);
+    this.sky.update(dt); this.high.update(dt);
     for (const q of this.particles) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.img && !q.heart && !q.text) q.vy += 120 * dt; }
     this.particles = this.particles.filter((q) => q.t > 0);
 
@@ -802,7 +806,7 @@ export class Game {
       else if (q.heart) { ctx.fillStyle = '#ff5a8a'; ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 3, y, 2, 2); ctx.fillRect(x, y + 1, 5, 2); ctx.fillRect(x + 1, y + 3, 3, 1); ctx.fillRect(x + 2, y + 4, 1, 1); }
       else { ctx.fillStyle = q.c; ctx.fillRect(x, y, 2, 2); }
     }
-    this.party.decor(ctx, cx, cy); this._light(ctx); this.party.draw(ctx, cx, cy);
+    this.party.decor(ctx, cx, cy); this._light(ctx); this.party.draw(ctx, cx, cy); this.high.draw(ctx);
   }
 
   // wippend pijltje boven de plek van je opdracht; op een andere verdieping wijst het naar de deur of de trap

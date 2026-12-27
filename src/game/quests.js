@@ -93,11 +93,13 @@ const MAN_ASK = [
   (w) => `Hé maat, hoe staan je planten erbij? Ik heb ${w} nodig. Niks tegen Anita zeggen.`,
   (w) => `Ik kan mijn vloeitjes wel vinden, maar mijn wiet niet. Mag ik ${w} uit jouw bak?`,
 ];
+const MAN_EAT = [(w) => `Frans, man! Anita zegt dat ik beter moet eten. Maak jij ${w} voor me? Telt ook als groente.`, (w) => `Ik heb ineens zo'n trek in ${w}. Jij hebt toch een keuken?`];
 const MAN_JOB = 'Onze wietplanten hebben dorst, man. Geef ze alle vier water en praat er zachtjes tegen.';
 const MAN_THX = ['Topspul, man. Ik voel mijn rug nu al niet meer.', 'Jij hebt groene vingers, Frans. Echt groen.', 'Relaxed, buurman. Wat kwam ik ook alweer doen?', 'Kom vanavond langs, dan kijken we naar de vissenkom.'];
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 // de tekst volgt altijd uit de opdracht, zodat oude saves ook de nieuwe teksten krijgen
 const noteText = (o) => {
+  if (o.who === MAN && RECIPES[o.item]) return MAN_EAT[o.day % 2](amount(1, o.item));
   if (o.who === MAN) return o.item ? MAN_ASK[(o.day + o.n) % 4](amount(o.n, o.item)) : MAN_JOB;
   if (o.who === ANI && o.item) return ANI_ASK[(o.day + o.n) % 4](amount(o.n, o.item));
   if (o.item) return ((o.who === PAT && PAT_ITEM[o.item]) || (o.who === PAT ? PAT_ASK[(o.day * 3 + o.n) % 5] : ASK[(o.day + o.n) % 4]))(amount(o.n, o.item));
@@ -120,7 +122,7 @@ const JOBS = [
   { ev: 'bath', n: 1, title: 'In bad gaan', text: 'Je hebt zo hard gewerkt. Neem eens een warm bad.', coins: 15 },
 ];
 
-const topic = (o) => (o.ev === 'water:wiet' ? 'wiet' : o.ev === 'pear' ? 'peer' : o.ev === 'cook' || RECIPES[o.item] ? 'koken' : o.item || o.ev); // waar gaat het briefje over?
+const topic = (o) => (o.ev === 'water:wiet' || (RECIPES[o.item] && RECIPES[o.item].high) ? 'wiet' : o.ev === 'pear' ? 'peer' : o.ev === 'cook' || RECIPES[o.item] ? 'koken' : o.item || o.ev); // waar gaat het briefje over?
 
 export class Progress {
   constructor(game) { this.g = game; }
@@ -191,10 +193,10 @@ export class Progress {
       const has = (w) => s.orders.some((o) => o.who === w), who = !has(PAT) ? PAT : !has(MAN) ? MAN : !has(ANI) && r() < 0.6 ? ANI : WHO[Math.floor(r() * WHO.length)]; // Patricia en Manny hebben altijd wel iets nodig
       if (s.orders.some((o) => o.who === who)) continue;
       let o;
-      if (who === MAN) { const n = 1 + Math.floor(r() * 2); o = r() < 0.6 ? { item: 'wiet', n, title: cap(amount(n, 'wiet')), coins: 60 * n } : { ev: 'water:wiet', n: 4, title: 'Wietplanten water geven', coins: 35, have: 0 }; }
+      if (who === MAN) { const n = 1 + Math.floor(r() * 2), dish = Object.keys(RECIPES).filter((k) => RECIPES[k].high && RECIPES[k].level <= s.level); o = dish.length && r() < 0.35 ? this._mannyDish(dish[Math.floor(r() * dish.length)]) : r() < 0.6 ? { item: 'wiet', n, title: cap(amount(n, 'wiet')), coins: 60 * n } : { ev: 'water:wiet', n: 4, title: 'Wietplanten water geven', coins: 35, have: 0 }; }
       else if (r() < 0.4) { const j = JOBS[Math.floor(r() * JOBS.length)]; o = { ...j, have: 0 }; }
       else {
-        const dishes = Object.keys(RECIPES).filter((k) => RECIPES[k].level <= s.level && k !== 'stoofpot');
+        const dishes = Object.keys(RECIPES).filter((k) => RECIPES[k].level <= s.level && k !== 'stoofpot' && !RECIPES[k].high); // wietgerechten zijn alleen voor Manny
         const pool = r() < 0.35 ? dishes : [...CROP_KEYS.slice(0, s.level > 3 ? 5 : 3), 'ei', 'peer'];
         const item = pool[Math.floor(r() * pool.length)], n = RECIPES[item] || item === 'pompoen' ? 1 : 2 + Math.floor(r() * 3);
         o = { item, n, title: cap(amount(n, item)), coins: Math.round((ITEMS[item].price * n * 1.5) / 5) * 5 + 5 };
@@ -204,6 +206,7 @@ export class Progress {
       s.orders.push(o);
     }
   }
+  _mannyDish(k) { return { item: k, n: 1, title: cap(amount(1, k)), coins: Math.round((ITEMS[k].price * 1.4) / 5) * 5 }; }
   have(o) { return o.item ? Math.min(o.n, this.s.bag[o.item] || 0) : o.have; }
   ready(o) { return this.have(o) >= o.n; }
   openBoard() { this.ev('board'); this.g.hud.menus.board(); }

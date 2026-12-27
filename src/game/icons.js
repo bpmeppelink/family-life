@@ -24,6 +24,8 @@ const pie = (ramp, spot) => (p) => {
   p.rect(3, 14, 11, 1, '#c8ccd8');
 };
 
+// klein wietblaadje, voor op gerechten
+const leaf = (p, x, y) => { for (const [a, b] of [[0, -3], [0, -2], [0, -1], [-1, -1], [1, -1], [-2, -2], [2, -2], [-2, 0], [2, 0], [-1, 0], [1, 0], [0, 0]]) p.px(x + a, y + b, '#1f7a30'); for (const [a, b] of [[0, -3], [-2, -2], [2, -2], [0, -1]]) p.px(x + a, y + b, '#8ce858'); p.px(x, y + 1, '#1f5a28'); };
 const DRAW = {
   wortel: (p) => { for (let i = 0; i < 12; i++) { const w = Math.max(1, Math.round((12 - i) * 0.5)); const x = 10 - i * 0.75, y = 4 + i; p.rect(x - w / 2, y, w, 1, ORANGE[1]); p.rect(x - w / 2, y, Math.ceil(w / 3), 1, ORANGE[2]); if (w > 3) p.px(x + w / 2 - 1, y, ORANGE[0]); } p.px(8, 5, ORANGE[3]); p.px(7, 7, ORANGE[3]); p.rect(9, 9, 2, 1, ORANGE[0]); p.rect(6, 11, 2, 1, ORANGE[0]); for (const [x, y] of [[8, 0], [11, 0], [14, 1], [15, 4]]) p.line(11, 5, x, y, GREEN[1]); p.line(11, 4, 11, 0, GREEN[3]); p.line(11, 4, 14, 2, GREEN[2]); },
   sla: (p) => { orb(p, 8, 9, 7.5, 6.5, GREEN); for (const [x, y] of [[2, 4], [5, 2], [9, 2], [13, 4]]) orb(p, x, y + 1, 2.6, 2.4, GREEN); orb(p, 8, 8, 4.5, 4, ['#5cb840', '#8cd850', '#c4f484', '#f0ffc8']); p.line(8, 12, 8, 6, '#f0ffc8'); p.line(8, 9, 5, 7, '#f0ffc8'); p.line(8, 9, 11, 7, '#c4f484'); },
@@ -39,6 +41,9 @@ const DRAW = {
   salade: (p) => { p.ellipse(8, 12, 6, 3, WOOD[1]); p.rect(2, 8, 13, 4, WOOD[2]); p.rect(2, 8, 4, 3, WOOD[3]); p.rect(5, 15, 7, 1, WOOD[0]); for (const [x, y] of [[3, 6], [7, 4], [11, 5], [13, 7], [8, 7], [5, 7]]) orb(p, x, y, 3, 2.6, GREEN); orb(p, 5, 5, 2, 2, RED); orb(p, 11, 6, 2, 2, RED); p.rect(8, 4, 2, 2, '#fff0a0'); },
   wortelsoep: bowl(ORANGE, '#7cd048'), tomatensoep: bowl(RED, '#fff4d8'), pompoensoep: bowl(['#a85808', '#e88c18', '#ffb840', '#ffe8a0'], '#fff4d8'),
   omelet: (p) => { p.ellipse(8, 12, 7, 3, WHITE[1]); p.ellipse(8, 11, 7, 3, WHITE[3]); orb(p, 8, 8.5, 6.2, 4, ['#c88818', '#f0b828', '#ffdc58', '#fff4b0']); for (const [x, y, c] of [[5, 7, RED[2]], [9, 6, RED[2]], [11, 9, RED[2]], [7, 9, GREEN[2]], [10, 8, GREEN[2]], [6, 6, GREEN[2]]]) p.px(x, y, c); p.rect(3, 9, 9, 1, '#c88818'); },
+  wietomelet: (p) => { DRAW.omelet(p); orb(p, 8, 8.5, 6.2, 4, ['#a89018', '#d8c030', '#f0e058', '#fcf8b0']); p.rect(3, 10, 9, 1, '#a89018'); leaf(p, 5, 9); leaf(p, 11, 8); },
+  wietsoep: (p) => { bowl(['#2c6824', '#4c9c38', '#80cc50', '#d0f898'], '#d8f8a0')(p); leaf(p, 8, 7); },
+  spacecake: (p) => { p.rect(2, 13, 13, 2, '#c8ccd8'); p.rect(3, 6, 11, 7, '#6a3818'); p.rect(3, 9, 11, 1, '#f8c8e0'); p.rect(3, 6, 3, 7, '#8c5028'); p.rect(3, 9, 3, 1, '#ffe4f0'); p.rect(2, 4, 13, 3, '#7c50b8'); p.rect(2, 4, 13, 1, '#b890f0'); for (const x of [4, 8, 12]) p.rect(x, 7, 2, 1 + (x % 3), '#7c50b8'); for (const [x, y, c] of [[3, 5, '#ffe858'], [13, 5, '#80e8f0'], [12, 4, '#ff90b8']]) p.px(x, y, c); leaf(p, 8, 4); },
   perentaart: pie(['#a8a020', '#dcd44c', '#f4f080', '#ffffff'], '#ffffff'), aardbeientaart: pie(RED, '#ffd8d0'),
   stoofpot: (p) => { steam(p, 5); steam(p, 9); p.rect(2, 6, 12, 8, RED[1]); p.rect(2, 6, 3, 8, RED[2]); p.rect(12, 6, 2, 8, RED[0]); p.rect(3, 14, 10, 1, RED[0]); p.rect(0, 8, 2, 3, RED[0]); p.rect(14, 8, 2, 3, RED[0]); p.ellipse(8, 5, 6, 1, '#6a3818'); p.rect(4, 5, 2, 1, ORANGE[2]); p.rect(9, 5, 2, 1, ORANGE[2]); p.px(7, 5, GREEN[2]); p.rect(2, 7, 12, 1, RED[3]); },
 };
