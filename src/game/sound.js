@@ -113,6 +113,7 @@ Sound.prototype.sfx = function (kind) {
   else if (kind === 'sizzle') { noise(1.4, 5200, 0.8, 0.22, 'highpass'); }
   else if (kind === 'eat') { for (let i = 0; i < 3; i++) noise(0.07, 900, 1.5, 0.6, 'bandpass', i * 0.16); }
   else if (kind === 'bel') { tone(659, 655, 0.7, 'sine', 0.2); tone(1318, 1310, 0.4, 'sine', 0.05); tone(523, 520, 1.0, 'sine', 0.2, 0.42); tone(1046, 1040, 0.5, 'sine', 0.05, 0.42); }
+  else if (kind === 'app') { for (const q of [0, 0.16]) { tone(92, 90, 0.11, 'square', 0.035, q); } tone(1175, 1170, 0.12, 'sine', 0.07, 0.3); tone(1568, 1560, 0.22, 'sine', 0.07, 0.4); }
   else if (kind === 'burp') { tone(150, 70, 0.4, 'sawtooth', 0.07); tone(96, 60, 0.35, 'square', 0.04, 0.05); }
   else if (kind === 'wash') { noise(0.6, 400, 0.5, 0.4, 'lowpass'); }
 };
@@ -161,4 +162,11 @@ Sound.prototype.thunder = function (delay) {
   if (this.sample('donder')) return;
   const c = this.ctx, t = c.currentTime + delay, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.noiseBuf; n.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(70, t + 2.6);
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1.5 / (1 + delay * 0.6), t + 0.08); g.gain.linearRampToValueAtTime(0.5, t + 0.5); g.gain.linearRampToValueAtTime(0.8, t + 0.8); g.gain.exponentialRampToValueAtTime(0.001, t + 3); n.connect(f).connect(g).connect(this.master); n.start(t); n.stop(t + 3.1);
+};
+// feestmuziek van de buren: een dof dreunende beat met een baslijntje, gedempt door de muur
+Sound.prototype.party = function (k, indoor) {
+  const c = this.ctx; if (!this._pt) { if (k <= 0) return; const g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; g.gain.value = 0; f.connect(g).connect(this.master); this._pt = { g, f, at: 0, i: 0 }; }
+  const p = this._pt, t = c.currentTime; p.g.gain.setTargetAtTime(k * 0.5, t, 0.4); p.f.frequency.setTargetAtTime(indoor ? 150 : 520, t, 0.4); if (k <= 0) return; if (p.at < t) p.at = t + 0.05;
+  while (p.at < t + 0.25) { const e = 60 / 116 / 2, i = p.i++, at = p.at, tone = (type, a, b, len, v) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + len); g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(0.001, at + len); o.connect(g).connect(p.f); o.start(at); o.stop(at + len + 0.02); };
+    if (i % 2 === 0) tone('sine', 130, 44, 0.2, 0.9); const n = [55, 55, 65.4, 49][(i >> 3) % 4]; if (i % 2 || i % 8 === 6) tone('sawtooth', n * (i % 4 === 3 ? 2 : 1), n, 0.18, 0.28); if (i % 16 > 11) tone('square', n * 6, n * 6, 0.1, 0.1); p.at += e; }
 };

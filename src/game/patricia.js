@@ -1,4 +1,5 @@
-// Patricia: net als Regina schuift ze af en toe met een klusje in beeld. Nee zeggen kost niets, ze probeert het gewoon opnieuw.
+// Patricia appt: klusjes, uitnodigingen en zomaar wat geflirt. Je telefoon trilt en het bericht opent pas als je erop tikt.
+// Nee zeggen kost niets, ze probeert het gewoon opnieuw.
 // Regina en Patricia vragen nooit tegelijk iets, en een klusje van Patricia vervalt als je het te lang laat liggen.
 import { STUDIO_AT } from './regina.js';
 
@@ -22,30 +23,54 @@ const THANKS = ['Ik heb alles gezien, Frans. Echt alles. Mijn verrekijker is bes
 const COMES = ['Zo goed! Ik kom je even persoonlijk bedanken. Doe de deur maar vast van het slot.', 'Daar krijg je een kusje voor. Blijf waar je bent, ik kom eraan!'];
 const NO = ['Nee? Ik hou wel van een beetje tegenstand.', 'Jammer. Dan vraag ik het straks nog een keer, maar dan met minder aan.', 'Bang voor Regina? Dat maakt het juist spannend, schat.', 'Oké. Maar je weet me te vinden. Roze gordijntjes, deur op een kier.'];
 const LATE = ['Laat maar, Frans. Ik doe het zelf wel. Zoals altijd.', 'Duurt het zo lang? Dat ben ik niet van je gewend.'];
-const FIRST = 75, PAUSE = 70, SHOW = 16, LIMIT = 110; // seconden
+const YES = ['Mmm, wat gewillig. Zo heb ik ze graag.', 'Ik pak vast mijn verrekijker!', 'Braaf, Frans. Ik kijk mee.', 'Oeh, ik ga er even voor zitten.', 'Daar krijg je van mij iets lekkers voor.', 'Ik doe mijn gordijn alvast open.'];
+// zomaar een appje: vraag, en per antwoord wat ze terugstuurt
+const CHAT = [
+  { id: 'slaap', eve: true, q: 'Slaap je al? Ik lig hier maar te woelen in mijn eentje.', a: [['Ja, naast Regina', 'Zeg maar dat ze snurkt. Dan kun je hierheen komen.'], ['Tel schaapjes', 'Ik tel liever buurmannen. Ik kom steeds tot één.']] },
+  { id: 'lek', q: 'Oeps, deze was voor de loodgieter: kom snel, het lekt hier overal!', a: [['Moet ik helpen?', 'Nou... als jij toch een grote tang hebt.'], ['Succes met hem!', 'Die is allang weer weg. Twee minuten, het stelde niks voor.']] },
+  { id: 'spiegel', q: 'Ik sta voor de spiegel en ik weet niet wat ik aan moet. Rood, zwart of niks?', a: [['Een dikke trui', 'Saai! Maar goed, wat ik eronder draag ziet toch niemand. Helaas.'], ['Eh... rood?', 'Goede keuze. Je ziet het vanzelf als ik weer aanbel.']] },
+  { id: 'vissen', q: 'Mijn man is een weekend vissen. Weet je wat hij nooit vangt? Mij.', a: [['Wat sneu voor hem', 'Voor hem wel. Ik heb een veel leukere visser op het oog.'], ['Ik hou niet van vis', 'Geeft niks. Ik bijt vanzelf.']] },
+  { id: 'kraken', q: 'Ik hoor jouw bed tot hier kraken. Of wens ik dat gewoon?', a: [['Dat is de trap', 'Op de trap kan ook, hoor.'], ['Dat wens je', 'Betrapt. Ik wens wel meer.']] },
+  { id: 'geur', q: 'Wat ruikt er toch zo lekker bij jullie? Zeg alsjeblieft dat jij het bent.', a: [['Dat is de soep', 'Dan kom ik een keer je lepel aflikken.'], ['Kippenmest', 'Zelfs dat staat jou goed.']] },
+  { id: 'gordijn', q: 'Ik heb nieuwe gordijnen. Heel dunne. Kijk vanavond maar eens of je erdoorheen kunt kijken.', a: [['Ik kijk niet, hoor', 'Dat zei je gisteren ook, en toen zwaaide je.'], ['Mooie kleur', 'Zie je wel dat je kijkt!']] },
+  { id: 'kast', q: 'Regina vertelde dat jij zo goed kunt schroeven. Ik heb nog een heel losse kast staan.', a: [['Leen mijn boor maar', 'Ik leen liever de man die eraan vastzit.'], ['Vraag het Manny', 'Manny? Die valt in slaap voordat hij hem vastheeft.']] },
+  { id: 'yoga', q: 'Ik doe yoga voor het open raam en mijn benen liggen in mijn nek. Wat doe jij?', a: [['Onkruid wieden', 'Dan bukken we tegelijk. Gezellig!'], ['Afwassen', 'Ik hou wel van een man met natte handen.']] },
+  { id: 'geheim', q: 'Zeg Frans, kun jij een geheim bewaren?', a: [['Ja, hoor', 'Mooi. Achterdeur, tien uur, en trek je schoenen uit op de mat.'], ['Nee, sorry', 'Jammer. Het was een heel leuk geheim. Met een strikje eromheen.']] },
+];
+const FIRST = 40, PAUSE = 38, SHOW = 22, LIMIT = 110; // seconden
 
 export class Patricia {
-  constructor(game) { this.g = game; this.wait = FIRST; this.show = 0; this.offer = null; this.done = []; this.said = null; this.held = 0; }
+  constructor(game) { this.g = game; this.wait = FIRST; this.show = 0; this.offer = null; this.done = []; this.said = null; this.held = 0; this.turn = 0; }
   get cur() { const r = this.g.state.pat; return r ? TASKS.find((t) => t.id === r.id) : null; }
   get busy() { return !!(this.offer || this.cur); }
   pick(l) { const m = l.filter((x) => x !== this.said); this.said = m[Math.floor(Math.random() * m.length)]; return this.said; }
   update(dt) {
     const g = this.g, s = g.state, r = g.regina, calm = r._calm(); g.hud.patricia(this.offer && calm ? this.offer : null, this.cur);
     if (!calm) return;
-    if (this.offer) { this.show -= dt; if (this.show <= 0) this.refuse(true); return; }
+    if (this.offer) { this.show -= dt; if (this.show <= 0) this.refuse(); return; }
     if (this.cur) { s.pat.t -= dt; if (s.pat.t <= 0) { s.pat = null; this.wait = PAUSE; g.hud.say(`Patricia: ${this.pick(LATE)}`); } return; }
     this.held = r.cur ? this.held + dt : 0; this.wait -= dt;
     if (this.wait > 0 || r.offer || (r.cur && this.held < 60) || g.bell.waiting || g.bell.away || s.time >= 22 * 60) return;
+    const eve = s.time > 19 * 60, chats = CHAT.filter((c) => (!c.eve || eve) && !this.done.includes(c.id)); // twee klusjes, dan een kletspraatje
+    if (this.turn++ % 3 === 2 && chats.length) { this.send({ kind: 'chat', ...chats[Math.floor(Math.random() * chats.length)] }); return; }
     const fits = (t) => t.can(g, s.chores) && !(r.cur && r.cur.ev === t.ev); let list = TASKS.filter((t) => fits(t) && !this.done.includes(t.id));
     if (!list.length) { this.done = []; list = TASKS.filter(fits); } if (!list.length) { this.wait = 20; return; }
-    this.offer = list[Math.floor(Math.random() * list.length)]; this.done.push(this.offer.id); this.show = SHOW; g.sound.sfx('quest');
+    this.send(list[Math.floor(Math.random() * list.length)]);
+  }
+  // een appje versturen: de telefoon trilt en links verschijnt een melding
+  send(m) { const g = this.g; if (this.offer || g.regina.offer || !g.regina._calm()) return false; this.offer = m; if (m.id) this.done.push(m.id); this.show = SHOW; g.sound.sfx('app'); return true; }
+  read() { // melding aangetikt: de telefoon gaat open
+    const g = this.g, m = this.offer; if (!m) return; const done = () => { this.offer = null; this.wait = PAUSE; };
+    const opts = m.kind === 'chat' ? m.a.map(([label, reply]) => ({ label, reply, fn: done })) : m.kind === 'party' ? [{ label: m.yes, reply: m.ok, fn: done }, { label: m.no, reply: m.nope, fn: done }]
+      : [{ label: 'Vooruit dan', reply: this.pick(YES), fn: () => this.accept() }, { label: 'Nee, Patricia', reply: this.pick(NO), fn: done }];
+    g.hud.menus.phone(m.q, opts);
   }
   accept() { const t = this.offer, g = this.g; if (!t) return; this.offer = null; if (!t.can(g, g.state.chores)) { this.wait = 10; return; } g.state.pat = { id: t.id, have: 0, t: LIMIT }; }
-  refuse(silent = false) { if (!this.offer) return; this.offer = null; this.wait = PAUSE; if (!silent) this.g.hud.msg(`Patricia: ${this.pick(NO)}`, 4); }
+  refuse() { this.offer = null; this.wait = PAUSE; }
   drop() { if (!this.cur) return; this.g.state.pat = null; this.wait = PAUSE; this.g.hud.msg(`Patricia: ${this.pick(NO)}`, 4); }
   night() { this.offer = null; this.g.state.pat = null; this.wait = FIRST; }
   ev(kind, n) {
-    const g = this.g, s = g.state, t = this.cur; if (this.offer && this.offer.ev === kind) { this.offer = null; this.wait = 20; }
+    const g = this.g, s = g.state, t = this.cur; if (this.offer && this.offer.ev && this.offer.ev === kind) { this.offer = null; this.wait = 20; }
     if (!t || t.ev !== kind) return;
     s.pat.have += n; if (s.pat.have < (t.n || 1)) return;
     s.pat = null; this.wait = PAUSE; s.coins += 10; s.happy = Math.min(100, s.happy + 3);

@@ -3,6 +3,7 @@ import { canvas, makeSprite } from './pix.js';
 import { ITEMS, RECIPES, DECOR, decorImg } from './items.js';
 import { CROPS, CROP_KEYS } from './farm.js';
 import * as I from './icons.js';
+import { portrait } from './portraits.js';
 import { CROSS } from './ui.js';
 import { levelTitle, SKILLS, skillLevel } from './quests.js';
 
@@ -129,6 +130,13 @@ export class Menus {
   }
 
   // ---------- kleine vraag ----------
+  // telefoon: het bericht, jouw antwoord en wat ze terugstuurt
+  phone(q, opts) { const m = Math.floor(this.s.time), at = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; this.chat = (this.chat || []).slice(-2); this.chat.push({ t: q, at }); this.open({ id: 'phone', ask: true, opts, at }); }
+  v_phone({ opts }) { return `<div class="phone"><div class="top"><img src="${portrait('Patricia')}"><div>Patricia<small>${opts ? 'online' : 'is aan het typen...'}</small></div></div><div class="talkbox">${this.chat.map((c) => `<p class="${c.me ? 'me' : ''}">${c.t}<i>${c.at}</i></p>`).join('')}</div><div class="ans">${(opts || []).map((o, i) => this.btn(o.label, `tel:${i}`, { go: !i })).join('')}</div></div>`; }
+  answer(o) {
+    const v = this.view; if (o.end) { this.close(); o.fn && o.fn(); return; } this.chat.push({ t: o.label, at: v.at, me: true }); v.opts = null; this.draw(); if (this.g.sound) this.g.sound.sfx('pop');
+    setTimeout(() => { if (this.view !== v) return; this.chat.push({ t: o.reply, at: v.at }); v.opts = [{ label: 'Telefoon weg', end: true, fn: o.fn }]; if (this.g.sound) this.g.sound.sfx('app'); this.draw(); }, 1300);
+  }
   ask(text, opts, img = null) { this.open({ id: 'ask', ask: true, text, opts, img }); }
   v_ask({ text, opts, img }) { // met portret: groot gezicht links, tekst en keuzes rechts
     const btns = opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: !i })).join('');
@@ -141,6 +149,7 @@ export class Menus {
     if (a === 'close') return this.close();
     if (a === 'tab') { this.sel = null; if ('tab' in view) view.tab = v; return this.draw(); }
     if (a === 'pick') { this.sel = v; return this.draw(); }
+    if (a === 'tel') return this.answer(view.opts[+v]);
     if (a === 'opt') { const o = view.opts[+v]; this.close(); if (o.fn) o.fn(); return undefined; }
     if (a === 'eat') { g._eat(v); return this.draw(); }
     if (a === 'seed') { g.seedKind = v; g.tool = 'seeds'; return this.close(); }

@@ -27,12 +27,15 @@ const MORNING = ['Regina: Je praatte in je slaap, schat. Wie is die lekkende was
 
 const SK = '#f0aa78', SKD = '#d08858', H = '#e8b858', HL = '#fff0a0', HD = '#a87030', LIP = '#e0184c', GOLD = '#ffd840', DR = '#f4e0a8', DRD = '#c89850', DRL = '#fff8dc';
 // de open voordeur met Patricia op de stoep
-const open = () => makeSprite(16, 37, (p) => {
-  p.rect(0, 0, 16, 37, '#ffffff'); p.rect(1, 1, 14, 36, '#a8dcf0'); p.rect(1, 15, 14, 22, '#6cb050'); p.rect(4, 26, 8, 11, '#c8b49c'); p.rect(1, 1, 2, 36, '#245244');
+const lady = (p) => {
   p.ellipse(8, 9, 5, 5, HD); p.ellipse(8, 8, 5, 5, H); p.rect(4, 6, 2, 1, HL); p.rect(3, 9, 2, 6, H); p.rect(11, 9, 2, 6, HD); p.rect(6, 7, 5, 6, SK); p.rect(6, 9, 1, 2, '#2a2030'); p.rect(9, 9, 2, 1, '#2a2030'); p.rect(7, 11, 2, 1, LIP); p.rect(7, 13, 2, 1, SKD);
   p.poly([[4, 14], [12, 14], [11, 20], [13, 29], [3, 29], [5, 20]], DR); p.rect(4, 14, 2, 5, DRL); p.rect(11, 20, 1, 9, DRD); p.rect(3, 15, 1, 6, SK); p.rect(12, 15, 1, 6, SKD); p.rect(6, 14, 4, 1, SK);
   p.rect(5, 29, 2, 5, SK); p.rect(9, 29, 2, 5, SKD); p.rect(5, 34, 2, 2, GOLD); p.rect(9, 34, 2, 2, GOLD);
   p.rect(2, 13, 2, 5, H); p.rect(5, 12, 1, 2, GOLD); p.rect(11, 12, 1, 2, GOLD); p.rect(12, 19, 2, 2, GOLD); for (const [x, y] of [[6, 22], [9, 24], [5, 26], [10, 27], [7, 18]]) p.px(x, y, '#e85878'); // oorringen, armband, bloemetjes
+};
+export const dancer = () => makeSprite(16, 37, lady);
+const open = () => makeSprite(16, 37, (p) => {
+  p.rect(0, 0, 16, 37, '#ffffff'); p.rect(1, 1, 14, 36, '#a8dcf0'); p.rect(1, 15, 14, 22, '#6cb050'); p.rect(4, 26, 8, 11, '#c8b49c'); p.rect(1, 1, 2, 36, '#245244'); lady(p);
 }, { outline: false });
 
 // ze belt twee keer per dag aan, 's ochtends en later op de middag, elke dag op een ander moment. Al vanaf dag 1.
@@ -69,11 +72,13 @@ export class Doorbell {
   go(v) { // het beeld wordt zwart; tien minuten later staat Frans weer in de gang, bekaf en verfomfaaid
     const g = this.g, s = g.state; this.away = true; g._switching = true; g.hud.fade(true, 'Tien minuten later...'); g.sound.sfx('sleep');
     setTimeout(() => {
-      s.time += 10; s.energy = Math.min(s.energy, 6); s.today.slip = true; s.slips = (s.slips || 0) + 1; this.ask = 14;
+      this.cheat();
       g.player.x = DOOR[0] * PPM; g.player.y = 5 * PPM; g.player.dir = 'down'; g._applyVisuals(); g._snapCam(); g.hud.fade(false);
-      setTimeout(() => { this.away = false; g._switching = false; g.hud.say(v.after); g.hud.say(pick(PROOF)); g.hud.say('Frans: Dit mag Regina nooit weten! Ik kan niet meer op mijn benen staan. Snel in bad, voor ze iets ruikt.'); }, 500);
+      setTimeout(() => { this.away = false; g._switching = false; g.hud.say(v.after); this.proof(); }, 500);
     }, 3200);
   }
+  cheat() { const s = this.g.state; s.time += 10; s.energy = Math.min(s.energy, 6); s.today.slip = true; s.slips = (s.slips || 0) + 1; this.ask = 14; }
+  proof() { const h = this.g.hud; h.say(pick(PROOF)); h.say('Frans: Dit mag Regina nooit weten! Ik kan niet meer op mijn benen staan. Snel in bad, voor ze iets ruikt.'); }
   washed() { const s = this.g.state; if (!s.today.slip) return false; s.today.slip = false; this.ask = 0; return true; }
   morning(slip) { if (slip) this.g.hud.say(pick(MORNING)); }
 }

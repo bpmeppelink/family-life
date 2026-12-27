@@ -8,7 +8,7 @@ import { houseplant } from './flora.js';
 export const STUDIO_SIZE = { w: 18, h: 11.6 };
 export const ST = { door: [8.2, 9.8], exitY: 10.4, bar: [2.7, 6.0], seat: [6.7, 7.35], tv: [6.7, 7.2], arcade: [9.55, 4.7], piano: [11.75, 4.7], drums: [14.4, 6.3], guitar: [16.4, 7.0] };
 
-const GLYPH = { S: '111100111001111', T: '111010010010010', U: '101101101101111', D: '110101101101110', I: '111010010010111', O: '111101101101111', B: '110101110101110', E: '111100110100111', R: '110101110101101' };
+const GLYPH = { S: '111100111001111', T: '111010010010010', U: '101101101101111', D: '110101101101110', I: '111010010010111', O: '111101101101111', B: '110101110101110', E: '111100110100111', R: '110101110101101', C: '111100100100111', F: '111100110100100' };
 export function neon(p, text, x, y, c, hi, u = 1) { // buisletters met een zachte gloed
   [...text].forEach((l, n) => { const g = GLYPH[l]; for (const glow of [true, false]) for (let i = 0; i < 15; i++) if (g[i] === '1') { const a = x + (n * 4 + (i % 3)) * u, b = y + Math.floor(i / 3) * u; if (glow) p.rect(a - 1, b - 1, u + 2, u + 2, c); else p.rect(a, b, u, u, hi); } });
 }
