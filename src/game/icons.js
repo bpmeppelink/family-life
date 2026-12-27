@@ -43,6 +43,8 @@ const DRAW = {
   stoofpot: (p) => { steam(p, 5); steam(p, 9); p.rect(2, 6, 12, 8, RED[1]); p.rect(2, 6, 3, 8, RED[2]); p.rect(12, 6, 2, 8, RED[0]); p.rect(3, 14, 10, 1, RED[0]); p.rect(0, 8, 2, 3, RED[0]); p.rect(14, 8, 2, 3, RED[0]); p.ellipse(8, 5, 6, 1, '#6a3818'); p.rect(4, 5, 2, 1, ORANGE[2]); p.rect(9, 5, 2, 1, ORANGE[2]); p.px(7, 5, GREEN[2]); p.rect(2, 7, 12, 1, RED[3]); },
 };
 export function drawIcon(k) { return makeSprite(16, 16, DRAW[k]); }
+// plantbordje bij een bak, met een plaatje van wat er groeit
+export const bedSign = (k) => makeSprite(20, 26, (p, w, h, ctx) => { p.rect(9, 17, 3, 9, '#8a5a30'); p.rect(9, 17, 1, 9, '#b88050'); p.rect(0, 0, 20, 18, '#7a4a28'); p.rect(1, 1, 18, 16, '#f4e4bc'); p.rect(1, 1, 18, 1, '#fffbe8'); if (k) ctx.drawImage(drawIcon(k), 2, 1); else { p.rect(9, 7, 2, 8, '#4aa838'); p.rect(4, 5, 5, 3, '#8ad85a'); p.rect(11, 3, 5, 3, '#4aa838'); p.rect(5, 14, 10, 2, '#8a5a34'); } });
 export const seedIcon = (k) => makeSprite(16, 16, (p, w, h, ctx) => { // zaadzakje met de groente erop
   p.poly([[3, 2], [13, 2], [14, 15], [2, 15]], '#e8d4a0'); p.rect(3, 2, 4, 13, '#fcf0cc'); p.rect(12, 4, 2, 11, '#c0a068'); p.rect(3, 1, 10, 2, '#b88848'); for (let x = 3; x < 13; x += 2) p.px(x, 1, '#7a5428'); p.rect(4, 14, 9, 1, '#a88850');
   ctx.drawImage(drawIcon(k), 3, 4, 10, 10);

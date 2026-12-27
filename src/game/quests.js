@@ -5,15 +5,15 @@ import { CROP_KEYS, CROPS } from './farm.js';
 
 // Verhaallijn. ev = waar het spel op telt, find = de actie waar het pijltje naar wijst.
 export const STORY = [
-  { title: 'Grond losmaken', who: 'Briefje van oma', ev: 'hoe', n: 3, coins: 10, text: 'Gefeliciteerd met je nieuwe huis! Begin met een moestuin. Pak de schoffel en maak drie stukjes grond los.' },
-  { title: 'Zaadjes zaaien', who: 'Briefje van oma', ev: 'plant', n: 3, seeds: { wortel: 3 }, text: 'Goed zo! Pak nu de zaadjes en zaai er drie in de losse aarde.' },
-  { title: 'Water geven', who: 'Briefje van oma', ev: 'water', n: 3, coins: 10, text: 'Zaadjes hebben dorst! Geef drie plantjes water met de gieter. Doe dat elke dag, dan groeien ze goed.' },
+  { title: 'Grond losmaken', who: 'Briefje van oma', ev: 'hoe', n: 3, coins: 10, text: 'Gefeliciteerd met je nieuwe huis! Begin met je moestuin. Loop naar het gele pijltje bij de aarde in het gras en druk op A. De schoffel pakt Frans vanzelf.' },
+  { title: 'Zaadjes zaaien', who: 'Briefje van oma', ev: 'plant', n: 3, seeds: { wortel: 3 }, text: 'Goed zo! Ga nu voor de losse aarde staan en druk weer op A. Dan zaai je een zaadje. Doe dat drie keer.' },
+  { title: 'Water geven', who: 'Briefje van oma', ev: 'water', n: 3, coins: 10, text: 'Zaadjes hebben dorst! Ga ervoor staan en druk op A om drie plantjes water te geven. Doe dat elke dag, dan groeien ze goed.' },
   { title: 'Kippen voeren', who: 'Henny en Kakel', ev: 'feed', n: 1, find: /Kippen voeren/, coins: 15, text: 'Tok tok tok! Wij hebben honger! De voerbak staat in de ren, rechts in de tuin.' },
   { title: 'Kijk op het prikbord', who: 'Buurvrouw Anita', ev: 'board', n: 1, find: /Prikbord/, coins: 10, text: 'Hallo buurman! Op het prikbord bij het gras hangen briefjes van de buurt. Kijk eens of je iemand kunt helpen.' },
   { title: 'De afwas', who: 'Briefje op de deur', ev: 'dishes', n: 1, find: /Afwassen/, coins: 15, text: 'De vorige bewoner heeft de afwas laten staan. Ga via de tuindeur naar de keuken en doe de afwas.' },
   { title: 'Stofzuigen', who: 'Briefje op de deur', ev: 'dust', n: 5, coins: 20, text: 'Wat een stof! Pak de stofzuiger en loop in huis over vijf stofwolkjes.' },
   { title: 'Lekker slapen', who: 'Je bed', ev: 'sleep', n: 1, find: /Slapen|Bed opmaken/, coins: 15, text: 'Je hebt hard gewerkt! Maak je bed op en ga slapen als je klaar bent voor vandaag. Dan begint er een nieuwe dag.' },
-  { title: 'Eieren rapen', who: 'Henny en Kakel', ev: 'egg', n: 1, find: /Eieren rapen|Kippen voeren/, coins: 10, text: 'Tok! Als wij vandaag voer krijgen, leggen we morgen een ei. Kijk maar eens in het hok.' },
+  { title: 'Eieren rapen', who: 'Henny en Kakel', ev: 'egg', n: 1, find: /Eieren rapen|Kippen voeren/, coins: 10, text: 'Tok! Als wij voer krijgen, leggen we twee uur later een ei. Kijk maar eens in het hok, rechts in de tuin.' },
   { title: 'Bak een ei', who: 'Kookboek van oma', ev: 'cook', n: 1, find: /Koken/, coins: 20, text: 'Een vers ei hoort in de pan. Ga naar het fornuis in de keuken en maak je eerste gerecht.' },
   { title: 'De eerste oogst', who: 'Briefje van oma', ev: 'harvest', n: 3, coins: 20, seeds: { tomaat: 2 }, text: 'Is er al iets rijp? Wortels en sla kun je oogsten als je ze drie dagen water hebt gegeven. Oogst drie groenten.' },
   { title: 'Iets verkopen', who: 'Bakker Joost', ev: 'sell', n: 1, find: /erkoopkist/, coins: 15, text: 'Ik koop graag eten van eigen grond! Leg iets in de verkoopkist op het terras, dan heb je morgen je geld.' },

@@ -20,7 +20,10 @@ export const SPOTS = {
   start: [15.9, 30.6], barrel: [10.5, 24.2], crate: [17.9, 26.7], rack: [16.1, 26.7], shedDoor: [9.9, 42.2], stall: [14.75, 44.75], seedStand: [9.9, 36.9], bins: [14.4, 42.5], board: [14.6, 28.3], pear: [20.3, 27.1], wood: [12.95, 42.4],
   pergola: [15.8, 35.6, 21.4, 41.2], lawn: [14.2, 27.2, 18.2, 34.6],
 };
-export const BEDS = [[9, 27], [9, 30], [9, 33]];   // bakken van 2 x 2 tegels
+export const BEDS = [[9, 27], [9, 30], [9, 33]];   // bakken van 2 x 2 tegels: wortels, tomaten, wiet
+export const PLOT = [15, 32, 3, 2];                // moestuintje in het gras: x, y, breed, diep
+export const inPlot = (tx, ty) => tx >= PLOT[0] && tx < PLOT[0] + PLOT[2] && ty >= PLOT[1] && ty < PLOT[1] + PLOT[3];
+export const inBed = (tx, ty) => inPlot(tx, ty) || BEDS.some(([x, y]) => tx >= x && tx < x + 2 && ty >= y && ty < y + 2);
 
 // rechterrand van het gazon loopt in een zachte bocht langs de border
 const lawnEdge = (y) => 18.55 + Math.sin(y * 0.75) * 0.32 + Math.sin(y * 1.9 + 1) * 0.1;
@@ -58,8 +61,9 @@ export function buildGarden(f) {
     f.ground([x - 0.25, y - 0.25, x + 2.25, y + 2.25], 'wallTop');
     f.ground([x, y, x + 2, y + 2], 'soil');
     f.decals.push({ img: O.bedRim(2.5, 2.5), x: P(x - 0.25), y: P(y - 0.25) });
-    if (i < 2) f.add(O.coldFrameLid(2.5), x + 1, y + 0.1, { base: y - 0.1, solid: [x - 0.25, y - 0.4, x + 2.25, y - 0.05] });
+    if (i < 1) f.add(O.coldFrameLid(2.5), x + 1, y + 0.1, { base: y - 0.1, solid: [x - 0.25, y - 0.4, x + 2.25, y - 0.05] });
   });
+  const [px, py, pw, ph] = PLOT; f.ground([px - 0.125, py - 0.125, px + pw + 0.125, py + ph + 0.125], 'kerb'); f.ground([px, py, px + pw, py + ph], 'soil');
   f.add(F.bush(20, 17, RAMP.bright, 6), 8.75, 29.9, { solid: [8.4, 29.4, 8.9, 29.9] });
   f.add(F.bush(14, 15, RAMP.fern, 7), 8.7, 26.6, {});
 

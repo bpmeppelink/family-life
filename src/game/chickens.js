@@ -28,7 +28,7 @@ function coopSprite(eggs) {
     fillPoly(p, [[3, 13], [14, 4], [25, 13]], (x, y) => (x % 4 === 0 ? [142, 100, 62] : [186, 138, 88]));
     p.rect(9, 15, 10, 11, '#2a1a14'); p.rect(8, 14, 12, 1, '#efe4cc'); p.rect(8, 14, 1, 12, '#efe4cc'); p.rect(19, 14, 1, 12, '#efe4cc');
     p.rect(9, 23, 10, 3, '#d8b860'); p.rect(10, 22, 7, 1, '#f0d888');
-    if (eggs) { p.rect(11, 20, 3, 3, '#fff8e8'); p.rect(15, 21, 3, 2, '#f0dcc0'); }
+    if (eggs) for (const [a, b] of [[10, 19], [15, 19], [12, 21]]) { p.rect(a, b, 4, 4, '#d8b898'); p.rect(a, b, 3, 3, '#fffaf0'); p.rect(a + 1, b - 1, 2, 1, '#fffaf0'); }
     for (let i = 0; i < 8; i++) { p.rect(12 + i, 26 + i, 5, 1, i % 2 ? '#a87a48' : '#d8a870'); }
   });
 }
@@ -56,6 +56,7 @@ export class Chickens {
     floor.block([x0, y0 - 0.06, x1, y0 + 0.06]); floor.block([x0, y1 - 0.06, x1 + 0.06, y1 + 0.06]);
     floor.block([x0 - 0.06, y0, x0 + 0.06, GATE[0]]); floor.block([x0 - 0.06, GATE[1], x0 + 0.06, y1]);
   }
+  egg() { return (this.eggImg ||= makeSprite(17, 17, (p) => { p.rect(1, 0, 14, 12, '#fffdf4'); p.rect(0, 1, 16, 10, '#fffdf4'); p.rect(6, 12, 4, 2, '#fffdf4'); p.rect(7, 14, 2, 1, '#fffdf4'); p.ellipse(8, 6, 3, 4, '#c88850'); p.ellipse(8, 6, 2, 3, '#f4c898'); p.rect(7, 4, 1, 2, '#fff4e0'); })); }
   setState(fed, eggs) { this.coopE.img = this.coopImgs[eggs > 0 ? 1 : 0]; this.feederE.img = this.feederImgs[fed ? 1 : 0]; }
   update(dt, player, night, fed) {
     for (const c of this.list) {

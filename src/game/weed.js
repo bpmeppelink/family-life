@@ -22,7 +22,6 @@ export const weedPlant = (st) => makeSprite(24, st > 4 ? 50 : 38, (p) => { // 5 
   if (st === 4 || st === 6) for (const [x, y, k] of st === 6 ? [[11, b - 43, 5], [4, b - 23, 3], [18, b - 23, 3]] : [[11, b - 32, 4]]) { p.ellipse(x, y + 1, 3, k + 1, D); p.ellipse(x, y, 2, k, H); p.rect(x - 1, y - k + 1, 1, k, '#e0f8b0'); for (const [a, c] of [[-2, -1], [2, 1], [-1, 2], [1, -3]]) p.px(x + a, y + c, '#f08838'); } // rijpe toppen
 }, { outline: false });
 export const weedIcon = (p) => leaf(p, 8, 14, { big: true, ...BRIGHT, edge: null });
-export const weedSign = () => makeSprite(21, 42, (p) => { p.rect(9, 18, 3, 24, '#8a5a30'); p.rect(9, 18, 1, 24, '#b88050'); p.rect(0, 0, 21, 19, '#7a4a28'); p.rect(1, 1, 19, 17, '#f0dcb0'); leaf(p, 10, 16, { big: true, c: '#207030', hi: '#48a840', edge: null }); });
 export const WEED_BED = BEDS[2];
 export const isWeedTile = (tx, ty) => tx >= WEED_BED[0] && tx < WEED_BED[0] + 2 && ty >= WEED_BED[1] && ty < WEED_BED[1] + 2;
 // de bak hoort altijd vol met vier planten te staan; stond er iets anders, dan krijg je de zaadjes terug
