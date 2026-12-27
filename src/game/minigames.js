@@ -120,7 +120,7 @@ export class MiniGames {
       if (G.wait && G.wait < 9) { G.wait -= dt; if (G.wait <= 0) { G.wait = 0; G.n++; load(); } }
       x.drawImage(clean(G.n, this.time), 0, 0); x.drawImage(dirt, 0, 0); if (front) x.drawImage(front, 0, 0);
       const P = new Pen(x), k = Math.min(1, G.part()); P.rect(57, H - 15, 150, 10, '#4a1c10'); P.rect(58, H - 14, 148, 8, '#e88c34'); P.rect(60, H - 13, 144, 6, '#4a1c10'); P.rect(60, H - 13, 144 * k, 6, '#58b8f0'); P.rect(60, H - 13, 144 * k, 2, '#c8f0ff');
-      const [px, py] = this.ptr, sh = this.down ? Math.round(Math.sin(this.time * 30)) : 0; x.drawImage(tool, Math.round(px - tool.width / 2) + sh, Math.round(py - tool.height / 2));
+      if (this.over) return; const [px, py] = this.ptr, sh = this.down ? Math.round(Math.sin(this.time * 30)) : 0; x.drawImage(tool, Math.round(px - tool.width / 2) + sh, Math.round(py - tool.height / 2));
     };
     return G;
   }

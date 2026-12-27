@@ -82,7 +82,7 @@ export class Menus {
     const chores = g.choreList(), done = chores.filter((c) => c.done).length;
     return `<div class="quest scroll">${q ? `<h3>${q.title}</h3>${q.who ? `<small>${q.who}</small>` : ''}<p>${q.text}</p><div class="row" style="margin-top:calc(var(--u)*3)"><div class="bar"><i style="width:${Math.min(100, (s.quest.n / q.n) * 100)}%"></i><span>${Math.min(s.quest.n, q.n)} / ${q.n}</span></div>${q.coins ? this.coin(q.coins) : ''}</div>` : '<h3>Alles gedaan!</h3><p>Je hebt het hele verhaal uitgespeeld. De buurt hangt nog wel steeds nieuwe briefjes op.</p>'}
       <div class="cut"></div><h3>Prikbord</h3>${s.orders.map((o) => `<div class="ln">${pr.ready(o) ? `<img class="ic" src="${this.ic.star}">` : '<span class="ck"></span>'}<span>${o.title} (${pr.have(o)}/${o.n})</span><small style="margin-left:auto">${o.who}</small></div>`).join('') || '<p>Morgen hangen er nieuwe briefjes.</p>'}</div>
-      <div class="list scroll"><h3>Klusjes van vandaag</h3><div class="row" style="margin:calc(var(--u)*2) 0"><div class="bar"><i style="width:${(done / chores.length) * 100}%"></i><span>${done} / ${chores.length}</span></div>${this.coin(25)}</div>${chores.map((c) => line(c.done, c.label)).join('')}</div>`;
+      <div class="list scroll"><h3>Klusjes van vandaag</h3><div class="row" style="margin:calc(var(--u)*2) 0"><div class="bar"><i style="width:${(done / chores.length) * 100}%"></i><span>${done} / ${chores.length}</span></div>${this.coin(25)}</div>${chores.map((c) => line(c.done, c.label)).join('')}<div class="cut"></div><h3>En verder in huis</h3>${g.rooms.list().map((c) => line(c.done, c.label)).join('')}</div>`;
   }
   // kookboek: alleen kijken; koken kan bij het fornuis
   t_recipes(cook = false) {

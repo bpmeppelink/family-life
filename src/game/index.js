@@ -5,6 +5,7 @@ import { Floor } from './world.js';
 import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCHEN_DOOR, LIVING_DOOR, KITCHEN_WIN, LIVING_WIN, SPOTS, BEDS, PLOT, inPlot, inBed } from './garden.js';
 import { buildStudio, studioSign, stall, ST, STUDIO_SIZE, PROGS } from './studio.js';
 import './studiogames.js';
+import { RoomWork } from './roomwork.js';
 import { Regina, STUDIO_AT, UNLOCK } from './regina.js';
 import { Weather } from './weather.js';
 import { Doorbell, DOOR } from './doorbell.js';
@@ -79,7 +80,7 @@ export class Game {
     buildAttic(f1); f1.bake();
     buildGround(f2); this.bell.build(f2); f2.bake();
     const f3 = new Floor(STUDIO_SIZE.w, STUDIO_SIZE.h, dark); buildStudio(f3); f3.bake();
-    this.floors = [f0, f1, f2, f3];
+    this.floors = [f0, f1, f2, f3]; this.rooms = new RoomWork(this);
     this.farm = new Farm(f0);
     f0.drawUnder = (ctx, cx, cy) => this.farm.drawSoil(ctx, cx, cy);
     f2.drawUnder = (ctx, cx, cy) => this._drawDust(ctx, cx, cy);
@@ -205,7 +206,7 @@ export class Game {
       trash: (d % 2 === 1) ? 'full' : 'none',
       plants: (d % 2 === 1) ? [...Array(this.floors[HUIS].props.plants.length + this.floors[ZOLDER].props.plants.length).keys()] : [],
     };
-    s.petted = [false, false]; s.today = {}; s.stove = false;
+    s.chores.home = this.rooms.fresh(d, first); s.petted = [false, false]; s.today = {}; s.stove = false;
     this.prog.fillBoard(rng(d * 313 + 7));
   }
   // kan de speler hier echt komen? (vlek vullen vanaf het bed, met de maat van het poppetje)
@@ -353,6 +354,7 @@ export class Game {
       if (s.energy < 15) { this.sound.sfx('bad'); this.hud.msg('Daar ben je nu te moe voor.', 2); return; }
       this._work(2.0, 'scrub', 'hand', () => { c.row = false; s.energy -= 10; s.happy = Math.min(100, s.happy + 6); this.hud.msg('Lekker gesport!', 2); this._gain(8); this.prog.ev('row'); });
     });
+    this.rooms.actions(add);
     add(HUIS, IN.cooker, 1.0, 'Koken', () => this.hud.menus.kitchen());
     for (const q of [SPOTS.stall, SPOTS.seedStand]) add(0, q, 1.3, 'Winkel', () => this.hud.menus.shop());
     if (this.party.open) add(0, PARTY_GATE, 1.1, 'Naar het feestje', () => this.party.enter());
@@ -509,6 +511,7 @@ export class Game {
     this.lock.alpha = this.state.helped < STUDIO_AT ? 1 : 0;
     const s = this.state, c = s.chores, f0 = this.floors[TUIN], p = this.floors[HUIS].props;
     if (!c) return;
+    this.rooms.visuals();
     f0.houseEntity.img = makeHouseExterior(c.windows);
     p.sink.e.img = c.dishes ? p.sink.dirty : p.sink.clean;
     p.bed.e.img = c.bed ? p.bed.messy : p.bed.made;
@@ -624,7 +627,7 @@ export class Game {
     this._low = this.phase === 'play' ? Math.max(0, (this._low || 0) - dt * 1.2) : 1;
     this._snapCam();
     if (this.phase === 'play' && s.chores) { this.weather.update(dt); this.bell.update(dt); } this.tipsy = Math.max(0, (this.tipsy || 0) - dt);
-    this.regina.update(dt); if (this.state.chores) { this.pat.update(dt); this.party.update(dt); }
+    this.rooms.update(dt); this.regina.update(dt); if (this.state.chores) { this.pat.update(dt); this.party.update(dt); }
     this.hud.update(); if (this.phase === 'play') this.saver.update(dt);
   }
 

@@ -58,6 +58,8 @@ export function setup(f) {
   const label = (text, x, y) => f.labels.push({ text, x: x * PPM, y: y * PPM });
   return { solid, room, build, pass, add, put, decal, label };
 }
+// een bed met twee gezichten: opgemaakt en rommelig
+const twoBeds = (put, x, y, w, d, bw, bl, o) => { const made = U.bed(bw, bl, o), messy = U.bed(bw, bl, { ...o, messy: true }); return { e: put(messy, x, y, w, d), made, messy }; };
 // zonlicht dat door ramen op de vloer valt: schuine banen [x, y, breedte, lengte, schuinte, omhoog] in meters
 function sunbeams(f, list) {
   const c = canvas(f.w, f.h), x = c.getContext('2d');
@@ -128,7 +130,7 @@ export function buildGround(f) {
 
   // ---------- logeerkamer ----------
   decal(U.persian(2.0, 1.4, '#8c9a88', '#4c5c5c', '#dcd8c0', 9), 13.4, 15.2);
-  put(U.bed(1.0, 1.9, { duvet: '#e8dcc4', line: '#c08c60', frame: '#a87c50' }), 16.7, 16.0, 1.1, 2.9);
+  props.gast = twoBeds(put, 16.7, 16.0, 1.1, 2.9, 1.0, 1.9, { duvet: '#e8dcc4', line: '#c08c60', frame: '#a87c50' });
   put(U.cabinet(1.3, 0.45, 12, '#b98a58', '#a87848', { drawers: 2 }), 13.1, 13.75, 1.3, 0.7);
 
   // ---------- bijkeuken en toilet ----------
@@ -193,12 +195,12 @@ export function buildAttic(f) {
 
   // zolderkamer: bureau onder het boogvenster, bed rechts
   put(U.desk(2.2, '#dcb684', '#34508c'), 6.4, 21.3, 2.2, 0.95); add(U.officeChair('#4c505a'), 6.4, 22.3, [6.0, 21.85, 6.8, 22.25]);
-  put(U.bed(1.6, 2.0, { style: 'tri', frame: '#dcd8ce' }), 10.5, 25.7, 1.7, 2.9);
+  props.zolder = twoBeds(put, 10.5, 25.7, 1.7, 2.9, 1.6, 2.0, { style: 'tri', frame: '#dcd8ce' });
   put(U.lowShelf(1.7), 5.1, 25.9, 1.75, 0.7);
   decal(U.persian(2.4, 1.6, '#7c98a0', '#3c5468', '#d8dcd0', 11), 6.3, 23.0);
 
   // kinderkamer: steigerhouten bed, vakkenkast, bureau met turquoise stoel
-  put(U.bed(1.05, 2.0, { style: 'feather', frame: '#b89c78' }), 1.7, 6.4, 1.2, 2.85);
+  props.kind = twoBeds(put, 1.7, 6.4, 1.2, 2.85, 1.05, 2.0, { style: 'feather', frame: '#b89c78' });
   put(U.cubes('kid'), 3.6, 4.2, 1.95, 0.75);
   put(U.kidDesk(), 6.4, 4.45, 1.75, 0.95); add(U.velvetChair('#1f9484'), 6.4, 5.4, [5.95, 4.95, 6.85, 5.35]);
   decal(U.persian(2.2, 1.6, '#b8c4c0', '#6c8894', '#ece8dc', 12), 3.0, 6.3);

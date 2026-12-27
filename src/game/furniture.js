@@ -214,9 +214,10 @@ export function bed(wM, lM, { duvet = '#dfe4cc', line = '#94a87a', frame = '#a89
   return makeSprite(w, l + hb + 6, (p) => {
     p.rect(0, 0, w, hb + 4, shade(frame, -0.08)); p.rect(0, 0, w, 1, shade(frame, 0.32)); for (let x = 8; x < w; x += 9) p.rect(x, 1, 1, hb, shade(frame, -0.22));
     p.rect(0, hb, w, l, frame); p.rect(1, hb + 1, w - 2, l - 2, '#f6f4ea');
-    const pw = w > 20 ? (w - 6) / 2 : w - 6; for (let i = 0; i < (w > 20 ? 2 : 1); i++) { const x = 2 + i * (pw + 2); p.rect(x, hb + 1, pw, 8, duvet); p.rect(x, hb + 1, pw, 2, '#ffffff'); p.rect(x, hb + 8, pw, 1, shade(duvet, -0.32)); if (style === 'check') for (let a = 2; a < pw; a += 4) p.rect(x + a, hb + 2, 1, 6, line); }
-    const y0 = hb + (messy ? 15 : 11);
-    for (let y = y0; y < l + hb - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const pw = w > 20 ? (w - 6) / 2 : w - 6; for (let i = 0; i < (w > 20 ? 2 : 1); i++) { const x = 2 + i * (pw + 2), q = messy ? (i ? 1 : 4) : 0; if (messy) p.rect(x - 1, hb + q, pw + 1, 10, '#c4beb0'); for (let a = 0; a < pw; a++) { const y = hb + 1 + q + (messy ? Math.round((i ? a : pw - a) * 0.22) : 0); p.rect(x + a, y, 1, 8, style === 'check' && a % 4 === 2 ? line : duvet); p.rect(x + a, y, 1, 2, '#ffffff'); p.rect(x + a, y + 7, 1, 1, shade(duvet, -0.32)); } } // rommelig: kussens scheef
+    const top = (x) => hb + (messy ? 13 + Math.round((x / w) * 9 + Math.sin(x * 0.9) * 1.4) : 11); // rommelig: het dekbed ligt scheef, je ziet het laken
+    if (messy) for (let y = hb + 14; y < l + hb - 1; y += 3) for (let x = 2; x < w - 2; x++) if (hash(x >> 2, y, 4) > 0.5) p.px(x, y, '#d4cebe');
+    for (let x = 1; x < w - 1; x++) for (let y0 = top(x), y = y0; y < l + hb - 1; y++) {
       const yy = y - y0, wob = messy ? Math.round(Math.sin(x * 0.45) * 2 + Math.sin(yy * 0.5)) : 0; let c;
       if (style === 'tri') { const u = (x + wob) % 6, v = (yy + wob + 60) % 5; c = u < v ? '#5f8498' : '#e6ecec'; }
       else if (style === 'feather') c = hash((x + wob) >> 1, yy >> 1, 8) < 0.25 ? ['#54748c', '#d8b4a0', '#8cb0b4'][(x + yy) % 3] : '#eef0ee';
@@ -225,6 +226,7 @@ export function bed(wM, lM, { duvet = '#dfe4cc', line = '#94a87a', frame = '#a89
       p.px(x, y, shade(c, k));
     }
     p.rect(0, l + hb - 1, w, 7, shade(frame, -0.16)); p.rect(0, l + hb - 1, w, 1, shade(frame, 0.25)); p.rect(0, l + hb + 5, w, 1, shade(frame, -0.5));
+    if (messy) { const c = style === 'tri' ? '#e6ecec' : style === 'feather' ? '#eef0ee' : duvet, n = Math.round(w * 0.4); for (let x = 2; x < 2 + n; x++) { const h = 6 + Math.round(Math.sin(x * 0.8)); p.rect(x, l + hb - 2, 1, h, x % 4 === 0 ? shade(c, -0.22) : c); p.rect(x, l + hb - 2 + h, 1, 1, shade(c, -0.45)); } } // en een punt hangt over de rand
   });
 }
 export function nightstand() { return makeSprite(11, 26, (p) => { p.rect(1, 13, 9, 5, '#2e3036'); p.rect(1, 13, 9, 1, '#5c606a'); p.rect(1, 18, 1, 8, '#1e2024'); p.rect(9, 18, 1, 8, '#1e2024'); p.rect(5, 6, 1, 7, '#2c2c30'); p.ellipse(5, 4, 4, 3, '#33443c'); p.rect(2, 2, 4, 1, '#6c8478'); p.rect(3, 7, 5, 1, '#fff0b4'); }); }
