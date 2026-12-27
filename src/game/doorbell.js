@@ -20,10 +20,10 @@ const VISITS = [
   { text: 'Mijn matras moet gedraaid worden en dat lukt niet in mijn eentje. Met z\'n tweeën is alles leuker.', yes: 'Ik til wel mee', after: 'Patricia: O jee, helemaal vergeten te draaien! Dan moet je morgen maar weer komen.' },
 ];
 const NO = ['Patricia: Wat braaf, Frans. Regina boft met jou. Maar mijn achterdeur blijft open!', 'Patricia: Jammer. Dan ga ik maar weer alleen in bad.', 'Patricia: Ik tel tot drie, hoor. Een... twee... Nou, tot morgen dan maar.', 'Patricia: Trouw is zo uit de mode, Frans. Maar het staat je wel.', 'Patricia: Nee? Geeft niks, ik hou wel van mannen die moeilijk doen.'];
-const EXCUSE = ['Frans: Ik ben allergisch voor... deuren!\nPatricia: Dan laten we de mijne gewoon openstaan.', 'Frans: Ik moet mijn sokken strijken!\nPatricia: Trek ze maar uit, dan help ik je.', 'Frans: Ik eh... moet de kippen voorlezen!\nPatricia: Ik wacht wel, haantje.', 'Frans: Er staat iets op het vuur!\nPatricia: Bij mij ook, schat. Al jaren.', 'Frans: Ik heb last van mijn rug!\nPatricia: Dan ga jij toch gewoon liggen?', 'Frans: Volgens mij hoor ik Regina!\nPatricia: Ze is boodschappen doen, dat heb ik gecheckt.'];
+const EXCUSE = ['Frans: Ik ben allergisch voor... deuren!\nPatricia: Dan laten we de mijne gewoon openstaan.', 'Frans: Ik moet mijn sokken strijken!\nPatricia: Trek ze maar uit, dan help ik je.', 'Frans: Ik eh... moet de kippen voorlezen!\nPatricia: Ik wacht wel, haantje.', 'Frans: Er staat iets op het vuur!\nPatricia: Bij mij ook, schat. Al jaren.', 'Frans: Ik heb last van mijn rug!\nPatricia: Dan ga jij toch gewoon liggen?', 'Frans: Regina kan elk moment bellen!\nPatricia: Dan neem je toch gewoon niet op?'];
 const PROOF = ['Tien minuten! En toch kun je geen pap meer zeggen. Je haar staat alle kanten op, je overhemd zit scheef dicht en je gereedschapskist is niet eens open geweest.', 'Je hebt de sokken van haar man aan en er zit lippenstift tot achter je oren. Van klussen is weinig gekomen.', 'Je overhemd zit scheef dicht, er zit een kus op je wang en je ruikt naar rozen. Frans, Frans, Frans... je bent vreemdgegaan.'];
-const ASKS = ['Regina: Wat zie jij eruit! Zwaar klusje bij Patricia?\nFrans: Eh... heel hardnekkig, ja.\nRegina: Wat ben je toch een lieve buurman.', 'Regina: Is dat tomatensaus op je wang?\nFrans: Ja! Tomatensaus!\nRegina: Gek, we hebben al weken geen tomaten.', 'Regina: Je bent kapot, schat. Je was maar tien minuten weg!\nFrans: Het waren tien zware minuten.\nRegina: Arme jij. Ik zet thee voor je.'];
-const MORNING = ['Regina: Je praatte in je slaap, schat. Wie is die lekkende wasbak?\nFrans: Eh... niemand!', 'Regina: Patricia zei dat je gouden handen hebt. Wat lief van haar!\nFrans verslikt zich in zijn koffie.', 'Regina: Ik vond een oorbel in je gereedschapskist. Zeker van je moeder?\nFrans: Ja. Van mijn moeder.'];
+const ASKS = ['Regina appt: Je nam net niet op! Zwaar klusje bij Patricia?\nFrans: Eh... heel hardnekkig, ja.\nRegina: Wat ben je toch een lieve buurman.', 'Regina belt: Waarom hijg je zo, schat?\nFrans: Ik eh... heb de trap gestofzuigd!\nRegina: Zonder dat ik het vroeg? Wat lief!', 'Regina appt: Stuur eens een foto van jezelf, lieverd!\nFrans: Eh... mijn camera is stuk.\nRegina: Alweer? Arme jij.'];
+const MORNING = ['Regina belt: Je viel gisteren in slaap aan de telefoon, schat. Wie is die lekkende wasbak?\nFrans: Eh... niemand!', 'Regina appt: Patricia schreef me dat je gouden handen hebt. Wat lief van haar!\nFrans verslikt zich in zijn koffie.', 'Regina belt: Goedemorgen! Lekker geslapen, zo alleen?\nFrans: Ja! Alleen! Helemaal alleen!'];
 
 const SK = '#f0aa78', SKD = '#d08858', H = '#e8b858', HL = '#fff0a0', HD = '#a87030', LIP = '#e0184c', GOLD = '#ffd840', DR = '#f4e0a8', DRD = '#c89850', DRL = '#fff8dc';
 // de open voordeur met Patricia op de stoep
@@ -77,7 +77,7 @@ export class Doorbell {
     }, 3200);
   }
   cheat() { const s = this.g.state; s.time += 10; s.energy = Math.min(s.energy, 6); s.today.slip = true; s.slips = (s.slips || 0) + 1; this.ask = 14; }
-  proof() { const h = this.g.hud; h.say(pick(PROOF)); h.say('Frans: Dit mag Regina nooit weten! Ik kan niet meer op mijn benen staan. Snel in bad, voor ze iets ruikt.'); }
+  proof() { const h = this.g.hud; h.say(pick(PROOF)); h.say('Frans: Dit mag Regina nooit weten! Ik kan niet meer op mijn benen staan. Snel in bad, voor ze gaat videobellen.'); }
   washed() { const s = this.g.state; if (!s.today.slip) return false; s.today.slip = false; this.ask = 0; return true; }
   morning(slip) { if (slip) this.g.hud.say(pick(MORNING)); }
 }

@@ -69,4 +69,12 @@ export const gearIcon = () => makeSprite(15, 15, (p) => { for (const [a, b, w, h
 // lippenstiftkus op de briefjes van Patricia
 export const lipsIcon = () => makeSprite(18, 12, (p) => { p.poly([[0, 5], [4, 1], [7, 0], [9, 2], [11, 0], [14, 1], [18, 5], [13, 10], [9, 12], [5, 10]], '#d82858'); p.poly([[2, 5], [6, 4], [9, 5], [12, 4], [16, 5], [12, 7], [6, 7]], '#ffd4e4'); for (const x of [4, 7, 11, 14]) p.rect(x, 2, 1, 2, '#f06890'); for (const x of [6, 9, 12]) p.rect(x, 8, 1, 2, '#f06890'); }, { outline: false });
 // telefoon met een hartje op het scherm
+// Regina is er alleen via de telefoon: haar gezicht naast de tekst is dus een telefoon met een appje van haar
+export const reginaPhone = () => makeSprite(61, 72, (p) => {
+  p.rect(0, 0, 61, 72, '#f0d8a8'); for (let y = 0; y < 72; y += 12) p.rect(0, y, 61, 1, '#d8b880'); p.rect(0, 60, 61, 12, '#c89860'); p.rect(0, 60, 61, 1, '#f8e4b8');
+  p.rect(11, 3, 39, 67, '#1c1626'); p.rect(12, 2, 37, 69, '#1c1626'); p.rect(12, 4, 1, 64, '#6c6488'); p.rect(14, 6, 33, 58, '#e4f6f0'); p.rect(14, 6, 33, 15, '#2c9488'); p.rect(14, 20, 33, 1, '#1c6c68'); p.rect(27, 66, 7, 2, '#6c6488');
+  const hart = (x, y, c, h) => { p.rect(x + 1, y, 3, 1, c); p.rect(x + 6, y, 3, 1, c); p.rect(x, y + 1, 10, 3, c); p.rect(x + 1, y + 4, 8, 1, c); p.rect(x + 2, y + 5, 6, 1, c); p.rect(x + 3, y + 6, 4, 1, c); p.rect(x + 4, y + 7, 2, 1, c); p.rect(x + 2, y + 1, 2, 2, h); };
+  p.ellipse(21, 13, 5, 5, '#fff4e0'); p.rect(19, 10, 4, 1, '#c03858'); p.rect(19, 10, 1, 6, '#c03858'); p.rect(22, 11, 1, 2, '#c03858'); p.rect(19, 13, 3, 1, '#c03858'); p.rect(22, 14, 1, 2, '#c03858'); p.rect(29, 11, 14, 2, '#ffffff'); p.rect(29, 15, 9, 1, '#a0dcd0');
+  p.rect(17, 25, 23, 13, '#ffffff'); p.rect(17, 38, 2, 2, '#ffffff'); p.rect(20, 28, 17, 2, '#98a8a8'); p.rect(20, 32, 12, 2, '#98a8a8'); p.rect(26, 43, 18, 6, '#a0e4d0'); p.rect(28, 45, 13, 2, '#4c9c8c'); hart(18, 52, '#f04870', '#ffb0c0');
+}, { outline: false }).toDataURL();
 export const phoneIcon = () => makeSprite(14, 22, (p) => { p.rect(0, 1, 14, 20, '#38304c'); p.rect(1, 0, 12, 22, '#38304c'); p.rect(1, 1, 1, 19, '#6c6488'); p.rect(2, 3, 10, 15, '#ffd0e4'); p.rect(2, 3, 10, 4, '#fff0f8'); for (const [x, y, w] of [[4, 8, 2], [8, 8, 2], [3, 9, 8], [4, 11, 6], [5, 12, 4], [6, 13, 2]]) p.rect(x, y, w, y === 9 ? 2 : 1, '#e83870'); p.rect(6, 19, 2, 1, '#a8a0c0'); }).toDataURL();

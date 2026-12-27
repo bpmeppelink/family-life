@@ -13,11 +13,12 @@ export function shower(day) {
 export class Weather {
   constructor(game) { this.g = game; this.k = 0; this.flash = 0; this.next = 6; this.drops = Array.from({ length: 190 }, () => ({ x: Math.random(), y: Math.random(), z: 0.6 + Math.random() * 0.6 })); this.rings = []; }
   get raining() { return this.k > 0.4; }
+  get cosy() { return this.raining && !this.g.state.stove; } // regen en nog geen vuur: dan wijst een pijltje de weg naar hout en kachel
   update(dt) {
     const g = this.g, s = g.state, h = s.time / 60, b = shower(s.day), on = !!b && h > b.from && h < b.to; this.now = b;
     this.k += Math.max(-dt * 0.3, Math.min(dt * 0.3, (on ? 1 : 0) - this.k)); // trekt rustig op en weg
     g.sound.rain(this.k, g.floorIdx === 0 ? 0 : 1);
-    if (this.raining && s.rained !== s.day) { for (const t of g.farm.tiles.values()) if (t.crop === 'wiet') growWeed(t, true); s.rained = s.day; s.grown = 0; g.hud.say(b && b.storm ? 'Het gaat onweren! Je planten krijgen vanzelf water.' : 'Het regent. Je planten krijgen vanzelf water!'); }
+    if (this.raining && s.rained !== s.day) { for (const t of g.farm.tiles.values()) if (t.crop === 'wiet') growWeed(t, true); s.rained = s.day; s.grown = 0; g.hud.say(b && b.storm ? 'Het gaat onweren! Je planten krijgen vanzelf water.' : 'Het regent. Je planten krijgen vanzelf water!'); if (!s.stove) g.hud.say(`Tip: ${g.floorIdx === 0 ? 'ga lekker naar binnen' : 'blijf lekker binnen'} en steek het haardvuur aan.${s.wood ? '' : ' Hout ligt in het houthok bij de containers.'}`); }
     if (this.raining) for (const t of g.farm.tiles.values()) t.wet = true;
     if (this.k < 0.1 && h > 7 && h < 20) { // zon op de wietplanten
       const past = Math.max(0, Math.min(1, h - (this.h || h))); let ripe = 0; for (const t of g.farm.tiles.values()) if (t.crop === 'wiet' && t.age === 3) { t.sun = (t.sun || 0) + past; if (t.sun >= SUN) { t.age = 4; ripe++; } }

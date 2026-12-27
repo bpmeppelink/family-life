@@ -1,10 +1,12 @@
 // Grote portretten voor bij de tekstvensters. De plaatjes zijn door de maker van het spel aangeleverd.
+import { reginaPhone } from './icons.js';
 // Een nieuw portret toevoegen: zet src/images/<naam>.webp neer, dan verschijnt het vanzelf bij de teksten van die persoon.
 const files = import.meta.glob('../images/*.webp', { eager: true, import: 'default' });
 
 const FACES = Object.fromEntries(Object.entries(files).map(([f, src]) => { const n = f.split('/').pop().slice(0, -5); return [n[0].toUpperCase() + n.slice(1), src]; }));
+FACES.Regina ||= reginaPhone();
 if (typeof Image !== 'undefined') for (const src of Object.values(FACES)) new Image().src = src; // alvast laden
 export const portrait = (who) => FACES[who];
 export const faceOf = (who) => FACES[String(who).split(' ').pop()] || null; // 'Buurvrouw Anita' geeft het plaatje van Anita
-// wie praat er? "Patricia: ..." krijgt haar gezicht naast de tekst
-export const speaker = (text) => FACES[(/^(?:Buur(?:vrouw|man) )?([A-Z][a-z]+):/.exec(text) || [])[1]] || null;
+// wie praat er? "Regina appt: ..." telt ook; "Patricia: ..." krijgt haar gezicht naast de tekst
+export const speaker = (text) => FACES[(/^(?:Buur(?:vrouw|man) )?([A-Z][a-z]+)(?: appt| belt)?:/.exec(text) || [])[1]] || null;

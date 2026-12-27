@@ -278,8 +278,8 @@ export class Game {
       this._save();
       this.hud.fade(false);
       const lines = [passedOut ? 'Je viel om van de slaap…' : 'Goedemorgen!', `Dag ${s.day}.`];
-      if (couch) lines.push('Regina was nog boos, dus je hebt op de bank geslapen. Au, je rug!');
-      if (late) { lines.push('Je hoofd bonkt nog na van het feest.'); this.hud.say('Regina: Hoe laat was jij thuis?\nFrans: Ik heb Patricia nog geholpen met opruimen.\nRegina: Wat attent van je!'); }
+      if (couch) lines.push('Regina was nog boos en nam niet op. Je hebt de halve nacht liggen piekeren.');
+      if (late) { lines.push('Je hoofd bonkt nog na van het feest.'); this.hud.say('Regina belt: Waar was je gisteravond? Je nam niet op.\nFrans: Ik heb Patricia nog geholpen met opruimen.\nRegina: Wat attent van je!'); }
       if (earned) { lines.push(`De verkoopkist bracht ${earned} munten op.`); setTimeout(() => this.sound.sfx('coin'), 500); }
       if (s.eggs) lines.push(s.eggs === 1 ? 'Er ligt een ei in het kippenhok.' : 'De kippen hebben eieren gelegd.');
       this.hud.msg(lines.join('\n'), 4.5);
@@ -346,7 +346,7 @@ export class Game {
     if (s.wood < 3) add(0, SPOTS.wood, 1.2, 'Hout pakken', () => { s.wood = 3; this.sound.sfx('hoe'); this.hud.msg('Je hebt drie blokken hout voor de kachel.', 2); });
     if (!s.stove) add(HUIS, IN.stove, 1.2, 'Kachel aansteken', () => {
       if (!s.wood) { this.sound.sfx('bad'); this.hud.msg('Je hebt geen hout. Haal het uit het houthok bij de containers.', 3); return; }
-      this._work(1.0, 'dust', 'hand', () => { s.wood--; s.stove = true; s.happy = Math.min(100, s.happy + 5); this._applyVisuals(); this.hud.msg('Het vuur knettert. Wat gezellig!', 2); this._gain(5); this.prog.ev('stove'); });
+      this._work(1.0, 'dust', 'hand', () => { s.wood--; s.stove = true; const rain = this.weather.raining; s.happy = Math.min(100, s.happy + (rain ? 15 : 5)); this._applyVisuals(); if (rain) { s.energy = Math.min(100, s.energy + 10); this._hearts(this.player.x, this.player.y - 34); } this.hud.msg(rain ? 'Buiten tikt de regen, binnen knettert het vuur. Heerlijk! Je krijgt er geluk en energie van.' : 'Het vuur knettert. Wat gezellig!', rain ? 3.5 : 2); this._gain(5); this.prog.ev('stove'); });
     });
     if (c.bath !== false || s.today.slip) add(HUIS, IN.bath, 1.2, 'In bad gaan', () => this._work(2.0, 'water', 'sponge', () => { c.bath = false; s.energy = Math.min(100, s.energy + 30); s.happy = Math.min(100, s.happy + 4); this.sound.sfx('done'); this.hud.msg(this.bell.washed() ? 'Alle sporen zijn weg. Regina heeft niks gemerkt.' : 'Heerlijk! Je hebt weer energie.', 2); this._gain(3); this.prog.ev('bath'); }));
     if (c.row !== false) add(ZOLDER, IN.rower, 1.4, 'Roeien', () => {
@@ -361,7 +361,7 @@ export class Game {
     add(0, SPOTS.shedDoor, 1.2, s.helped < STUDIO_AT ? 'Studio (op slot)' : 'Naar de studio', () => this._studio());
     const fun = (k, happy, xp) => { const n = s.today['fun:' + k] = (s.today['fun:' + k] || 0) + 1; if (n <= 3) { s.happy = Math.min(100, s.happy + happy); this._gain(xp); } this._hearts(this.player.x, this.player.y - 34); };
     // in de studio speel je alles stap voor stap vrij door Regina te helpen
-    const play = (key, at, rad, label, fn) => { const left = (UNLOCK[key] || 0) - s.helped; if (left > 0) add(STUDIO, at, rad, LOCKED[key], () => { this.sound.sfx('bad'); this.hud.msg(`Regina: Eerst nog ${left === 1 ? 'één klusje' : `${left} klusjes`} voor mij, dan mag je ${DOING[key]}.`, 3.5); this.regina.soon(); }); else add(STUDIO, at, rad, label, fn); };
+    const play = (key, at, rad, label, fn) => { const left = (UNLOCK[key] || 0) - s.helped; if (left > 0) add(STUDIO, at, rad, LOCKED[key], () => { this.sound.sfx('bad'); this.hud.msg(`Dat heb je met Regina afgesproken: eerst nog ${left === 1 ? 'één klusje' : `${left} klusjes`} voor haar, dan mag je ${DOING[key]}.`, 3.5); this.regina.soon(); }); else add(STUDIO, at, rad, label, fn); };
     play('bier', ST.bar, 1.5, 'Biertje tappen', () => this.hud.mini.play('bier', (st) => { this._gain(1 + st); this.prog.ev('bier'); this.hud.menus.ask('Een vers getapt biertje. Wat doe je ermee?', [{ label: 'Opdrinken', fn: () => this._drink() }, { label: 'Laten staan', fn: () => this.hud.msg('Je laat het biertje staan. Regina zou trots zijn.', 2.5) }]); }));
     play('tv', ST.tv, 1.6, 'Tv kijken', () => this._watch(() => { s.energy = Math.min(100, s.energy + 8); fun('tv', 4, 2); this.prog.ev('tv'); }));
     play('game', ST.arcade, 1.2, 'Gamen', () => this.hud.mini.play('kip', (n) => { s.record = Math.max(s.record || 0, n); fun('game', 3, Math.min(6, 1 + (n >> 2))); this.prog.ev('game'); }, { best: s.record || 0 }));
@@ -429,7 +429,7 @@ export class Game {
     const s = this.state;
     const [tx, ty] = this._tile(), t = this.farm.get(tx, ty), tool = this._toolFor(t, tx, ty);
     if (tool === 'seeds' && t && !t.crop && !(s.seeds[this.seedKind] > 0)) this.seedKind = CROP_KEYS.find((k) => s.seeds[k] > 0) || this.seedKind;
-    if (this.farm.ready(tx, ty)) return { label: t.crop === 'wiet' ? 'Wiet oogsten' : 'Oogsten', tile: true, fn: () => this._work(0.35, 'pop', 'hand', () => { const big = t.big, k = this.farm.harvest(tx, ty); this._applyVisuals(); s.bag[k] = (s.bag[k] || 0) + (big ? 1 : 0) + (Math.random() < 0.04 * this.prog.skill('tuin') ? 2 : 1); s.happy = Math.min(100, s.happy + 2); this._pop(tx, ty, k); this._gain(4); this.prog.ev('harvest', 1, k); if (k === 'wiet' && !s.sniff) { s.sniff = true; this.hud.say('Regina: Wat zijn dat voor tomatenplanten, Frans? Ze ruiken helemaal niet naar tomaat.\nFrans: Eh... een oud ras.'); } }) };
+    if (this.farm.ready(tx, ty)) return { label: t.crop === 'wiet' ? 'Wiet oogsten' : 'Oogsten', tile: true, fn: () => this._work(0.35, 'pop', 'hand', () => { const big = t.big, k = this.farm.harvest(tx, ty); this._applyVisuals(); s.bag[k] = (s.bag[k] || 0) + (big ? 1 : 0) + (Math.random() < 0.04 * this.prog.skill('tuin') ? 2 : 1); s.happy = Math.min(100, s.happy + 2); this._pop(tx, ty, k); this._gain(4); this.prog.ev('harvest', 1, k); if (k === 'wiet' && !s.sniff) { s.sniff = true; this.hud.say('Regina appt: Wat staan er voor tomatenplanten op je foto, Frans? Zulke bladeren heb ik nog nooit gezien.\nFrans: Eh... een oud ras.'); } }) };
     if (t && t.crop === 'wiet' && !(tool === 'can' && !t.watered)) return { label: 'Wiet bekijken', tile: true, fn: () => this.hud.msg(t.age === 3 ? 'Wat is deze plant gegroeid! Maar plukken kan pas als de zon er een paar uur op heeft geschenen.' : 'Deze plant is nog klein. Geef hem water of wacht op een bui, daarna moet de zon erop schijnen.', 5) };
     if (tool === 'hoe' && !t && !this._inRun(tx, ty) && this.farm.farmable(tx, ty)) return { tool, label: 'Schoffelen', tile: true, fn: () => this._work(0.4, 'hoe', 'hoe', () => { this.farm.till(tx, ty); if (s.level < 6) s.energy = Math.max(0, s.energy - 2); this._dirt(tx, ty); this._gain(1); this.prog.ev('hoe'); }) };
     if (tool === 'can' && t && !t.watered) return { tool, label: s.water > 0 ? (t.crop === 'wiet' ? 'Wiet water geven' : 'Water geven') : 'De gieter is leeg', tile: true, fn: () => {
@@ -460,7 +460,7 @@ export class Game {
   _studio() {
     const left = STUDIO_AT - this.state.helped; if (left <= 0) { this._goTo(STUDIO, 9, 9.8, 'up'); return; }
     if (this.t < (this._knock || 0)) return; this._knock = this.t + 5; this.sound.sfx('bad'); this.regina.soon();
-    this.hud.msg(`De studio zit op slot en Regina heeft de sleutel.\nDoe nog ${left === 1 ? 'één klusje' : `${left} klusjes`} voor haar, dan mag je naar binnen.`, 5);
+    this.hud.msg(`De studio zit op slot. Alleen Regina weet waar de sleutel ligt.\nDoe nog ${left === 1 ? 'één klusje' : `${left} klusjes`} voor haar, dan mag je naar binnen.`, 5);
   }
   // bier is lekker, maar elk glas is slechter voor je dan het vorige
   _drink() {
@@ -469,7 +469,7 @@ export class Game {
       const lost = Math.min(s.happy, 10 * Math.min(3, n)); s.happy -= lost; s.energy = Math.max(0, s.energy - 10 - 8 * n); this.hud.ouch(); this.sound.sfx('burp');
       this.particles.push({ x: this.player.x, y: this.player.y - 36, vx: 0, vy: -12, t: 1.6, text: `-${(lost / 20).toLocaleString('nl')} ♥`, c: '#ff7088' }); this.tipsy = n > 1 ? 6 + n * 5 : 0;
       this.hud.say(['Dat smaakt! Maar gezond is het niet.', 'Nog eentje dan. Hé, wie draait er aan de schuur?', 'Je begint tegen de gitaar te praten.', 'Je ligt bijna onder de bar, Frans.'][Math.min(3, n - 1)]);
-      this.hud.say(`Regina: ${['Bier is slecht voor je, schat. En er liggen nog klusjes!', 'Alweer een biertje? Denk aan je lijf, Frans. En aan de klusjes!', 'Frans! Zo word je geen tachtig. Hup, naar buiten, er is werk te doen.', 'Nu is het klaar, Frans! Water drinken, en dan aan de slag.'][Math.min(3, n - 1)]}`); this.regina.soon();
+      this.hud.say(`Regina appt: ${['Leuke foto, schat, maar bier is slecht voor je. En er liggen nog klusjes!', 'Je typt zo raar. Alweer een biertje? Denk aan je lijf, Frans. En aan de klusjes!', 'Drie hartjes en een tractor? Frans! Zo word je geen tachtig. Hup, naar buiten, er is werk te doen.', 'Nu is het klaar, Frans! Water drinken, en dan aan de slag.'][Math.min(3, n - 1)]}`); this.regina.soon();
     });
   }
   // op de bank ploffen; elke keer is er iets anders op tv
@@ -809,6 +809,7 @@ export class Game {
     if (this.party.open && this.state.today.asked) { const d = this._where(/^Naar het feestje/); if (d) arrow(d[0], d[1] - 1.9, '#ff3c7c'); }
     if (this.bell.waiting) { const d = this._where(/^Opendoen/); if (d) arrow(d[0], d[1] - 2, '#ff3c7c'); }
     if (at) arrow(at[0], at[1] - 1.7, '#ffd840');
+    if (this.weather.cosy && !(q && /Kachel/.test(q.find))) { const d = this._where(this.state.wood ? /^Kachel aansteken/ : /^Hout pakken/); if (d) arrow(d[0], d[1] - 1.9, '#ff7838'); }
     ready = this.floorIdx === TUIN && this.state.orders.some((o) => this.prog.ready(o));
     if (reg && reg.find) { const w = this._where(reg.find); if (w && !(at && Math.hypot(at[0] - w[0], at[1] - w[1]) < 0.5)) arrow(w[0], w[1] - 1.9, '#ff80b8'); }
     const pat = this.pat.cur, pw = pat ? (pat.find ? this._where(pat.find) : pat.ev === 'water' ? soil('water') : null) : null; if (pw) arrow(pw[0], pw[1] - 1.9, '#ffa030');
