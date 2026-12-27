@@ -7,6 +7,11 @@ export const SAVE_KEY = 'nieuwe-huis-save-v1';
 const OWNER = 'family-life-tabblad', EVERY = 4; // seconden
 const find = (l, id) => l.find((t) => t.id === id) || null;
 
+// waar was je gebleven? voor de knop op het startscherm
+export function lastSave() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s || !s.day) return ''; const m = Math.floor(s.time / 10) * 10; return `Dag ${s.day}, ${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')} uur`; } catch { return ''; }
+}
+
 export class Saver {
   constructor(game) {
     this.g = game; this.t = EVERY; this.me = null;
@@ -16,8 +21,9 @@ export class Saver {
   }
   // dit tabblad speelt nu; een ouder tabblad dat nog openstaat, mag er niet meer overheen schrijven
   claim() { this.me = `${Date.now()}-${Math.random()}`; try { localStorage.setItem(OWNER, this.me); } catch { /* geen opslag */ } if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
-  soon() { this.t = Math.min(this.t, 0.15); }
-  update(dt) { this.t -= dt; if (this.t <= 0) this.now(); }
+  soon() { this.t = Math.min(this.t, 0.15); this.show = true; }
+  // het bordje "Opgeslagen" komt na iets wat je deed, en hooguit eens per kwart minuut
+  update(dt) { this.quiet = Math.max(0, (this.quiet || 0) - dt); this.t -= dt; if (this.t <= 0 && this.now() && this.show && !this.quiet) { this.show = false; this.quiet = 15; this.g.hud.saved(); } }
   // niet halverwege een nacht, een bezoekje of het feest
   get ok() { const g = this.g; return !!this.me && !!g.state.chores && !g._sleeping && !g.bell.away && !g.party.in; }
   now() {

@@ -74,7 +74,7 @@ export const uiCss = () => {
 #fstart.wait .btns, #fstart.wait .musicbtn { visibility: hidden; }
 #fstart .cover { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 12); background: #241630; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.5s, visibility 0.5s; } #fstart.wait .cover { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
 #fstart .cover img { height: calc(var(--u) * 60); image-rendering: pixelated; } #fstart .cover p { margin: 0; font-size: calc(var(--u) * 20); color: #fff0c8; } #fstart .cover.tik img { animation: klop 1.1s steps(3) infinite; } @keyframes klop { 50% { transform: scale(1.14); } }
-#fstart .wbtn { min-height: calc(var(--u) * 30); padding: 0 calc(var(--u) * 13); font-size: calc(var(--u) * 16) !important; text-shadow: 0 1px 0 #ffe8bc; }
+#fstart .wbtn { min-height: calc(var(--u) * 30); padding: 0 calc(var(--u) * 13); font-size: calc(var(--u) * 16) !important; text-shadow: 0 1px 0 #ffe8bc; } #fstart .btns .wbtn { flex-direction: column; line-height: 1; } #fstart .btns small { display: block; font-size: 0.65em; opacity: 0.8; margin-top: calc(var(--u) * 1.5); }
 #fstart .musicbtn { position: absolute; right: 1.6vw; top: 1.5vh; min-height: calc(var(--u) * 20); padding: 0 calc(var(--u) * 6); font-size: calc(var(--u) * 11) !important; }
 
 #fmini { position: fixed; inset: 0; z-index: 15; display: none; align-items: center; justify-content: center; background: rgba(18, 8, 28, 0.7); pointer-events: auto; touch-action: none; }

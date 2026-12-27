@@ -1,7 +1,7 @@
 // Schermknoppen, balken en tekstvensters in de stijl van klassieke 16-bit avonturenspellen:
 // donkerblauwe vensters met een gouden sierrand en tekst die letter voor letter verschijnt. Alles eigen tekenwerk.
 import { speaker, portrait } from './portraits.js';
-import { phoneIcon } from './icons.js';
+import { phoneIcon, floppy } from './icons.js';
 import '@fontsource/jersey-15/latin-400.css';
 import { makeSprite } from './pix.js';
 import { ITEMS, itemIcon } from './items.js';
@@ -82,6 +82,7 @@ const css = () => `
 #l2patl { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffc068 !important; font-size: 1em; line-height: 1.05; } #l2patl:empty { display: none; }
 #l2pat { width: calc(var(--u) * 152) !important; display: flex; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 4) !important; background: #fffaf4; border: var(--u) solid #2a2038; border-radius: calc(var(--u) * 7); box-shadow: 0 var(--u) 0 #0006; color: #2a2038 !important; } #l2pat .tel img { display: block; height: calc(var(--u) * 26); image-rendering: pixelated; } #l2pat.show .tel { animation: tril 1.6s linear infinite; } @keyframes tril { 0%, 30%, 100% { transform: none; } 4%, 12%, 20% { transform: rotate(-12deg); } 8%, 16%, 24% { transform: rotate(12deg); } } #l2pat .wie { width: calc(var(--u) * 24); height: calc(var(--u) * 24); object-fit: cover; object-position: 50% 30%; border-radius: 50%; flex: none; } #l2pat .tx { min-width: 0; flex: 1; } #l2pat b { font-weight: normal; color: #d02868; } #l2pat p { margin: 0; font-size: calc(var(--u) * 10); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* appje van Regina: schuift links in beeld, het midden blijft vrij */
+#l2saved { position: absolute; right: 1.6vw; top: calc(1.5vh + var(--u) * 78); display: flex; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 11); color: #fff8dc; opacity: 0; transition: opacity 0.3s; } #l2saved.show { opacity: 1; } #l2saved img { height: calc(var(--u) * 13); image-rendering: pixelated; }
 #l2pop, #l2pat { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 44); width: calc(var(--u) * 122); box-sizing: border-box; padding: calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 4); color: #5a2410; font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
 #l2pop { width: calc(var(--u) * 132) !important; display: flex; flex-direction: column; background: #f2fffa; border: var(--u) solid #2a2038; border-radius: calc(var(--u) * 7); box-shadow: 0 var(--u) 0 #0006; color: #2a2038 !important; } #l2pop b { order: -1; font-weight: normal; color: #fff; background: #2c9488; margin: calc(var(--u) * -3) calc(var(--u) * -5) calc(var(--u) * 3); padding: calc(var(--u) * 1.5) calc(var(--u) * 5); border-radius: calc(var(--u) * 5) calc(var(--u) * 5) 0 0; display: flex; align-items: center; gap: calc(var(--u) * 4); } #l2pop b img { height: calc(var(--u) * 15); image-rendering: pixelated; } #l2pop.show b img { animation: tril 1.6s linear infinite; }
 #l2pop.show, #l2pat.show { transform: none; visibility: visible; pointer-events: auto; } #l2pop p { margin: 0 0 calc(var(--u) * 2); } #l2pop div { display: flex; gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 4); } #l2pop .wbtn { flex: 1; flex-direction: column; font-size: calc(var(--u) * 11); padding: calc(var(--u) * 1.5) 0; line-height: 1; white-space: nowrap; } #l2pop .wbtn i { display: block; font-style: normal; font-size: calc(var(--u) * 9); color: #b01830; }
@@ -113,7 +114,7 @@ export class Hud {
       <div id="l2clock"><canvas id="l2dial" width="26" height="48"></canvas><div class="box wood"><div class="d"></div><div id="l2hearts">${'<img alt="">'.repeat(5)}</div><div class="t"></div></div>
         <div id="l2money" class="wood"><img class="coin" alt=""><span class="coins"></span></div></div>
       <div id="l2tube" class="wood"><b>E</b><span><i id="l2en"></i></span></div>
-      <div id="l2room" class="wood"></div>
+      <div id="l2room" class="wood"></div><div id="l2saved"><img src="${floppy()}" alt="">Opgeslagen</div>
       <div id="l2pop"><p></p><b><img src="${phoneIcon()}" alt="">Regina ♥</b><div><button class="wbtn go">Doe ik!</button><button class="wbtn">Straks<i>-0,5 ♥</i></button><button class="wbtn">Nee<i>-1 ♥</i></button></div></div>
       <div id="l2pat"><div class="tel"><img src="${phoneIcon()}" alt=""></div><img class="wie" src="${portrait('Patricia')}" alt=""><div class="tx"><b>Patricia</b><p></p></div></div>
       <img id="l2face" class="wood" alt=""><div id="l2msg" class="panel"></div>
@@ -170,6 +171,7 @@ export class Hud {
     const el = this.$('#l2pat'), r = this.g.state.pat; if (offer) { const p = el.querySelector('p'), t = offer.q; if (p.textContent !== t) p.textContent = t; } el.classList.toggle('show', !!offer);
     const n = cur ? cur.n || 1 : 1, line = cur && this.g.phase === 'play' ? `♥ ${cur.short}${n > 1 ? ` ${Math.min(n, r.have)}/${n}` : ''}` : ''; if (line !== this._pl) { this._pl = line; this.$('#l2patl').textContent = line; }
   }
+  saved() { const el = this.$('#l2saved'); el.classList.add('show'); clearTimeout(this._svT); this._svT = setTimeout(() => el.classList.remove('show'), 1800); }
   mount() { document.body.append(this.el, this.menus.el, this.mini.el); }
   setPlaying(on) {
     for (const s of ['#l2top', '#l2clock', '#l2tube', '#l2hot', '#l2act']) this.$(s).style.visibility = on ? 'visible' : 'hidden';

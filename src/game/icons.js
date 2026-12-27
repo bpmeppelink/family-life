@@ -83,4 +83,5 @@ export const homeHeart = () => makeSprite(30, 27, (p) => {
   R.forEach(([a, b], y) => { p.rect(a, y, b - a, 1, y < 3 ? '#ff7890' : '#e83858'); p.rect(30 - b, y, b - a, 1, y > 11 ? '#b82448' : '#d83054'); }); p.rect(4, 3, 4, 2, '#ffd0d8'); p.rect(3, 5, 2, 4, '#ffd0d8');
   for (let y = 0; y < 6; y++) p.rect(14 - y, 5 + y, 2 + y * 2, 1, '#f0a048'); p.rect(10, 11, 10, 7, '#fff0c8'); p.rect(14, 13, 3, 5, '#8c4824'); p.rect(11, 13, 2, 2, '#68b8dc');
 }).toDataURL();
+export const floppy = () => makeSprite(11, 11, (p) => { p.rect(0, 0, 11, 11, '#3c68c8'); p.rect(0, 0, 11, 1, '#7ca4f4'); p.rect(3, 0, 6, 4, '#d8dce8'); p.rect(6, 1, 2, 2, '#3c4468'); p.rect(2, 6, 7, 5, '#fff8e8'); p.rect(3, 7, 5, 1, '#c89868'); p.rect(3, 9, 5, 1, '#c89868'); }).toDataURL();
 export const phoneIcon = () => makeSprite(14, 22, (p) => { p.rect(0, 1, 14, 20, '#38304c'); p.rect(1, 0, 12, 22, '#38304c'); p.rect(1, 1, 1, 19, '#6c6488'); p.rect(2, 3, 10, 15, '#ffd0e4'); p.rect(2, 3, 10, 4, '#fff0f8'); for (const [x, y, w] of [[4, 8, 2], [8, 8, 2], [3, 9, 8], [4, 11, 6], [5, 12, 4], [6, 13, 2]]) p.rect(x, y, w, y === 9 ? 2 : 1, '#e83870'); p.rect(6, 19, 2, 1, '#a8a0c0'); }).toDataURL();

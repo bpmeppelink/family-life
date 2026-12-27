@@ -2,6 +2,7 @@ import { Input } from './input.js';
 import { Game } from './game/index.js';
 import { Title } from './game/title.js';
 import { Music } from './game/music.js';
+import { lastSave } from './game/save.js';
 import { homeHeart } from './game/icons.js';
 
 let starting = false, running = false;
@@ -20,8 +21,8 @@ const title = new Title(cv), btns = document.createElement('div'); btns.classNam
 startEl.append(cv, btns);
 const size = () => { const d = Math.min(window.devicePixelRatio || 1, 3), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d); cv.width = W; cv.height = H; title.resize(W, H, Math.max(1, Math.round(H / 270))); };
 size(); window.addEventListener('resize', () => { if (!running) size(); });
-const button = (label, go, fn) => { const b = document.createElement('button'); b.className = `wbtn ${go ? 'go' : ''}`; b.textContent = label; b.addEventListener('click', fn); btns.append(b); };
-if (hasSave) button('Verder spelen', true, () => begin(false));
+const button = (label, go, fn, sub = '') => { const b = document.createElement('button'); b.className = `wbtn ${go ? 'go' : ''}`; b.textContent = label; if (sub) { const i = document.createElement('small'); i.textContent = sub; b.append(i); } b.addEventListener('click', fn); btns.append(b); };
+if (hasSave) button('Verder spelen', true, () => begin(false), lastSave());
 button('Nieuw spel', !hasSave, () => (hasSave ? game.hud.menus.ask('Opnieuw beginnen? Je huidige spel wordt dan gewist.', [{ label: 'Verder spelen', fn: () => begin(false) }, { label: 'Ja, opnieuw', fn: () => begin(true) }, { label: 'Terug' }]) : begin(true)));
 
 // Het startscherm verschijnt samen met de muziek. Een browser speelt pas geluid na een tik: mag het meteen, dan is het startscherm er

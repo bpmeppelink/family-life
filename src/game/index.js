@@ -282,7 +282,7 @@ export class Game {
       if (late) { lines.push('Je hoofd bonkt nog na van het feest.'); this.hud.say('Regina belt: Waar was je gisteravond? Je nam niet op.\nFrans: Ik heb Patricia nog geholpen met opruimen.\nRegina: Wat attent van je!'); }
       if (earned) { lines.push(`De verkoopkist bracht ${earned} munten op.`); setTimeout(() => this.sound.sfx('coin'), 500); }
       if (s.eggs) lines.push(s.eggs === 1 ? 'Er ligt een ei in het kippenhok.' : 'De kippen hebben eieren gelegd.');
-      this.hud.msg(lines.join('\n'), 4.5);
+      lines.push('Je spel is opgeslagen.'); this.hud.msg(lines.join('\n'), 4.5);
       this._sleeping = false;
       if (!passedOut) this.prog.ev('sleep');
       this._save();
@@ -323,7 +323,7 @@ export class Game {
     if (c.trash === 'full') add(HUIS, [p0.trash.x, p0.trash.y], 0.8, 'Vuilniszak pakken', () => { c.trash = 'carry'; this._applyVisuals(); this.hud.msg('Breng de vuilniszak naar de grijze container bij de schuur.', 2.5); });
     if (c.trash === 'carry') add(0, SPOTS.bins, 1.1, 'Zak in de grijze container', () => { c.trash = 'none'; c.trashDone = true; this._applyVisuals(); this.sound.sfx('hoe'); this._choreDone('Opgeruimd staat netjes!', 'trash'); });
     if (c.bed) add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Bed opmaken', () => this._work(0.9, 'scrub', 'hand', () => { c.bed = false; this._applyVisuals(); this._choreDone('Het bed is opgemaakt.', 'bed'); }));
-    else add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Slapen', () => this.hud.menus.ask(s.time < 18 * 60 ? 'Wil je nu al gaan slapen? Het is nog lang geen avond.' : 'Wil je gaan slapen?', [{ label: 'Slapen', fn: () => this._sleep() }, { label: 'Nog niet' }]));
+    else add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Slapen en opslaan', () => this.hud.menus.ask(s.time < 18 * 60 ? 'Wil je nu al gaan slapen? Het is nog lang geen avond. Je spel wordt opgeslagen en er begint een nieuwe dag.' : 'Wil je gaan slapen? Je spel wordt opgeslagen en er begint een nieuwe dag.', [{ label: 'Slapen en opslaan', fn: () => this._sleep() }, { label: 'Nog niet' }]));
     if (c.laundry === 'full') add(HUIS, [p0.basket.x, p0.basket.y], 0.9, 'Was in de machine', () => { c.laundry = 'washing'; c.washT = 40; this.sound.sfx('wash'); this._applyVisuals(); this.hud.msg('De wasmachine draait. Kom straks terug.', 2.5); });
     if (c.laundry === 'wet') add(HUIS, [p0.washer.x, p0.washer.y], 0.9, 'Was eruit halen', () => { c.laundry = 'carry'; this._applyVisuals(); this.hud.msg('Hang de was op aan het droogrek op het terras.', 2.5); });
     if (c.laundry === 'carry') add(0, SPOTS.rack, 1.1, 'Was ophangen', () => this._work(1.0, 'scrub', 'hand', () => { c.laundry = 'none'; c.rack = true; this._applyVisuals(); this._choreDone('De was hangt te drogen in de zon.', 'laundry'); }));

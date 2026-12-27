@@ -96,7 +96,7 @@ export class Menus {
   can(k) { return Object.entries(RECIPES[k].need).every(([i, n]) => (this.s.bag[i] || 0) >= n); }
   t_options() {
     const mute = this.g.muted;
-    return `<div class="side" style="justify-content:center;gap:calc(var(--u)*7)">${this.btn(`Geluid: ${mute ? 'uit' : 'aan'}`, 'mute')}${this.btn('Opslaan en naar het startscherm', 'quit', { go: true })}<p>Als je gaat slapen, wordt je spel ook opgeslagen.</p></div>`;
+    return `<div class="side" style="justify-content:center;gap:calc(var(--u)*7)">${this.btn(`Geluid: ${mute ? 'uit' : 'aan'}`, 'mute')}${this.btn('Opslaan en naar het startscherm', 'quit', { go: true })}<p>Je spel wordt vanzelf opgeslagen, ook als je gaat slapen.</p></div>`;
   }
 
   // ---------- fornuis ----------
