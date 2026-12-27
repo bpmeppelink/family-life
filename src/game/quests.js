@@ -76,6 +76,15 @@ const PAT_THX = [
   'Blijf je volgende keer iets langer? Mijn man is pas om zes uur thuis.\nFrans springt over de heg.',
 ];
 const JEALOUS = ['Waarom ruik jij naar parfum, Frans?', 'Is dat lippenstift? Of ben je weer in de aardbeien gevallen?', 'Je was wel erg lang bij Patricia. Moest ze soms ook gestofzuigd worden?', 'Patricia zwaaide naar je. In haar badjas. Om drie uur \'s middags.'];
+// Anita is de lieve buurvrouw die alles bakt, breit en ziet
+const ANI = 'Buurvrouw Anita';
+const ANI_ASK = [
+  (w) => `Dag lieverd! De kleinkinderen komen eten. Heb je ${w} voor me?`,
+  (w) => `Ik sta hier met mijn schort om en nu mis ik nog ${w}. Help je me even?`,
+  (w) => `Jouw tuin is de mooiste van Ezinge. Mag ik ${w}? Dan krijg jij een stuk appeltaart.`,
+  (w) => `Joehoe, buurman! Ik ruil ${w} voor een paar gebreide sokken. En voor muntjes, hoor.`,
+];
+const ANI_THX = ['Wat ben je toch een schat! Neem een plakje cake mee voor Regina.', 'Dank je wel, jongen. Kom gauw eens koffie drinken.', 'Heerlijk! Doe je wel een jas aan? Het waait.', 'Jij bent goud waard. Maar vertel eens, wat had Patricia nou weer?'];
 // Manny wil maar een ding
 const MAN = 'Buurman Manny';
 const MAN_ASK = [
@@ -90,6 +99,7 @@ const cap = (t) => t[0].toUpperCase() + t.slice(1);
 // de tekst volgt altijd uit de opdracht, zodat oude saves ook de nieuwe teksten krijgen
 const noteText = (o) => {
   if (o.who === MAN) return o.item ? MAN_ASK[(o.day + o.n) % 4](amount(o.n, o.item)) : MAN_JOB;
+  if (o.who === ANI && o.item) return ANI_ASK[(o.day + o.n) % 4](amount(o.n, o.item));
   if (o.item) return ((o.who === PAT && PAT_ITEM[o.item]) || (o.who === PAT ? PAT_ASK[(o.day * 3 + o.n) % 5] : ASK[(o.day + o.n) % 4]))(amount(o.n, o.item));
   return (o.who === PAT && PAT_JOB[o.ev]) || (JOBS.find((j) => j.ev === o.ev) || o).text;
 };
@@ -177,7 +187,7 @@ export class Progress {
     const s = this.s;
     s.orders = s.orders.filter((o) => s.day - o.day < 5 || (o.ev && o.have >= o.n)); // oude briefjes verdwijnen, een verdiende beloning niet
     for (let tries = 0; s.orders.length < 3 && tries < 40; tries++) {
-      const has = (w) => s.orders.some((o) => o.who === w), who = !has(PAT) ? PAT : !has(MAN) ? MAN : WHO[Math.floor(r() * WHO.length)]; // Patricia en Manny hebben altijd wel iets nodig
+      const has = (w) => s.orders.some((o) => o.who === w), who = !has(PAT) ? PAT : !has(MAN) ? MAN : !has(ANI) && r() < 0.6 ? ANI : WHO[Math.floor(r() * WHO.length)]; // Patricia en Manny hebben altijd wel iets nodig
       if (s.orders.some((o) => o.who === who)) continue;
       let o;
       if (who === MAN) { const n = 1 + Math.floor(r() * 2); o = r() < 0.6 ? { item: 'wiet', n, title: cap(amount(n, 'wiet')), coins: 60 * n } : { ev: 'water:wiet', n: 4, title: 'Wietplanten water geven', coins: 35, have: 0 }; }
@@ -202,7 +212,7 @@ export class Progress {
     const coins = Math.round(o.coins * (1 + 0.03 * this.skill('buurt')));
     s.orders = s.orders.filter((q) => q !== o); s.coins += coins; s.happy = Math.min(100, s.happy + 4);
     this.g.sound.sfx('coin'); this.g._confetti();
-    this.g.hud.say(`${o.who}: ${o.who === PAT ? PAT_THX[(s.day + o.n + o.coins) % PAT_THX.length] : o.who === MAN ? MAN_THX[(s.day + o.n) % 4] : 'Dank je wel, wat fijn!'}\nJe krijgt ${coins} munten.`);
+    this.g.hud.say(`${o.who}: ${o.who === PAT ? PAT_THX[(s.day + o.n + o.coins) % PAT_THX.length] : o.who === MAN ? MAN_THX[(s.day + o.n) % 4] : o.who === ANI ? ANI_THX[(s.day + o.n) % 4] : 'Dank je wel, wat fijn!'}\nJe krijgt ${coins} munten.`);
     if (o.who === PAT && Math.random() < 0.5) this.g.hud.say(`Regina: ${JEALOUS[Math.floor(Math.random() * JEALOUS.length)]}`);
     this.xp(15); this.ev('order');
   }

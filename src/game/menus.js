@@ -3,7 +3,7 @@ import { canvas, makeSprite } from './pix.js';
 import { ITEMS, RECIPES, DECOR, decorImg } from './items.js';
 import { CROPS, CROP_KEYS } from './farm.js';
 import * as I from './icons.js';
-import { portrait } from './portraits.js';
+import { portrait, faceOf } from './portraits.js';
 import { CROSS } from './ui.js';
 import { levelTitle, SKILLS, skillLevel } from './quests.js';
 
@@ -125,7 +125,7 @@ export class Menus {
   board() { this.open({ id: 'board' }); }
   v_board() {
     const s = this.s, pr = this.g.prog;
-    const notes = s.orders.map((o, i) => { const ok = pr.ready(o); return `<div class="note${/Patricia/.test(o.who) ? ' kiss' : ''}"><img class="pn" src="${this.pins[i % 3]}"><h3>${o.who}</h3><p class="grow">${o.text}</p>${/Patricia/.test(o.who) ? `<img class="lips" src="${this.ic.lips}">` : ''}<div class="row">${o.item ? `<img class="ic" style="height:calc(var(--u)*17)" src="${this.item[o.item]}">` : ''}<span class="${ok ? 'good' : ''}">${pr.have(o)} / ${o.n}</span></div><div class="row">${this.coin(o.coins)} <img class="ic" src="${this.ic.star}">15</div>${this.btn(ok ? (o.item ? 'Geven' : 'Ophalen') : 'Nog niet klaar', `give:${i}`, { go: ok, off: !ok })}</div>`; }).join('');
+    const notes = s.orders.map((o, i) => { const ok = pr.ready(o); return `<div class="note${/Patricia/.test(o.who) ? ' kiss' : ''}"><img class="pn" src="${this.pins[i % 3]}"><div class="kop">${faceOf(o.who) ? `<img class="wie" src="${faceOf(o.who)}">` : ''}<h3>${o.who.replace(' ', '<br>')}</h3></div><p class="grow">${o.text}</p>${/Patricia/.test(o.who) ? `<img class="lips" src="${this.ic.lips}">` : ''}<div class="row">${o.item ? `<img class="ic" style="height:calc(var(--u)*17)" src="${this.item[o.item]}">` : ''}<span class="${ok ? 'good' : ''}">${pr.have(o)} / ${o.n}</span></div><div class="row">${this.coin(o.coins)} <img class="ic" src="${this.ic.star}">15</div>${this.btn(ok ? (o.item ? 'Geven' : 'Ophalen') : 'Nog niet klaar', `give:${i}`, { go: ok, off: !ok })}</div>`; }).join('');
     return this.frame(`<div class="body board">${notes || '<h3 style="color:#fff3d0;text-shadow:0 1px 0 #5a2410">Morgen hangen er nieuwe briefjes.</h3>'}</div>`, { tabs: [['board', 'Briefjes van de buurt', this.ic.people]], on: 'board' });
   }
 
