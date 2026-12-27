@@ -7,6 +7,7 @@ import { drawIcon } from './icons.js';
 const other = {
   ei: { desc: 'Vers uit het kippenhok, nog een beetje warm.', name: 'Ei', plural: 'eieren', price: 10 },
   peer: { desc: 'Rijp en zoet, van je eigen perenboom.', name: 'Peer', plural: 'peren', price: 8 },
+  wiet: { desc: 'Van eigen bodem. Manny is er dol op.', name: 'Wiet', plural: 'zakjes wiet', price: 45 },
   vlees: { desc: 'Van je eigen erf. Daar moet je even van slikken.', name: 'Kip', plural: 'stukken kip', price: 40 },
 };
 // gerechten: need = ingrediënten, energy/happy = wat je ervan krijgt als je het opeet, level = vanaf welk niveau je het recept kent
@@ -27,7 +28,7 @@ const cropDesc = { wortel: 'Zoet, stevig en vers uit de grond.', sla: 'Een volle
 export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS[k], plural: cropPlural[k], desc: cropDesc[k] }])), ...other, ...RECIPES };
 export const itemIcon = (k) => drawIcon(k);
 // aantal in gewone taal: een kom wortelsoep, drie tomaten
-const ONE = { sla: 'krop sla', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep' };
+const ONE = { wiet: 'zakje wiet', sla: 'krop sla', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep' };
 export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowerCase()}` : `${['', '', 'twee', 'drie', 'vier', 'vijf', 'zes'][n] || n} ${ITEMS[k].plural}`);
 
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----

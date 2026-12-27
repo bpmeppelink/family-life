@@ -104,6 +104,15 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
     if (eyesClosed) R(4, 7 + o, 2, 1, BROW); else { R(4, 6 + o, 2, 2, '#2a2030'); R(4, 6 + o, 1, 1, '#ffffff'); }
     R(8, 8 + o, 2, 2, BEARD); R(3, 9 + o, 3, 1, BEARD); R(3, 10 + o, 7, 2, BEARD); R(4, 11 + o, 6, 1, BEARDD); R(3, 10 + o, 1, 1, '#d08470');
   }
+  if (MESSY) mess(p, dir, o);
+}
+let MESSY = false;
+function mess(p, dir, o) { // haar in de war, overhemd scheef dicht, slip uit de broek en een kus op de wang
+  const flip = dir === 'right', R = (x, y, w, h, c) => p.rect(flip ? 16 - x - w : x, y, w, h, c), LIP = '#ff2868';
+  for (const [x, y, w, h] of [[1, 1, 2, 1], [3, 0, 1, 1], [1, 4, 1, 2], [13, 0, 2, 1], [14, 2, 1, 2], [6, 0, 1, 1], [0, 2, 1, 1]]) R(x, y + o, w, h, HAIR);
+  if (dir === 'up') { R(8, 20 + o, 4, 2, REDM); return; }
+  if (dir === 'down') { R(3, 8 + o, 3, 1, LIP); R(3, 9 + o, 1, 1, LIP); R(5, 9 + o, 1, 1, LIP); R(4, 10 + o, 1, 1, LIP); R(10, 12 + o, 2, 1, LIP); R(6, 14 + o, 3, 3, SK); R(6, 17 + o, 1, 3, TEE); R(4, 20 + o, 3, 3, RED); R(5, 20 + o, 1, 3, REDM); }
+  else { R(6, 8 + o, 3, 1, LIP); R(6, 9 + o, 1, 1, LIP); R(8, 9 + o, 1, 1, LIP); R(5, 20 + o, 4, 2, RED); R(6, 20 + o, 1, 2, REDM); }
 }
 
 // ---------- lopen ----------
@@ -147,7 +156,8 @@ function walkLegs(p, dir, f) {
 
 // armen zwaaien tegen de benen in
 const ARM_SWING = [-3, 0, 3, 0];
-export function charSheet() {
+export function charSheet(messy = false) {
+  MESSY = messy;
   const sheet = {};
   for (const d of ['down', 'up', 'left', 'right']) {
     sheet[d] = Array.from({ length: WALK_FRAMES }, (_, f) => makeSprite(16, 32, (p) => { walkLegs(p, d, f); drawChar(p, d, { swing: ARM_SWING[f], dip: walkDip(f) }); }));
@@ -166,7 +176,7 @@ export function charSheet() {
     return c;
   };
   sheet.lie = lie(true); sheet.lieOpen = lie(false);
-  return sheet;
+  MESSY = false; return sheet;
 }
 
 // ---------- gereedschap (pictogrammen; ook klein in de hand) ----------

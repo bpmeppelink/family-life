@@ -31,6 +31,7 @@ export const uiCss = () => {
 #fmenu { position: fixed; inset: 0; z-index: 14; display: none; align-items: center; justify-content: center; background: rgba(18, 8, 28, 0.62); pointer-events: auto; font-size: calc(var(--u) * 11.5); line-height: 1.08; }
 #fmenu.show { display: flex; animation: fpop 0.16s ease-out; } @keyframes fpop { from { opacity: 0; } }
 #fmenu .win { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: min(97vw, calc(var(--u) * 400)); height: calc(var(--u) * 172); margin-top: calc(var(--u) * 21); }
+#fmenu .talk .body { display: flex !important; gap: calc(var(--u) * 9); align-items: center; padding: calc(var(--u) * 6) !important; } #fmenu .talk img { height: min(76vh, calc(var(--u) * 150)); flex: none; border: calc(var(--u) * 1.5) solid #6a3a1c; } #fmenu .talk p { margin: 0 0 calc(var(--u) * 7); } #fmenu .talk .wbtn { display: block; width: 100%; margin: 0 0 calc(var(--u) * 4); }
 #fmenu .win.small { width: auto; min-width: calc(var(--u) * 190); max-width: calc(var(--u) * 300); height: auto; margin: 0; } #fmenu .win.small .body { padding: calc(var(--u) * 7) calc(var(--u) * 10); white-space: pre-line; display: block; }
 #fmenu .win.bare { margin-top: 0; }
 #fmenu .tabs { position: absolute; left: calc(var(--u) * 6); top: calc(var(--u) * -27); display: flex; gap: calc(var(--u) * 1.5); }

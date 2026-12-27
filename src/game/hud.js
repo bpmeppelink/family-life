@@ -1,5 +1,6 @@
 // Schermknoppen, balken en tekstvensters in de stijl van klassieke 16-bit avonturenspellen:
 // donkerblauwe vensters met een gouden sierrand en tekst die letter voor letter verschijnt. Alles eigen tekenwerk.
+import { speaker } from './portraits.js';
 import '@fontsource/jersey-15/latin-400.css';
 import { makeSprite } from './pix.js';
 import { ITEMS, itemIcon } from './items.js';
@@ -58,11 +59,13 @@ const css = () => `
 #l2msg { position: absolute; left: 50%; bottom: 1.5vh; transform: translateX(-50%); width: min(56vw, 620px); min-height: 19vh; box-sizing: border-box; padding: 0.6vh 2.4vh 1.2vh; font-size: clamp(18px, 6.6vh, 32px); line-height: 1.15; text-align: left; visibility: hidden; white-space: pre-line; z-index: 3; }
 #l2msg.show { visibility: visible; pointer-events: auto; }
 #l2msg .rest { opacity: 0; }
+#l2face { position: absolute; right: calc(50% + min(28vw, 310px) + 1vh); bottom: 1.5vh; height: 54vh; box-sizing: border-box; padding: 0 !important; visibility: hidden; z-index: 3; }
+#l2face.show { visibility: visible; }
 #l2msg.done::after { content: ''; position: absolute; right: 8px; bottom: 2px; border: 7px solid transparent; border-top: 9px solid #f8d868; border-bottom: 0; animation: l2next 0.7s steps(2) infinite; }
 #l2msg.tip { pointer-events: none; width: auto; max-width: 60vw; min-height: 0; bottom: 4vh; padding: 0 1.4vh; font-size: clamp(16px, 5.2vh, 25px); white-space: pre-line; text-align: center; }
 #l2msg.tip::after { display: none; }
 @keyframes l2next { 50% { transform: translateY(4px); } }
-#l2fade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 0.4s; }
+#l2fade { position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; color: #ffe8b0; font-size: calc(var(--u) * 14); opacity: 0; transition: opacity 0.4s; }
 /* midden boven: gereedschap in een smalle balk */
 #l2hot { position: absolute; left: 50%; top: 1.5vh; transform: translateX(-50%); display: flex; pointer-events: auto; border-width: calc(var(--u) * 4) !important; border-image-width: calc(var(--u) * 4) !important; box-shadow: none !important; }
 #l2hot .sl { width: calc(var(--u) * 20); height: calc(var(--u) * 20); } #l2hot .sl img { width: calc(var(--u) * 16); height: calc(var(--u) * 16); } #l2hot .sl i { font-size: calc(var(--u) * 9); }
@@ -108,7 +111,7 @@ export class Hud {
       <div id="l2tube" class="wood"><b>E</b><span><i id="l2en"></i></span></div>
       <div id="l2room" class="wood"></div>
       <div id="l2pop" class="wood"><p></p><div><button class="wbtn go">Doe ik!</button><button class="wbtn">Straks<i>-0,5 ♥</i></button><button class="wbtn">Nee<i>-1 ♥</i></button></div></div>
-      <div id="l2msg" class="panel"></div>
+      <img id="l2face" class="wood" alt=""><div id="l2msg" class="panel"></div>
       <div id="l2hot" class="wood"></div>
       <div id="l2act" class="off"><button class="btn">A</button><div class="lbl wood"></div></div>
       <div id="l2fade"></div>`;
@@ -210,6 +213,7 @@ export class Hud {
     this.hideMsg();
     el.className = `panel show${tip ? ' tip' : ''}`;
     if (tip) { el.textContent = text; this._msgT = setTimeout(() => this.hideMsg(), sec * 1000); return; }
+    const face = speaker(text), pic = this.$('#l2face'); if (face) { pic.src = face; pic.classList.add('show'); }
     const a = document.createElement('span'), b = document.createElement('span'); b.className = 'rest'; el.replaceChildren(a, b);
     let n = 0; this._skip = false; this._step = () => { this._skip = true; step(); };
     const step = () => {
@@ -223,12 +227,12 @@ export class Hud {
   }
   // true als er nog letters kwamen; die staan er dan in een keer
   finishTyping() { if (!this._step) return false; this._step(); return true; }
-  hideMsg() { this._step = null; clearTimeout(this._msgT); clearInterval(this._typeT); this.$('#l2msg').className = 'panel'; }
+  hideMsg() { this._step = null; clearTimeout(this._msgT); clearInterval(this._typeT); this.$('#l2msg').className = 'panel'; this.$('#l2face').classList.remove('show'); }
   room(name) {
     const el = this.$('#l2room');
     if (!name) { el.classList.remove('show'); return; }
     el.textContent = name; el.classList.add('show');
     clearTimeout(this._roomT); this._roomT = setTimeout(() => el.classList.remove('show'), 2200);
   }
-  fade(on) { this.$('#l2fade').style.opacity = on ? '1' : '0'; }
+  fade(on, text = '') { const el = this.$('#l2fade'); if (on) el.textContent = text; el.style.opacity = on ? '1' : '0'; }
 }

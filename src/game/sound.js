@@ -77,6 +77,7 @@ export class Sound {
     this.outLp.frequency.value = 12000 - this.indoor * 10800;
     this.outGain.gain.value = 1 - this.indoor * 0.45;
     this._birdT -= dt;
+    if (this._birdT <= 0 && this.wet > 0.3) this._birdT = 1; // vogels schuilen voor de regen
     if (this._birdT <= 0) { this.chirp(); this._birdT = 0.4 + Math.random() * (Math.random() < 0.3 ? 4 : 1.6); }
   }
 }
@@ -111,6 +112,8 @@ Sound.prototype.sfx = function (kind) {
   else if (kind === 'quest') { [523, 523, 523, 698, 880, 1046].forEach((f, i) => { tone(f, f, i > 2 ? 0.22 : 0.09, 'square', 0.045, [0, 0.1, 0.2, 0.3, 0.45, 0.6][i]); tone(f / 2, f / 2, 0.2, 'triangle', 0.06, [0, 0.1, 0.2, 0.3, 0.45, 0.6][i]); }); }
   else if (kind === 'sizzle') { noise(1.4, 5200, 0.8, 0.22, 'highpass'); }
   else if (kind === 'eat') { for (let i = 0; i < 3; i++) noise(0.07, 900, 1.5, 0.6, 'bandpass', i * 0.16); }
+  else if (kind === 'bel') { tone(659, 655, 0.7, 'sine', 0.2); tone(1318, 1310, 0.4, 'sine', 0.05); tone(523, 520, 1.0, 'sine', 0.2, 0.42); tone(1046, 1040, 0.5, 'sine', 0.05, 0.42); }
+  else if (kind === 'burp') { tone(150, 70, 0.4, 'sawtooth', 0.07); tone(96, 60, 0.35, 'square', 0.04, 0.05); }
   else if (kind === 'wash') { noise(0.6, 400, 0.5, 0.4, 'lowpass'); }
 };
 Sound.prototype.vacuum = function (on) {
@@ -148,4 +151,14 @@ Sound.prototype.note = function (kind, freq, k, vol = 1) {
   else if (kind === 'drums') { if (k === 'k') { osc('sine', 150, 0.55, 0.28, 45); hiss(0.02, 'highpass', 2000, 0.1); } else if (k === 's') { hiss(0.17, 'highpass', 1400, 0.24); osc('triangle', 210, 0.2, 0.12, 140); } else if (k === 'h') hiss(0.06, 'highpass', 7500, 0.16); else hiss(0.9, 'highpass', 5000, 0.18); }
   else if (kind === 'tik') hiss(0.035, 'highpass', 6000, freq ? 0.05 : 0.025);
   else osc('triangle', freq, 0.06, 0.09, freq * 0.8);
+};
+// regen: ruis die aanzwelt; binnen doffer. Donder: lang laag gerommel, later als het onweer ver weg is.
+Sound.prototype.rain = function (k, indoor) {
+  const c = this.ctx; this.wet = k; if (!this._rain) { if (k <= 0) return; const n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.5; n.buffer = b; n.loop = true; f.type = 'lowpass'; g.gain.value = 0; n.connect(f).connect(g).connect(this.master); n.start(); this._rain = { f, g }; }
+  this._rain.g.gain.setTargetAtTime(k * (indoor ? 0.09 : 0.13), c.currentTime, 0.3); this._rain.f.frequency.setTargetAtTime(indoor ? 700 : 3800, c.currentTime, 0.3);
+};
+Sound.prototype.thunder = function (delay) {
+  if (this.sample('donder')) return;
+  const c = this.ctx, t = c.currentTime + delay, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.noiseBuf; n.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(70, t + 2.6);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(1.5 / (1 + delay * 0.6), t + 0.08); g.gain.linearRampToValueAtTime(0.5, t + 0.5); g.gain.linearRampToValueAtTime(0.8, t + 0.8); g.gain.exponentialRampToValueAtTime(0.001, t + 3); n.connect(f).connect(g).connect(this.master); n.start(t); n.stop(t + 3.1);
 };

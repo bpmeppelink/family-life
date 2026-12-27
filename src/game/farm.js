@@ -10,6 +10,7 @@ export const CROPS = {
   pompoen: { name: 'Pompoen', seeds: 'pompoenzaadjes', sow: 'Pompoenen', days: 6, price: 60, seed: 20, regrow: 0 },
 };
 export const CROP_KEYS = Object.keys(CROPS);
+CROPS.wiet = { name: 'Wiet', days: 4, price: 45, regrow: 2 }; // staat vast in de linkerbak, niet te koop als zaadje
 
 // ---- plantjes in 5 groeistadia (0 = zaadje ... 4 = oogstklaar) ----
 function cropSprite(kind, st) {
@@ -95,8 +96,8 @@ export class Farm {
   }
   newDay() {
     for (const [k, t] of this.tiles) {
-      if (t.crop && t.watered) t.age++;
-      if (!t.crop && !t.watered) { t.dry++; if (t.dry > 2) { this.tiles.delete(k); continue; } } else t.dry = 0;
+      const wet = t.watered || t.wet; if (t.crop && wet) t.age++; t.wet = false;
+      if (!t.crop && !wet) { t.dry++; if (t.dry > 2) { this.tiles.delete(k); continue; } } else t.dry = 0;
       t.watered = false;
     }
   }
@@ -104,13 +105,13 @@ export class Farm {
     for (const t of this.tiles.values()) {
       const x = t.tx * PPM - cx, y = t.ty * PPM - cy;
       if (x < -16 || y < -16 || x > ctx.canvas.width || y > ctx.canvas.height) continue;
-      ctx.fillStyle = t.watered ? '#5a3a22' : '#8a5a34'; ctx.fillRect(x + 1, y + 1, 14, 14);
-      ctx.fillStyle = t.watered ? '#4a2e1a' : '#6e4628';
+      ctx.fillStyle = t.watered || t.wet ? '#5a3a22' : '#8a5a34'; ctx.fillRect(x + 1, y + 1, 14, 14);
+      ctx.fillStyle = t.watered || t.wet ? '#4a2e1a' : '#6e4628';
       for (let r = 3; r < 15; r += 4) ctx.fillRect(x + 2, y + r, 12, 1);
-      ctx.fillStyle = t.watered ? '#7a5434' : '#a87448';
+      ctx.fillStyle = t.watered || t.wet ? '#7a5434' : '#a87448';
       for (let r = 2; r < 15; r += 4) ctx.fillRect(x + 2, y + r, 12, 1);
-      ctx.fillStyle = t.watered ? '#3a2414' : '#5e3c22'; ctx.fillRect(x + 1, y + 15, 14, 1); ctx.fillRect(x + 15, y + 1, 1, 15);
-      if (t.watered) { ctx.fillStyle = 'rgba(160,200,255,0.35)'; ctx.fillRect(x + 3, y + 3, 2, 1); ctx.fillRect(x + 10, y + 9, 2, 1); }
+      ctx.fillStyle = t.watered || t.wet ? '#3a2414' : '#5e3c22'; ctx.fillRect(x + 1, y + 15, 14, 1); ctx.fillRect(x + 15, y + 1, 1, 15);
+      if (t.watered || t.wet) { ctx.fillStyle = 'rgba(160,200,255,0.35)'; ctx.fillRect(x + 3, y + 3, 2, 1); ctx.fillRect(x + 10, y + 9, 2, 1); }
     }
   }
   actors(cx, cy, vw, vh) {
@@ -120,7 +121,7 @@ export class Farm {
       const img = this.sprites[t.crop][this.stage(t)];
       const x = t.tx * PPM + 1, y = t.ty * PPM + 15 - img.height + 2;
       if (x - cx > vw || y - cy > vh || x + 16 < cx || y + 20 < cy) continue;
-      out.push({ base: t.ty * PPM + 14, drawFn: (ctx) => ctx.drawImage(img, x - cx, y - cy) });
+      out.push({ base: t.ty * PPM + 14, drawFn: (ctx) => ctx.drawImage(img, x - cx - ((img.width - 16) >> 1), y - cy) });
     }
     return out;
   }

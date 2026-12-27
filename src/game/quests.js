@@ -21,9 +21,9 @@ export const STORY = [
   { title: 'Wortelsoep', who: 'Kookboek van oma', ev: 'cook:wortelsoep', n: 1, find: /Koken/, coins: 30, text: 'Twee wortels, een pan en een beetje liefde. Maak wortelsoep, net als vroeger.' },
   { title: 'Iets moois voor de tuin', who: 'Buurjongen Sem', ev: 'decor', n: 1, find: /Winkel/, coins: 20, text: 'Je tuin is netjes, maar er mag wel iets grappigs in. Bij het kraampje op de oprit verkopen ze kabouters!' },
   { title: 'De kachel aan', who: 'Buurman Manny', ev: 'stove', n: 1, find: /Kachel|Hout pakken/, coins: 25, text: 'Er gaat niets boven een brandende kachel. Pak hout uit het houthok bij de containers en steek de kachel in de woonkamer aan.' },
-  { title: 'Spic en span', who: 'Buurvrouw Patricia', ev: 'alldone', n: 1, coins: 60, text: 'Een man die al zijn klusjes op één dag doet, daar krijg ik het warm van. Lukt jou dat? Ik kijk wel even mee. Van heel dichtbij.', end: 'Buurvrouw Patricia: Poeh. Is het hier zo warm, of ligt dat aan jou?\nFrans: Eh... ik denk dat de kachel aanstaat.' },
+  { title: 'Spic en span', who: 'Buurvrouw Patricia', ev: 'alldone', n: 1, coins: 60, text: 'Een man die al zijn klusjes op één dag doet, daar krijg ik het heet van. De mijne komt niet eens van de bank. Lukt het jou wel? Ik kijk graag.', end: 'Buurvrouw Patricia: Poeh. Ik moet even gaan liggen. Kom je mee?\nFrans: Eh... ik geloof dat Regina roept.' },
   { title: 'Het buurtfeest', who: 'De hele buurt', ev: 'cook', n: 4, fresh: true, find: /Koken/, coins: 150, text: 'We geven een feest in jouw tuin! Kook vier gerechten, dan zorgen wij voor de slingers.', decor: 'vlaggetjes', end: 'Wat een feest! De buurt heeft een vlaggenlijn aan je gevel gehangen. Nu is dit echt jouw Happy Home. ♥' },
-  { title: 'Frans in concert', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: /Piano spelen|Drummen|Gitaar spelen/, coins: 60, text: 'Dus jij hebt een studio in je schuur, stouterd? Speel eens drie nummers op de piano, de gitaar of het drumstel. Ik zit op de eerste rij.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Frans! Muziek maken, bedoel ik.\nFrans: Eh... biertje?' },
+  { title: 'Frans in concert', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: /Piano spelen|Drummen|Gitaar spelen/, coins: 60, text: 'Dus jij hebt een geluiddichte studio, stouterd? Handig, want ik kan nogal luid zijn. Speel eens drie nummers op de piano, de gitaar of het drumstel.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Frans! Mijn man raakt nooit de juiste snaar.\nFrans: Eh... biertje?' },
 ];
 
 // vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel
@@ -45,39 +45,53 @@ const PAT = 'Buurvrouw Patricia';
 const WHO = ['Buurvrouw Anita', 'Buurman Manny', 'Buurjongen Sem', 'Bakker Joost', 'Juf Marloes', PAT];
 const OLD_WHO = { 'Buurvrouw Ans': 'Buurvrouw Anita', 'Opa Geert': 'Buurman Manny', 'Postbode Fien': PAT }; // namen uit oudere saves
 // Patricia flirt met alles en iedereen, en vooral met Frans
+// Patricia is getrouwd, verveelt zich en heeft haar oog op Frans laten vallen. Ze windt er geen doekjes om.
 const PAT_ASK = [
-  (w) => `Dag lekkere buurman. Breng jij me ${w}? De deur is open.`,
-  (w) => `Ik heb vannacht over je gedroomd. Je stond voor mijn deur met ${w}. Maak je dat waar?`,
-  (w) => `Een kopje suiker lenen is zo ouderwets. Ik wil liever ${w}. Knipoog!`,
-  (w) => `Mijn man is een weekendje weg en ik heb zo'n trek. In ${w}, bedoel ik.`,
+  (w) => `Mijn man is tot zondag weg en het bed is zo groot. Breng jij me ${w}? Kom achterom, dan ziet niemand je.`,
+  (w) => `Ik heb weer over ons gedroomd. Ik droeg alleen een schort en jij bracht ${w}. Kom je het afmaken?`,
+  (w) => `Tegen mijn man zeg ik dat je ${w} komt brengen. Wat we daarna doen, hoeft hij niet te weten.`,
+  (w) => `Breng me ${w} en doe de deur achter je op slot. Regina hoeft dit niet te weten.`,
+  (w) => `Mijn lakens zijn net schoon. Zonde, eigenlijk. Breng me ${w} en blijf een nachtje plakken.`,
 ];
 const PAT_ITEM = {
-  tomaat: (w) => `Wat heb jij stevige tomaten, Frans! Mag ik er even in knijpen? Breng maar ${w} mee.`,
-  peer: (w) => `Niemand in de straat heeft zulke mooie peren als jij. Mag ik ${w} van je?`,
-  wortel: (w) => `Ik zag je vanuit mijn raam met een joekel van een wortel. Breng je me ${w}?`,
-  ei: (w) => `Je bent een zacht eitje, maar wel een leuk eitje. Breng je ${w}? Dan maak ik ontbijt voor twee.`,
+  tomaat: (w) => `Wat heb jij stevige tomaten, Frans! Ik wil er zo graag in knijpen. Breng me ${w}, dan mag jij ook bij mij.`,
+  peer: (w) => `Niemand heeft zulke rijpe peren als jij. Behalve ik dan. Breng me ${w}, dan gaan we vergelijken.`,
+  wortel: (w) => `Ik zag je vanuit bad met die joekel van een wortel! Die van mijn man is maar klein. Breng me ${w}.`,
+  ei: (w) => `Breng je me ${w}? Dan maak ik ontbijt voor je. Morgenochtend. Ja, dat lees je goed.`,
 };
 const PAT_JOB = {
-  weed: 'Als jij in de tuin bukt, laat ik steeds mijn koffie vallen. Trek je nog vier plukjes onkruid uit?',
-  pet: 'Ik zie je steeds die kippen aaien. Die boffen maar! Doe het nog eens twee keer.',
-  window: 'Lap je ramen eens. Ik kan je zo niet goed zien, en dat is zonde.',
-  dust: 'Een man met een stofzuiger, daar smelt ik van. Zuig zes stofwolkjes op. En doe maar rustig aan.',
-  pear: 'Ik kijk zo graag als jij op je tenen staat. Pluk de perenboom eens leeg.',
-  water: 'Wat een hitte! Pak je slang... eh, je gieter. Geef zes plantjes water.',
-  cook: 'De liefde van een vrouw gaat ook door de maag. Maak eens iets lekkers!',
-  bath: 'Je hebt zo hard gewerkt, je zit onder de modder. Ga maar lekker in bad. Ik kijk niet. Echt niet.',
+  weed: 'Elke keer als jij bukt, beslaat mijn raam. Trek nog eens vier plukjes onkruid uit. Langzaam.',
+  pet: 'Jouw kippen worden vaker geaaid dan ik. Doe het nog eens twee keer, dan kijk ik naar je handen.',
+  window: 'Lap je ramen eens, Frans. Ik lig hier met een verrekijker en ik zie bijna niks.',
+  dust: 'Mijn man weet niet eens waar de slang zit. Jij wel! Zuig zes stofwolkjes op en denk aan mij.',
+  pear: 'Ik hou van een man die overal bij kan. Klim in die boom en pluk hem helemaal leeg.',
+  water: 'Ik sta al jaren droog, Frans. Geef zes plantjes water en kom daarna bij mij langs.',
+  cook: 'In ons bed brandt het vuur al jaren niet meer. Maak jij eens iets heets voor me?',
+  bath: 'Ga eens lekker in bad, viezerik. Laat het raam open en hou een plekje voor me vrij.',
 };
 const PAT_THX = [
-  'Mmm, wat ben je toch een schat.\nFrans wordt zo rood als een tomaat.',
-  'Je weet me te vinden, hè? Tweede deur, roze gordijntjes.\nFrans: Ja. Nee! Ik bedoel... fijne dag nog.',
-  'Was ik maar twintig jaar jonger! Nou ja, tien.\nFrans kijkt ineens heel geïnteresseerd naar de heg.',
-  'Handig én knap. Waar was jij toen ik trouwde?\nFrans struikelt bijna over zijn eigen voeten.',
+  'Jij weet precies wat een vrouw nodig heeft. De pantoffels van mijn man passen jou vast ook.\nFrans wordt zo rood als een tomaat.',
+  'Tweede deur, roze gordijntjes. De sleutel ligt onder de kabouter.\nFrans: Ja. Nee! Regina wacht op me!',
+  'Er zit lippenstift op je kraag, schat. Zeg maar dat het tomatensaus is.\nFrans begint driftig te boenen.',
+  'Blijf je volgende keer iets langer? Mijn man is pas om zes uur thuis.\nFrans springt over de heg.',
 ];
+const JEALOUS = ['Waarom ruik jij naar parfum, Frans?', 'Is dat lippenstift? Of ben je weer in de aardbeien gevallen?', 'Je was wel erg lang bij Patricia. Moest ze soms ook gestofzuigd worden?', 'Patricia zwaaide naar je. In haar badjas. Om drie uur \'s middags.'];
+// Manny wil maar een ding
+const MAN = 'Buurman Manny';
+const MAN_ASK = [
+  (w) => `Psst, Frans. Mijn rug doet weer zeer. Kun je ${w} missen? Puur medicinaal, hè.`,
+  (w) => `Buurman! Mijn wiet is op en het is bijna weekend. Breng je me ${w}? De chips staat al klaar.`,
+  (w) => `Hé maat, hoe staan je planten erbij? Ik heb ${w} nodig. Niks tegen Anita zeggen.`,
+  (w) => `Ik kan mijn vloeitjes wel vinden, maar mijn wiet niet. Mag ik ${w} uit jouw bak?`,
+];
+const MAN_JOB = 'Onze wietplanten hebben dorst, man. Geef ze alle vier water en praat er zachtjes tegen.';
+const MAN_THX = ['Topspul, man. Ik voel mijn rug nu al niet meer.', 'Jij hebt groene vingers, Frans. Echt groen.', 'Relaxed, buurman. Wat kwam ik ook alweer doen?', 'Kom vanavond langs, dan kijken we naar de vissenkom.'];
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 // de tekst volgt altijd uit de opdracht, zodat oude saves ook de nieuwe teksten krijgen
 const noteText = (o) => {
-  if (o.item) return ((o.who === PAT && PAT_ITEM[o.item]) || (o.who === PAT ? PAT_ASK : ASK)[(o.day + o.n) % 4])(amount(o.n, o.item));
-  return (o.who === PAT && PAT_JOB[o.ev]) || JOBS.find((j) => j.ev === o.ev).text;
+  if (o.who === MAN) return o.item ? MAN_ASK[(o.day + o.n) % 4](amount(o.n, o.item)) : MAN_JOB;
+  if (o.item) return ((o.who === PAT && PAT_ITEM[o.item]) || (o.who === PAT ? PAT_ASK[(o.day * 3 + o.n) % 5] : ASK[(o.day + o.n) % 4]))(amount(o.n, o.item));
+  return (o.who === PAT && PAT_JOB[o.ev]) || (JOBS.find((j) => j.ev === o.ev) || o).text;
 };
 const ASK = [
   (w) => `Ik krijg vanavond bezoek. Kun jij ${w} missen?`,
@@ -96,7 +110,7 @@ const JOBS = [
   { ev: 'bath', n: 1, title: 'In bad gaan', text: 'Je hebt zo hard gewerkt. Neem eens een warm bad.', coins: 15 },
 ];
 
-const topic = (o) => (o.ev === 'pear' ? 'peer' : o.ev === 'cook' || RECIPES[o.item] ? 'koken' : o.item || o.ev); // waar gaat het briefje over?
+const topic = (o) => (o.ev === 'water:wiet' ? 'wiet' : o.ev === 'pear' ? 'peer' : o.ev === 'cook' || RECIPES[o.item] ? 'koken' : o.item || o.ev); // waar gaat het briefje over?
 
 export class Progress {
   constructor(game) { this.g = game; }
@@ -157,15 +171,17 @@ export class Progress {
   // ---------- briefjes op het prikbord ----------
   // oude briefjes krijgen de nieuwe namen en teksten; de opdracht en de voortgang blijven staan
   renameNeighbours() { for (const o of this.s.orders) { o.who = OLD_WHO[o.who] || o.who; if (o.item) o.title = cap(amount(o.n, o.item)); o.text = noteText(o); }
+    this.s.orders = this.s.orders.filter((o) => o.who !== MAN || topic(o) === 'wiet' || (o.ev && o.have >= o.n));
     this.s.orders = this.s.orders.filter((o, i, l) => l.findIndex((q) => topic(q) === topic(o)) === i); this.fillBoard(rng(this.s.day * 313 + 11)); }
   fillBoard(r) {
     const s = this.s;
     s.orders = s.orders.filter((o) => s.day - o.day < 5 || (o.ev && o.have >= o.n)); // oude briefjes verdwijnen, een verdiende beloning niet
     for (let tries = 0; s.orders.length < 3 && tries < 40; tries++) {
-      const who = s.orders.some((o) => o.who === PAT) ? WHO[Math.floor(r() * WHO.length)] : PAT; // Patricia heeft altijd wel iets nodig
+      const has = (w) => s.orders.some((o) => o.who === w), who = !has(PAT) ? PAT : !has(MAN) ? MAN : WHO[Math.floor(r() * WHO.length)]; // Patricia en Manny hebben altijd wel iets nodig
       if (s.orders.some((o) => o.who === who)) continue;
       let o;
-      if (r() < 0.4) { const j = JOBS[Math.floor(r() * JOBS.length)]; o = { ...j, have: 0 }; }
+      if (who === MAN) { const n = 1 + Math.floor(r() * 2); o = r() < 0.6 ? { item: 'wiet', n, title: cap(amount(n, 'wiet')), coins: 60 * n } : { ev: 'water:wiet', n: 4, title: 'Wietplanten water geven', coins: 35, have: 0 }; }
+      else if (r() < 0.4) { const j = JOBS[Math.floor(r() * JOBS.length)]; o = { ...j, have: 0 }; }
       else {
         const dishes = Object.keys(RECIPES).filter((k) => RECIPES[k].level <= s.level && k !== 'stoofpot');
         const pool = r() < 0.35 ? dishes : [...CROP_KEYS.slice(0, s.level > 3 ? 5 : 3), 'ei', 'peer'];
@@ -186,7 +202,8 @@ export class Progress {
     const coins = Math.round(o.coins * (1 + 0.03 * this.skill('buurt')));
     s.orders = s.orders.filter((q) => q !== o); s.coins += coins; s.happy = Math.min(100, s.happy + 4);
     this.g.sound.sfx('coin'); this.g._confetti();
-    this.g.hud.say(`${o.who}: ${o.who === PAT ? PAT_THX[(s.day + o.n + o.coins) % PAT_THX.length] : 'Dank je wel, wat fijn!'}\nJe krijgt ${coins} munten.`);
+    this.g.hud.say(`${o.who}: ${o.who === PAT ? PAT_THX[(s.day + o.n + o.coins) % PAT_THX.length] : o.who === MAN ? MAN_THX[(s.day + o.n) % 4] : 'Dank je wel, wat fijn!'}\nJe krijgt ${coins} munten.`);
+    if (o.who === PAT && Math.random() < 0.5) this.g.hud.say(`Regina: ${JEALOUS[Math.floor(Math.random() * JEALOUS.length)]}`);
     this.xp(15); this.ev('order');
   }
 }

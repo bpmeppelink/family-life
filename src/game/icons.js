@@ -1,5 +1,6 @@
 // Pictogrammen van 16 x 16 voor rugzak, winkel en kookboek (eigen tekenwerk, licht van linksboven).
 import { makeSprite, hash } from './pix.js';
+import { weedIcon } from './weed.js';
 
 // bolle vorm met vier tinten: [schaduw, midden, licht, glans]
 export function orb(p, cx, cy, rx, ry, ramp) {
@@ -32,6 +33,7 @@ const DRAW = {
   ei: (p) => { orb(p, 8, 8.5, 5.4, 7, CREAM); p.rect(6, 3, 2, 3, '#ffffff'); p.px(10, 11, '#c89c70'); p.px(7, 12, '#c89c70'); },
   peer: (p) => { const R = ['#8a8a1c', '#c0c030', '#e4e450', '#fcfca8']; orb(p, 8, 11, 6, 5, R); orb(p, 8, 6, 3.6, 4, R); p.rect(5, 7, 2, 4, R[2]); p.px(5, 9, R[3]); p.rect(8, 0, 1, 3, '#5a3218'); p.poly([[9, 2], [14, 0], [12, 4]], GREEN[2]); p.px(11, 12, '#d8883c'); p.px(10, 14, '#d8883c'); },
   vlees: (p) => { orb(p, 6.5, 6.5, 6, 5.5, ['#7a3814', '#b8642c', '#e49450', '#ffd098']); p.line(10, 10, 13, 13, CREAM[2]); p.line(11, 10, 14, 13, CREAM[1]); orb(p, 14, 13, 1.8, 1.8, CREAM); orb(p, 12.5, 14.5, 1.6, 1.6, CREAM); },
+  wiet: weedIcon,
   hout: (p) => { for (const [x, y] of [[1, 9], [6, 9], [3, 4]]) { p.rect(x + 2, y, 8, 5, WOOD[1]); p.rect(x + 2, y, 8, 1, WOOD[3]); p.rect(x + 2, y + 1, 8, 1, WOOD[2]); p.rect(x + 3, y + 3, 5, 1, WOOD[0]); orb(p, x + 2, y + 2.5, 2.4, 2.6, ['#a87c48', '#d8ac70', '#ecc890', '#fce4b8']); p.px(x + 2, y + 2, WOOD[1]); } },
   gebakkenei: (p) => { p.ellipse(7, 9, 7, 5, '#24262e'); p.ellipse(7, 8, 7, 5, '#4a4e5a'); p.ellipse(7, 8, 6, 4, '#30333c'); p.line(12, 11, 15, 15, WOOD[1]); p.line(13, 11, 15, 14, WOOD[2]); p.ellipse(7, 8, 5, 3, '#ffffff'); p.rect(3, 9, 3, 2, '#e0e4ec'); orb(p, 7.5, 7.5, 2.4, 2.2, ['#d87c10', '#f8a818', '#ffcc40', '#fff0a0']); },
   salade: (p) => { p.ellipse(8, 12, 6, 3, WOOD[1]); p.rect(2, 8, 13, 4, WOOD[2]); p.rect(2, 8, 4, 3, WOOD[3]); p.rect(5, 15, 7, 1, WOOD[0]); for (const [x, y] of [[3, 6], [7, 4], [11, 5], [13, 7], [8, 7], [5, 7]]) orb(p, x, y, 3, 2.6, GREEN); orb(p, 5, 5, 2, 2, RED); orb(p, 11, 6, 2, 2, RED); p.rect(8, 4, 2, 2, '#fff0a0'); },

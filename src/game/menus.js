@@ -130,7 +130,11 @@ export class Menus {
 
   // ---------- kleine vraag ----------
   ask(text, opts, img = null) { this.open({ id: 'ask', ask: true, text, opts, img }); }
-  v_ask({ text, opts, img }) { return `<div class="win wood small"><div class="body">${img ? `<div class="row" style="justify-content:center;margin-bottom:calc(var(--u)*4)"><img style="height:calc(var(--u)*36)" src="${img}"></div>` : ''}${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: !i })).join('')}</div></div></div>`; }
+  v_ask({ text, opts, img }) { // met portret: groot gezicht links, tekst en keuzes rechts
+    const btns = opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: !i })).join('');
+    if (img) return `<div class="win wood small talk"><div class="body"><img src="${img}"><div><p>${text}</p>${btns}</div></div></div>`;
+    return `<div class="win wood small"><div class="body">${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${btns}</div></div></div>`;
+  }
 
   act(a, v) {
     const g = this.g, s = this.s, view = this.view; this.click();

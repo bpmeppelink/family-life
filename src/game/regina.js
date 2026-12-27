@@ -4,8 +4,8 @@ const hour = (g) => g.state.time / 60;
 export const TASKS = [
   { id: 'vuilnis', q: 'de vuilnis wil legen', tip: 'Pak de vuilniszak in de keuken en gooi hem in de grijze container bij de schuur.', short: 'Vuilnis legen', ev: 'trash', find: /Vuilniszak pakken|grijze container/, can: () => true,
     make: (g, c) => { if (c.trash !== 'none') return false; c.trash = 'full'; return true; }, undo: (g, c) => { if (c.trash === 'full') c.trash = 'none'; } },
-  { id: 'onkruid', q: 'onkruid wil wieden', tip: 'Drie plukjes is genoeg. Daarna krijg je koffie.', short: 'Onkruid wieden', ev: 'weed', n: 3, find: /Onkruid wieden/, can: () => true,
-    make: (g, c) => { if (c.weeds.length >= 3) return false; c.weeds = c.weeds.concat(g._makeWeeds(3, g.state.day * 31 + Math.floor(g.state.time))); return true; } },
+  { id: 'onkruid', q: 'onkruid wil wieden', tip: 'Vier plukjes is genoeg. Daarna krijg je koffie.', short: 'Onkruid wieden', ev: 'weed', n: 4, find: /Onkruid wieden/, can: () => true,
+    make: (g, c) => { if (c.weeds.length >= 4) return false; c.weeds = c.weeds.concat(g._makeWeeds(4, g.state.day * 31 + Math.floor(g.state.time))); return true; } },
   { id: 'kippen', q: 'de kippen wil voeren', tip: 'Ze staan al te tokken bij de voerbak.', short: 'Kippen voeren', ev: 'feed', find: /Kippen voeren/, can: (g) => g.state.chickens.some(Boolean) && !g.state.fed },
   { id: 'afwas', q: 'de afwas wil doen', tip: 'De borden staan in de keuken. Zij heeft gekookt, dus eerlijk is eerlijk.', short: 'Afwassen', ev: 'dishes', find: /Afwassen/, can: () => true,
     make: (g, c) => { if (c.dishes) return false; c.dishes = true; return true; }, undo: (g, c) => { c.dishes = false; } },
@@ -24,6 +24,9 @@ const LATER = ['"Straks" is bij jou een rekbaar begrip, lieverd.', 'Straks. Ja h
 const NO = ['Nee? O. Oké. Er is niks, hoor.', 'Goed om te weten. De bank slaapt trouwens ook prima.', 'Prima. Dan vraag ik buurman Manny wel.', 'Nee?! Dan ga ik heel hard zuchten in de keuken.'];
 const MADE_UP = ['Vooruit, ik vergeef het je. Kom hier, jij!', 'Zie je wel dat je het kunt! Ik was ook niet echt boos. Een beetje maar.', 'Goedgemaakt! Maar dat plankje in de gang, hè...'];
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
+// na zoveel klusjes voor Regina gaat de studio open, en daarna komt er steeds iets bij
+export const STUDIO_AT = 3, UNLOCK = { piano: 5, drums: 7, game: 9, bier: 11 };
+const GIFT = { 3: 'Hier is de sleutel van de studio, schat. Je hebt hem verdiend!', 5: 'Ga maar lekker pianospelen, je hebt het verdiend.', 7: 'Je mag nu ook drummen. Denk je wel aan de buren?', 9: 'De gamekast is van het slot. Eén potje, hè?', 11: 'Vooruit, je mag nu ook een biertje tappen. Eentje!' };
 export const COST = { later: 10, no: 20 }; // geluk: 20 is een heel hartje
 const FIRST = 35, PAUSE = 50, SHOW = 14; // seconden: tot het eerste briefje, tussen twee briefjes, en hoelang het in beeld blijft
 
@@ -62,13 +65,16 @@ export class Regina {
   }
   // ging je slapen terwijl ze nog boos was? Dan werd het de bank
   night() { const s = this.g.state, mad = s.sulk > 0; this.offer = this.again = null; s.regina = null; s.sulk = 0; return mad; }
+  soon() { if (!this.cur && !this.offer) this.wait = Math.min(this.wait, 1.5); } // ze heeft meteen iets voor je
+  weedy() { if (!this.offer && !this.cur) { this.again = TASKS.find((t) => t.id === 'onkruid'); this.wait = Math.min(this.wait, 6); } }
   ev(kind, n) {
     const g = this.g, s = g.state, t = this.cur;
     if (this.offer && this.offer.ev === kind) { this.offer = null; this.wait = 20; } // al gedaan voordat ze het vroeg
     if (this.again && this.again.ev === kind) this.again = null;
     if (!t || t.ev !== kind) return;
     s.regina.have += n; if (s.regina.have < this.need(t)) return;
-    s.regina = null; s.coins += 10; const back = s.sulk || 0; s.happy = Math.min(100, s.happy + 3 + back); s.sulk = 0; this.wait = PAUSE;
-    g.hud.say(`Regina: ${back ? pick(MADE_UP) : OWN[t.id] && Math.random() < 0.5 ? OWN[t.id] : pick(THANKS)}\nJe krijgt ${back ? 'je hartjes terug en ' : ''}10 munten.`); g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8);
+    s.regina = null; s.coins += 10; const back = s.sulk || 0; s.happy = Math.min(100, s.happy + 3 + back); s.sulk = 0; this.wait = PAUSE; s.helped = (s.helped || 0) + 1; g._applyVisuals();
+    const gift = GIFT[s.helped], next = Object.keys(GIFT).map(Number).find((n) => n > s.helped), what = { 3: 'mag je de studio in', 5: 'mag je pianospelen', 7: 'mag je drummen', 9: 'mag je gamen', 11: 'mag je een biertje tappen' }[next];
+    g.hud.say(`Regina: ${back ? pick(MADE_UP) : OWN[t.id] && Math.random() < 0.5 ? OWN[t.id] : pick(THANKS)}\nJe krijgt ${back ? 'je hartjes terug en ' : ''}10 munten.${next && !gift ? `\nNog ${next - s.helped === 1 ? 'één klusje' : `${next - s.helped} klusjes`} en je mag ${what.replace('mag je ', '')}.` : ''}`); if (gift) { g.hud.say(`Regina: ${gift}`); g.sound.sfx('quest'); g._confetti(); } g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8);
   }
 }

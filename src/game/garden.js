@@ -59,7 +59,6 @@ export function buildGarden(f) {
     f.ground([x, y, x + 2, y + 2], 'soil');
     f.decals.push({ img: O.bedRim(2.5, 2.5), x: P(x - 0.25), y: P(y - 0.25) });
     if (i < 2) f.add(O.coldFrameLid(2.5), x + 1, y + 0.1, { base: y - 0.1, solid: [x - 0.25, y - 0.4, x + 2.25, y - 0.05] });
-    else f.add(O.trellis(2.5, 5), x + 1, y + 0.05, { base: y - 0.1, solid: [x - 0.25, y - 0.3, x + 2.25, y - 0.05] });
   });
   f.add(F.bush(20, 17, RAMP.bright, 6), 8.75, 29.9, { solid: [8.4, 29.4, 8.9, 29.9] });
   f.add(F.bush(14, 15, RAMP.fern, 7), 8.7, 26.6, {});
