@@ -131,6 +131,7 @@ export class Progress {
   xpNeed() { return NEED(this.s.level); }
   // iets is gebeurd: telt mee voor de verhaallijn en de briefjes. sub = bijvoorbeeld welk gerecht
   ev(kind, n = 1, sub = null) {
+    this.g.saver.soon(); // wat je net deed, is meteen bewaard
     const s = this.s, keys = sub ? [kind, `${kind}:${sub}`] : [kind];
     for (const k of keys) s.today[k] = (s.today[k] || 0) + n;
     for (const k of SKILLS) if (k.ev[kind]) {

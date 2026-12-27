@@ -19,10 +19,10 @@ import { ITEMS, RECIPES, DECOR, itemIcon, decorImg, boardSprite, weedSprite, amo
 import { Progress } from './quests.js';
 import { Chickens, RUN, COOP, FEEDER } from './chickens.js';
 import { Hud } from './hud.js';
+import { Saver, SAVE_KEY } from './save.js';
 
 const SPEED = 3.6 * PPM;         // px per seconde
 const MIN_PER_SEC = 10 / 7;        // 10 spelminuten per 7 seconden
-const SAVE_KEY = 'nieuwe-huis-save-v1';
 const TUIN = 0, ZOLDER = 1, HUIS = 2, STUDIO = 3;  // verdiepingen
 const LAYOUT = 4;                  // indeling van tuin en huis; oudere opgeslagen spellen verhuizen mee
 const STEP_MAT = { grass: 'grass', gravel: 'gravel', oak: 'wood', oakPale: 'wood', pine: 'wood', other: 'wood', terracotta: 'tile', whiteTile: 'tile', greyTile: 'tile', soil: 'grass', border: 'grass', darkwood: 'wood', bathWood: 'wood' };
@@ -60,7 +60,7 @@ export class Game {
     this.tool = 'hand'; this.seedKind = 'wortel';
     this.busy = 0; this.particles = [];
     this.state = newState();
-    this.prog = new Progress(this); this.regina = new Regina(this); this.weather = new Weather(this); this.bell = new Doorbell(this); this.pat = new Patricia(this); this.party = new Party(this);
+    this.prog = new Progress(this); this.regina = new Regina(this); this.weather = new Weather(this); this.bell = new Doorbell(this); this.pat = new Patricia(this); this.party = new Party(this); this.saver = new Saver(this);
   }
   get maxWater() { return this.state.level >= 3 ? 40 : 20; }
 
@@ -124,15 +124,16 @@ export class Game {
     const saved = !fresh && this._load();
     if (saved) {
       this.phase = 'play'; this.hud.setPlaying(true);
-      this._placeInBed();
-      this.hud.msg(`Goedemorgen! Dag ${this.state.day}.`, 3);
+      const m = Math.floor(this.state.time / 10) * 10, at = `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`;
+      if (this.saver.restore()) this.hud.msg(`Welkom terug, Frans! Het is dag ${this.state.day}, ${at} uur.`, 3);
+      else { this._placeInBed(); this.hud.msg(`Goedemorgen! Dag ${this.state.day}.`, 3); }
     } else {
       this.state = newState();
       this._newDayChores(true);
       this.sound.ring(7.5);
       this.phase = 'white'; this.phaseT = 0;
     }
-    this.sound.startWind();
+    this.saver.claim(); this.sound.startWind();
     this.input.onTap = () => { this._wakeTap(); };
     fillWeedBed(this); if (!this.state.moes) { this.state.moes = true; this.farm.starter(BEDS); } // eenmalig
     this._applyVisuals();
@@ -143,8 +144,7 @@ export class Game {
 
   // ================= opslaan =================
   _save() {
-    const s = this.state; s.farm = this.farm.save();
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch { /* geen opslag */ }
+    if (!this.saver.now()) this.saver.write();
   }
   _load() {
     try {
@@ -625,7 +625,7 @@ export class Game {
     this._snapCam();
     if (this.phase === 'play' && s.chores) { this.weather.update(dt); this.bell.update(dt); } this.tipsy = Math.max(0, (this.tipsy || 0) - dt);
     this.regina.update(dt); if (this.state.chores) { this.pat.update(dt); this.party.update(dt); }
-    this.hud.update();
+    this.hud.update(); if (this.phase === 'play') this.saver.update(dt);
   }
 
   // De camera zit vast aan de speler: geen naloop, dus het poppetje trilt niet ten opzichte van het beeld.
