@@ -116,7 +116,7 @@ export class Hud {
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.g.selectTool(t.id, true); });
       hot.appendChild(b);
     });
-    this.$('#l2msg').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (this.g.phase === 'awake') this.g._getUp(); else this.hideMsg(); }); // tik = wegklikken
+    this.$('#l2msg').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (this.g.phase === 'awake') this.g._wakeTap(); else this.hideMsg(); }); // tik = wegklikken
     const act = this.$('#l2act .btn');
     act.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.g.action(); });
     this.$('#l2tasksBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('bag'); });
@@ -171,17 +171,19 @@ export class Hud {
     if (tip) { el.textContent = text; this._msgT = setTimeout(() => this.hideMsg(), sec * 1000); return; }
     this.$('#l2hot').classList.add('under');
     const a = document.createElement('span'), b = document.createElement('span'); b.className = 'rest'; el.replaceChildren(a, b);
-    let n = 0;
+    let n = 0; this._skip = false; this._step = () => { this._skip = true; step(); };
     const step = () => {
-      n = Math.min(text.length, n + 1); a.textContent = text.slice(0, n); b.textContent = text.slice(n);
+      n = Math.min(text.length, this._skip ? text.length : n + 1); a.textContent = text.slice(0, n); b.textContent = text.slice(n);
       if (n % 3 === 1 && text[n - 1] !== ' ' && this.g.sound) this.g.sound.sfx('type');
       if (n < text.length) return;
-      clearInterval(this._typeT); el.classList.add('done');
+      clearInterval(this._typeT); this._step = null; el.classList.add('done');
       if (sec) this._msgT = setTimeout(() => this.hideMsg(), sec * 1000);
     };
     step(); this._typeT = setInterval(step, 26);
   }
-  hideMsg() { clearTimeout(this._msgT); clearInterval(this._typeT); this.$('#l2msg').className = 'panel'; this.$('#l2hot').classList.remove('under'); }
+  // true als er nog letters kwamen; die staan er dan in een keer
+  finishTyping() { if (!this._step) return false; this._step(); return true; }
+  hideMsg() { this._step = null; clearTimeout(this._msgT); clearInterval(this._typeT); this.$('#l2msg').className = 'panel'; this.$('#l2hot').classList.remove('under'); }
   room(name) {
     const el = this.$('#l2room');
     if (!name) { el.classList.remove('show'); return; }

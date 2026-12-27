@@ -30,6 +30,13 @@ function newState() {
   };
 }
 
+// de stem waarmee een nieuw spel begint
+const WAKE = [
+  'Word wakker, Frans...\nFrans? Word wákker!',
+  'Nee, je droomt niet. Dit is echt je eigen tuin.\nEn die doet zichzelf niet.',
+  'Sta op, luiwammes! Er is werk aan de winkel.\nDe kippen kijken je al een kwartier aan.',
+];
+
 export class Game {
   constructor(input) {
     this.input = input;
@@ -109,7 +116,7 @@ export class Game {
       this.phase = 'white'; this.phaseT = 0;
     }
     this.sound.startWind();
-    this.input.onTap = () => { if (this.phase === 'awake') this._getUp(); };
+    this.input.onTap = () => { this._wakeTap(); };
     this._applyVisuals();
     this._snapCam();
   }
@@ -444,6 +451,11 @@ export class Game {
     this.player.carry = c.trash === 'carry' ? 'trash' : c.laundry === 'carry' ? 'laundry' : null;
   }
 
+  // tik tijdens het wakker worden: eerst de zin afmaken, dan de volgende, na de laatste sta je op
+  _wakeTap() {
+    if (this.phase !== 'awake' || this.hud.finishTyping()) return;
+    if (this._line < WAKE.length - 1) { this.phaseT = 0; this.hud.msg(WAKE[++this._line]); } else this._getUp();
+  }
   _getUp() { if (this.phase !== 'awake') return; this.phase = 'getup'; this.phaseT = 0; this.hud.hideMsg(); }
 
   // ================= update =================
@@ -451,8 +463,8 @@ export class Game {
     this.t += dt; this.phaseT += dt;
     const p = this.player, inp = this.input.read(), s = this.state;
     if (this.phase === 'white' && this.phaseT > 7.5) { this.phase = 'waking'; this.phaseT = 0; }
-    if (this.phase === 'waking' && this.phaseT > 1.2) { this.phase = 'awake'; this.phaseT = 0; this.hud.msg('Je wordt wakker in de zonovergoten tuin van je nieuwe huis.'); }
-    if (this.phase === 'awake' && this.phaseT > 4 && !this._hint1) { this._hint1 = true; this.hud.msg('Beweeg om op te staan.'); }
+    if (this.phase === 'waking' && this.phaseT > 1.2) { this.phase = 'awake'; this.phaseT = 0; this._line = 0; this.hud.msg(WAKE[0]); }
+    if (this.phase === 'awake' && this._line === WAKE.length - 1 && this.phaseT > 9 && !this._hint1) { this._hint1 = true; this.hud.msg('Beweeg om op te staan.'); }
     if (this.phase === 'awake' && (Math.abs(inp.mx) > 0.3 || Math.abs(inp.my) > 0.3) && this.phaseT > 1) this._getUp();
     if (this.phase === 'getup' && this.phaseT > 0.6) {
       this.phase = 'play'; this.phaseT = 0; this.hud.setPlaying(true);
