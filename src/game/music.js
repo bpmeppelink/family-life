@@ -1,18 +1,22 @@
 // Muziek op het startscherm: twee stukken die elkaar afwisselen. Tijdens het spelen is het stil.
 const TRACKS = [new URL('../music/deel1.m4a', import.meta.url).href, new URL('../music/deel2.m4a', import.meta.url).href];
-const KEY = 'family-life-muziek', VOLUME = 0.5, PAUSE = 1.5; // PAUSE: seconden stilte tussen twee stukken
+const KEY = 'family-life-muziek', MUTE = 'family-life-stil', VOLUME = 0.5, PAUSE = 1.5; // PAUSE: seconden stilte tussen twee stukken
 
 export class Music {
   constructor() {
-    this.n = 0; this.el = new Audio(TRACKS[0]); this.el.preload = 'auto'; this.el.volume = VOLUME; this.done = false;
-    this.el.addEventListener('ended', () => { this.n = (this.n + 1) % TRACKS.length; this.el.src = TRACKS[this.n]; setTimeout(() => this.sync(), PAUSE * 1000); });
-    document.addEventListener('visibilitychange', () => this.sync());
+    this.n = 0; this.el = new Audio(); this.el.preload = 'auto'; this.el.volume = VOLUME; this.done = false; this.src = [...TRACKS];
+    this.el.addEventListener('ended', () => { this.n = (this.n + 1) % TRACKS.length; this.el.src = this.src[this.n]; setTimeout(() => this.sync(), PAUSE * 1000); });
+    // terug van een andere app: gewoon verder spelen
+    document.addEventListener('visibilitychange', () => this.sync()); window.addEventListener('pageshow', () => this.sync());
+    // het eerste stuk wordt helemaal binnengehaald, zodat het zonder haperen begint; na zes seconden wachten we niet langer
+    const get = async (i) => { const a = await fetch(TRACKS[i]); if (!a.ok) throw new Error('muziek'); this.src[i] = URL.createObjectURL(new Blob([await a.arrayBuffer()], { type: 'audio/mp4' })); };
+    this.ready = Promise.race([get(0).catch(() => {}), new Promise((ok) => { setTimeout(ok, 6000); })]).then(() => { this.el.src = this.src[0]; get(1).catch(() => {}); });
   }
-  get on() { return localStorage.getItem(KEY) !== 'uit'; }
-  set on(v) { localStorage.setItem(KEY, v ? 'aan' : 'uit'); this.sync(); }
+  get on() { return localStorage.getItem(KEY) !== 'uit' && localStorage.getItem(MUTE) !== '1'; }
+  set on(v) { localStorage.setItem(KEY, v ? 'aan' : 'uit'); if (v) localStorage.setItem(MUTE, '0'); this.sync(); }
   // speelt als het mag; geeft false als de browser eerst een tik wil
   sync() {
-    if (this.done || !this.on || document.hidden || localStorage.getItem('family-life-stil') === '1') { this.el.pause(); return Promise.resolve(true); }
+    if (this.done || !this.on || document.hidden || !this.el.src) { this.el.pause(); return Promise.resolve(true); }
     return this.el.play().then(() => true, () => false);
   }
   // rustig wegdraaien als het spel begint

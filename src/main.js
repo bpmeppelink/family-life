@@ -2,6 +2,7 @@ import { Input } from './input.js';
 import { Game } from './game/index.js';
 import { Title } from './game/title.js';
 import { Music } from './game/music.js';
+import { homeHeart } from './game/icons.js';
 
 let starting = false, running = false;
 const container = document.getElementById('game');
@@ -23,13 +24,20 @@ const button = (label, go, fn) => { const b = document.createElement('button'); 
 if (hasSave) button('Verder spelen', true, () => begin(false));
 button('Nieuw spel', !hasSave, () => (hasSave ? game.hud.menus.ask('Opnieuw beginnen? Je huidige spel wordt dan gewist.', [{ label: 'Verder spelen', fn: () => begin(false) }, { label: 'Ja, opnieuw', fn: () => begin(true) }, { label: 'Terug' }]) : begin(true)));
 
-// Een browser speelt pas muziek na een tik. Mag het meteen, dan staan de knoppen er direct; anders eerst even tikken.
-const music = new Music(), hint = document.createElement('div'); hint.className = 'taphint'; hint.textContent = 'Tik op het scherm'; startEl.append(hint);
+// Het startscherm verschijnt samen met de muziek. Een browser speelt pas geluid na een tik: mag het meteen, dan is het startscherm er
+// direct; anders staat er eerst een klein openingsscherm waar je op tikt.
+const music = new Music(), cover = document.createElement('div'); cover.className = 'cover'; cover.innerHTML = `<img src="${homeHeart()}" alt=""><p>Even laden...</p>`; startEl.append(cover);
 const note = document.createElement('button'); note.className = 'wbtn musicbtn'; const label = () => { note.textContent = `Muziek ${music.on ? 'aan' : 'uit'}`; }; label();
 note.addEventListener('click', (e) => { e.stopPropagation(); music.on = !music.on; label(); }); startEl.append(note);
-const wake = () => { startEl.classList.remove('wait'); music.sync(); };
-startEl.classList.add('wait'); music.sync().then((ok) => { if (ok) wake(); });
-startEl.addEventListener('click', wake);
+const open = () => { if (!startEl.classList.contains('wait')) { music.sync(); return; } startEl.classList.remove('wait'); title.t = 0; };
+startEl.classList.add('wait');
+music.ready.then(() => music.sync()).then((ok) => {
+  if (ok) { open(); return; }
+  cover.lastChild.textContent = 'Tik om te beginnen'; cover.classList.add('tik');
+});
+startEl.addEventListener('click', () => {
+  if (cover.classList.contains('tik') && startEl.classList.contains('wait')) { music.sync(); open(); if (matchMedia('(pointer: coarse)').matches) goFullscreenLandscape(); } else if (!startEl.classList.contains('wait')) music.sync();
+});
 
 async function goFullscreenLandscape() {
   try {

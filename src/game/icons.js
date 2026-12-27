@@ -77,4 +77,10 @@ export const reginaPhone = () => makeSprite(61, 72, (p) => {
   p.ellipse(21, 13, 5, 5, '#fff4e0'); p.rect(19, 10, 4, 1, '#c03858'); p.rect(19, 10, 1, 6, '#c03858'); p.rect(22, 11, 1, 2, '#c03858'); p.rect(19, 13, 3, 1, '#c03858'); p.rect(22, 14, 1, 2, '#c03858'); p.rect(29, 11, 14, 2, '#ffffff'); p.rect(29, 15, 9, 1, '#a0dcd0');
   p.rect(17, 25, 23, 13, '#ffffff'); p.rect(17, 38, 2, 2, '#ffffff'); p.rect(20, 28, 17, 2, '#98a8a8'); p.rect(20, 32, 12, 2, '#98a8a8'); p.rect(26, 43, 18, 6, '#a0e4d0'); p.rect(28, 45, 13, 2, '#4c9c8c'); hart(18, 52, '#f04870', '#ffb0c0');
 }, { outline: false }).toDataURL();
+// kloppend hart met een huisje erin, voor het openingsscherm
+export const homeHeart = () => makeSprite(30, 27, (p) => {
+  const R = [[3, 9], [1, 13], [0, 14], [0, 15], [0, 15], [0, 15], [0, 15], [0, 15], [0, 15], [0, 15], [1, 15], [1, 15], [2, 15], [3, 15], [4, 15], [5, 15], [6, 15], [7, 15], [8, 15], [9, 15], [10, 15], [11, 15], [12, 15], [13, 15], [14, 15]];
+  R.forEach(([a, b], y) => { p.rect(a, y, b - a, 1, y < 3 ? '#ff7890' : '#e83858'); p.rect(30 - b, y, b - a, 1, y > 11 ? '#b82448' : '#d83054'); }); p.rect(4, 3, 4, 2, '#ffd0d8'); p.rect(3, 5, 2, 4, '#ffd0d8');
+  for (let y = 0; y < 6; y++) p.rect(14 - y, 5 + y, 2 + y * 2, 1, '#f0a048'); p.rect(10, 11, 10, 7, '#fff0c8'); p.rect(14, 13, 3, 5, '#8c4824'); p.rect(11, 13, 2, 2, '#68b8dc');
+}).toDataURL();
 export const phoneIcon = () => makeSprite(14, 22, (p) => { p.rect(0, 1, 14, 20, '#38304c'); p.rect(1, 0, 12, 22, '#38304c'); p.rect(1, 1, 1, 19, '#6c6488'); p.rect(2, 3, 10, 15, '#ffd0e4'); p.rect(2, 3, 10, 4, '#fff0f8'); for (const [x, y, w] of [[4, 8, 2], [8, 8, 2], [3, 9, 8], [4, 11, 6], [5, 12, 4], [6, 13, 2]]) p.rect(x, y, w, y === 9 ? 2 : 1, '#e83870'); p.rect(6, 19, 2, 1, '#a8a0c0'); }).toDataURL();

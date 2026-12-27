@@ -71,7 +71,9 @@ export const uiCss = () => {
 
 #fstart { position: fixed; inset: 0; z-index: 13; transition: opacity 0.7s; } #fstart.hidden { opacity: 0; pointer-events: none; }
 #fstart .btns { position: absolute; left: 34%; bottom: 13.5vh; transform: translateX(-50%); display: flex; gap: calc(var(--u) * 8); animation: fbtn 0.5s 0.9s both; } @keyframes fbtn { from { opacity: 0; transform: translate(-50%, 30px); } }
-#fstart.wait .btns, #fstart:not(.wait) .taphint { display: none; } #fstart .taphint { position: absolute; left: 34%; bottom: 17vh; transform: translateX(-50%); font-size: calc(var(--u) * 20); color: #fff8dc; text-shadow: var(--out, 0 2px 0 #4a1c10, 2px 0 0 #4a1c10, -2px 0 0 #4a1c10, 0 -2px 0 #4a1c10); white-space: nowrap; animation: ftap 1.4s steps(2) infinite; } @keyframes ftap { 50% { opacity: 0.35; } }
+#fstart.wait .btns, #fstart.wait .musicbtn { visibility: hidden; }
+#fstart .cover { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 12); background: #241630; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.5s, visibility 0.5s; } #fstart.wait .cover { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
+#fstart .cover img { height: calc(var(--u) * 60); image-rendering: pixelated; } #fstart .cover p { margin: 0; font-size: calc(var(--u) * 20); color: #fff0c8; } #fstart .cover.tik img { animation: klop 1.1s steps(3) infinite; } @keyframes klop { 50% { transform: scale(1.14); } }
 #fstart .wbtn { min-height: calc(var(--u) * 30); padding: 0 calc(var(--u) * 13); font-size: calc(var(--u) * 16) !important; text-shadow: 0 1px 0 #ffe8bc; }
 #fstart .musicbtn { position: absolute; right: 1.6vw; top: 1.5vh; min-height: calc(var(--u) * 20); padding: 0 calc(var(--u) * 6); font-size: calc(var(--u) * 11) !important; }
 
