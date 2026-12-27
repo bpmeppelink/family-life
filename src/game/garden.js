@@ -2,10 +2,13 @@
 // links moestuin met kweekkassen op wit split, dan het klinkerpad, het gazon achter een laag muurtje,
 // rechts de border met hortensia's en de oude perenboom, onderaan schuur, veranda en lounge onder de pergola.
 import { PPM, canvas, hash, makeSprite, rng, vnoise } from './pix.js';
-import * as F from './flora.js';
+import * as FLORA from './flora.js';
 import * as O from './outdoor.js';
 import { RAMP } from './art.js';
 import { crate, dryingRack } from './sprites.js';
+
+// alles met blaadjes krijgt een merkje, zodat het mee kan bewegen met de wind
+const F = Object.fromEntries(Object.entries(FLORA).map(([k, fn]) => [k, /^(roundTree|tree|pearTree|oliveTree|conifer|bush|hydrangea|hosta|grassTuft|lavender|vine|petunias)$/.test(k) ? (...a) => { const c = fn(...a); c.leafy = true; return c; } : fn]));
 
 export const HX = 10, HY = 9;                // linksboven van het huis in de wereld (m)
 export const HW = 9.0, HD = 14.08;           // maat van het huis (m), gedraaid: tuinkant onder
@@ -120,7 +123,7 @@ export function buildGarden(f) {
   // --- perenboom met klimop eronder ---
   f.decals.push({ img: makeSprite(64, 38, (p) => F.groundIvy(p, 32, 19, 30, 17, 8), { outline: false }), x: P(20.3) - 32, y: P(27.6) - 22 });
   const pear = f.add(F.pearTree(), 20.6, 27.5, { solid: [20.3, 27.05, 21.0, 27.5], group: 'tall' });
-  pear.sway = 1; shade(19.9, 27.2, 40, 15);
+  shade(19.9, 27.2, 40, 15);
 
   // --- border rechts ---
   for (const [x, y, s, w, h] of [[20.4, 29.6, 11, 34, 28], [19.7, 30.6, 12, 30, 25], [20.9, 30.9, 14, 30, 26]]) { f.add(F.hydrangea(s, w, h), x, y, { solid: S(x, y, 1.6, 0.6) }); shade(x + 0.2, y, w / 2, 5); }

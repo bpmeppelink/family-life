@@ -128,7 +128,7 @@ export class Farm {
       const st = this.stage(t), img = this.sprites[t.crop][t.big && st > 2 ? st + 2 : st];
       const x = t.tx * PPM + 1, y = t.ty * PPM + 15 - img.height + 2;
       if (x - cx > vw || y - cy > vh || x + 20 < cx || y + img.height < cy) continue;
-      out.push({ base: t.ty * PPM + 14, drawFn: (ctx) => ctx.drawImage(img, x - cx - ((img.width - 16) >> 1), y - cy) });
+      out.push({ base: t.ty * PPM + 14, sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => ctx.drawImage(img, x - cx - ((img.width - 16) >> 1), y - cy) });
     }
     return out;
   }

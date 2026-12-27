@@ -84,9 +84,8 @@ export class Chickens {
   near(x, y, r = 14) { return this.list.find((c) => c.alive && !c.hidden && Math.hypot(c.x - x, c.y - y) < r); }
   actors(cx, cy) {
     return this.list.filter((c) => c.alive && !c.hidden).map((c) => ({
-      base: c.y, drawFn: (ctx) => {
+      base: c.y, sh: { img: this.frames[c.color][0], x: c.x - 6, y: c.y - 11 }, drawFn: (ctx) => {
         const fr = this.frames[c.color][c.peck > 0 ? (Math.floor(c.t * 6) % 2 ? 2 : 0) : (c.wait > 0 ? 0 : Math.floor(c.t * 8) % 2)];
-        ctx.fillStyle = 'rgba(20,30,10,0.3)'; ctx.fillRect(Math.round(c.x - cx - 4), Math.round(c.y - cy - 1), 8, 2);
         if (c.flip) { ctx.save(); ctx.translate(Math.round(c.x - cx), 0); ctx.scale(-1, 1); ctx.drawImage(fr, -6, Math.round(c.y - cy - 11)); ctx.restore(); }
         else ctx.drawImage(fr, Math.round(c.x - cx - 6), Math.round(c.y - cy - 11));
       },

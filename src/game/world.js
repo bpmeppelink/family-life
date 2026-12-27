@@ -169,17 +169,24 @@ export class Floor {
     if (this.drawUnder) this.drawUnder(ctx, cx, cy, vw, vh);
     if (this.sunCanvas && this.sunK > 0.02) { ctx.globalAlpha = this.sunK; ctx.drawImage(this.sunCanvas, cx, cy, vw, vh, 0, 0, vw, vh); ctx.globalAlpha = 1; }
     const list = [];
+    // planten buigen: de top schuift het meest, de voet blijft staan
+    const put = (e) => {
+      const x = Math.round(e.x + (e.dx || 0) - cx), y = Math.round(e.y + (e.dy || 0) - cy), top = Math.round(e.bend || 0); if (!top) { ctx.drawImage(e.img, x, y); return; }
+      const w = e.img.width, h = e.img.height, n = Math.abs(top), s = Math.sign(top); let from = 0; // stroken: elke strook een pixel minder ver
+      for (let i = n; i >= 0; i--) { const to = i ? Math.round(h * 0.72 * (1 - (i - 0.5) / (n + 0.5)) + 1) : h; if (to > from) ctx.drawImage(e.img, 0, from, w, to - from, x + s * i, y + from, w, to - from); from = Math.max(from, to); }
+    };
     const inView = (e) => e.x < cx + vw && e.x + e.img.width > cx && e.y < cy + vh && e.y + e.img.height > cy;
     for (const e of this.entities) if (inView(e)) list.push(e);
     for (const e of this.strips) if (inView(e)) list.push(e);
     for (const a of actors) list.push(a);
     list.sort((a, b) => (a.base - b.base) || (a.z - b.z || 0));
+    if (this.cast) this.cast(ctx, cx, cy, list);
     for (const e of list) {
       if (e.drawFn) { e.drawFn(ctx, cx, cy); continue; }
       const al = (alphaFor ? alphaFor(e.group) : 1) * e.alpha;
       if (al <= 0.01) continue;
       ctx.globalAlpha = al;
-      ctx.drawImage(e.img, Math.round(e.x + (e.dx || 0) - cx), Math.round(e.y + (e.dy || 0) - cy));
+      put(e);
     }
     ctx.globalAlpha = 1;
     for (const e of this.overhead) {
@@ -187,7 +194,7 @@ export class Floor {
       const al = (alphaFor ? alphaFor(e.group) : 1) * e.alpha;
       if (al <= 0.01) continue;
       ctx.globalAlpha = al;
-      ctx.drawImage(e.img, Math.round(e.x + (e.dx || 0) - cx), Math.round(e.y + (e.dy || 0) - cy));
+      put(e);
     }
     ctx.globalAlpha = 1;
   }

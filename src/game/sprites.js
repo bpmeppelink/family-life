@@ -201,3 +201,9 @@ export const CARRY = {
   trash: { down: [-6, 20], up: [12, 20], left: [5, 20], right: [1, 20] },
   laundry: { down: [-1, 15], up: [-1, 14, true], left: [-11, 13], right: [15, 13] },
 };
+
+// rode paraplu voor in de regen; steel loopt achter het hoofd langs
+export const umbrella = () => makeSprite(28, 13, (p) => {
+  for (let y = 0; y < 10; y++) { const w = Math.round(13 * Math.sqrt(1 - ((9 - y) / 10) ** 2)); for (let x = -w; x < w; x++) { const seg = Math.floor(((x / Math.max(1, w)) + 1) * 2.5); p.px(14 + x, 1 + y, y < 3 ? '#f07868' : seg % 2 ? (x > 4 ? '#a02030' : '#c83040') : (x > 4 ? '#b8a898' : '#f0e4d0')); } }
+  for (const x of [3, 8, 14, 19, 24]) p.rect(x - 1, 11, 2, 1, '#782028'); p.rect(13, 0, 2, 1, '#f8d878');
+});
