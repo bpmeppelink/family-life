@@ -1,6 +1,6 @@
 // Besturing: linker duim = joystick (lopen), tikken = interactie. Op een computer: WASD of pijltjes, spatie = doen.
 
-const JOY_RADIUS = 60; // px
+const JOY_RADIUS = 44; // px
 
 export class Input {
   constructor(el) {
@@ -24,6 +24,7 @@ export class Input {
     el.addEventListener('pointercancel', (e) => this._up(e));
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => this._keys.add(e.code));
+    window.addEventListener('blur', () => { this._keys.clear(); this._joy = null; this.move.x = 0; this.move.y = 0; this._hideJoy(); });
     window.addEventListener('keyup', (e) => this._keys.delete(e.code));
   }
 
@@ -43,7 +44,10 @@ export class Input {
     if (this._joy && e.pointerId === this._joy.id) {
       let dx = e.clientX - this._joy.ox, dy = e.clientY - this._joy.oy;
       const len = Math.hypot(dx, dy);
-      if (len > JOY_RADIUS) { dx *= JOY_RADIUS / len; dy *= JOY_RADIUS / len; }
+      if (len > JOY_RADIUS) { // verder dan de rand: de cirkel schuift mee met je duim, zodat omkeren meteen werkt
+        const k = 1 - JOY_RADIUS / len; this._joy.ox += dx * k; this._joy.oy += dy * k; dx -= dx * k; dy -= dy * k;
+        this.joyBase.style.left = `${this._joy.ox}px`; this.joyBase.style.top = `${this._joy.oy}px`;
+      }
       this.move.x = dx / JOY_RADIUS;
       this.move.y = -dy / JOY_RADIUS;
       this.joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;

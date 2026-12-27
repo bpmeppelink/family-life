@@ -53,13 +53,13 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0 } 
   const idle = !walk, o = walk ? walk.dip : 0, sw = walk ? walk.swing : 0;
   if (dir === 'down' || dir === 'up') {
     const P = (x, y, w, h, c) => p.rect(x, y, w, h, c);
-    if (idle) for (const [x, c] of dir === 'down' ? [[4, JEANS], [8, JEANSD]] : [[4, JEANSD], [8, JEANS]]) { P(x, 22, 4, 6, c); P(x, 28, 4, 2, SHOE); P(x, 28, 4, 1, SHOEL); }
+    if (idle) for (const [x, c] of dir === 'down' ? [[4, JEANS], [8, JEANSD]] : [[4, JEANSD], [8, JEANS]]) { P(x, 20, 4, 8, c); P(x, 28, 4, 2, SHOE); P(x, 28, 4, 1, SHOEL); }
     const aL = Math.trunc(sw * 0.67), aR = -aL;
-    plaid(P, 2, 13 + o, 2, 7 + aL - armUp, o); P(2, 20 + o + aL - armUp, 2, 2, SK);
-    plaid(P, 12, 13 + o, 2, 7 + aR - armUp, o, true); P(12, 20 + o + aR - armUp, 2, 2, SKD);
-    plaid(P, 4, 12 + o, 8, 10, o); plaid(P, 10, 13 + o, 2, 9, o, true);
-    P(4, 22 + o, 8, 1, BELT);
-    if (dir === 'down') { P(6, 12 + o, 4, 1, SKD); P(7, 13 + o, 2, 1, TEE); P(5, 12 + o, 1, 2, RED); P(10, 12 + o, 1, 2, RED); P(7, 22 + o, 2, 1, '#d8b860'); }
+    plaid(P, 2, 13 + o, 2, 6 + aL - armUp, o); P(2, 19 + o + aL - armUp, 2, 2, SK);
+    plaid(P, 12, 13 + o, 2, 6 + aR - armUp, o, true); P(12, 19 + o + aR - armUp, 2, 2, SKD);
+    plaid(P, 4, 12 + o, 8, 8, o); plaid(P, 10, 13 + o, 2, 7, o, true);
+    P(4, 20 + o, 8, 1, BELT);
+    if (dir === 'down') { P(6, 12 + o, 4, 1, SKD); P(7, 13 + o, 2, 1, TEE); P(5, 12 + o, 1, 2, RED); P(10, 12 + o, 1, 2, RED); P(7, 20 + o, 2, 1, '#d8b860'); }
     P(3, 2 + o, 10, 10, SK); P(11, 3 + o, 2, 9, SKD);
     if (dir === 'down') {
       // kort haar: donker bovenop, grijs aan de slapen
@@ -82,14 +82,14 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0 } 
   } else {
     const flip = dir === 'right';
     const R = (x, y, w, h, c) => p.rect(flip ? 16 - x - w : x, y, w, h, c);
-    if (idle) { R(6, 22, 4, 6, JEANS); R(5, 28, 5, 2, SHOE); R(5, 28, 5, 1, SHOEL); }
-    else for (let y = 0; y < 8; y++) { const x = 7 + Math.round((sw * 1.3 * y) / 7); if (y > 5) R(x, 13 + o + y, 2, 1, SKD); else plaid(R, x, 13 + o + y, 2, 1, o, true); } // verste arm zwaait tegengesteld
-    plaid(R, 5, 12 + o, 7, 10, o); plaid(R, 10, 13 + o, 2, 9, o, true); R(5, 22 + o, 7, 1, BELT);
+    if (idle) { R(6, 20, 4, 8, JEANS); R(5, 28, 5, 2, SHOE); R(5, 28, 5, 1, SHOEL); }
+    else for (let y = 0; y < 7; y++) { const x = 7 + Math.round((sw * 1.3 * y) / 6); if (y > 4) R(x, 13 + o + y, 2, 1, SKD); else plaid(R, x, 13 + o + y, 2, 1, o, true); } // verste arm zwaait tegengesteld
+    plaid(R, 5, 12 + o, 7, 8, o); plaid(R, 10, 13 + o, 2, 7, o, true); R(5, 20 + o, 7, 1, BELT);
     if (armUp) { R(4, 13, 3, 7 - armUp, RED); for (let y = 14; y < 20 - armUp; y += 2) R(4, y, 3, 1, REDM); R(4, 20 - armUp, 3, 2, SK); }
     // de mouw is wat lichter met dwarsbanen, zodat de arm loskomt van de ruit op het lijf
-    else for (let y = 0; y < 9; y++) { // elleboog: de onderarm buigt iets extra naar voren
-      const x = 7 - Math.round((sw * 1.25 * y) / 8 + (walk && y > 4 ? 0.6 : 0)), hand = y > 6;
-      R(x - 1, 13 + o + y, 1, 1, hand ? OUT : REDD); R(x, 13 + o + y, 3, 1, hand ? SK : y === 6 ? REDM : RED); if (!hand) R(x + 2, 13 + o + y, 1, 1, REDM); R(x + 3, 13 + o + y, 1, 1, hand ? OUT : REDD);
+    else for (let y = 0; y < 8; y++) { // elleboog: de onderarm buigt iets extra naar voren
+      const x = 7 - Math.round((sw * 1.25 * y) / 7 + (walk && y > 4 ? 0.6 : 0)), hand = y > 5;
+      R(x - 1, 13 + o + y, 1, 1, hand ? OUT : REDD); R(x, 13 + o + y, 3, 1, hand ? SK : y === 5 ? REDM : RED); if (!hand) R(x + 2, 13 + o + y, 1, 1, REDM); R(x + 3, 13 + o + y, 1, 1, hand ? OUT : REDD);
     }
     R(3, 2 + o, 10, 10, SK); R(2, 7 + o, 1, 2, SK);
     R(3, 0 + o, 10, 3, HAIR); R(4, 0 + o, 5, 1, HAIRL); R(5, 1 + o, 2, 1, HAIRL); R(9, 1 + o, 2, 1, HAIRL); R(12, 1 + o, 2, 7, HAIR);
@@ -102,50 +102,46 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0 } 
 }
 
 // ---------- lopen ----------
-// Acht vaste poses per cyclus (twee stappen), gekoppeld aan de afgelegde afstand. Per pose schuift een neergezette
-// voet net zo ver naar achteren als het lijf vooruit gaat. Alles op hetzelfde pixelraster als de rest van het poppetje.
-export const WALK_FRAMES = 8;
-export const walkCycle = (dx) => (Math.abs(dx) > 0.5 ? 16 : 14); // px per cyclus: opzij, recht omhoog/omlaag
+// Vier duidelijke poses per cyclus (twee stappen), gekoppeld aan de afgelegde afstand: benen uit elkaar, ene knie op,
+// benen uit elkaar, andere knie op. Weinig poses die je elk goed ziet; veel kleine pasjes leken op schaatsen.
+export const WALK_FRAMES = 4;
+export const WALK_CYCLE = 22; // px per cyclus
 // het lijf zakt een pixel als de voeten uit elkaar staan en komt omhoog als de benen elkaar passeren
-const walkDip = (f) => (f % 4 < 2 ? 1 : 0);
+const walkDip = (f) => (f % 2 ? 0 : 1);
 // zijaanzicht, per rij van heup naar enkel de plek van het been (vooruit = +); shoe = [x, y, breedte]
 const SIDE_LEG = [
-  { rows: [0, 1, 1, 2, 3, 3], shoe: [3, 28, 5] },     // hiel raakt de grond
-  { rows: [0, 0, 1, 1, 2, 2], shoe: [2, 28, 5] },
-  { rows: [0, 0, 0, 0, 0, 0], shoe: [0, 28, 5] },     // recht onder het lijf
-  { rows: [0, 0, 0, -1, -1, -2], shoe: [-2, 28, 5] },
-  { rows: [0, 0, -1, -2, -3], shoe: [-4, 27, 4], toe: [-2, 29, 2] }, // afzetten op de tenen
-  { rows: [0, 1, 1, 0, -2], shoe: [-4, 26, 4] },      // onderbeen zwaait naar achteren
-  { rows: [0, 1, 2, 2, 1], shoe: [1, 27, 4] },        // knie naar voren
-  { rows: [0, 1, 2, 3, 3], shoe: [3, 27, 5] },
+  { rows: [0, 1, 1, 2, 2, 3, 3, 4], shoe: [4, 28, 5] },                   // voor, op de grond
+  { rows: [0], shoe: [0, 28, 5] },                                        // recht onder het lijf
+  { rows: [0, 0, -1, -1, -2, -3, -4], shoe: [-6, 27, 4], toe: [-4, 29, 2] }, // achter, afzetten op de tenen
+  { rows: [1, 2, 3, 2, 1], shoe: [0, 25, 4] },                            // knie op, voet van de grond
 ];
 // voor- en achteraanzicht: hoe ver de voet in de looprichting staat en hoe hoog hij is opgetild
-const VERT_LEG = [[2, 0], [1, 0], [-1, 0], [-2, 0], [-2, 1], [-1, 2], [0, 2], [1, 1]];
+const VERT_LEG = [[2, 0], [0, 0], [-1, 0], [0, 5]];
 
 function walkLegs(p, dir, f) {
   if (dir === 'left' || dir === 'right') {
     const R = (x, y, w, h, c) => p.rect(dir === 'right' ? x : 16 - x - w, y, w, h, c);
     for (const near of [false, true]) {
-      const q = SIDE_LEG[(f + (near ? 0 : 4)) % 8], c = near ? JEANS : JEANSD, x0 = near ? 6 : 7;
-      const n = q.shoe[1] - 22; // aantal rijen tot de schoen
-      for (let j = 0; j < n; j++) R(x0 + q.rows[Math.min(q.rows.length - 1, j)], 22 + j, j < 2 ? 4 : 3, 1, c);
-      if (near) for (let j = 1; j < n; j++) R(x0 + q.rows[Math.min(q.rows.length - 1, j)], 22 + j, 1, 1, JEANSD);
+      const q = SIDE_LEG[(f + (near ? 0 : 2)) % 4], c = near ? JEANS : JEANSD, x0 = near ? 6 : 7;
+      const n = q.shoe[1] - 20; // aantal rijen tot de schoen
+      for (let j = 0; j < n; j++) R(x0 + q.rows[Math.min(q.rows.length - 1, j)], 20 + j, j < 2 ? 4 : 3, 1, c);
+      if (near) for (let j = 1; j < n; j++) R(x0 + q.rows[Math.min(q.rows.length - 1, j)], 20 + j, 1, 1, JEANSD);
       R(x0 + q.shoe[0], q.shoe[1], q.shoe[2], 2, near ? SHOE : '#38261c'); if (near) R(x0 + q.shoe[0], q.shoe[1], q.shoe[2], 1, SHOEL);
       if (q.toe) R(x0 + q.toe[0], q.toe[1], q.toe[2], 1, near ? SHOE : '#38261c');
     }
     return;
   }
-  const down = dir === 'down', legs = [0, 1].map((i) => { const [k, lift] = VERT_LEG[(f + i * 4) % 8]; return { x: i ? 8 : 4, y: 28 + (down ? k : -k) - lift, lift, back: k < 0 }; });
+  const down = dir === 'down', legs = [0, 1].map((i) => { const [k, lift] = VERT_LEG[(f + i * 2) % 4]; return { x: i ? 8 : 4, y: 28 + (down ? k : -k) - lift, lift, back: k < 0 }; });
   legs.sort((a, b) => a.y - b.y);
   legs.forEach((l, i) => { // het been dat het dichtst bij de camera is, is lichter
-    p.rect(l.x, 22, 4, l.y - 22, i ? JEANS : JEANSD); p.rect(l.x === 4 ? 7 : 8, 22, 1, l.y - 22, JEANSD);
+    p.rect(l.x, 20, 4, l.y - 20, i ? JEANS : JEANSD); p.rect(l.x === 4 ? 7 : 8, 20, 1, l.y - 20, JEANSD);
     if (!down && l.back && l.lift) { p.rect(l.x, l.y, 4, 2, '#2c1e18'); p.rect(l.x + 1, l.y, 2, 1, '#54402f'); } // je ziet de zool
     else { p.rect(l.x, l.y, 4, 2, SHOE); p.rect(l.x, l.y, 4, 1, SHOEL); }
   });
 }
 
 // armen zwaaien tegen de benen in
-const ARM_SWING = [-3, -2, 0, 2, 3, 2, 0, -2];
+const ARM_SWING = [-3, 0, 3, 0];
 export function charSheet() {
   const sheet = {};
   for (const d of ['down', 'up', 'left', 'right']) {

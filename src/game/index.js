@@ -4,7 +4,7 @@ import { PPM, canvas, rng } from './pix.js';
 import { Floor } from './world.js';
 import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCHEN_DOOR, LIVING_DOOR, KITCHEN_WIN, LIVING_WIN, SPOTS, BEDS } from './garden.js';
 import { buildGround, buildAttic, IN, GROUND, LOFT } from './house.js';
-import { charSheet, walkCycle, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack } from './sprites.js';
+import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack } from './sprites.js';
 import { Sound } from './sound.js';
 import { Farm, CROPS, CROP_KEYS } from './farm.js';
 import { ITEMS, RECIPES, DECOR, itemIcon, decorImg, boardSprite, weedSprite, amount } from './items.js';
@@ -12,7 +12,7 @@ import { Progress } from './quests.js';
 import { Chickens, RUN, COOP, FEEDER } from './chickens.js';
 import { Hud } from './hud.js';
 
-const SPEED = 2 * PPM;           // px per seconde
+const SPEED = 3.6 * PPM;         // px per seconde
 const MIN_PER_SEC = 10 / 7;        // 10 spelminuten per 7 seconden
 const SAVE_KEY = 'nieuwe-huis-save-v1';
 const TUIN = 0, ZOLDER = 1, HUIS = 2;  // verdiepingen
@@ -488,29 +488,25 @@ export class Game {
     if (this.phase === 'play' && !this._switching && this.busy <= 0 && !this._sleeping) {
       let mx = inp.mx, my = -inp.my;
       const len = Math.hypot(mx, my);
-      if (len > 0.18) {
+      if (len > 0.2) {
         this._pushing = true;
-        // acht looprichtingen, zoals op de SNES: een voetstap past dan altijd precies bij de beweging
-        const a = Math.atan2(my, mx), oct = Math.PI / 4;
-        let d8 = Math.round(a / oct);
-        if (this._d8 != null) { let df = a - this._d8 * oct; df -= Math.round(df / (2 * Math.PI)) * 2 * Math.PI; if (Math.abs(df) < 0.52) d8 = this._d8; } // niet heen en weer springen op de grens
-        this._d8 = d8; mx = Math.round(Math.cos(d8 * oct) * 1.4) * (d8 % 2 ? Math.SQRT1_2 : 1); my = Math.round(Math.sin(d8 * oct) * 1.4) * (d8 % 2 ? Math.SQRT1_2 : 1);
-        const sp = SPEED * Math.min(1, len * 1.25) * (s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1);
+        // vrij sturen, maar bijna recht wordt helemaal recht: dan loop je makkelijk over een pad of door een deur
+        let a = Math.atan2(my, mx); const quart = Math.PI / 2, axis = Math.round(a / quart) * quart;
+        if (Math.abs(a - axis) < 0.26) a = axis;
+        mx = Math.cos(a); my = Math.sin(a); if (Math.abs(mx) < 0.01) mx = 0; if (Math.abs(my) < 0.01) my = 0;
+        const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1);
         const x0 = p.x, y0 = p.y;
-        this._move(mx * sp * dt, 0); const x1 = p.x; this._move(0, my * sp * dt);
-        const vx = mx ? x1 - x0 : 0, vy = my ? p.y - y0 : 0, moved = Math.hypot(vx, vy);
-        // kijk in de richting waarin je echt beweegt; schuin blijft de huidige kijkrichting staan als die past
-        const bx = mx && (Math.abs(vx) > 0.01 || !my), by = my && (Math.abs(vy) > 0.01 || !mx), hor = mx > 0 ? 'right' : 'left', ver = my > 0 ? 'down' : 'up';
-        if (bx && by) { if (p.dir !== hor && p.dir !== ver) p.dir = hor; } else if (bx) p.dir = hor; else if (by) p.dir = ver;
-        if (moved > 0.01) {
-          p.moving = true;
-          if (!p.walking) p.u = 0.8;             // begin met een been dat naar voren komt
-          p.wx = vx / moved;
-          const half = Math.floor(p.u * 2);
-          p.u += moved / walkCycle(p.wx);
-          if (Math.floor(p.u * 2) !== half) this.sound.step(STEP_MAT[this.floor.matAt(p.x, p.y)] || 'stone'); // geluid zodra een voet neerkomt
-        }
-      } else this._d8 = null;
+        if (mx) this._move(mx * sp * dt, 0); if (my) this._move(0, my * sp * dt);
+        const moved = Math.hypot(p.x - x0, p.y - y0);
+        // kijk naar de kant waar je het meest heen stuurt; schuin wisselt dat niet steeds
+        const hor = mx > 0 ? 'right' : 'left', ver = my > 0 ? 'down' : 'up', ax = Math.abs(mx), ay = Math.abs(my);
+        if (ax > ay + 0.15 || !my) p.dir = hor; else if (ay > ax + 0.15 || !mx) p.dir = ver; else if (p.dir !== hor && p.dir !== ver) p.dir = hor;
+        p.moving = true; // ook tegen een muur blijft Frans stappen, dan zie je dat je stuurt
+        if (!p.walking) p.u = 0.25;              // begin meteen met een opgetilde knie
+        const half = Math.floor(p.u * 2);
+        p.u += Math.max(moved, sp * dt * 0.5) / WALK_CYCLE;
+        if (Math.floor(p.u * 2) !== half) this.sound.step(STEP_MAT[this.floor.matAt(p.x, p.y)] || 'stone'); // geluid zodra een voet neerkomt
+      }
       this._triggers();
       const c = s.chores;
       const vac = this.tool === 'vacuum' && this.floorIdx === HUIS;
@@ -558,17 +554,12 @@ export class Game {
   }
 
   // De camera zit vast aan de speler: geen naloop, dus het poppetje trilt niet ten opzichte van het beeld.
-  _snapCam() { const p = this.player; this.cam.x = p.x - this.vw / 2; this.cam.y = p.y - 16 - this.vh / 2 - this._look() + 34 * (this._low || 0); this._clampCam(); }
-  // vlak bij het huis kijkt de camera iets omhoog, zodat je de hele gevel met het pannendak ziet
-  _look() {
-    if (this.floorIdx !== TUIN) return 0;
-    const k = Math.max(0, Math.min(1, (13 - (this.player.y / PPM - (HY + HD))) / 9));
-    return 44 * k * k * (3 - 2 * k);
-  }
+  // vast op Frans: geen naloop en geen meekijken, anders lijkt hij over het scherm te glijden
+  _snapCam() { const p = this.player; this.cam.x = p.x - this.vw / 2; this.cam.y = p.y - 16 - this.vh / 2 - (this.floorIdx === TUIN ? 8 : 0) + 34 * (this._low || 0); this._clampCam(); }
   _clampCam() {
     const f = this.floor, fit = (v, view, size, pad) => (view > size + pad * 2 ? (size - view) / 2 : Math.max(-pad, Math.min(size + pad - view, v)));
     this.cam.x = fit(this.cam.x, this.vw, f.w, 0);
-    this.cam.y = this.floorIdx === TUIN ? Math.max(-30, Math.min(f.h - this.vh, this.cam.y)) : Math.max(-24, Math.min(f.h + 62 - this.vh, this.cam.y)); // onderaan ruimte voor de gereedschapsbalk
+    this.cam.y = this.floorIdx === TUIN ? Math.max(-30, Math.min(f.h - this.vh, this.cam.y)) : Math.max(-34, Math.min(f.h + 24 - this.vh, this.cam.y)); // bovenaan ruimte voor de gereedschapsbalk
   }
   _enterFloor() {
     const inn = this.floorIdx !== TUIN;
@@ -582,9 +573,9 @@ export class Game {
     const nx = p.x + dx, ny = p.y + dy;
     const ok = (x, y) => this._fits(f, x, y);
     if (ok(nx, ny)) { p.x = nx; p.y = ny; return; }
-    // om hoekjes heen glijden, nooit sneller dan de loopsnelheid (anders schokt het beeld)
-    const st = Math.min(0.5, Math.abs(dx + dy));
-    for (const n of [1, 2, 3]) for (const sg of [-1, 1]) {
+    // om hoekjes heen stappen, nooit sneller dan de loopsnelheid (anders schokt het beeld)
+    const st = Math.abs(dx + dy);
+    for (let n = 1; n <= 7; n++) for (const sg of [-1, 1]) {
       const gx = dy !== 0 ? sg : 0, gy = dx !== 0 ? sg : 0;
       if (ok(nx + gx * n, ny + gy * n) && ok(p.x + gx * st, p.y + gy * st)) { p.x += gx * st; p.y += gy * st; return; }
     }
