@@ -6,7 +6,6 @@ import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCH
 import { buildStudio, studioSign, stall, ST, STUDIO_SIZE, PROGS } from './studio.js';
 import './studiogames.js';
 import { Regina, STUDIO_AT, UNLOCK } from './regina.js';
-import { bedSign } from './icons.js';
 import { Weather } from './weather.js';
 import { Doorbell, DOOR } from './doorbell.js';
 import { Patricia } from './patricia.js';
@@ -73,7 +72,6 @@ export class Game {
     this.decor = {};
     for (const [k, d] of Object.entries(DECOR)) this.decor[k] = f0.add(decorImg(k), d.at[0], d.at[1], { base: d.base || d.at[1], alpha: 0 });
     f0.add(studioSign(), SPOTS.shedDoor[0] + 0.1, 40.0, { base: 41.76, group: 'shed' }); f0.add(stall(), SPOTS.stall[0], SPOTS.stall[1], { solid: [SPOTS.stall[0] - 1.05, SPOTS.stall[1] - 0.7, SPOTS.stall[0] + 1.05, SPOTS.stall[1]] });
-    this.signs = [...BEDS.map(([x, y], i) => [x, y, 2, 2, x + 2.8, y + 1.0]), [...PLOT, PLOT[0] - 0.35, PLOT[1] + 0.3]].map(([x, y, w, h, sx, sy]) => ({ x, y, w, h, k: '', e: f0.add(bedSign(null), sx, sy, { base: sy }) }));
     this.lock = f0.add(padlock(), SPOTS.shedDoor[0] + 0.1, 41.5, { base: 41.78, group: 'shed' });
     f0.bake();
     const dark = { bg: [24, 18, 24] };
@@ -128,7 +126,6 @@ export class Game {
       this.phase = 'play'; this.hud.setPlaying(true);
       this._placeInBed();
       this.hud.msg(`Goedemorgen! Dag ${this.state.day}.`, 3);
-      if (this.prog.quest) this.hud.say(`${this.prog.quest.who}: ${this.prog.quest.text}`);
     } else {
       this.state = newState();
       this._newDayChores(true);
@@ -509,10 +506,6 @@ export class Game {
   }
 
   _applyVisuals() {
-    for (const b of this.signs) { // op het bordje staat wat er in de bak groeit
-      const n = {}; for (let x = 0; x < b.w; x++) for (let y = 0; y < b.h; y++) { const t = this.farm.get(b.x + x, b.y + y); if (t && t.crop) n[t.crop] = (n[t.crop] || 0) + 1; }
-      const k = Object.keys(n).sort((p, q) => n[q] - n[p])[0] || ''; if (k !== b.k) { b.k = k; b.e.img = bedSign(k || null); }
-    }
     this.lock.alpha = this.state.helped < STUDIO_AT ? 1 : 0;
     const s = this.state, c = s.chores, f0 = this.floors[TUIN], p = this.floors[HUIS].props;
     if (!c) return;
@@ -699,6 +692,7 @@ export class Game {
     const S = this.S, cx = Math.floor(this.cam.x), cy = Math.floor(this.cam.y), garden = this.floorIdx === TUIN;
     // hele wereldpixels in de tekening, de rest van de camerastand als verschuiving in schermpixels
     const offX = -Math.round((this.cam.x - cx) * S), offY = -Math.round((this.cam.y - cy) * S);
+    if (this.party.show) { ctx.setTransform(S, 0, 0, S, 0, 0); this.party.inside(ctx, this.vw, this.vh); return; }
     ctx.setTransform(S, 0, 0, S, offX, offY);
     // het poppetje staat op een vaste schermpixel zolang de camera meebeweegt (0,01 vangt afrondingsruis op)
     const sx = (v) => (Math.round((v - this.cam.x) * S + 0.01) - offX) / S, sy = (v) => (Math.round((v - this.cam.y) * S + 0.01) - offY) / S;
@@ -783,7 +777,7 @@ export class Game {
       else if (q.heart) { ctx.fillStyle = '#ff5a8a'; ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 3, y, 2, 2); ctx.fillRect(x, y + 1, 5, 2); ctx.fillRect(x + 1, y + 3, 3, 1); ctx.fillRect(x + 2, y + 4, 1, 1); }
       else { ctx.fillStyle = q.c; ctx.fillRect(x, y, 2, 2); }
     }
-    this._light(ctx); this.party.draw(ctx, cx, cy);
+    this.party.decor(ctx, cx, cy); this._light(ctx); this.party.draw(ctx, cx, cy);
   }
 
   // wippend pijltje boven de plek van je opdracht; op een andere verdieping wijst het naar de deur of de trap

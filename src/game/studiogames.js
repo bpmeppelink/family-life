@@ -4,7 +4,8 @@ import { MiniGames } from './minigames.js';
 import { guitar, neon } from './studio.js';
 import { hen } from './chickens.js';
 import { orb } from './icons.js';
-import { dancer } from './doorbell.js';
+import { guest, lights, discoBall, dither, GLOW } from './partyart.js';
+import { wood } from './art.js';
 
 const W = 264, H = 176;
 const layer = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d')), c.getContext('2d')); return c; };
@@ -15,7 +16,7 @@ const tune = (s) => { let t = 0; return s.trim().split(/\s+/).map((q) => { const
 const SONGS = {
   piano: [{ name: 'Vader Jacob', bpm: 126, notes: tune('C D E C C D E C E F G2 E F G2 G.5 A.5 G.5 F.5 E C G.5 A.5 G.5 F.5 E C C g C2 C g C2') }, { name: 'Ode aan de vreugde', bpm: 126, notes: tune('E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2') }],
   gitaar: [{ name: 'Schuurblues', bpm: 120, notes: tune('g C E C D E C2 g C E G F E D2 G E C E D C g2 C E G A G E C2') }, { name: 'Kampvuur', bpm: 116, notes: tune('C E G E D F A F E G c G F D C2 C E G E D F A F G F E D C2 C2') }],
-  dans: ['Disco in de tuin', 'Heupen los', 'Langzaam en dichtbij'].map((name, i) => ({ name, bpm: [112, 122, 92][i], notes: tune(['k s k s k h k s h h k s k s k x k s k s h k h s k.5 k.5 s x2', 'k h s h k h s x k h s h k k s x h h k s h h k s k k s x2', 'k s h s k s h x k s h s k k h x k s h s k x2'][i]) })),
+  dans: ['Disco bij Patricia', 'Heupen los', 'Langzaam en dichtbij'].map((name, i) => ({ name, bpm: [112, 122, 92][i], notes: tune(['k s k s k h k s h h k s k s k x k s k s h k h s k.5 k.5 s x2', 'k h s h k h s x k h s h k k s x h h k s h h k s k k s x2', 'k s h s k s h x k s h s k k h x k s h s k x2'][i]) })),
   drums: [{ name: 'Rock in de schuur', bpm: 112, notes: tune('k h s h k k s h k h s h k k s x k h s h k k s h k h s s k.5 k.5 s x2') }],
 };
 const LANE = { C: 0, g: 0, D: 1, a: 1, E: 2, F: 3, G: 3, A: 2, B: 1, c: 3, k: 0, s: 1, h: 2, x: 3 };
@@ -31,9 +32,12 @@ Object.assign(MiniGames.prototype, {
     const song = SONGS[kind][nr % SONGS[kind].length], beat = 60 / (song.bpm * Math.min(1, 0.74 + nr * 0.05)), lead = 2.8; // begint rustig, elke keer iets vlotter
     const notes = song.notes.map((n) => ({ ...n, lane: LANE[n.k], at: lead + n.t * beat }));
     const last = notes[notes.length - 1].at, man = this.g.sheet;
-    const bg = layer((p) => {
+    const bg = layer(disco ? (p) => { // de feestkamer van Patricia
+      for (let y = 0; y < 112; y++) for (let x = 0; x < W; x++) { const m = x % 16, n = (y + (x >> 4) % 2 * 8) % 16; p.px(x, y, (m === 4 && n > 3 && n < 9) || (n === 6 && m > 1 && m < 7) ? '#80486c' : (x >> 3) % 2 ? '#5c3454' : '#64385c'); }
+      wood(p, 0, 92, W, 20, '#8c5c40', { vertical: true, plank: 10 }); p.rect(0, 90, W, 2, '#c89468'); p.rect(0, 108, W, 4, '#5c3824'); wood(p, 0, 112, W, H - 112, '#a06c44', { plank: 8 }); p.rect(0, 122, 86, 44, '#c8a058'); p.rect(0, 124, 86, 40, '#2c1c2c');
+    } : (p) => {
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const l = (y >> 3) % 2 * 8; p.px(x, y, y > 140 ? (y % 9 === 0 ? '#3a2018' : hash(x >> 3, y, 2) > 0.7 ? '#6a4028' : '#5c3420') : y % 8 === 7 || (x + l) % 16 === 15 ? '#241c34' : hash((x + l) >> 4, y >> 3, 3) > 0.6 ? '#443458' : '#3a2c4c'); }
-      neon(p, disco ? 'DISCO' : 'STUDIO', 8, 32, '#a02878', '#ffb0e8', 3); if (!disco) p.rect(4, 104, 26, 40, '#20222a'); p.rect(5, 105, 24, 5, '#d0a848'); for (let y = 112; y < 142; y++) for (let x = 6; x < 28; x++) p.px(x, y, (x + y) % 2 ? '#50463c' : '#6c6050');
+      neon(p, 'STUDIO', 8, 32, '#a02878', '#ffb0e8', 3); p.rect(4, 104, 26, 40, '#20222a'); p.rect(5, 105, 24, 5, '#d0a848'); for (let y = 112; y < 142; y++) for (let x = 6; x < 28; x++) p.px(x, y, (x + y) % 2 ? '#50463c' : '#6c6050');
     });
     const G = { text: `${song.name}: tik mee op de maat!`, combo: 0, hit: 0, flash: [0, 0, 0, 0], t0: this.time };
     // Alles loopt op de echte klok, niet op beeldjes: een haperend beeld kost je dan nooit een noot.
@@ -59,10 +63,19 @@ Object.assign(MiniGames.prototype, {
       const c = clock(); if (c - G.seen > 0.4) G.t0 += c - G.seen; G.seen = c; // spel stond even stil (melding, ander scherm)
       const t = now(), P = new Pen(x), bt = Math.floor((t - lead) / beat); x.drawImage(bg, 0, 0);
       if (bt !== G.bt && t > lead - beat * 4.2 && t < last + beat && !this.over) { G.bt = bt; this.g.sound && this.g.sound.note('tik', bt % 4 ? 0 : 1); if (disco && this.g.sound) this.g.sound.note('gitaar', [110, 110, 130.8, 98][((bt >> 2) % 4 + 4) % 4] * (bt % 2 ? 2 : 1), 'bas', 0.5); } // zachte maat eronder
+      G.bob = Math.max(0, (G.bob || 0) - dt); const up = G.bob > 0 ? 3 : 0;
+      if (disco) {
+        const T = [['#9c4470', '#c46c94', '#6c2c54'], ['#4c5ca4', '#7c8ccc', '#343c78'], ['#b8843c', '#e0b468', '#805428'], ['#3c8484', '#68b4ac', '#28585c']], b = Math.max(0, bt + 8);
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { const [m, l, k] = T[(i + j * 3 + (b >> 1)) % 4]; P.rect(1 + i * 21, 125 + j * 19, 20, 18, m); P.rect(1 + i * 21, 125 + j * 19, 20, 1, l); P.rect(1 + i * 21, 142 + j * 19, 20, 1, k); P.rect(4 + i * 21, 128 + j * 19, 5, 1, l); }
+        lights(P, 0, 18, 42, 18, 6, null, false); lights(P, 42, 18, 84, 18, 6, null, false, 6); lights(P, 0, 18, 42, 18, 6, b >> 1, true); lights(P, 42, 18, 84, 18, 6, b >> 1, true, 6);
+        P.rect(42, 16, 1, 16, '#241c2c'); x.drawImage((this.balls ||= [0, 1, 2, 3].map(discoBall))[Math.floor(Math.max(0, t) * 2) % 4], 33, 31); for (let i = 0; i < 7; i++) P.rect(Math.floor((i * 37 + Math.max(0, t) * 6) % 80), 54 + (i * 23) % 34, 2, 1, GLOW[i % 5][0]);
+        const fr = man[['left', 'down', 'right', 'down'][(b >> 1) % 4] + (b % 2 ? 'Use' : 'Idle')], ps = [1, 0, 2, 0, 3, 0, 2, 0][b % 8], gl = guest('patricia')[ps];
+        P.rect(8, 157, 30, 3, '#2c1c2c'); P.rect(49, 157, 30, 3, '#2c1c2c'); x.drawImage(gl, 46, 160 - gl.height * 2 - (ps === 3 ? 4 : 0), gl.width * 2, gl.height * 2); x.drawImage(fr, 5, 160 - fr.height * 2, fr.width * 2, fr.height * 2);
+      } else {
       for (let i = 0; i < 3; i++) { const a = Math.sin(t * (0.8 + i * 0.3) + i * 2) * 40; x.globalAlpha = 0.13; P.poly([[30 + i * 34, 0], [38 + i * 34, 0], [70 + i * 34 + a, 150], [10 + i * 34 + a, 150]], ['#ff60b0', '#60b0ff', '#ffe060'][i]); x.globalAlpha = 1; }
-      G.bob = Math.max(0, (G.bob || 0) - dt); const up = G.bob > 0 ? 3 : 0, im = kind === 'piano' ? man.upIdle : disco ? man[['left', 'down', 'right', 'down'][((bt >> 1) % 4 + 4) % 4] + (bt % 2 ? 'Use' : 'Idle')] : man.downIdle; x.globalAlpha = 0.35; P.ellipse(46, 160, 24, 4, '#000000'); x.globalAlpha = 1;
+      const im = kind === 'piano' ? man.upIdle : man.downIdle; x.globalAlpha = 0.35; P.ellipse(46, 160, 24, 4, '#000000'); x.globalAlpha = 1;
       x.drawImage(im, 22, 72 - up, im.width * 2.75, im.height * 2.75);
-      if (disco) { const d = this.lady ||= dancer(), a = Math.sin(t * Math.PI / beat / 2); x.drawImage(d, 50 + Math.round(a * 3), 80 - Math.round(Math.abs(a) * 4), 32, 74); for (let i = 0; i < 9; i++) { x.globalAlpha = 0.5; P.rect(8 + (i * 37 + t * 9) % 76, 50 + (i * 53) % 100, 2, 2, ['#ff90d0', '#90d0ff', '#fff090'][i % 3]); } x.globalAlpha = 1; P.ellipse(44, 26, 7, 7, '#a8b0d0'); for (let i = 0; i < 6; i++) P.rect(39 + ((i * 3 + Math.floor(t * 5)) % 10), 21 + i * 2, 2, 1, '#ffffff'); }
+      }
       if (kind === 'gitaar') { x.save(); x.translate(42, 134 - up); x.rotate(-0.95); x.scale(2, 2); guitar(new Pen(x), -5, -26, '#c82c2c', '#ff7860'); x.restore(); }
       x.save(); x.translate(-17, 0);
       if (kind === 'drums') { const a = G.bob > 0 ? 8 : 0; for (const [a0, w] of [[44, 13], [80, 13]]) { P.ellipse(a0, 142, w, 5, '#5c1420'); P.rect(a0 - w, 142, w * 2 + 1, 14, '#c02c34'); P.ellipse(a0, 142, w - 1, 4, '#fff8f0'); } P.ellipse(62, 160, 19, 15, '#7c1824'); P.ellipse(62, 160, 16, 12, '#f4f0e4'); P.ellipse(92, 116, 13, 3, '#ffe070'); P.rect(92, 119, 1, 40, '#a0a8b8'); P.line(46, 128, 40, 138 - a, '#e8c890'); P.line(78, 128, 84, 138 - (a ? 0 : 6), '#e8c890'); }

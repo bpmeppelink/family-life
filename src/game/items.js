@@ -14,10 +14,10 @@ const other = {
 export const RECIPES = {
   gebakkenei: { desc: 'Krokant randje, zachte dooier.', name: 'Gebakken ei', plural: 'gebakken eieren', price: 18, need: { ei: 1 }, energy: 25, happy: 3, level: 1 },
   salade: { desc: 'Knapperig, fris en van eigen grond.', name: 'Salade', plural: 'salades', price: 46, need: { sla: 1, tomaat: 1 }, energy: 25, happy: 6, level: 1 },
-  wortelsoep: { desc: 'Naar het recept van oma.', name: 'Wortelsoep', plural: 'kommen wortelsoep', price: 45, need: { wortel: 2 }, energy: 35, happy: 5, level: 1 },
+  wortelsoep: { desc: 'Zoet, warm en lekker dik.', name: 'Wortelsoep', plural: 'kommen wortelsoep', price: 45, need: { wortel: 2 }, energy: 35, happy: 5, level: 1 },
   tomatensoep: { desc: 'Met een wolkje room.', name: 'Tomatensoep', plural: 'kommen tomatensoep', price: 60, need: { tomaat: 2 }, energy: 40, happy: 6, level: 2 },
   omelet: { desc: 'Goudgeel en luchtig.', name: 'Omelet', plural: 'omeletten', price: 62, need: { ei: 2, tomaat: 1 }, energy: 50, happy: 6, level: 2 },
-  perentaart: { desc: 'Ruikt naar zondagmiddag bij oma.', name: 'Perentaart', plural: 'perentaarten', price: 60, need: { peer: 3, ei: 1 }, energy: 40, happy: 10, level: 3 },
+  perentaart: { desc: 'Ruikt naar een luie zondagmiddag.', name: 'Perentaart', plural: 'perentaarten', price: 60, need: { peer: 3, ei: 1 }, energy: 40, happy: 10, level: 3 },
   stoofpot: { desc: 'Heeft uren staan pruttelen in de rode pan.', name: 'Stoofpot', plural: 'stoofpotten', price: 85, need: { vlees: 1, wortel: 1 }, energy: 70, happy: 6, level: 3 },
   aardbeientaart: { desc: 'Daar komt de hele straat op af.', name: 'Aardbeientaart', plural: 'aardbeientaarten', price: 130, need: { aardbei: 3, ei: 1 }, energy: 50, happy: 15, level: 4 },
   pompoensoep: { desc: 'Dik, romig en oranje.', name: 'Pompoensoep', plural: 'kommen pompoensoep', price: 120, need: { pompoen: 1, wortel: 1 }, energy: 80, happy: 10, level: 5 },

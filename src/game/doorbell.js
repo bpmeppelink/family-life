@@ -33,7 +33,6 @@ const lady = (p) => {
   p.rect(5, 29, 2, 5, SK); p.rect(9, 29, 2, 5, SKD); p.rect(5, 34, 2, 2, GOLD); p.rect(9, 34, 2, 2, GOLD);
   p.rect(2, 13, 2, 5, H); p.rect(5, 12, 1, 2, GOLD); p.rect(11, 12, 1, 2, GOLD); p.rect(12, 19, 2, 2, GOLD); for (const [x, y] of [[6, 22], [9, 24], [5, 26], [10, 27], [7, 18]]) p.px(x, y, '#e85878'); // oorringen, armband, bloemetjes
 };
-export const dancer = () => makeSprite(16, 37, lady);
 const open = () => makeSprite(16, 37, (p) => {
   p.rect(0, 0, 16, 37, '#ffffff'); p.rect(1, 1, 14, 36, '#a8dcf0'); p.rect(1, 15, 14, 22, '#6cb050'); p.rect(4, 26, 8, 11, '#c8b49c'); p.rect(1, 1, 2, 36, '#245244'); lady(p);
 }, { outline: false });
