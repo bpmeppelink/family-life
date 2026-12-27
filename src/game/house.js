@@ -21,7 +21,7 @@ export const IN = {
   cooker: [2.9, 28.7], stove: [16.8, 29.1], bath: [4.5, 22.0], rower: [11.2, 7.3],
 };
 
-function setup(f) {
+export function setup(f) {
   f.zones = []; f.labels = [];
   const wallC = [92, 66, 54], hi = [150, 114, 90], lo = [52, 36, 34];
   const cap = (x0, y0, x1, y1) => f.paintOnly([x0, y0, x1, y1], (x, y) => (x === P(x0) || y === P(y0) ? hi : x === P(x1) - 1 || y === P(y1) - 1 ? lo : wallC));

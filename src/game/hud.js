@@ -74,6 +74,10 @@ const css = () => `
 #l2act .lbl { padding: 0 6px; line-height: 1.1; font-size: clamp(15px, 4.7vh, 22px); white-space: nowrap; }
 #l2act.off .lbl { opacity: 0; }
 #l2tasksBtn { flex: none; pointer-events: auto; width: calc(var(--u) * 27); height: calc(var(--u) * 27); padding: 0; } #l2tasksBtn img { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
+#l2reg { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffb0d4 !important; font-size: 1em; line-height: 1.05; } #l2reg:empty { display: none; }
+/* briefje van Regina: schuift links in beeld, het midden blijft vrij */
+#l2pop { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 44); width: calc(var(--u) * 116); box-sizing: border-box; padding: calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 4); color: #5a2410; font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
+#l2pop.show { transform: none; visibility: visible; pointer-events: auto; } #l2pop p { margin: 0 0 calc(var(--u) * 2); } #l2pop div { display: flex; gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 4); } #l2pop .wbtn { flex: 1; font-size: calc(var(--u) * 11); padding: calc(var(--u) * 2.5) 0; }
 #l2quest { display: block; background: none; border: 0; padding: 2px 0; text-align: left; text-shadow: inherit; pointer-events: auto; max-width: 25vw; color: #ffe890; font-size: 1em; line-height: 1.05; }
 `;
 
@@ -95,13 +99,14 @@ export class Hud {
     ui.id = 'l2ui'; ui.className = 'fl';
     ui.innerHTML = `
       <div id="l2top"><button id="l2tasksBtn" class="wbtn" aria-label="Menu"></button><div>
-        <button id="l2quest"></button>
+        <button id="l2quest"></button><button id="l2reg"></button>
         <div class="lvl"><span class="lv"></span><span class="xp"><i></i></span></div>
       </div></div>
       <div id="l2clock"><canvas id="l2dial" width="26" height="48"></canvas><div class="box wood"><div class="d"></div><div id="l2hearts">${'<img alt="">'.repeat(5)}</div><div class="t"></div></div>
         <div id="l2money" class="wood"><img class="coin" alt=""><span class="coins"></span></div></div>
       <div id="l2tube" class="wood"><b>E</b><span><i id="l2en"></i></span></div>
       <div id="l2room" class="wood"></div>
+      <div id="l2pop" class="wood"><p></p><div><button class="wbtn go">Doe ik!</button><button class="wbtn">Straks</button></div></div>
       <div id="l2msg" class="panel"></div>
       <div id="l2hot" class="wood"></div>
       <div id="l2act" class="off"><button class="btn">A</button><div class="lbl wood"></div></div>
@@ -130,11 +135,24 @@ export class Hud {
     this.$('#l2tasksBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('bag'); });
     for (const id of ['#l2hot', '#l2act', '#l2top']) this.$(id).addEventListener('pointerdown', (e) => e.stopPropagation());
     window.addEventListener('keydown', (e) => {
+      if (this.mini.game && this.mini.game.key) { this.mini.game.key(e.code); if (!e.repeat) e.preventDefault(); return; }
       if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); if (this.mini.game && this.mini.game.tap) { this.mini.game.tap(...this.mini.ptr); return; } if (this._dlgOpen) return; this.g.action(); }
       const n = parseInt(e.key, 10); if (n >= 1 && n <= TOOLS.length) this.g.selectTool(TOOLS[n - 1].id, true);
     });
+    const [yes, no] = this.$('#l2pop').querySelectorAll('button'), on = (b, fn) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
+    on(this.$('#l2pop'), () => {}); on(yes, () => { this.g.sound.sfx('pop'); this.g.regina.accept(); const t = this.g.regina.cur; if (t) this.msg(t.tip, 2); }); on(no, () => this.g.regina.dismiss());
+    on(this.$('#l2reg'), () => { const t = this.g.regina.cur; if (t) this.menus.ask(`Regina vroeg je of je ${t.q}. ${t.tip}`, [{ label: 'Ik ga al!' }, { label: 'Toch niet', fn: () => this.g.regina.drop() }]); });
     this.$('#l2quest').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('quests'); });
     this.setPlaying(false);
+  }
+  msgOpen() { return this.$('#l2msg').classList.contains('show'); }
+  // briefje van Regina (offer) en de regel onder je opdracht (cur)
+  regina(offer, cur) {
+    const el = this.$('#l2pop'), r = this.g.state.regina;
+    if (offer) { const t = `Regina vroeg je of je ${offer.q}.`; if (el.firstChild.textContent !== t) { el.firstChild.textContent = t; } }
+    el.classList.toggle('show', !!offer);
+    const n = cur ? this.g.regina.need(cur) : 1, line = cur && this.g.phase === 'play' ? `♥ ${cur.short}${n > 1 ? ` ${Math.min(n, r.have)}/${n}` : ''}` : '';
+    if (line !== this._rl) { this._rl = line; this.$('#l2reg').textContent = line; }
   }
   mount() { document.body.append(this.el, this.menus.el, this.mini.el); }
   setPlaying(on) {

@@ -58,6 +58,8 @@ export const uiCss = () => {
 
 #fmenu .quest { flex: 1.25; min-width: 0; } #fmenu .list { flex: 1; min-width: 0; }
 #fmenu .ln { display: flex; gap: calc(var(--u) * 3); align-items: center; min-height: calc(var(--u) * 13.5); } #fmenu .ck { width: calc(var(--u) * 9); height: calc(var(--u) * 9); flex: none; box-sizing: border-box; border: var(--u) solid #8c4c20; background: #ffe8bc; } #fmenu .ck.v { background: #58b030; box-shadow: inset 0 0 0 var(--u) #b8f080; } #fmenu .ln.v { color: #8a5c34; }
+#fmenu .note.kiss { background: #ffd4e4 !important; }
+#fmenu .note .lips { position: absolute; right: calc(var(--u) * 5); bottom: calc(var(--u) * 38); height: calc(var(--u) * 15); transform: rotate(-14deg); image-rendering: pixelated; }
 #fmenu .board { position: relative; background: repeating-conic-gradient(#c88c50 0 25%, #c08448 0 50%) 0 0 / calc(var(--u) * 6) calc(var(--u) * 6); box-shadow: inset 0 0 0 var(--u) #7c4420; align-items: center; justify-content: space-evenly; }
 #fmenu .note { position: relative; width: calc(var(--u) * 104); min-height: calc(var(--u) * 126); box-sizing: border-box; padding: calc(var(--u) * 10) calc(var(--u) * 7) calc(var(--u) * 6); background: #fff6dc; color: #4a3428; text-shadow: none; box-shadow: calc(var(--u) * 2) calc(var(--u) * 2) 0 rgba(70, 30, 10, 0.4); display: flex; flex-direction: column; align-items: center; text-align: center; gap: calc(var(--u) * 2.5); font-size: calc(var(--u) * 10.5); }
 #fmenu .note:nth-child(2) { background: #fff098; transform: rotate(1deg); } #fmenu .note:nth-child(3) { background: #d4f0ff; transform: rotate(-0.8deg); } #fmenu .note:nth-child(1) { transform: rotate(-1deg); }

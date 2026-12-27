@@ -20,7 +20,7 @@ export class Menus {
       const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
       const [a, v] = b.dataset.a.split(':'); this.act(a, v);
     });
-    this.ic = { bag: url(I.backpackIcon()), skills: url(I.star()), quests: url(I.bookIcon()), recipes: url(I.potIcon()), options: url(I.gearIcon()), star: url(I.star()), heart: url(I.heartIcon()), hout: url(I.drawIcon('hout')), house: url(I.houseIcon()), hen: url(I.henIcon()), people: url(I.peopleIcon()) };
+    this.ic = { bag: url(I.backpackIcon()), skills: url(I.star()), quests: url(I.bookIcon()), recipes: url(I.potIcon()), options: url(I.gearIcon()), star: url(I.star()), heart: url(I.heartIcon()), hout: url(I.drawIcon('hout')), house: url(I.houseIcon()), hen: url(I.henIcon()), lips: url(I.lipsIcon()), people: url(I.peopleIcon()) };
     this.item = hud.produce; this.seed = Object.fromEntries(CROP_KEYS.map((k) => [k, url(I.seedIcon(k))]));
     this.decor = Object.fromEntries(Object.keys(DECOR).map((k) => { const im = decorImg(k), n = Math.max(im.width, im.height), c = canvas(n, n); c.getContext('2d').drawImage(im, (n - im.width) >> 1, (n - im.height) >> 1); return [k, url(c)]; }));
     this.pins = [['#7c1420', '#c82430', '#f04838', '#ffb0a0'], ['#1c4c8c', '#3078c4', '#58a8ec', '#d0ecff'], ['#1f5a28', '#348a34', '#5cb840', '#d0f0a0']].map((c) => url(I.pin(c)));
@@ -124,7 +124,7 @@ export class Menus {
   board() { this.open({ id: 'board' }); }
   v_board() {
     const s = this.s, pr = this.g.prog;
-    const notes = s.orders.map((o, i) => { const ok = pr.ready(o); return `<div class="note"><img class="pn" src="${this.pins[i % 3]}"><h3>${o.who}</h3><p class="grow">${o.text}</p><div class="row">${o.item ? `<img class="ic" style="height:calc(var(--u)*17)" src="${this.item[o.item]}">` : ''}<span class="${ok ? 'good' : ''}">${pr.have(o)} / ${o.n}</span></div><div class="row">${this.coin(o.coins)} <img class="ic" src="${this.ic.star}">15</div>${this.btn(ok ? (o.item ? 'Meegeven' : 'Beloning') : 'Nog niet klaar', `give:${i}`, { go: ok, off: !ok })}</div>`; }).join('');
+    const notes = s.orders.map((o, i) => { const ok = pr.ready(o); return `<div class="note${/Patricia/.test(o.who) ? ' kiss' : ''}"><img class="pn" src="${this.pins[i % 3]}"><h3>${o.who}</h3><p class="grow">${o.text}</p>${/Patricia/.test(o.who) ? `<img class="lips" src="${this.ic.lips}">` : ''}<div class="row">${o.item ? `<img class="ic" style="height:calc(var(--u)*17)" src="${this.item[o.item]}">` : ''}<span class="${ok ? 'good' : ''}">${pr.have(o)} / ${o.n}</span></div><div class="row">${this.coin(o.coins)} <img class="ic" src="${this.ic.star}">15</div>${this.btn(ok ? (o.item ? 'Meegeven' : 'Beloning') : 'Nog niet klaar', `give:${i}`, { go: ok, off: !ok })}</div>`; }).join('');
     return this.frame(`<div class="body board">${notes || '<h3 style="color:#fff3d0;text-shadow:0 1px 0 #5a2410">Morgen hangen er nieuwe briefjes.</h3>'}</div>`, { tabs: [['board', 'Briefjes van de buurt', this.ic.people]], on: 'board' });
   }
 

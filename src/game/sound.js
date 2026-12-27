@@ -124,3 +124,14 @@ Sound.prototype.vacuum = function (on) {
   }
   this._vac.gain.setTargetAtTime(on ? 0.05 : 0, c.currentTime, 0.08);
 };
+// losse noten voor de band in de studio
+Sound.prototype.note = function (kind, freq, k) {
+  const c = this.ctx, t = c.currentTime, out = c.createGain(); out.connect(this.master);
+  const osc = (type, f, vol, len, f1 = f, to = out) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1 !== f) o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0006, t + len); o.connect(g).connect(to); o.start(t); o.stop(t + len + 0.02); };
+  const hiss = (len, type, f, vol) => { const b = this._white || (this._white = (() => { const q = c.createBuffer(1, c.sampleRate, c.sampleRate), d = q.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return q; })()), n = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); n.buffer = b; fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0006, t + len); n.connect(fl).connect(g).connect(out); n.start(t, Math.random() * 0.2, len); };
+  if (kind === 'piano') { osc('triangle', freq, 0.22, 1.1); osc('sine', freq * 2, 0.07, 0.7); osc('sine', freq * 3, 0.025, 0.4); }
+  else if (kind === 'gitaar') { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 2; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(700, t + 0.7); f.connect(out); osc('sawtooth', freq / 2, 0.1, 1.0, freq / 2, f); osc('sawtooth', freq / 2 * 1.006, 0.08, 1.0, freq / 2 * 1.006, f); osc('square', freq, 0.03, 0.5, freq, f); }
+  else if (kind === 'drums') { if (k === 'k') { osc('sine', 150, 0.55, 0.28, 45); hiss(0.02, 'highpass', 2000, 0.1); } else if (k === 's') { hiss(0.17, 'highpass', 1400, 0.24); osc('triangle', 210, 0.2, 0.12, 140); } else if (k === 'h') hiss(0.06, 'highpass', 7500, 0.16); else hiss(0.9, 'highpass', 5000, 0.18); }
+  else if (kind === 'tik') hiss(0.035, 'highpass', 6000, freq ? 0.05 : 0.025);
+  else osc('triangle', freq, 0.06, 0.09, freq * 0.8);
+};

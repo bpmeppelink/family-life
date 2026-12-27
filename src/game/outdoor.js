@@ -294,7 +294,7 @@ export function woodStore() { // houthok naast de schuur
     p.rect(0, 5, 2, 33, '#c89858'); p.rect(18, 5, 2, 33, '#a87c44');
   });
 }
-export function bins() { return makeSprite(31, 25, (p) => { for (const x of [0, 16]) { p.rect(x + 1, 6, 13, 18, '#2b3036'); p.rect(x + 1, 6, 3, 18, '#454c54'); p.rect(x + 11, 6, 3, 18, '#1b1e22'); p.rect(x, 2, 15, 5, '#363c44'); p.rect(x, 2, 15, 1, '#626a74'); p.rect(x + 4, 0, 7, 2, '#20242a'); p.rect(x + 5, 12, 5, 4, '#7c8894'); p.rect(x + 2, 22, 3, 3, '#0f1114'); } }); }
+export function bins() { return makeSprite(31, 25, (p) => { for (const x of [0, 16]) { const g = x > 0; p.rect(x + 1, 6, 13, 18, g ? '#7c848e' : '#3c6c40'); p.rect(x + 1, 6, 3, 18, g ? '#a4acb6' : '#5c9458'); p.rect(x + 11, 6, 3, 18, g ? '#586068' : '#28502c'); p.rect(x, 2, 15, 5, g ? '#8c949e' : '#487c48'); p.rect(x, 2, 15, 1, g ? '#ccd4dc' : '#88c078'); p.rect(x + 4, 0, 7, 2, '#20242a'); p.rect(x + 5, 12, 5, 4, g ? '#e8ecf0' : '#d8f0a8'); p.rect(x + 2, 22, 3, 3, '#0f1114'); } }); }
 export function seedStand() { // kistje met zaaigoed bij de schuur
   return makeSprite(26, 24, (p) => {
     wood(p, 0, 9, 26, 5, '#c08c54', { plank: 5 }); wood(p, 1, 14, 24, 9, '#a07042', { plank: 4 }); p.rect(0, 9, 26, 1, '#e8bc84');
