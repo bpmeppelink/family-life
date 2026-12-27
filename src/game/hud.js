@@ -1,6 +1,7 @@
 // Schermknoppen, balken en tekstvensters in de stijl van klassieke 16-bit avonturenspellen:
 // donkerblauwe vensters met een gouden sierrand en tekst die letter voor letter verschijnt. Alles eigen tekenwerk.
 import { speaker, portrait } from './portraits.js';
+import { clock } from './regina.js';
 import { phoneIcon, floppy } from './icons.js';
 import '@fontsource/jersey-15/latin-400.css';
 import { makeSprite } from './pix.js';
@@ -78,7 +79,7 @@ const css = () => `
 #l2act .lbl { padding: 0 6px; line-height: 1.1; font-size: clamp(15px, 4.7vh, 22px); white-space: nowrap; }
 #l2act.off .lbl { opacity: 0; }
 #l2tasksBtn { flex: none; pointer-events: auto; width: calc(var(--u) * 27); height: calc(var(--u) * 27); padding: 0; } #l2tasksBtn img { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
-#l2reg { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffb0d4 !important; font-size: 1em; line-height: 1.05; } #l2reg:empty { display: none; }
+#l2reg { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffb0d4 !important; font-size: 1em; line-height: 1.05; } #l2reg { white-space: pre; } #l2reg:empty { display: none; } #l2reg.late { color: #ff7060 !important; } #l2reg.soon { color: #ffd848 !important; animation: soon 1s steps(2, jump-none) infinite; } @keyframes soon { from { opacity: 1; } to { opacity: 0.55; } }
 #l2patl { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffc068 !important; font-size: 1em; line-height: 1.05; } #l2patl:empty { display: none; }
 #l2pat { width: calc(var(--u) * 152) !important; display: flex; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 4) !important; background: #fffaf4; border: var(--u) solid #2a2038; border-radius: calc(var(--u) * 7); box-shadow: 0 var(--u) 0 #0006; color: #2a2038 !important; } #l2pat .tel img { display: block; height: calc(var(--u) * 26); image-rendering: pixelated; } #l2pat.show .tel { animation: tril 1.6s linear infinite; } @keyframes tril { 0%, 30%, 100% { transform: none; } 4%, 12%, 20% { transform: rotate(-12deg); } 8%, 16%, 24% { transform: rotate(12deg); } } #l2pat .wie { width: calc(var(--u) * 24); height: calc(var(--u) * 24); object-fit: cover; object-position: 50% 30%; border-radius: 50%; flex: none; } #l2pat .tx { min-width: 0; flex: 1; } #l2pat b { font-weight: normal; color: #d02868; } #l2pat p { margin: 0; font-size: calc(var(--u) * 10); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* appje van Regina: schuift links in beeld, het midden blijft vrij */
@@ -151,7 +152,7 @@ export class Hud {
     });
     const [yes, later, no] = this.$('#l2pop').querySelectorAll('button'), on = (b, fn) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
     on(this.$('#l2pop'), () => {}); on(yes, () => { this.g.sound.sfx('pop'); this.g.regina.accept(); const t = this.g.regina.cur; if (t) this.msg(t.tip, 2); }); on(later, () => this.g.regina.dismiss()); on(no, () => this.g.regina.refuse());
-    on(this.$('#l2reg'), () => { const t = this.g.regina.cur; if (t) this.menus.ask(`Regina vroeg je of je ${t.q}. ${t.tip}`, [{ label: 'Ik ga al!' }, { label: 'Toch niet (-1 ♥)', fn: () => this.g.regina.drop() }], portrait('Regina')); });
+    on(this.$('#l2reg'), () => { const t = this.g.regina.cur; if (t) this.menus.ask(`Regina vroeg je of je ${t.q}. ${t.tip}${this.g.state.regina.late ? ' Je bent al te laat, dus schiet op!' : this.g.state.regina.by ? ` Het moet voor ${clock(this.g.state.regina.by)} uur klaar zijn.` : ''}`, [{ label: 'Ik ga al!' }, { label: 'Toch niet (-1 ♥)', fn: () => this.g.regina.drop() }], portrait('Regina')); });
     const P = () => this.g.pat; on(this.$('#l2pat'), () => P().read());
     on(this.$('#l2patl'), () => { const t = P().cur; if (t) this.menus.ask(`Patricia: ${t.q}`, [{ label: 'Ik ga al!' }, { label: 'Toch maar niet', fn: () => P().drop() }], portrait('Patricia')); });
     this.$('#l2quest').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('quests'); });
@@ -162,10 +163,13 @@ export class Hud {
   // appje van Regina (offer) en de regel onder je opdracht (cur)
   regina(offer, cur) {
     const el = this.$('#l2pop'), r = this.g.state.regina;
-    if (offer) { const t = `Regina vroeg je of je ${offer.q}.`; if (el.firstChild.textContent !== t) { el.firstChild.textContent = t; } }
+    if (offer) { const t = `Regina vroeg je of je ${offer.q}. Graag voor ${clock(this.g.regina.by(offer))} uur.`; if (el.firstChild.textContent !== t) { el.firstChild.textContent = t; } }
     el.classList.toggle('show', !!offer);
-    const n = cur ? this.g.regina.need(cur) : 1, line = cur && this.g.phase === 'play' ? `♥ ${cur.short}${n > 1 ? ` ${Math.min(n, r.have)}/${n}` : ''}` : '';
-    if (line !== this._rl) { this._rl = line; this.$('#l2reg').textContent = line; }
+    const n = cur ? this.g.regina.need(cur) : 1;
+    const extra = cur ? [n > 1 ? `${Math.min(n, r.have)}/${n}` : '', r.late ? 'te laat!' : r.by ? `voor ${clock(r.by)} uur` : ''].filter(Boolean).join(', ') : '';
+    const line = cur && this.g.phase === 'play' ? `♥ ${cur.short}${extra ? `\n   ${extra}` : ''}` : '';
+    const b = this.$('#l2reg'); if (line !== this._rl) { this._rl = line; b.textContent = line; }
+    b.classList.toggle('late', !!(cur && r.late)); b.classList.toggle('soon', !!(cur && r.by && !r.late && r.by - this.g.state.time <= 30));
   }
   patricia(offer, cur) {
     const el = this.$('#l2pat'), r = this.g.state.pat; if (offer) { const p = el.querySelector('p'), t = offer.q; if (p.textContent !== t) p.textContent = t; } el.classList.toggle('show', !!offer);
