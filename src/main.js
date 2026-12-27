@@ -1,6 +1,7 @@
 import { Input } from './input.js';
 import { Game } from './game/index.js';
 import { Title } from './game/title.js';
+import { Music } from './game/music.js';
 
 let starting = false, running = false;
 const container = document.getElementById('game');
@@ -22,6 +23,14 @@ const button = (label, go, fn) => { const b = document.createElement('button'); 
 if (hasSave) button('Verder spelen', true, () => begin(false));
 button('Nieuw spel', !hasSave, () => (hasSave ? game.hud.menus.ask('Opnieuw beginnen? Je huidige spel wordt dan gewist.', [{ label: 'Verder spelen', fn: () => begin(false) }, { label: 'Ja, opnieuw', fn: () => begin(true) }, { label: 'Terug' }]) : begin(true)));
 
+// Een browser speelt pas muziek na een tik. Mag het meteen, dan staan de knoppen er direct; anders eerst even tikken.
+const music = new Music(), hint = document.createElement('div'); hint.className = 'taphint'; hint.textContent = 'Tik op het scherm'; startEl.append(hint);
+const note = document.createElement('button'); note.className = 'wbtn musicbtn'; const label = () => { note.textContent = `Muziek ${music.on ? 'aan' : 'uit'}`; }; label();
+note.addEventListener('click', (e) => { e.stopPropagation(); music.on = !music.on; label(); }); startEl.append(note);
+const wake = () => { startEl.classList.remove('wait'); music.sync(); };
+startEl.classList.add('wait'); music.sync().then((ok) => { if (ok) wake(); });
+startEl.addEventListener('click', wake);
+
 async function goFullscreenLandscape() {
   try {
     if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
@@ -36,7 +45,7 @@ async function begin(fresh) {
   starting = true;
   await goFullscreenLandscape();
   game.start({ fresh }); if (fresh) game._save();
-  running = true;
+  running = true; music.end();
   startEl.classList.add('hidden');
 }
 

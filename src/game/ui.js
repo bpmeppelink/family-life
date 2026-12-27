@@ -67,11 +67,13 @@ export const uiCss = () => {
 
 #fstart { position: fixed; inset: 0; z-index: 13; transition: opacity 0.7s; } #fstart.hidden { opacity: 0; pointer-events: none; }
 #fstart .btns { position: absolute; left: 34%; bottom: 13.5vh; transform: translateX(-50%); display: flex; gap: calc(var(--u) * 8); animation: fbtn 0.5s 0.9s both; } @keyframes fbtn { from { opacity: 0; transform: translate(-50%, 30px); } }
+#fstart.wait .btns, #fstart:not(.wait) .taphint { display: none; } #fstart .taphint { position: absolute; left: 34%; bottom: 17vh; transform: translateX(-50%); font-size: calc(var(--u) * 20); color: #fff8dc; text-shadow: var(--out, 0 2px 0 #4a1c10, 2px 0 0 #4a1c10, -2px 0 0 #4a1c10, 0 -2px 0 #4a1c10); white-space: nowrap; animation: ftap 1.4s steps(2) infinite; } @keyframes ftap { 50% { opacity: 0.35; } }
 #fstart .wbtn { min-height: calc(var(--u) * 30); padding: 0 calc(var(--u) * 13); font-size: calc(var(--u) * 16) !important; text-shadow: 0 1px 0 #ffe8bc; }
+#fstart .musicbtn { position: absolute; right: 1.6vw; top: 1.5vh; min-height: calc(var(--u) * 20); padding: 0 calc(var(--u) * 6); font-size: calc(var(--u) * 11) !important; }
 
 #fmini { position: fixed; inset: 0; z-index: 15; display: none; align-items: center; justify-content: center; background: rgba(18, 8, 28, 0.7); pointer-events: auto; touch-action: none; }
 #fmini.show { display: flex; animation: fpop 0.16s ease-out; } #fmini .win { position: relative; padding: 0; line-height: 0; background: #2a1810; } #fmini canvas { display: block; height: calc(var(--u) * 176); image-rendering: pixelated; touch-action: none; }
-#fmini .cap { position: absolute; left: 50%; top: calc(var(--u) * -10); transform: translateX(-50%); white-space: nowrap; line-height: 1; padding: calc(var(--u) * 1) calc(var(--u) * 7) calc(var(--u) * 2); font-size: calc(var(--u) * 13); pointer-events: none; }
+#fmini .cap { position: absolute; left: calc(50% - var(--u) * 6); top: calc(var(--u) * -10); transform: translateX(-50%); white-space: nowrap; line-height: 1; padding: calc(var(--u) * 1) calc(var(--u) * 7) calc(var(--u) * 2); font-size: calc(var(--u) * 13); pointer-events: none; }
 #fmini .x { position: absolute; right: calc(var(--u) * -10); top: calc(var(--u) * -10); }
 `;
 };

@@ -18,44 +18,66 @@ const SONGS = {
 };
 const LANE = { C: 0, g: 0, D: 1, a: 1, E: 2, F: 3, G: 3, A: 2, B: 1, c: 3, k: 0, s: 1, h: 2, x: 3 };
 const COL = [['#a01c30', '#f04858', '#ffb0a8'], ['#a86c10', '#f8c030', '#fff0a0'], ['#1c7038', '#48c060', '#c0ffb8'], ['#1c4c98', '#48a0f0', '#c0e8ff']];
-const LX = 104, LW = 37, LINE = 138;
+const LKEY = ['C', 'D', 'E', 'F'];
+const LX = 88, LW = 43, LINE = 150; // LINE = midden van de knoppen: daar moet de noot zijn, en daar kijk en tik je ook
+const BIAS = 'family-life-maat'; // hoeveel je gemiddeld te vroeg of te laat tikt (scherm, geluid en vinger samen)
 
 Object.assign(MiniGames.prototype, {
   // ---------- muziek: tik een baan aan als de noot op de streep is; elke rake noot speelt de melodie ----------
   jam({ kind, nr = 0 }) {
-    const song = SONGS[kind][nr % SONGS[kind].length], beat = 60 / song.bpm, lead = 2.4;
+    const song = SONGS[kind][nr % SONGS[kind].length], beat = 60 / (song.bpm * Math.min(1, 0.74 + nr * 0.05)), lead = 2.8; // begint rustig, elke keer iets vlotter
     const notes = song.notes.map((n) => ({ ...n, lane: LANE[n.k], at: lead + n.t * beat }));
     const last = notes[notes.length - 1].at, man = this.g.sheet;
     const bg = layer((p) => {
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const l = (y >> 3) % 2 * 8; p.px(x, y, y > 140 ? (y % 9 === 0 ? '#3a2018' : hash(x >> 3, y, 2) > 0.7 ? '#6a4028' : '#5c3420') : y % 8 === 7 || (x + l) % 16 === 15 ? '#241c34' : hash((x + l) >> 4, y >> 3, 3) > 0.6 ? '#443458' : '#3a2c4c'); }
-      neon(p, 'STUDIO', 14, 32, '#a02878', '#ffb0e8', 3); p.rect(4, 104, 26, 40, '#20222a'); p.rect(5, 105, 24, 5, '#d0a848'); for (let y = 112; y < 142; y++) for (let x = 6; x < 28; x++) p.px(x, y, (x + y) % 2 ? '#50463c' : '#6c6050');
+      neon(p, 'STUDIO', 8, 32, '#a02878', '#ffb0e8', 3); p.rect(4, 104, 26, 40, '#20222a'); p.rect(5, 105, 24, 5, '#d0a848'); for (let y = 112; y < 142; y++) for (let x = 6; x < 28; x++) p.px(x, y, (x + y) % 2 ? '#50463c' : '#6c6050');
     });
-    const G = { text: `${song.name}: tik als de noot op de streep is!`, combo: 0, hit: 0, flash: [0, 0, 0, 0], t0: this.time };
-    const now = () => this.time - G.t0;
-    G.press = (l) => {
-      const t = now(), n = notes.filter((q) => !q.done && q.lane === l && Math.abs(q.at - t) < 0.2).sort((a, b) => Math.abs(a.at - t) - Math.abs(b.at - t))[0]; G.flash[l] = 0.16;
-      if (!n) { G.combo = 0; this.g.sound && this.g.sound.note('mis', 90); return; }
-      n.done = true; G.hit++; G.combo++; G.good = Math.abs(n.at - t) < 0.09 ? 'Perfect!' : 'Goed!'; G.goodT = 0.4; G.bob = 0.14; this.g.sound && this.g.sound.note(kind, F[n.k] || 0, n.k); this.puff(LX + l * LW + LW / 2, LINE, COL[l], 9, 90, 120, 2);
+    const G = { text: `${song.name}: tik mee op de maat!`, combo: 0, hit: 0, flash: [0, 0, 0, 0], t0: this.time };
+    // Alles loopt op de echte klok, niet op beeldjes: een haperend beeld kost je dan nooit een noot.
+    const clock = () => performance.now() / 1000, ctx = this.g.sound && this.g.sound.ctx;
+    const late = Math.min(0.2, Math.max(0, (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0)); // het beeld wacht op het geluid
+    let bias = Math.max(-0.12, Math.min(0.16, +localStorage.getItem(BIAS) || 0)); G.t0 = clock(); G.seen = G.t0;
+    const now = () => clock() - G.t0 - late;
+    const near = (l, t) => notes.filter((q) => !q.done && q.lane === l && Math.abs(q.at - t) < 0.3).sort((a, b) => Math.abs(a.at - t) - Math.abs(b.at - t))[0];
+    // side = waar in de baan je tikt (0 links .. 1 rechts), stamp = het moment van de tik zelf
+    G.press = (l, side = 0.5, stamp = 0) => {
+      const raw = (stamp && Math.abs(stamp / 1000 - clock()) < 0.25 ? stamp / 1000 : clock()) - G.t0 - late, t = raw - bias;
+      let n = near(l, t);
+      if (!n && side < 0.4 && l > 0) n = near(l - 1, t); if (!n && side > 0.6 && l < 3) n = near(l + 1, t); // net over de rand telt ook
+      G.flash[n ? n.lane : l] = 0.18;
+      if (!n) { if (this.g.sound) this.g.sound.note(kind, F[LKEY[l]], kind === 'drums' ? 'kshx'[l] : LKEY[l], 0.35); return; } // los tikken mag: je hoort het zacht, zonder straf
+      const off = Math.abs(n.at - t); bias = Math.max(-0.12, Math.min(0.16, bias + (raw - n.at - bias) * 0.12)); localStorage.setItem(BIAS, bias.toFixed(3));
+      n.done = true; G.hit++; G.combo++; G.good = off < 0.11 ? 'Perfect!' : 'Goed!'; G.goodT = 0.4; G.bob = 0.14; if (this.g.sound) this.g.sound.note(kind, F[n.k] || 0, n.k); this.puff(LX + n.lane * LW + LW / 2, LINE, COL[n.lane], 9, 90, 120, 2);
     };
-    G.tap = (x) => { if (x > LX - 6) G.press(Math.max(0, Math.min(3, Math.floor((x - LX) / LW)))); };
+    G.tap = (x, y, stamp) => { const u = (x - LX) / LW; if (u < -0.6) return; const l = Math.max(0, Math.min(3, Math.floor(u))); G.press(l, u - l, stamp); };
     G.key = (c) => { const l = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(c); if (l >= 0) G.press(l); };
-    G.auto = () => { for (const n of notes) { n.done = true; G.hit++; } G.t0 = this.time - last - 1; };
+    G.auto = () => { for (const n of notes) { n.done = true; G.hit++; } G.t0 = clock() - last - 1.2; };
     G.draw = (x, dt) => {
+      const c = clock(); if (c - G.seen > 0.4) G.t0 += c - G.seen; G.seen = c; // spel stond even stil (melding, ander scherm)
       const t = now(), P = new Pen(x), bt = Math.floor((t - lead) / beat); x.drawImage(bg, 0, 0);
       if (bt !== G.bt && t > lead - beat * 4.2 && t < last + beat && !this.over) { G.bt = bt; this.g.sound && this.g.sound.note('tik', bt % 4 ? 0 : 1); } // zachte maat eronder
       for (let i = 0; i < 3; i++) { const a = Math.sin(t * (0.8 + i * 0.3) + i * 2) * 40; x.globalAlpha = 0.13; P.poly([[30 + i * 34, 0], [38 + i * 34, 0], [70 + i * 34 + a, 150], [10 + i * 34 + a, 150]], ['#ff60b0', '#60b0ff', '#ffe060'][i]); x.globalAlpha = 1; }
-      G.bob = Math.max(0, (G.bob || 0) - dt); const up = G.bob > 0 ? 3 : 0, im = kind === 'piano' ? man.upIdle : man.downIdle; x.globalAlpha = 0.35; P.ellipse(62, 160, 26, 4, '#000000'); x.globalAlpha = 1;
-      x.drawImage(im, 38, 72 - up, im.width * 2.75, im.height * 2.75);
-      if (kind === 'gitaar') { x.save(); x.translate(58, 134 - up); x.rotate(-0.95); x.scale(2, 2); guitar(new Pen(x), -5, -26, '#c82c2c', '#ff7860'); x.restore(); }
+      G.bob = Math.max(0, (G.bob || 0) - dt); const up = G.bob > 0 ? 3 : 0, im = kind === 'piano' ? man.upIdle : man.downIdle; x.globalAlpha = 0.35; P.ellipse(46, 160, 24, 4, '#000000'); x.globalAlpha = 1;
+      x.drawImage(im, 22, 72 - up, im.width * 2.75, im.height * 2.75);
+      if (kind === 'gitaar') { x.save(); x.translate(42, 134 - up); x.rotate(-0.95); x.scale(2, 2); guitar(new Pen(x), -5, -26, '#c82c2c', '#ff7860'); x.restore(); }
+      x.save(); x.translate(-17, 0);
       if (kind === 'drums') { const a = G.bob > 0 ? 8 : 0; for (const [a0, w] of [[44, 13], [80, 13]]) { P.ellipse(a0, 142, w, 5, '#5c1420'); P.rect(a0 - w, 142, w * 2 + 1, 14, '#c02c34'); P.ellipse(a0, 142, w - 1, 4, '#fff8f0'); } P.ellipse(62, 160, 19, 15, '#7c1824'); P.ellipse(62, 160, 16, 12, '#f4f0e4'); P.ellipse(92, 116, 13, 3, '#ffe070'); P.rect(92, 119, 1, 40, '#a0a8b8'); P.line(46, 128, 40, 138 - a, '#e8c890'); P.line(78, 128, 84, 138 - (a ? 0 : 6), '#e8c890'); }
       if (kind === 'piano') { P.rect(26, 126, 72, 40, '#5a2c1c'); P.rect(26, 126, 72, 2, '#b87048'); P.rect(30, 130, 64, 12, '#ffffff'); for (let i = 0; i < 16; i++) { P.rect(33 + i * 4, 130, 1, 12, '#b8b4c4'); if (i % 7 !== 2 && i % 7 !== 6) P.rect(32 + i * 4, 130, 3, 7, '#1c1820'); } if (G.bob > 0) P.rect(34 + (G.hit * 12) % 56, 130, 4, 12, '#ffe060'); }
+      x.restore();
       // vier banen
-      P.rect(LX - 5, 16, LW * 4 + 10, H, '#4a1c10'); P.rect(LX - 4, 16, LW * 4 + 8, H, '#e88c34'); for (let l = 0; l < 4; l++) { const a = LX + l * LW; G.flash[l] = Math.max(0, G.flash[l] - dt); P.rect(a, 16, LW - 1, H, l % 2 ? '#241c38' : '#2c2244'); if (G.flash[l]) { x.globalAlpha = G.flash[l] * 3; P.rect(a, 60, LW - 1, H - 60, COL[l][1]); x.globalAlpha = 1; } }
+      P.rect(LX - 5, 16, LW * 4 + 10, H, '#4a1c10'); P.rect(LX - 4, 16, LW * 4 + 8, H, '#e88c34'); for (let l = 0; l < 4; l++) { const a = LX + l * LW; G.flash[l] = Math.max(0, G.flash[l] - dt); P.rect(a, 16, LW - 1, H, l % 2 ? '#241c38' : '#2c2244'); if (G.flash[l]) { x.globalAlpha = G.flash[l] * 3; P.rect(a, 70, LW - 1, H - 70, COL[l][1]); x.globalAlpha = 1; } }
       for (let k = 0; k < 12; k++) { const b = LINE - ((k * beat - ((t - lead) % beat)) * 78); if (b > 16 && b < H) P.rect(LX, b, LW * 4 - 1, 1, '#4a3c68'); }
-      P.rect(LX, LINE - 2, LW * 4 - 1, 5, '#ffffff'); P.rect(LX, LINE + 1, LW * 4 - 1, 2, '#b8b0d0');
-      for (let l = 0; l < 4; l++) { const a = LX + l * LW + 18, pr = G.flash[l] ? 2 : 0; P.ellipse(a, 158 + pr, 14, 10, '#140c20'); P.ellipse(a, 157 + pr, 12, 8, COL[l][0]); P.ellipse(a, 155 + pr, 12, 7, COL[l][1]); P.ellipse(a - 4, 152 + pr, 4, 2, COL[l][2]); if (kind === 'drums') text(x, ['BOEM', 'TAK', 'TS', 'KSJ'][l], a, 160 + pr, 11, '#ffffff'); }
-      for (const n of notes) { if (n.done) continue; const y = LINE - (n.at - t) * 78; if (y < 4 || y > LINE + 14) { if (y > LINE + 14 && !n.miss) { n.miss = true; G.combo = 0; } continue; } if (t - n.at > 0.2 && !n.miss) { n.miss = true; G.combo = 0; } const a = LX + n.lane * LW + 18; x.globalAlpha = n.miss ? 0.35 : 1; P.ellipse(a, y, 14, 6, '#140c20'); P.ellipse(a, y, 12, 5, COL[n.lane][0]); P.ellipse(a, y - 1, 12, 4, COL[n.lane][1]); P.ellipse(a - 4, y - 2, 4, 1, COL[n.lane][2]); x.globalAlpha = 1; }
-      G.goodT = Math.max(0, (G.goodT || 0) - dt); if (G.goodT) text(x, G.good, LX + LW * 2, 104 + G.goodT * 20, 20, G.good === 'Perfect!' ? '#ffe858' : '#c8ff98'); if (G.combo > 3) text(x, `${G.combo} op rij`, 60, 66, 17, '#ffffff');
+      for (let l = 0; l < 4; l++) { // de knop is meteen het doel
+        const a = LX + l * LW + 21, pr = G.flash[l] ? 2 : 0; P.ellipse(a, LINE + 2, 20, 15, '#140c20'); P.ellipse(a, LINE, 20, 15, '#ffffff'); P.ellipse(a, LINE, 18, 13, '#140c20'); P.ellipse(a, LINE + pr, 17, 12, COL[l][0]); P.ellipse(a, LINE - 2 + pr, 16, 10, G.flash[l] ? COL[l][2] : COL[l][1]);
+        if (!G.flash[l]) P.ellipse(a - 6, LINE - 7, 5, 2, COL[l][2]);
+      }
+      for (const n of notes) {
+        if (n.done) continue; const y = LINE - (n.at - t) * 78; if (t - n.at > 0.3 && !n.miss) { n.miss = true; G.combo = 0; } if (y < 4 || y > H + 6) continue;
+        const a = LX + n.lane * LW + 21, hot = Math.abs(n.at - t) < 0.12; x.globalAlpha = n.miss ? 0.25 : 1;
+        P.ellipse(a, y + 1, 16, 9, '#140c20'); P.ellipse(a, y, 15, 8, hot ? '#ffffff' : COL[n.lane][0]); P.ellipse(a, y - 1, 13, 6, COL[n.lane][1]); P.ellipse(a - 4, y - 4, 5, 1, COL[n.lane][2]); x.globalAlpha = 1;
+      }
+      if (kind === 'drums') for (let l = 0; l < 4; l++) text(x, ['BOEM', 'TAK', 'TS', 'KSJ'][l], LX + l * LW + 21, LINE + 25, 12, '#ffffff');
+      G.goodT = Math.max(0, (G.goodT || 0) - dt); if (G.goodT) text(x, G.good, LX + LW * 2, 92 + G.goodT * 20, 22, G.good === 'Perfect!' ? '#ffe858' : '#c8ff98'); if (G.combo > 3) text(x, `${G.combo} op rij`, 44, 66, 17, '#ffffff');
       if (t < lead - 0.3) text(x, t < 0.9 ? 'Klaar?' : t < 1.6 ? 'En...' : 'Spelen!', LX + LW * 2, 92, 26, '#ffffff');
       if (t > last + 0.7 && !this.over) { const k = G.hit / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; this.finish(s, ['De kippen vonden het mooi', 'Dat swingt al een beetje!', 'Wat een optreden!', 'De hele buurt klapt!'][s], s); }
     };
@@ -71,7 +93,7 @@ Object.assign(MiniGames.prototype, {
       p.rect(0, 118, W, 8, '#e0a868'); p.rect(0, 118, W, 2, '#ffe0b0'); for (let y = 126; y < H; y++) for (let x = 0; x < W; x++) p.px(x, y, x % 24 === 0 ? '#3c2010' : hash(x >> 1, y >> 4, 6) > 0.7 ? '#94603a' : '#885632'); p.rect(96, 114, 74, 6, '#8c94a8'); p.rect(96, 114, 74, 1, '#f0f4ff'); for (let x = 100; x < 168; x += 6) p.rect(x, 116, 3, 2, '#30343e');
       p.rect(126, 24, 14, 14, '#9c6c20'); p.rect(60, 24, 18, 92, '#c89838'); p.rect(62, 24, 5, 92, '#fff0a8'); p.rect(74, 24, 4, 92, '#8c5c18'); p.rect(56, 110, 26, 8, '#a87820'); p.rect(56, 24, 86, 14, '#e8b848'); p.rect(56, 24, 86, 3, '#fff4b8'); p.rect(56, 35, 86, 3, '#a87820'); p.rect(128, 38, 9, 10, '#d8dcec'); p.rect(128, 38, 3, 10, '#ffffff');
     });
-    const G = { text: 'Houd vast om te tappen, laat los bij de streep!', lv: 0, v: 0, foam: 0 }, goal = 0.84;
+    const G = { text: 'Vasthouden, en loslaten bij de streep!', lv: 0, v: 0, foam: 0 }, goal = 0.84;
     G.auto = () => { G.lv = goal; G.touched = true; G.release = true; }; G.key = (c) => { if (c === 'Space') G.kb = !G.kb; };
     G.draw = (x, dt) => {
       const P = new Pen(x), pour = (this.down || G.kb) && this.time > 0.35 && !this.over; x.drawImage(bg, 0, 0);

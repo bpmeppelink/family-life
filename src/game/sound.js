@@ -11,7 +11,7 @@ export class Sound {
     this.outGain = c.createGain(); this.outGain.gain.value = 1;
     this.outLp.connect(this.outGain).connect(this.master);
     this.noiseBuf = this._noise(2);
-    this._birdT = 1.5; this.indoor = 0; this.attic = false;
+    this._birdT = 1.5; this.indoor = 0; this.attic = false; this.loadSamples();
   }
   resume() { if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); }
   _noise(sec) {
@@ -83,6 +83,7 @@ export class Sound {
 
 // korte geluidseffecten (opgewekt)
 Sound.prototype.sfx = function (kind) {
+  if (this.sample(kind)) return;
   const c = this.ctx, t = c.currentTime;
   const tone = (f0, f1, len, type = 'square', vol = 0.06, delay = 0) => {
     const o = c.createOscillator(), g = c.createGain(); o.type = type;
@@ -125,8 +126,21 @@ Sound.prototype.vacuum = function (on) {
   this._vac.gain.setTargetAtTime(on ? 0.05 : 0, c.currentTime, 0.08);
 };
 // losse noten voor de band in de studio
-Sound.prototype.note = function (kind, freq, k) {
-  const c = this.ctx, t = c.currentTime, out = c.createGain(); out.connect(this.master);
+// Eigen opnames: zet een bestand in src/sounds/ en het vervangt vanzelf het opgewekte geluid met die naam.
+// piano.m4a of gitaar.m4a = een C, wordt meegestemd; piano-E.m4a = precies die noot; drums-k/s/h/x.m4a = bas, snare, hihat, bekken;
+// verder elke naam uit sfx(), zoals coin.m4a of cluck.m4a.
+const FILES = import.meta.glob('../sounds/*.{m4a,mp3,ogg,wav}', { eager: true, query: '?url', import: 'default' });
+Sound.prototype.loadSamples = function () {
+  this.samples = {};
+  for (const [p, url] of Object.entries(FILES)) fetch(url).then((q) => q.arrayBuffer()).then((b) => this.ctx.decodeAudioData(b)).then((b) => { this.samples[p.split('/').pop().replace(/\.\w+$/, '')] = b; }).catch(() => {});
+};
+Sound.prototype.sample = function (name, vol = 1, rate = 1) {
+  const b = this.samples && this.samples[name]; if (!b) return false;
+  const n = this.ctx.createBufferSource(), g = this.ctx.createGain(); n.buffer = b; n.playbackRate.value = rate; g.gain.value = vol; n.connect(g).connect(this.master); n.start(); return true;
+};
+Sound.prototype.note = function (kind, freq, k, vol = 1) {
+  if (this.sample(`${kind}-${k}`, vol) || (kind !== 'drums' && this.sample(kind, vol, (freq || 261.63) / 261.63))) return;
+  const c = this.ctx, t = c.currentTime, out = c.createGain(); out.gain.value = vol; out.connect(this.master);
   const osc = (type, f, vol, len, f1 = f, to = out) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1 !== f) o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0006, t + len); o.connect(g).connect(to); o.start(t); o.stop(t + len + 0.02); };
   const hiss = (len, type, f, vol) => { const b = this._white || (this._white = (() => { const q = c.createBuffer(1, c.sampleRate, c.sampleRate), d = q.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return q; })()), n = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); n.buffer = b; fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0006, t + len); n.connect(fl).connect(g).connect(out); n.start(t, Math.random() * 0.2, len); };
   if (kind === 'piano') { osc('triangle', freq, 0.22, 1.1); osc('sine', freq * 2, 0.07, 0.7); osc('sine', freq * 3, 0.025, 0.4); }

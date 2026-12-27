@@ -1,4 +1,5 @@
 // Opdrachten en beloningen: een verhaallijn, briefjes van buren op het prikbord, ervaring en niveaus.
+import { rng } from './pix.js';
 import { ITEMS, RECIPES, amount } from './items.js';
 import { CROP_KEYS, CROPS } from './farm.js';
 
@@ -27,11 +28,11 @@ export const STORY = [
 
 // vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel
 export const SKILLS = [
-  { id: 'tuin', name: 'Tuinieren', ev: { hoe: 1, plant: 1, water: 1, harvest: 4, weed: 2, pear: 4 }, perk: 'Tuinieren: elk niveau geeft 4% meer kans op een dubbele oogst.' },
-  { id: 'koken', name: 'Koken', ev: { cook: 10, eat: 1 }, perk: 'Koken: het groene vlak bij het koken wordt met elk niveau breder.' },
-  { id: 'huis', name: 'Huishouden', ev: { dust: 1, dishes: 5, window: 4, bed: 3, trash: 4, laundry: 6, plant2: 2, stove: 3 }, perk: 'Huishouden: vanaf niveau 3 kosten klusjes je geen energie meer.' },
-  { id: 'dieren', name: 'Dieren', ev: { feed: 6, egg: 3, pet: 3 }, perk: 'Dieren: elk niveau geeft 5% meer kans op een extra ei.' },
-  { id: 'buurt', name: 'Buurt', ev: { order: 12, sell: 1 }, perk: 'Buurt: met elk niveau krijg je 3% meer munten voor de briefjes.' },
+  { id: 'tuin', name: 'Tuinieren', ev: { hoe: 1, plant: 1, water: 1, harvest: 4, weed: 2, pear: 4 }, perk: 'Elke ster geeft 4% meer kans op een dubbele oogst.' },
+  { id: 'koken', name: 'Koken', ev: { cook: 10, eat: 1 }, perk: 'Met elke ster wordt het groene vlak bij het koken breder.' },
+  { id: 'huis', name: 'Huishouden', ev: { dust: 1, dishes: 5, window: 4, bed: 3, trash: 4, laundry: 6, plant2: 2, stove: 3 }, perk: 'Vanaf drie sterren kosten klusjes je geen energie meer.' },
+  { id: 'dieren', name: 'Dieren', ev: { feed: 6, egg: 3, pet: 3 }, perk: 'Elke ster geeft 5% meer kans op een extra ei.' },
+  { id: 'buurt', name: 'Burenhulp', ev: { order: 12, sell: 1 }, perk: 'Met elke ster krijg je 3% meer munten voor de briefjes.' },
 ];
 export const skillLevel = (x) => { let l = 0; while (l < 10 && x >= 10 * (l + 1) + 5 * l * (l + 1)) l++; return l; };
 
@@ -95,6 +96,8 @@ const JOBS = [
   { ev: 'bath', n: 1, title: 'In bad gaan', text: 'Je hebt zo hard gewerkt. Neem eens een warm bad.', coins: 15 },
 ];
 
+const topic = (o) => (o.ev === 'pear' ? 'peer' : o.ev === 'cook' || RECIPES[o.item] ? 'koken' : o.item || o.ev); // waar gaat het briefje over?
+
 export class Progress {
   constructor(game) { this.g = game; }
   get s() { return this.g.state; }
@@ -108,7 +111,7 @@ export class Progress {
     for (const k of keys) s.today[k] = (s.today[k] || 0) + n;
     for (const k of SKILLS) if (k.ev[kind]) {
       const old = this.skill(k.id); s.skills[k.id] = (s.skills[k.id] || 0) + k.ev[kind] * n;
-      if (this.skill(k.id) > old) this.g.hud.say(`${k.name}: je bent nu niveau ${this.skill(k.id)}!`);
+      if (this.skill(k.id) > old) this.g.hud.say(`Je krijgt een ster voor ${k.name.toLowerCase()}! Dat is ster ${this.skill(k.id)} van de 10.\n${k.perk}`);
     }
     for (const o of s.orders) if (o.ev && keys.includes(o.ev) && o.have < o.n) { o.have = Math.min(o.n, o.have + n); if (o.have === o.n) this.g.hud.say(`Klaar: ${o.title}!\n${o.who} heeft je beloning op het prikbord gehangen.`); }
     this.g.regina.ev(kind, n);
@@ -153,7 +156,8 @@ export class Progress {
 
   // ---------- briefjes op het prikbord ----------
   // oude briefjes krijgen de nieuwe namen en teksten; de opdracht en de voortgang blijven staan
-  renameNeighbours() { for (const o of this.s.orders) { o.who = OLD_WHO[o.who] || o.who; if (o.item) o.title = cap(amount(o.n, o.item)); o.text = noteText(o); } }
+  renameNeighbours() { for (const o of this.s.orders) { o.who = OLD_WHO[o.who] || o.who; if (o.item) o.title = cap(amount(o.n, o.item)); o.text = noteText(o); }
+    this.s.orders = this.s.orders.filter((o, i, l) => l.findIndex((q) => topic(q) === topic(o)) === i); this.fillBoard(rng(this.s.day * 313 + 11)); }
   fillBoard(r) {
     const s = this.s;
     s.orders = s.orders.filter((o) => s.day - o.day < 5 || (o.ev && o.have >= o.n)); // oude briefjes verdwijnen, een verdiende beloning niet
@@ -168,7 +172,7 @@ export class Progress {
         const item = pool[Math.floor(r() * pool.length)], n = RECIPES[item] || item === 'pompoen' ? 1 : 2 + Math.floor(r() * 3);
         o = { item, n, title: cap(amount(n, item)), coins: Math.round((ITEMS[item].price * n * 1.5) / 5) * 5 + 5 };
       }
-      if (s.orders.some((q) => (o.item && q.item === o.item) || (o.ev && q.ev === o.ev))) continue;
+      if (s.orders.some((q) => topic(q) === topic(o))) continue;
       o = { ...o, who, day: s.day }; o.text = noteText(o);
       s.orders.push(o);
     }

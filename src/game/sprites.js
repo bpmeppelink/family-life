@@ -49,16 +49,20 @@ function plaid(rect, x, y, w, h, oy, dark = false) {
 
 // Staand poppetje. Met walk = { swing, bob } krijg je alleen het bovenlijf (armzwaai -3..3, lijf 0 of 1 px omlaag);
 // de lopende benen komen uit walkLegs.
-export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0 } = {}) {
-  const idle = !walk, o = walk ? walk.dip : 0, sw = walk ? walk.swing : 0;
+export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, hold = 0 } = {}) {
+  // hold: 1 = een zak in een hand (die arm hangt stil), 2 = met twee handen iets voor je uit dragen
+  const idle = !walk, o = walk ? walk.dip : 0, sw = walk && hold !== 2 ? walk.swing : 0;
   if (dir === 'down' || dir === 'up') {
     const P = (x, y, w, h, c) => p.rect(x, y, w, h, c);
     if (idle) for (const [x, c] of dir === 'down' ? [[4, JEANS], [8, JEANSD]] : [[4, JEANSD], [8, JEANS]]) { P(x, 20, 4, 8, c); P(x, 28, 4, 2, SHOE); P(x, 28, 4, 1, SHOEL); }
-    const aL = Math.trunc(sw * 0.67), aR = -aL;
+    let aL = Math.trunc(sw * 0.67), aR = -aL; if (hold === 1) { if (dir === 'down') aL = 0; else aR = 0; }
+    if (hold === 2) { plaid(P, 2, 13 + o, 2, 4, o); plaid(P, 12, 13 + o, 2, 4, o, true); } else {
     plaid(P, 2, 13 + o, 2, 6 + aL - armUp, o); P(2, 19 + o + aL - armUp, 2, 2, SK);
     plaid(P, 12, 13 + o, 2, 6 + aR - armUp, o, true); P(12, 19 + o + aR - armUp, 2, 2, SKD);
+    }
     plaid(P, 4, 12 + o, 8, 8, o); plaid(P, 10, 13 + o, 2, 7, o, true);
     P(4, 20 + o, 8, 1, BELT);
+    if (hold === 2 && dir === 'down') { plaid(P, 2, 16 + o, 3, 2, o); plaid(P, 11, 16 + o, 3, 2, o, true); }
     if (dir === 'down') { P(6, 12 + o, 4, 1, SKD); P(7, 13 + o, 2, 1, TEE); P(5, 12 + o, 1, 2, RED); P(10, 12 + o, 1, 2, RED); P(7, 20 + o, 2, 1, '#d8b860'); }
     P(3, 2 + o, 10, 10, SK); P(11, 3 + o, 2, 9, SKD);
     if (dir === 'down') {
@@ -83,12 +87,13 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0 } 
     const flip = dir === 'right';
     const R = (x, y, w, h, c) => p.rect(flip ? 16 - x - w : x, y, w, h, c);
     if (idle) { R(6, 20, 4, 8, JEANS); R(5, 28, 5, 2, SHOE); R(5, 28, 5, 1, SHOEL); }
-    else for (let y = 0; y < 7; y++) { const x = 7 + Math.round((sw * 1.3 * y) / 6); if (y > 4) R(x, 13 + o + y, 2, 1, SKD); else plaid(R, x, 13 + o + y, 2, 1, o, true); } // verste arm zwaait tegengesteld
+    else if (hold !== 2) for (let y = 0; y < 7; y++) { const x = 7 + Math.round((sw * 1.3 * y) / 6); if (y > 4) R(x, 13 + o + y, 2, 1, SKD); else plaid(R, x, 13 + o + y, 2, 1, o, true); } // verste arm zwaait tegengesteld
     plaid(R, 5, 12 + o, 7, 8, o); plaid(R, 10, 13 + o, 2, 7, o, true); R(5, 20 + o, 7, 1, BELT);
     if (armUp) { R(4, 13, 3, 7 - armUp, RED); for (let y = 14; y < 20 - armUp; y += 2) R(4, y, 3, 1, REDM); R(4, 20 - armUp, 3, 2, SK); }
+    else if (hold === 2) { R(5, 13 + o, 4, 3, RED); R(5, 15 + o, 4, 1, REDM); R(1, 15 + o, 6, 3, RED); R(1, 17 + o, 6, 1, REDM); R(3, 15 + o, 1, 3, REDM); R(-1, 15 + o, 2, 3, SK); }
     // de mouw is wat lichter met dwarsbanen, zodat de arm loskomt van de ruit op het lijf
     else for (let y = 0; y < 8; y++) { // elleboog: de onderarm buigt iets extra naar voren
-      const x = 7 - Math.round((sw * 1.25 * y) / 7 + (walk && y > 4 ? 0.6 : 0)), hand = y > 5;
+      const x = 7 - Math.round(((hold === 1 ? 0 : sw) * 1.25 * y) / 7 + (walk && y > 4 ? 0.6 : 0)), hand = y > 5;
       R(x - 1, 13 + o + y, 1, 1, hand ? OUT : REDD); R(x, 13 + o + y, 3, 1, hand ? SK : y === 5 ? REDM : RED); if (!hand) R(x + 2, 13 + o + y, 1, 1, REDM); R(x + 3, 13 + o + y, 1, 1, hand ? OUT : REDD);
     }
     R(3, 2 + o, 10, 10, SK); R(2, 7 + o, 1, 2, SK);
@@ -148,6 +153,10 @@ export function charSheet() {
     sheet[d] = Array.from({ length: WALK_FRAMES }, (_, f) => makeSprite(16, 32, (p) => { walkLegs(p, d, f); drawChar(p, d, { swing: ARM_SWING[f], dip: walkDip(f) }); }));
     sheet[d + 'Blink'] = makeSprite(16, 30, (p) => drawChar(p, d, null, { eyesClosed: true }));
     sheet[d + 'Idle'] = makeSprite(16, 30, (p) => drawChar(p, d));
+    for (const h of [1, 2]) { // met een vuilniszak (1) of de wasmand (2)
+      sheet[d + 'Hold' + h] = Array.from({ length: WALK_FRAMES }, (_, f) => makeSprite(16, 32, (p) => { walkLegs(p, d, f); drawChar(p, d, { swing: ARM_SWING[f], dip: walkDip(f) }, { hold: h }); }));
+      sheet[d + 'HoldIdle' + h] = makeSprite(16, 30, (p) => drawChar(p, d, null, { hold: h }));
+    }
     sheet[d + 'Use'] = makeSprite(16, 30, (p) => drawChar(p, d, null, { armUp: 4 }));
   }
   const lie = (closed) => {
@@ -171,3 +180,14 @@ export const TOOL_ICONS = {
 };
 export function toolIcon(name) { return makeSprite(16, 16, TOOL_ICONS[name]); }
 
+
+// wat je draagt; [x, y] is de plek ten opzichte van het poppetje, per kijkrichting. behind = achter het lijf
+export const trashBag = () => makeSprite(10, 12, (p) => { p.rect(3, 0, 3, 3, '#e8c838'); p.rect(4, 0, 1, 2, '#fff0a0'); p.poly([[3, 2], [6, 2], [10, 7], [9, 12], [1, 12], [0, 7]], '#30343e'); p.rect(1, 6, 8, 5, '#30343e'); p.rect(2, 5, 2, 4, '#5c6474'); p.rect(3, 4, 1, 2, '#8890a4'); p.rect(6, 7, 1, 3, '#1c1e26'); p.rect(2, 11, 6, 1, '#1c1e26'); });
+export const laundryBasket = (side = false) => makeSprite(side ? 12 : 18, 11, (p, W) => {
+  const c = ['#f4f4ee', '#e86a6a', '#6a9ae8', '#e8c84a']; for (let i = 0; i < W / 4; i++) { p.rect(1 + i * 4, 1 - (i % 2), 4, 4, c[i % 4]); p.rect(1 + i * 4, 1 - (i % 2), 4, 1, '#ffffff'); }
+  p.rect(0, 3, W, 2, '#ecc488'); p.rect(0, 4, W, 1, '#8c5c30'); p.rect(1, 5, W - 2, 6, '#c8945c'); for (let y = 5; y < 11; y += 2) for (let x = 1 + ((y >> 1) % 2) * 2; x < W - 1; x += 4) p.rect(x, y, 2, 1, '#e4b478'); p.rect(1, 10, W - 2, 1, '#8c5c30');
+});
+export const CARRY = {
+  trash: { down: [-6, 20], up: [12, 20], left: [5, 20], right: [1, 20] },
+  laundry: { down: [-1, 15], up: [-1, 14, true], left: [-11, 13], right: [15, 13] },
+};

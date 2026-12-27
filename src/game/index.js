@@ -7,7 +7,7 @@ import { buildStudio, studioSign, stall, ST, STUDIO_SIZE, PROGS } from './studio
 import './studiogames.js';
 import { Regina } from './regina.js';
 import { buildGround, buildAttic, IN, GROUND, LOFT } from './house.js';
-import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack } from './sprites.js';
+import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
 import { Sound } from './sound.js';
 import { Farm, CROPS, CROP_KEYS } from './farm.js';
 import { ITEMS, RECIPES, DECOR, itemIcon, decorImg, boardSprite, weedSprite, amount } from './items.js';
@@ -73,7 +73,7 @@ export class Game {
     this.farm = new Farm(f0);
     f0.drawUnder = (ctx, cx, cy) => this.farm.drawSoil(ctx, cx, cy);
     f2.drawUnder = (ctx, cx, cy) => this._drawDust(ctx, cx, cy);
-    this.sheet = charSheet();
+    this.sheet = charSheet(); this.loads = { trash: trashBag(), laundry: laundryBasket(), side: laundryBasket(true) };
     this.toolImgs = {}; for (const k of ['hoe', 'can', 'seeds', 'vacuum', 'sponge', 'hand']) this.toolImgs[k] = toolIcon(k);
     this.prodImgs = {}; for (const k of Object.keys(ITEMS)) this.prodImgs[k] = itemIcon(k);
     this.weedImg = weedSprite();
@@ -672,6 +672,7 @@ export class Game {
     else if (ph === 'awake') { img = this.sheet.lieOpen; ox = 16; oy = 14; }
     else if (ph === 'getup') { const up = this.phaseT >= 0.3; img = up ? this.sheet.downIdle : this.sheet.lieOpen; ox = up ? 9 : 16; oy = up ? 31 : 14 + Math.round(this.phaseT * 20); }
     else if (this.busy > 0) img = this.sheet[p.dir + (p.sit ? 'Idle' : 'Use')];
+    else if (p.carry) { const h = p.carry === 'trash' ? 1 : 2; img = p.moving ? this.sheet[p.dir + 'Hold' + h][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)] : this.sheet[p.dir + 'HoldIdle' + h]; }
     else if (p.moving) img = this.sheet[p.dir][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)];
     else img = this.sheet[p.dir + (this.t % 3.7 < 0.13 ? 'Blink' : 'Idle')];
     const toolImg = this.busy > 0 && !p.sit ? this.toolImgs[this.busyTool || 'hand'] : null;
@@ -687,11 +688,13 @@ export class Game {
       }
       if (vacOn && p.dir !== 'down') g.drawImage(this.toolImgs.vacuum, px + (p.dir === 'left' ? 9 : p.dir === 'right' ? -9 : 0), py + 17);
       if (toolImg && p.dir === 'up') g.drawImage(toolImg, px, py + 4);
+      const load = p.carry && !(this.busy > 0) ? CARRY[p.carry][p.dir] : null, bob = p.moving ? 1 - Math.floor(p.u * WALK_FRAMES) % 2 : 0;
+      const loadImg = p.carry === 'trash' ? this.loads.trash : p.dir === 'left' || p.dir === 'right' ? this.loads.side : this.loads.laundry;
+      if (load && load[2]) g.drawImage(loadImg, px + load[0], py + load[1] + bob);
       g.drawImage(img, px, py);
       if (toolImg && p.dir !== 'up') g.drawImage(toolImg, px + DIRV[p.dir][0] * 9, py + 11 + DIRV[p.dir][1] * 5 - (Math.floor(this.busy * 10) % 2));
       if (vacOn && p.dir === 'down') g.drawImage(this.toolImgs.vacuum, px, py + 22);
-      if (p.carry === 'trash') { g.fillStyle = '#1a1c20'; g.fillRect(px + 3, py - 9, 10, 9); g.fillStyle = '#2a2c30'; g.fillRect(px + 4, py - 8, 8, 7); g.fillStyle = '#4a4e56'; g.fillRect(px + 5, py - 8, 3, 2); g.fillStyle = '#e8d040'; g.fillRect(px + 7, py - 11, 2, 2); }
-      if (p.carry === 'laundry') { g.fillStyle = '#8a6a30'; g.fillRect(px + 1, py - 7, 14, 7); g.fillStyle = '#d8b878'; g.fillRect(px + 2, py - 6, 12, 5); g.fillStyle = '#e86a6a'; g.fillRect(px + 3, py - 9, 4, 3); g.fillStyle = '#6a9ae8'; g.fillRect(px + 8, py - 9, 4, 3); }
+      if (load && !load[2]) g.drawImage(loadImg, px + load[0], py + load[1] + bob);
     } });
     if (garden) {
       actors.push(...this.farm.actors(cx, cy, this.vw, this.vh));

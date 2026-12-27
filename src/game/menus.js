@@ -73,7 +73,7 @@ export class Menus {
     const rows = SKILLS.map((k) => { const l = skillLevel(s.skills[k.id] || 0); return `<button class="sk ${this.sel === k.id ? 'on' : ''}" data-a="pick:${k.id}"><span class="nm">${k.name}</span><img src="${this.skillIcon[k.id]}">${[...Array(10)].map((_, i) => `<u class="${i % 5 === 4 ? 'big' : ''} ${i < l ? 'f' : ''}"></u>`).join('')}<b>${l}</b></button>`; }).join('');
     const own = Object.keys(DECOR).map((k) => `<div class="sl ${s.decor[k] ? '' : 'dim'}"><img src="${this.decor[k]}"></div>`).join('');
     return `<div class="face"><img class="pf" src="${this.portrait()}"><h3>Frans</h3><small>${levelTitle(s.level)}, dag ${s.day}</small><div class="row" style="justify-content:center">${this.coin(s.coins)}</div></div>
-      <div class="skills">${rows}<div class="cut"></div><small style="min-height:calc(var(--u)*11)">${cur ? cur.perk : 'Tik op een vaardigheid om te zien wat je ermee verdient.'}</small>
+      <div class="skills">${rows}<div class="cut"></div><small style="min-height:calc(var(--u)*11)">${cur ? `${cur.name}: ${cur.perk[0].toLowerCase()}${cur.perk.slice(1)}` : 'Tik op een vaardigheid om te zien wat je ermee verdient.'}</small>
       <div class="row" style="margin:calc(var(--u)*2) 0 calc(var(--u)*3)"><img class="ic" style="height:calc(var(--u)*15)" src="${this.ic.house}">Niveau ${s.level}<div class="bar"><i style="width:${pr.xpPart() * 100}%"></i><span>${s.xp} / ${pr.xpNeed()}</span></div></div><div class="row" style="gap:calc(var(--u)*1.5)">${own}</div></div>`;
   }
   t_quests() {
