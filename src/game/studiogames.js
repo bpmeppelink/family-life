@@ -76,7 +76,7 @@ Object.assign(MiniGames.prototype, {
     G.draw = (x, dt) => {
       const P = new Pen(x), pour = (this.down || G.kb) && this.time > 0.35 && !this.over; x.drawImage(bg, 0, 0);
       if (pour) { G.touched = true; G.v = Math.min(0.5, G.v + dt * 0.45); G.lv += (0.14 + G.v) * dt; G.foam = Math.min(1, G.foam + dt * 1.4); if (this.time - (G.s || 0) > 0.25) { G.s = this.time; this.sfx('water'); } }
-      else { G.v = 0; if (G.touched && !this.over && !G.kb && (G.lv > 0.12 || G.release)) { const d = Math.abs(G.lv - goal), s = d < 0.045 ? 3 : d < 0.1 ? 2 : d < 0.22 ? 1 : 0; this.finish(s, ['Dat is meer schuim dan bier', 'Proost! Kan nog voller', 'Proost! Mooi getapt', 'Perfect getapt. Proost!'][s], s); } }
+      else { G.v = 0; if (G.touched && !this.over && !G.kb && (G.lv > 0.12 || G.release)) { const d = Math.abs(G.lv - goal), s = d < 0.045 ? 3 : d < 0.1 ? 2 : d < 0.22 ? 1 : 0; this.finish(s, ['Dat is meer schuim dan bier', 'Proost! Nog even oefenen', 'Proost! Mooi getapt', 'Perfect getapt. Proost!'][s], s); } }
       if (G.lv > 1.06 && !this.over) { this.puff(133, 60, ['#ffffff', '#f0b838'], 26, 120, 200, 3, 1); this.finish(0, 'Oeps, hij loopt over!', 0); }
       const a = pour ? 14 : 0; P.rect(129 + a / 2, 19 + a / 2, 7, 22 - a / 2, '#5c1c18'); P.rect(130 + a / 2, 19 + a / 2, 5, 20 - a / 2, '#d83830'); P.rect(130 + a / 2, 20 + a / 2, 2, 14 - a / 2, '#ff9888');
       const top = 58, bot = 112, hh = bot - top, lv = Math.min(1.02, G.lv), y = bot - hh * lv; if (pour) { P.rect(131, 48, 3, Math.max(2, y - 48), '#f8c848'); P.rect(131, 48, 1, Math.max(2, y - 48), '#fff4b0'); }
@@ -107,7 +107,7 @@ Object.assign(MiniGames.prototype, {
       G.ob = G.ob.filter((o) => o.x - G.x > -40);
       if (!this.over || this.over > 1.2) { const hop = go && G.y === 0 ? Math.abs(Math.sin(this.time * 16)) * 2 : 0; x.save(); x.translate(cx, gy + 4 - G.y - hop); x.scale(2, 2); if (G.dead) x.rotate(0.5); x.drawImage(chick, -chick.width / 2, -chick.height); x.restore(); }
       text(x, `${G.score}`, 24, 54, 28, '#ffffff'); if (best) text(x, `record ${best}`, 14, 70, 13, '#fff0a0', 'left');
-      if (G.dead && !this.over) { G.dead -= dt; if (G.dead <= 0) { const s = G.score >= 20 ? 3 : G.score >= 10 ? 2 : G.score >= 4 ? 1 : 0; this.finish(G.score, G.score > best ? `Nieuw record: ${G.score}!` : `${G.score} sprongen!`, s); } }
+      if (G.dead && !this.over) { G.dead -= dt; if (G.dead <= 0) { const s = G.score >= 20 ? 3 : G.score >= 10 ? 2 : G.score >= 4 ? 1 : 0; this.finish(G.score, G.score > best ? `Nieuw record: ${G.score}!` : `Je sprong ${G.score} keer!`, s); } }
     };
     return G;
   },

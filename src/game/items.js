@@ -6,7 +6,7 @@ import { drawIcon } from './icons.js';
 
 const other = {
   ei: { desc: 'Vers uit het kippenhok, nog een beetje warm.', name: 'Ei', plural: 'eieren', price: 10 },
-  peer: { desc: 'Rijp en zoet, van je eigen oude perenboom.', name: 'Peer', plural: 'peren', price: 8 },
+  peer: { desc: 'Rijp en zoet, van je eigen perenboom.', name: 'Peer', plural: 'peren', price: 8 },
   vlees: { desc: 'Van je eigen erf. Daar moet je even van slikken.', name: 'Kip', plural: 'stukken kip', price: 40 },
 };
 // gerechten: need = ingrediënten, energy/happy = wat je ervan krijgt als je het opeet, level = vanaf welk niveau je het recept kent
@@ -16,17 +16,19 @@ export const RECIPES = {
   wortelsoep: { desc: 'Naar het recept van oma.', name: 'Wortelsoep', plural: 'kommen wortelsoep', price: 45, need: { wortel: 2 }, energy: 35, happy: 5, level: 1 },
   tomatensoep: { desc: 'Met een wolkje room.', name: 'Tomatensoep', plural: 'kommen tomatensoep', price: 60, need: { tomaat: 2 }, energy: 40, happy: 6, level: 2 },
   omelet: { desc: 'Goudgeel en luchtig.', name: 'Omelet', plural: 'omeletten', price: 62, need: { ei: 2, tomaat: 1 }, energy: 50, happy: 6, level: 2 },
-  perentaart: { desc: 'Ruikt naar zondagmiddag.', name: 'Perentaart', plural: 'perentaarten', price: 60, need: { peer: 3, ei: 1 }, energy: 40, happy: 10, level: 3 },
-  stoofpot: { desc: 'Uren gepruttel in de rode pan.', name: 'Stoofpot', plural: 'stoofpotten', price: 85, need: { vlees: 1, wortel: 1 }, energy: 70, happy: 6, level: 3 },
+  perentaart: { desc: 'Ruikt naar zondagmiddag bij oma.', name: 'Perentaart', plural: 'perentaarten', price: 60, need: { peer: 3, ei: 1 }, energy: 40, happy: 10, level: 3 },
+  stoofpot: { desc: 'Heeft uren staan pruttelen in de rode pan.', name: 'Stoofpot', plural: 'stoofpotten', price: 85, need: { vlees: 1, wortel: 1 }, energy: 70, happy: 6, level: 3 },
   aardbeientaart: { desc: 'Daar komt de hele straat op af.', name: 'Aardbeientaart', plural: 'aardbeientaarten', price: 130, need: { aardbei: 3, ei: 1 }, energy: 50, happy: 15, level: 4 },
   pompoensoep: { desc: 'Dik, romig en oranje.', name: 'Pompoensoep', plural: 'kommen pompoensoep', price: 120, need: { pompoen: 1, wortel: 1 }, energy: 80, happy: 10, level: 5 },
 };
 const cropPlural = { wortel: 'wortels', sla: 'kroppen sla', tomaat: 'tomaten', aardbei: 'aardbeien', pompoen: 'pompoenen' };
 
-const cropDesc = { wortel: 'Zoet, stevig en recht uit de grond.', sla: 'Een volle krop met knapperige blaadjes.', tomaat: 'Zongerijpt. De plant blijft vruchten geven.', aardbei: 'Klein zomerkoninkje. De plant blijft vruchten geven.', pompoen: 'Een joekel! Veel geduld, veel munten.' };
+const cropDesc = { wortel: 'Zoet, stevig en vers uit de grond.', sla: 'Een volle krop met knapperige blaadjes.', tomaat: 'Door de zon gerijpt. Er groeien steeds nieuwe aan de plant.', aardbei: 'Een zomerkoninkje. Er groeien steeds nieuwe aan de plant.', pompoen: 'Een joekel! Je moet er lang op wachten, maar hij levert veel op.' };
 export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS[k], plural: cropPlural[k], desc: cropDesc[k] }])), ...other, ...RECIPES };
 export const itemIcon = (k) => drawIcon(k);
-export const amount = (n, k) => `${n} ${n === 1 ? ITEMS[k].name.toLowerCase() : ITEMS[k].plural}`;
+// aantal in gewone taal: een kom wortelsoep, drie tomaten
+const ONE = { sla: 'krop sla', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep' };
+export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowerCase()}` : `${['', '', 'twee', 'drie', 'vier', 'vijf', 'zes'][n] || n} ${ITEMS[k].plural}`);
 
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----
 export const DECOR = {

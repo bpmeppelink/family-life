@@ -76,8 +76,9 @@ const css = () => `
 #l2tasksBtn { flex: none; pointer-events: auto; width: calc(var(--u) * 27); height: calc(var(--u) * 27); padding: 0; } #l2tasksBtn img { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
 #l2reg { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffb0d4 !important; font-size: 1em; line-height: 1.05; } #l2reg:empty { display: none; }
 /* briefje van Regina: schuift links in beeld, het midden blijft vrij */
-#l2pop { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 44); width: calc(var(--u) * 116); box-sizing: border-box; padding: calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 4); color: #5a2410; font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
-#l2pop.show { transform: none; visibility: visible; pointer-events: auto; } #l2pop p { margin: 0 0 calc(var(--u) * 2); } #l2pop div { display: flex; gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 4); } #l2pop .wbtn { flex: 1; font-size: calc(var(--u) * 11); padding: calc(var(--u) * 2.5) 0; }
+#l2pop { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 44); width: calc(var(--u) * 122); box-sizing: border-box; padding: calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 4); color: #5a2410; font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
+#l2pop.show { transform: none; visibility: visible; pointer-events: auto; } #l2pop p { margin: 0 0 calc(var(--u) * 2); } #l2pop div { display: flex; gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 4); } #l2pop .wbtn { flex: 1; flex-direction: column; font-size: calc(var(--u) * 11); padding: calc(var(--u) * 1.5) 0; line-height: 1; white-space: nowrap; } #l2pop .wbtn i { display: block; font-style: normal; font-size: calc(var(--u) * 9); color: #b01830; }
+#l2hearts.ouch { animation: ouch 0.12s linear 6; } @keyframes ouch { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 #l2quest { display: block; background: none; border: 0; padding: 2px 0; text-align: left; text-shadow: inherit; pointer-events: auto; max-width: 25vw; color: #ffe890; font-size: 1em; line-height: 1.05; }
 `;
 
@@ -106,7 +107,7 @@ export class Hud {
         <div id="l2money" class="wood"><img class="coin" alt=""><span class="coins"></span></div></div>
       <div id="l2tube" class="wood"><b>E</b><span><i id="l2en"></i></span></div>
       <div id="l2room" class="wood"></div>
-      <div id="l2pop" class="wood"><p></p><div><button class="wbtn go">Doe ik!</button><button class="wbtn">Straks</button></div></div>
+      <div id="l2pop" class="wood"><p></p><div><button class="wbtn go">Doe ik!</button><button class="wbtn">Straks<i>-0,5 ♥</i></button><button class="wbtn">Nee<i>-1 ♥</i></button></div></div>
       <div id="l2msg" class="panel"></div>
       <div id="l2hot" class="wood"></div>
       <div id="l2act" class="off"><button class="btn">A</button><div class="lbl wood"></div></div>
@@ -139,12 +140,13 @@ export class Hud {
       if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); if (this.mini.game && this.mini.game.tap) { this.mini.game.tap(...this.mini.ptr); return; } if (this._dlgOpen) return; this.g.action(); }
       const n = parseInt(e.key, 10); if (n >= 1 && n <= TOOLS.length) this.g.selectTool(TOOLS[n - 1].id, true);
     });
-    const [yes, no] = this.$('#l2pop').querySelectorAll('button'), on = (b, fn) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
-    on(this.$('#l2pop'), () => {}); on(yes, () => { this.g.sound.sfx('pop'); this.g.regina.accept(); const t = this.g.regina.cur; if (t) this.msg(t.tip, 2); }); on(no, () => this.g.regina.dismiss());
-    on(this.$('#l2reg'), () => { const t = this.g.regina.cur; if (t) this.menus.ask(`Regina vroeg je of je ${t.q}. ${t.tip}`, [{ label: 'Ik ga al!' }, { label: 'Toch niet', fn: () => this.g.regina.drop() }]); });
+    const [yes, later, no] = this.$('#l2pop').querySelectorAll('button'), on = (b, fn) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
+    on(this.$('#l2pop'), () => {}); on(yes, () => { this.g.sound.sfx('pop'); this.g.regina.accept(); const t = this.g.regina.cur; if (t) this.msg(t.tip, 2); }); on(later, () => this.g.regina.dismiss()); on(no, () => this.g.regina.refuse());
+    on(this.$('#l2reg'), () => { const t = this.g.regina.cur; if (t) this.menus.ask(`Regina vroeg je of je ${t.q}. ${t.tip}`, [{ label: 'Ik ga al!' }, { label: 'Toch niet (-1 ♥)', fn: () => this.g.regina.drop() }]); });
     this.$('#l2quest').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('quests'); });
     this.setPlaying(false);
   }
+  ouch() { const el = this.$('#l2hearts'); el.classList.remove('ouch'); void el.offsetWidth; el.classList.add('ouch'); }
   msgOpen() { return this.$('#l2msg').classList.contains('show'); }
   // briefje van Regina (offer) en de regel onder je opdracht (cur)
   regina(offer, cur) {
@@ -175,11 +177,10 @@ export class Hud {
   update() {
     const g = this.g, s = g.state;
     const h = Math.floor(s.time / 60) % 24, m = Math.floor(s.time % 60 / 10) * 10;
-    const days = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
-    const txt = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, day = `${days[(s.day - 1) % 7]}. ${s.day}`;
+    const txt = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, day = `Dag ${s.day}`;
     if (day + txt !== this._t) { this._t = day + txt; this.$('#l2clock .d').textContent = day; this.$('#l2clock .t').textContent = txt; this._dial((s.time / 60 - 6) / 18); }
     this.$('#l2money .coins').textContent = s.coins;
-    this.$('#l2top .lv').textContent = `Niv. ${s.level}`; this.$('#l2top .xp i').style.width = `${Math.round(g.prog.xpPart() * 100)}%`;
+    this.$('#l2top .lv').textContent = `Niveau ${s.level}`; this.$('#l2top .xp i').style.width = `${Math.round(g.prog.xpPart() * 100)}%`;
     const q = g.prog.quest, qt = q && g.phase === 'play' ? `► ${q.title}${q.n > 1 ? ` ${Math.min(s.quest.n, q.n)}/${q.n}` : ''}` : '';
     if (qt !== this._q) { this._q = qt; this.$('#l2quest').textContent = qt; }
     // berichten in de wachtrij komen pas als het venster vrij is

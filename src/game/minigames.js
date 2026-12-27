@@ -58,7 +58,7 @@ export class MiniGames {
       p.rect(8, 118, 50, 34, '#7a4420'); p.rect(8, 116, 50, 33, '#e4b070'); p.rect(8, 116, 50, 2, '#ffe0a8'); for (let y = 122; y < 148; y += 6) p.rect(12, y, 42, 1, '#c89050');
       p.ellipse(232, 138, 24, 9, '#8c5c34'); p.ellipse(232, 134, 24, 9, '#c8ccd8'); p.ellipse(232, 133, 22, 7, '#ffffff'); p.ellipse(232, 133, 15, 4, '#e4e8f0');
     });
-    const steps = [bake ? 'Tik als de oven heet is!' : 'Tik om alles in de pan te doen!', bake ? 'Nu bakken tot het goudbruin is!' : 'Roer op het juiste moment!', 'Op tijd van het vuur!'];
+    const steps = [bake ? 'Tik als de oven heet is!' : 'Tik om alles in de pan te doen!', bake ? 'Nu bakken tot het goudbruin is!' : 'Roer op het juiste moment!', 'Haal het op tijd van het vuur!'];
     const G = { text: steps[0], step: 0, score: 0, hold: 0, fill: 0, stir: 0, mark: [], fly: [], drop: 0 };
     const zone = () => { G.mid = 0.3 + Math.random() * 0.5; G.w = 0.13 + skill * 0.008; G.speed = 0.75 + G.step * 0.17; G.t0 = this.time + Math.random() * 0.4; }; zone();
     const pos = () => { const t = ((this.time - G.t0) * G.speed + 2) % 2; return t < 1 ? t : 2 - t; };
@@ -189,7 +189,7 @@ export class MiniGames {
       for (let i = 0; i < Math.min(5, G.got); i++) x.drawImage(pear, Math.round(G.x) - 22 + i * 7, by - 11 + (i % 2) * 2); fr();
       for (const f of G.fall) if (!f.gone) x.drawImage(f.bad ? bad : pear, Math.round(f.x - 9 + f.sh), Math.round(f.y - 9)); G.fall = G.fall.filter((f) => !f.gone);
       P.rect(6, 148, 48, 22, '#4a1c10'); P.rect(7, 149, 46, 20, '#e88c34'); P.rect(9, 151, 42, 16, '#fcd494'); x.drawImage(pear, 10, 150); x.font = '15px "Jersey 15"'; x.textAlign = 'left'; x.fillStyle = '#5a2410'; x.fillText(`${G.got}`, 32, 164);
-      if (G.made >= 14 && !G.fall.length && !this.over) { const s = G.got >= 9 ? 3 : G.got >= 6 ? 2 : G.got ? 1 : 0; this.finish(Math.max(1, Math.ceil(G.got / 2)), G.got ? `${G.got} peren gevangen!` : 'Eentje bleef er in het gras liggen.', s); }
+      if (G.made >= 14 && !G.fall.length && !this.over) { const s = G.got >= 9 ? 3 : G.got >= 6 ? 2 : G.got ? 1 : 0; this.finish(Math.max(1, Math.ceil(G.got / 2)), G.got ? G.got === 1 ? 'Eén peer gevangen!' : `${G.got} peren gevangen!` : 'Er lag er nog één in het gras.', s); }
     };
     G.auto = () => { G.got = 8; G.made = 14; G.fall = []; };
     return G;

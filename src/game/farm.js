@@ -3,11 +3,11 @@ import { makeSprite, shade, PPM } from './pix.js';
 import { C } from './world.js';
 
 export const CROPS = {
-  wortel: { name: 'Wortel', days: 3, price: 15, seed: 5, regrow: 0 },
-  sla: { name: 'Sla', days: 3, price: 12, seed: 4, regrow: 0 },
-  tomaat: { name: 'Tomaat', days: 5, price: 20, seed: 8, regrow: 2 },
-  aardbei: { name: 'Aardbei', days: 4, price: 25, seed: 10, regrow: 3 },
-  pompoen: { name: 'Pompoen', days: 6, price: 60, seed: 20, regrow: 0 },
+  wortel: { name: 'Wortel', seeds: 'wortelzaadjes', sow: 'Wortels', days: 3, price: 15, seed: 5, regrow: 0 },
+  sla: { name: 'Sla', seeds: 'slazaadjes', sow: 'Sla', days: 3, price: 12, seed: 4, regrow: 0 },
+  tomaat: { name: 'Tomaat', seeds: 'tomatenzaadjes', sow: 'Tomaten', days: 5, price: 20, seed: 8, regrow: 2 },
+  aardbei: { name: 'Aardbei', seeds: 'aardbeienzaadjes', sow: 'Aardbeien', days: 4, price: 25, seed: 10, regrow: 3 },
+  pompoen: { name: 'Pompoen', seeds: 'pompoenzaadjes', sow: 'Pompoenen', days: 6, price: 60, seed: 20, regrow: 0 },
 };
 export const CROP_KEYS = Object.keys(CROPS);
 
