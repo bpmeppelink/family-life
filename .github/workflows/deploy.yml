@@ -1,8 +1,9 @@
-name: Publiceer de game op GitHub Pages
+name: Publiceer op eigen Pages-adres
 
+# Voorlopig zet de workflow van bpmeppelink/Game dit spel online, op bpmeppelink.github.io/Game/family-life/.
+# Deze workflow is voor een eigen adres (/family-life/) en werkt pas als in deze repository
+# Settings > Pages > Source op "GitHub Actions" staat. Zet dan ook "push" op main weer aan.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
