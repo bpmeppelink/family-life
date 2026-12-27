@@ -641,7 +641,8 @@ export class Game {
   _triggers() {
     const p = this.player, x = p.x / PPM, y = p.y / PPM, within = (a, b) => x > a && x < b;
     if (!this._pushing) return;
-    if (this.floorIdx === TUIN && p.dir === 'up' && y < HY + HD + 0.35) {
+    // elk vak heeft een boven- en ondergrens, anders werkt een trap ook in de kamers die erachter liggen
+    if (this.floorIdx === TUIN && p.dir === 'up' && y > HY + HD - 0.6 && y < HY + HD + 0.35) {
       if (within(HX + KITCHEN_DOOR[0], HX + KITCHEN_DOOR[1])) this._goTo(HUIS, (IN.kitchenDoor[0] + IN.kitchenDoor[1]) / 2, 31.7, 'up');
       else if (within(HX + LIVING_DOOR[0], HX + LIVING_DOOR[1])) this._goTo(HUIS, (IN.livingDoor[0] + IN.livingDoor[1]) / 2, 31.7, 'up');
     } else if (this.floorIdx === TUIN && p.dir === 'up' && within(SPOTS.shedDoor[0] - 0.9, SPOTS.shedDoor[0] + 0.9) && y > 41.5 && y < 42.1) {
@@ -651,8 +652,8 @@ export class Game {
     } else if (this.floorIdx === HUIS && p.dir === 'down' && y > IN.exitY) {
       const d = x < 9 ? KITCHEN_DOOR : LIVING_DOOR;
       this._goTo(TUIN, HX + (d[0] + d[1]) / 2, HY + HD + 0.75, 'down');
-    } else if (this.floorIdx === HUIS && p.dir === 'up' && within(IN.stairs[0], IN.stairs[1]) && y < IN.stairs[2]) this._goTo(ZOLDER, ...IN.wellTop, 'up', true);
-    else if (this.floorIdx === ZOLDER && p.dir === 'down' && within(IN.well[0], IN.well[1]) && y > IN.well[2]) this._goTo(HUIS, ...IN.stairsFoot, 'down', true);
+    } else if (this.floorIdx === HUIS && p.dir === 'up' && within(IN.stairs[0], IN.stairs[1]) && y > 21.25 && y < IN.stairs[2]) this._goTo(ZOLDER, ...IN.wellTop, 'up', true);
+    else if (this.floorIdx === ZOLDER && p.dir === 'down' && within(IN.well[0], IN.well[1]) && y > IN.well[2] && y < IN.well[2] + 1.2) this._goTo(HUIS, ...IN.stairsFoot, 'down', true);
   }
   _goTo(idx, x, y, dir, stairs = false) {
     this._switching = true;
