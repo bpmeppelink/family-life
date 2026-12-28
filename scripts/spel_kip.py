@@ -38,14 +38,8 @@ for _ in range(40): x, y = int(g.integers(4, B - 10)), int(g.integers(17, 44)); 
 for _ in range(26): x = int(g.integers(4, B - 6)); w.lijn(x, 11, x + int(g.integers(-4, 5)), 11 + int(g.integers(5, 12)), '#a87848')
 for i in range(34): x, y = int(g.integers(3, B - 5)), int(g.integers(2, 7)); c = ['#ffffff', '#ffe050', '#f890b8', '#ffffff'][i % 4]; w.rect(x - 1, y, 3, 1, c); w.rect(x, y - 1, 1, 3, c); w.rect(x, y, 1, 1, '#f0a020' if i % 4 != 1 else '#c87010')
 erop(w, 186); v.bewaar('kip-rijen')
-s = {}; WK = ['#8c7c84', '#b8acac', '#dcd4cc', '#f8f4ea', '#ffffff']
-for n in range(4): # rennen (0-2) en springen (3): witte kip, kijkt naar rechts
-    q = s[f'k{n}'] = Doek(34, 34); sp = n == 3; po = [((13, 9), (20, 5)), ((15, 5), (18, 8)), ((18, 9), (14, 6)), ((11, 7), (17, 7))][n]; y0 = [0, -1, 0, -1][n]
-    for x0, (dx, dy) in ((14, po[0]), (18, po[1])): x1, y1 = dx + 1, 23 + dy - (3 if sp else 0); q.lijn(x0, 23, x1, y1, '#f0a020', 2); q.rect(x1, y1, 5, 1, '#d87810'); q.rect(x1 + 3, y1 + 1, 1, 1, '#d87810')
-    q.poly([(9, 12 + y0), (0, 4 + y0), (1, 10 + y0), (0, 13 + y0), (3, 17 + y0), (9, 21 + y0)], WK[2]); q.lijn(1, 5 + y0, 8, 13 + y0, '#ffffff'); q.lijn(1, 11 + y0, 8, 16 + y0, WK[1]); q.bol(14, 17 + y0, 9.5, 7.6, WK, None, 1.05); q.poly([(16, 14 + y0), (19, 6 + y0), (26, 7 + y0), (24, 18 + y0), (18, 22 + y0)], WK[3]); q.bol(22, 8 + y0, 4.6, 4.6, WK, None, 1.1)
-    if sp: q.poly([(8, 14), (3, 3), (10, 2), (18, 13), (13, 17)], WK[1]); q.poly([(9, 13), (5, 4), (10, 3), (17, 13)], '#ffffff'); [q.lijn(5 + k * 3, 4, 10 + k * 2, 13, WK[1]) for k in range(3)]
-    else: q.ovaal(13, 17 + y0, 6, 4, WK[1]); q.ovaal(12.6, 16 + y0, 5.6, 3.4, '#ffffff'); [q.lijn(8 + k * 3, 18 + y0, 10 + k * 3, 19 + y0, WK[1]) for k in range(3)]
-    q.rect(19, 1 + y0, 3, 4, '#e03030'); q.rect(22, 0 + y0, 2, 4, '#e03030'); q.rect(24, 2 + y0, 2, 2, '#b01c24'); q.rect(19, 1 + y0, 1, 2, '#ff8c78'); q.poly([(26, 7 + y0), (31, 9 + y0), (26, 11 + y0)], '#f8b030'); q.rect(26, 10 + y0, 3, 1, '#c87010'); q.rect(25, 11 + y0, 2, 4, '#e03030'); q.rect(23, 7 + y0, 2, 2, '#181018'); q.rect(23, 7 + y0, 1, 1, '#ffffff'); q.rect(20, 10 + y0, 2, 1, '#f8c8b8'); q.rand()
+s = {}
+for n in range(4): s[f'k{n}'] = kip(n)
 q = s['hek'] = Doek(22, 26)
 for x in (3, 14): q.poly([(x - 1, 25), (x - 1, 4), (x + 2, 0), (x + 5, 4), (x + 5, 25)], RAND); q.buis(x, 4, 5, 21, HOUT, MAT, None); q.rect(x + 1, 2, 3, 2, '#ffd898')
 for y in (7, 15): q.ligt(0, y, 22, 4, HOUT, MAT); [q.rect(x + 2, y + 1, 1, 1, '#24100c') for x in (3, 14)]; q.rect(0, y, 1, 4, RAND); q.rect(21, y, 1, 4, RAND)

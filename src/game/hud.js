@@ -7,6 +7,7 @@ import { phoneIcon, floppy, seasonIcon } from './icons.js';
 import '@fontsource/jersey-15/latin-400.css';
 import { makeSprite } from './pix.js';
 import { ITEMS, itemIcon } from './items.js';
+import { zaadje } from './winkelart.js';
 import { TOOL_DRAW, seedIcon, backpackIcon } from './icons.js';
 import { CROP_KEYS } from './farm.js';
 import { uiCss } from './ui.js';
@@ -134,7 +135,7 @@ export class Hud {
     for (const t of TOOLS) this.icons[t.id] = toolImg(t.id).toDataURL();
     this.produce = {};
     for (const k of Object.keys(ITEMS)) this.produce[k] = itemIcon(k).toDataURL();
-    this.seedImg = Object.fromEntries(CROP_KEYS.map((k) => [k, seedIcon(k).toDataURL()]));
+    this.seedImg = Object.fromEntries(CROP_KEYS.map((k) => [k, zaadje(k)]));
     this.menus = new Menus(this); this.mini = new MiniGames(this);
     const hot = this.$('#l2hot');
     TOOLS.forEach((t) => {
