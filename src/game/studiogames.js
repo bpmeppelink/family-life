@@ -4,7 +4,10 @@ import { MiniGames } from './minigames.js';
 import { guitar, neon } from './studio.js';
 import { hen } from './chickens.js';
 import { orb } from './icons.js';
+import tap from '../images/spel/tap.webp';
+import los from '../images/spel/tap-los.webp';
 
+const beeld = (src) => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src })), TAP = beeld(tap), LOS = beeld(los); // getekend door scripts/tap.py
 const W = 264, H = 176;
 const layer = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d')), c.getContext('2d')); return c; };
 const text = (x, s, a, b, size, c, align = 'center') => { x.font = `${size}px "Jersey 15"`; x.textAlign = align; x.fillStyle = '#1c1020'; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(s, a + i, b + j); x.fillStyle = c; x.fillText(s, a, b); };
@@ -88,25 +91,32 @@ Object.assign(MiniGames.prototype, {
 
   // ---------- biertje tappen: vasthouden om te tappen, loslaten bij de streep ----------
   bier() {
-    const bg = layer((p) => {
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) p.px(x, y, y < 118 ? (y % 14 === 0 ? '#1c2434' : hash(x >> 5, y / 14 | 0, 4) > 0.5 ? '#3c4c64' : '#44566e') : 0);
-      neon(p, 'BIER', 6, 52, '#a85818', '#ffd860', 3); for (const y of [54, 92]) { p.rect(174, y, 84, 5, '#b07840'); p.rect(174, y, 84, 1, '#f0c890'); p.rect(174, y + 5, 84, 2, '#141824'); }
-      for (let i = 0; i < 8; i++) { const c = ['#4a8c48', '#a8642c', '#d8b04c', '#7a3040', '#58a0b8'][i % 5], x = 178 + i * 10; p.rect(x, 36, 7, 18, c); p.rect(x + 2, 28, 3, 9, c); p.rect(x + 1, 38, 1, 12, '#ffffff'); p.rect(x + 1, 44, 5, 5, '#f4ecd0'); p.rect(x, 76, 8, 16, '#a8c4d0'); p.rect(x + 1, 77, 6, 15, '#c8e0ea'); p.rect(x + 1, 77, 1, 14, '#ffffff'); }
-      p.rect(0, 118, W, 8, '#e0a868'); p.rect(0, 118, W, 2, '#ffe0b0'); for (let y = 126; y < H; y++) for (let x = 0; x < W; x++) p.px(x, y, x % 24 === 0 ? '#3c2010' : hash(x >> 1, y >> 4, 6) > 0.7 ? '#94603a' : '#885632'); p.rect(96, 114, 74, 6, '#8c94a8'); p.rect(96, 114, 74, 1, '#f0f4ff'); for (let x = 100; x < 168; x += 6) p.rect(x, 116, 3, 2, '#30343e');
-      p.rect(126, 24, 14, 14, '#9c6c20'); p.rect(60, 24, 18, 92, '#c89838'); p.rect(62, 24, 5, 92, '#fff0a8'); p.rect(74, 24, 4, 92, '#8c5c18'); p.rect(56, 110, 26, 8, '#a87820'); p.rect(56, 24, 86, 14, '#e8b848'); p.rect(56, 24, 86, 3, '#fff4b8'); p.rect(56, 35, 86, 3, '#a87820'); p.rect(128, 38, 9, 10, '#d8dcec'); p.rect(128, 38, 3, 10, '#ffffff');
-    });
     const G = { text: 'Vasthouden, en loslaten bij de streep!', lv: 0, v: 0, foam: 0 }, goal = this.lvl ? 0.6 + Math.random() * 0.26 : 0.84, tol = 1 - this.lvl * 0.12; // met een medaille zit de streep steeds ergens anders
     G.auto = () => { G.lv = goal; G.touched = true; G.release = true; }; G.key = (c) => { if (c === 'Space') G.kb = !G.kb; };
     G.draw = (x, dt) => {
-      const P = new Pen(x), pour = (this.down || G.kb) && this.time > 0.35 && !this.over; x.drawImage(bg, 0, 0);
+      const P = new Pen(x), pour = (this.down || G.kb) && this.time > 0.35 && !this.over; x.drawImage(TAP, 0, 0, W, H);
       if (pour) { G.touched = true; G.v = Math.min(0.5, G.v + dt * 0.45); G.lv += (0.14 + G.v) * dt; G.foam = Math.min(1, G.foam + dt * 1.4); if (this.time - (G.s || 0) > 0.25) { G.s = this.time; this.sfx('water'); } }
       else { G.v = 0; if (G.touched && !this.over && !G.kb && (G.lv > 0.12 || G.release)) { const d = Math.abs(G.lv - goal), s = d < 0.045 * tol ? 3 : d < 0.1 * tol ? 2 : d < 0.22 ? 1 : 0; this.finish(s, ['Dat is meer schuim dan bier', 'Proost! Nog even oefenen', 'Proost! Mooi getapt', 'Perfect getapt. Proost!'][s], s); } }
-      if (G.lv > 1.06 && !this.over) { this.puff(133, 60, ['#ffffff', '#f0b838'], 26, 120, 200, 3, 1); this.finish(0, 'Oeps, hij loopt over!', 0); }
-      const a = pour ? 14 : 0; P.rect(129 + a / 2, 19 + a / 2, 7, 22 - a / 2, '#5c1c18'); P.rect(130 + a / 2, 19 + a / 2, 5, 20 - a / 2, '#d83830'); P.rect(130 + a / 2, 20 + a / 2, 2, 14 - a / 2, '#ff9888');
-      const top = 58, bot = 112, hh = bot - top, lv = Math.min(1.02, G.lv), y = bot - hh * lv; if (pour) { P.rect(131, 48, 3, Math.max(2, y - 48), '#f8c848'); P.rect(131, 48, 1, Math.max(2, y - 48), '#fff4b0'); }
-      P.rect(111, top - 2, 44, hh + 6, '#50606c'); P.rect(113, top, 40, hh + 2, '#a8bcc8'); if (lv > 0.01) { P.rect(114, y, 38, bot - y, '#e89820'); P.rect(114, y, 9, bot - y, '#ffd050'); P.rect(145, y, 7, bot - y, '#b86c10'); for (let i = 0; i < 12; i++) { const b = bot - ((this.time * 22 + i * 13) % Math.max(4, bot - y)); P.rect(118 + (i * 17) % 30, b, 1, 2, '#fff4b0'); } const f = Math.round(3 + G.foam * 6); P.rect(114, y - f + 3, 38, f, '#fffdf4'); for (let i = 0; i < 6; i++) P.ellipse(117 + i * 6.5, y - f + 3, 3, 2, '#ffffff'); }
-      P.rect(115, top + 3, 3, hh - 8, 'rgba(255,255,255,0.7)'); P.rect(155, top + 12, 12, 4, '#a8bcc8'); P.rect(163, top + 12, 4, 26, '#a8bcc8'); P.rect(155, top + 34, 12, 4, '#a8bcc8');
-      const gy = bot - hh * goal; for (let i = 105; i < 162; i += 6) P.rect(i, gy - 1, 4, 3, '#e83838'); P.poly([[96, gy - 5], [105, gy], [96, gy + 5]], '#e83838');
+      if (G.lv > 1.06 && !this.over) { this.puff(132, 76, ['#ffffff', '#f0b838'], 26, 120, 200, 3, 1); this.finish(0, 'Oeps, hij loopt over!', 0); }
+      // de hendel kantelt mee als je tapt
+      G.kan = (G.kan || 0) + ((pour ? 1 : 0) - (G.kan || 0)) * Math.min(1, dt * 14); x.save(); x.translate(132, 44); x.rotate(G.kan * 0.95); x.drawImage(LOS, 0, 0, 16, 34, -8, -33, 16, 34); x.restore();
+      // het glas is van binnen 54 breed en 60 hoog; bier, schuimkraag en straal zitten achter de voorkant van het glas
+      const L = 105, top = 75, bot = 135, hh = bot - top, lv = Math.min(1.02, G.lv), hoog = Math.round(hh * lv), y = bot - hoog, f = Math.round(3 + G.foam * 9), t = this.time; x.fillStyle = 'rgba(168,204,224,0.22)'; x.fillRect(L, top, 54, hh);
+      if (pour) { const w = 4 + Math.round(G.v * 4), l = 132 - (w >> 1), eind = Math.max(3, y - 70); P.rect(l, 70, w, eind, '#d88418'); P.rect(l, 70, w - 1, eind, '#f8c440'); P.rect(l, 70, 1, eind, '#fff4b0'); for (let k = 0; k < 4; k++) P.rect(l + 1, 70 + ((t * 160 + k * 19) % eind), 1, 4, '#ffffff'); }
+      if (hoog > 0) {
+        x.drawImage(LOS, 20, 60 - Math.min(60, hoog), 54, Math.min(60, hoog), L, y, 54, Math.min(60, hoog));
+        for (let i = 0; i < 26; i++) { const v = 14 + hash(i, 2) * 20, d = (t * v + hash(i, 3) * 90) % Math.max(5, hoog), q = L + 3 + Math.round(hash(i, 4) * 47 + Math.sin(t * 4 + i) * 0.8); P.rect(q, bot - d, 1, 1, '#fffbe0'); if (i % 4 === 0 && d < hoog - 3) { P.rect(q, bot - d - 1, 2, 2, '#ffe89c'); P.rect(q, bot - d - 1, 1, 1, '#ffffff'); } }
+        // schuim: onderaan fijne belletjes, bovenop een bolle kraag
+        const k = Math.max(0, y - f + 3); for (let j = 0; j < f; j++) P.rect(L, k + j, 54, 1, j > f - 3 ? '#f0dcac' : '#fbf2dc'); G.kraag = () => { for (let i = 0; i < 9; i++) { const r = 3 + ((i * 5) % 3) * 0.8 + G.foam, q = L + 3 + i * 6, o = Math.sin(t * 1.6 + i * 2) * 0.5 - (4 - Math.abs(4 - i)) * 0.4 * G.foam; P.ellipse(q, k + 1 + o, r, r * 0.75, '#e8d8b0'); P.ellipse(q, k + o, r, r * 0.7, '#fffdf4'); } }; G.kraag();
+        for (let i = 0; i < 22; i++) P.rect(L + 1 + Math.round(hash(i, 6) * 51), k + 3 + Math.round(hash(i, 7) * Math.max(0, f - 4)), 1, 1, i % 3 ? '#e4d0a0' : '#ffffff');
+        if (pour) for (let i = 0; i < 5; i++) P.rect(127 + Math.round(hash(i, Math.floor(t * 14)) * 10), k - 1 - Math.round(hash(i, Math.floor(t * 14), 3) * 4), 1, 1, '#ffffff');
+        if (G.lv > 0.98) for (const [q, v] of [[L + 6, 9], [L + 40, 14]]) { P.rect(q, top - 3, 3, v, '#fffdf4'); P.rect(q, top - 3 + v, 2, 2, '#fbf2dc'); }
+      }
+      x.drawImage(LOS, 80, 0, 88, 72, L - 4, top - 4, 88, 72);
+      if (hoog > 0 && y - f < top) { x.save(); x.beginPath(); x.rect(L - 1, 0, 56, top - 1); x.clip(); G.kraag(); x.restore(); } // de kraag bolt boven de rand uit
+      // de streep: een rode lijn op het glas met een messing wijzer ernaast
+      const gy = Math.round(bot - hh * goal); P.rect(L - 3, gy - 1, 60, 3, 'rgba(60,8,12,0.55)'); for (let i = 0; i < 60; i += 7) { P.rect(L - 3 + i, gy - 1, 5, 2, '#f03c30'); P.rect(L - 3 + i, gy - 1, 5, 1, '#ff9c88'); }
+      P.poly([[86, gy - 7], [101, gy], [86, gy + 7]], '#1c0c0c'); P.poly([[88, gy - 4], [98, gy], [88, gy + 4]], '#f03c30'); P.rect(88, gy - 3, 2, 5, '#ff9c88');
     };
     return G;
   },
