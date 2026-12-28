@@ -1,4 +1,4 @@
-// Portret van boer Henk voor de tekstvensters: helemaal zelf bedacht en getekend, geen bestaand gezicht.
+// Reserveportret van boer Henk: alleen in beeld als src/images/henk.webp ontbreekt. Andere portretten gebruiken tone().
 // Smal en lang hoofd, grote rode neus, borstelige wenkbrauwen en een walrussnor.
 import { makeSprite, hash } from './pix.js';
 
