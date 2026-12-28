@@ -1,4 +1,5 @@
 // Twee kippen met een klein hok en een ren in de border rechts. Ze scharrelen overdag door de tuin.
+import { ding } from './winkelart.js';
 import { makeSprite, PPM } from './pix.js';
 import { fillPoly, tileAt, wood } from './art.js';
 
@@ -41,7 +42,7 @@ function wireV(hM) { const h = Math.round(hM * PPM); return makeSprite(2, h + 8,
 export class Chickens {
   constructor(floor, names = ['Henny', 'Kakel', 'Truus']) {
     this.f = floor;
-    this.frames = { wit: [0, 1, 2].map((i) => hen(i, '#f4f0e6')), bruin: [0, 1, 2].map((i) => hen(i, '#b86a30')), zwart: [0, 1, 2].map((i) => hen(i, '#5c6078')) };
+    this.frames = Object.fromEntries(['wit', 'bruin', 'zwart'].map((k) => [k, [0, 1, 2].map((i) => ding(k + i))]));
     this.coopImgs = [coopSprite(false), coopSprite(true)];
     this.feederImgs = [feederSprite(false), feederSprite(true)];
     this.list = names.map((n, i) => ({ name: n, color: ['wit', 'bruin', 'zwart'][i], x: (19.3 + i * 0.6) * PPM, y: (33.3 + i * 0.8) * PPM, tx: 0, ty: 0, wait: Math.random() * 2, t: Math.random() * 5, flip: false, peck: 0, alive: i < 2, petted: false }));
@@ -84,10 +85,10 @@ export class Chickens {
   near(x, y, r = 14) { return this.list.find((c) => c.alive && !c.hidden && Math.hypot(c.x - x, c.y - y) < r); }
   actors(cx, cy) {
     return this.list.filter((c) => c.alive && !c.hidden).map((c) => ({
-      base: c.y, sh: { img: this.frames[c.color][0], x: c.x - 6, y: c.y - 11 }, drawFn: (ctx) => {
+      base: c.y, sh: { img: this.frames[c.color][0], x: c.x - 7, y: c.y - 14 }, drawFn: (ctx) => {
         const fr = this.frames[c.color][c.peck > 0 ? (Math.floor(c.t * 6) % 2 ? 2 : 0) : (c.wait > 0 ? 0 : Math.floor(c.t * 8) % 2)];
-        if (c.flip) { ctx.save(); ctx.translate(Math.round(c.x - cx), 0); ctx.scale(-1, 1); ctx.drawImage(fr, -6, Math.round(c.y - cy - 11)); ctx.restore(); }
-        else ctx.drawImage(fr, Math.round(c.x - cx - 6), Math.round(c.y - cy - 11));
+        if (c.flip) { ctx.save(); ctx.translate(Math.round(c.x - cx), 0); ctx.scale(-1, 1); ctx.drawImage(fr, -7, Math.round(c.y - cy - 14)); ctx.restore(); }
+        else ctx.drawImage(fr, Math.round(c.x - cx - 7), Math.round(c.y - cy - 14));
       },
     }));
   }
