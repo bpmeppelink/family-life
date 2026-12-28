@@ -23,6 +23,7 @@ const BOOK = [
   { floor: ZOLDER, at: [6.4, 4.9], hint: 'Ik zat aan een heel klein bureautje, met mijn knieën tegen mijn kin.', found: 'Het lag op het kleine bureau in de kinderkamer.', miss: 'Op het kleine bureau ligt een tekening van een kip. Best goed.' },
 ];
 const CASE = [14.0, 21.6];
+const CHAIR = [12.3, 23.8]; // de luie stoel in de woonkamer
 
 const POST = ['Een folder: twee broden halen, één betalen. Bakker Joost pakt uit!', 'Een kaartje van Sabine: "Ik mis je. En vergeet de vuilnis niet. Kus!"', 'Een brief van de gemeente. Zeven bladzijden, en je snapt er niks van.', 'De buurtkrant. Op de voorpagina: "Kip steekt over in Ezinge".', 'Een rekening voor de buren. Die gooi je straks daar in de bus.', 'Een briefje zonder naam, met een kus van lippenstift. Van wie zou dat nou zijn?', 'Een kaart uit Spanje. Je hebt geen idee wie Gerda is.', 'Een folder over trapliften. Zo oud ben je toch nog niet?'];
 const SNACK = ['Een kroket uit de muur. Je brandt je tong, maar het is het waard.', 'Een frikandel! Sabine hoeft dit niet te weten.', 'Een kaassoufflé. De kaas is heter dan de zon.'];
@@ -96,13 +97,20 @@ export class RoomWork {
       if (h.snack >= 2) { g.sound.sfx('bad'); hud.msg('Twee snacks op een dag is wel genoeg. Je broek knelt al.', 2.5); return; } if (s.coins < 3) { g.sound.sfx('bad'); hud.msg('Je hebt niet genoeg munten.', 2); return; }
       s.coins -= 3; g.sound.sfx('coin'); g._work(0.7, 'eat', 'hand', () => { h.snack++; s.energy = Math.min(100, s.energy + 15); g._hearts(g.player.x, g.player.y - 34); hud.msg(pick(SNACK), 3); g.prog.ev('snack'); });
     });
-    // de bedstee: overdag een dutje, en altijd een hele nacht
-    const nap = h.dutje !== false && s.time <= 20 * 60;
-    add(ZOLDER, [8.9, 5.3], 1.1, nap ? 'Dutje doen of slapen' : 'Slapen', () => g._askSleep(nap ? [{ label: 'Dutje van een uur', fn: () => {
-      h.dutje = false; g._switching = true; hud.fade(true, 'Een uurtje later...'); g.sound.sfx('sleep');
-      setTimeout(() => { s.time += 60; s.energy = Math.min(100, s.energy + 25); g._switching = false; hud.fade(false); hud.msg('Dat was een heerlijk dutje. Je hebt weer energie.', 2.5); g.prog.ev('nap'); }, 2200);
-    } }] : []));
+    // één dutje per dag, tot acht uur 's avonds: in de bedstee (daar kan ook een hele nacht) of in de luie stoel
+    const nap = h.dutje !== false && s.time <= 20 * 60, doze = { label: 'Dutje van een uur', fn: () => this._nap() };
+    add(ZOLDER, [8.9, 5.3], 1.1, nap ? 'Dutje doen of slapen' : 'Slapen', () => g._askSleep(nap ? [doze] : []));
+    add(HUIS, CHAIR, 1.0, 'Dutje doen', () => {
+      if (g.drama.hot) { hud.msg('Een dutje? Nu? Er is geen tijd!', 2); return; }
+      if (!nap) { hud.msg(h.dutje === false ? 'Je hebt vandaag al een dutje gedaan. Nu ben je klaarwakker.' : 'Het is te laat voor een dutje. Ga maar lekker naar bed.', 2.5); return; }
+      hud.menus.ask('De luie stoel zit heerlijk. Wil je even een dutje doen?', [doze, { label: 'Nog niet' }]);
+    });
     add(ZOLDER, [5.1, 25.3], 1.1, this.radio ? 'Muziek uitzetten' : 'Muziek aanzetten', () => { this.radio = !this.radio; this.t = 0; g.sound.sfx('pop'); if (this.radio) { hud.msg('Lekker nummer! Niemand kijkt, dus dans maar mee.', 2.5); if (!s.today.radio) { s.happy = Math.min(100, s.happy + 4); g._gain(2); } g.prog.ev('radio'); } });
+  }
+  _nap() {
+    const g = this.g, s = g.state, hud = g.hud;
+    this.s.dutje = false; g._switching = true; hud.fade(true, 'Een uurtje later...'); g.sound.sfx('sleep');
+    setTimeout(() => { s.time += 60; s.energy = Math.min(100, s.energy + 25); g._switching = false; hud.fade(false); hud.msg('Dat was een heerlijk dutje. Je hebt weer energie.', 2.5); g.prog.ev('nap'); g.saver.soon(); }, 2200);
   }
   _book(add, h, ok) {
     const g = this.g, b = h.boek, spot = BOOK[b.at], hint = `Sabine appt: Mijn boek is kwijt! ${spot.hint}`;
