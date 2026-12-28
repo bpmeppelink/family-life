@@ -5,6 +5,7 @@ import { CROPS, CROP_KEYS } from './farm.js';
 import * as I from './icons.js';
 import { portrait, faceOf, hansFace } from './portraits.js';
 import { goldHat } from './gnomeart.js';
+import { GROOT } from './eten.js';
 import { CROSS } from './ui.js';
 import { GAMES, MEDALS, secs } from './score.js';
 import { PLANS, PLAN_KEYS } from './projects.js';
@@ -65,7 +66,7 @@ export class Menus {
       const [t, k, im, n] = cur, it = ITEMS[k], food = RECIPES[k] || TAKEOUT[k]; this.sel = t + k;
       const name = t === 'z' ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : t === 'w' ? 'Brandhout' : t === 'm' ? (k === 'muts' ? 'Gouden puntmuts' : 'Schatkaart') : it.name;
       const desc = t === 'z' ? `Oogst na ${CROPS[k].days} dagen water. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : t === 'm' ? (k === 'muts' ? 'Draag je hem, dan versta je Bertus ook als je nuchter bent.' : 'Van Bertus. Elke keer dat je stoned bent, vertelt hij je er een stukje bij.') : it.desc;
-      side = `<div class="sl pic"><img src="${im}"></div><h3>${name}</h3><small>${n === 1 ? '1 stuk' : `${n} stuks`}</small><p class="grow">${desc}</p>`
+      side = `<div class="sl pic ${t === 'i' && GROOT[k] ? 'eten' : ''}"><img src="${(t === 'i' && GROOT[k]) || im}"></div><h3>${name}</h3><small>${n === 1 ? '1 stuk' : `${n} stuks`}</small><p class="grow">${desc}</p>`
         + (food ? `<div class="row good">+${food.energy} energie <img class="ic" src="${this.ic.heart}">+${food.happy}</div>` : '') + (t === 'i' && it.price ? `<div class="row">Waarde ${this.coin(it.price)}</div>` : '')
         + (food ? this.btn('Opeten', `eat:${k}`, { go: true }) : t === 'z' ? this.btn('Zaaien', `seed:${k}`, { go: true }) : t === 'm' ? this.btn(k === 'kaart' ? 'Bekijken' : s.gnome.op ? 'Afzetten' : 'Opzetten', `gnome:${k}`, { go: true }) : '');
     }
@@ -110,8 +111,8 @@ export class Menus {
     const s = this.s, keys = Object.keys(RECIPES).filter((k) => !RECIPES[k].oven), known = (k) => RECIPES[k].level <= s.level; if (!keys.includes(this.sel)) this.sel = keys.find((k) => known(k) && this.can(k)) || keys[0];
     const k = this.sel, q = RECIPES[k], ok = known(k);
     const need = Object.entries(q.need).map(([i, n]) => { const h = s.bag[i] || 0; return `<div class="row"><img class="ic" style="height:calc(var(--u)*16)" src="${this.item[i]}"><span class="${h >= n ? 'good' : 'bad'}">${h} / ${n}</span></div>`; }).join('');
-    const side = ok ? `<div class="sl pic"><img src="${this.item[k]}"></div><h3>${q.name}</h3><p class="grow">${q.desc}</p><div class="row">${need}</div><div class="row good">+${q.energy} energie <img class="ic" src="${this.ic.heart}">+${q.happy}</div>${cook ? this.btn(this.can(k) ? 'Koken!' : 'Te weinig', `cook:${k}`, { go: true, off: !this.can(k) }) : '<small>Koken doe je bij het fornuis.</small>'}`
-      : `<div class="sl pic dim"><img src="${this.item[k]}"></div><h3>Geheim recept</h3><p>Dit leer je op niveau ${q.level}.</p>`;
+    const side = ok ? `<div class="sl pic eten"><img src="${GROOT[k]}"></div><h3>${q.name}</h3><p class="grow">${q.desc}</p><div class="row">${need}</div><div class="row good">+${q.energy} energie <img class="ic" src="${this.ic.heart}">+${q.happy}</div>${cook ? this.btn(this.can(k) ? 'Koken!' : 'Te weinig', `cook:${k}`, { go: true, off: !this.can(k) }) : '<small>Koken doe je bij het fornuis.</small>'}`
+      : `<div class="sl pic eten dim"><img src="${GROOT[k]}"></div><h3>Geheim recept</h3><p>Dit leer je op niveau ${q.level}.</p>`;
     return `<div><div class="grid" style="--n:8">${keys.map((r) => this.slot(`pick:${r}`, this.item[r], '', `${r === k ? 'on' : ''} ${!known(r) ? 'dim' : this.can(r) ? '' : 'poor'}`)).join('')}${this.empty(16 - keys.length)}</div><div class="cut"></div><small>In je rugzak</small><div class="grid" style="--n:8">${Object.keys(ITEMS).filter((i) => !RECIPES[i] && !TAKEOUT[i] && s.bag[i]).slice(0, 16).map((i) => `<div class="sl"><img src="${this.item[i]}"><i>${s.bag[i]}</i></div>`).join('') || '<small style="grid-column:1/-1">Nog geen ingrediënten.</small>'}</div></div><div class="side">${side}</div>`;
   }
   can(k) { return Object.entries(RECIPES[k].need).every(([i, n]) => (this.s.bag[i] || 0) >= n); }
@@ -126,7 +127,7 @@ export class Menus {
 
   v_oven() {
     const q = RECIPES.pizza, ok = this.can('pizza'), need = Object.entries(q.need).map(([i, n]) => { const h = this.s.bag[i] || 0; return `<div class="row"><img class="ic" style="height:calc(var(--u)*20)" src="${this.item[i]}"><span class="${h >= n ? 'good' : 'bad'}">${n} nodig, je hebt ${h}</span></div>`; }).join('');
-    return this.frame(`<div class="body"><div class="side"><div class="sl pic"><img src="${this.item.pizza}"></div><h3>${q.name}</h3><p>${q.desc}</p><div class="row">${need}</div><div class="row good">+${q.energy} energie <img class="ic" src="${this.ic.heart}">+${q.happy}</div>${this.btn(ok ? 'Bakken!' : 'Te weinig', 'cook:pizza', { go: true, off: !ok })}</div></div>`, { tabs: [['oven', 'Pizzaoven', this.item.pizza]], on: 'oven' });
+    return this.frame(`<div class="body"><div class="side"><div class="sl pic eten"><img src="${GROOT.pizza}"></div><h3>${q.name}</h3><p>${q.desc}</p><div class="row">${need}</div><div class="row good">+${q.energy} energie <img class="ic" src="${this.ic.heart}">+${q.happy}</div>${this.btn(ok ? 'Bakken!' : 'Te weinig', 'cook:pizza', { go: true, off: !ok })}</div></div>`, { tabs: [['oven', 'Pizzaoven', this.item.pizza]], on: 'oven' });
   }
 
   // ---------- menukaart op de koelkast (wong.js) ----------
