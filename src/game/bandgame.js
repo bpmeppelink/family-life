@@ -1,11 +1,11 @@
 // Minigame van het bandje: jij geeft aan wie er moet spelen. Links Manny (drums), midden Hans (gitaar), rechts Anita (piano).
 // Elke noot die je raakt, hoor je echt; mis je er te veel van iemand, dan raakt die de draad kwijt.
-import { canvas, Pen, hash } from './pix.js';
+import { Pen } from './pix.js';
 import { MiniGames } from './minigames.js';
-import { guitar, neon } from './studio.js';
-import { mate } from './band.js';
-import { guest, lights, GLOW } from './partyart.js';
-import { wood } from './art.js';
+import { lights, GLOW } from './partyart.js';
+import { speel, muzikant, KLEUR } from './muziekart.js';
+import studio from '../images/spel/band.webp';
+import kamer from '../images/spel/optreden.webp';
 
 const W = 264, H = 176, LW = 86, LX = 3, FLOOR = 82, LINE = 152, FALL = 50; // LINE = midden van de knoppen, FALL = pixels per seconde
 const BIAS = 'family-life-maat';
@@ -19,23 +19,16 @@ const SONGS = [
 ];
 // wie is wanneer aan de beurt: m = Manny, f = Hans, a = Anita
 const EASY = ['m-f-m-a-', 'm-f-f-a-', 'm-a-m-f-', 'f-f-a-m-'], MID = ['m-f-mfa-', 'm-ffm-a-', 'a-f-mfm-', 'mfm-a-f-', 'f-a-m-fa'];
-const COL = [['#a01c30', '#f04858', '#ffb0a8'], ['#a86c10', '#f8c030', '#fff0a0'], ['#1c4c98', '#48a0f0', '#c0e8ff']], WHO = ['MANNY', 'HANS', 'ANITA'];
+const COL = [KLEUR[0], KLEUR[1], KLEUR[3]], WHO = ['MANNY', 'HANS', 'ANITA'];
 const text = (x, s, a, b, size, c) => { x.font = `${size}px "Jersey 15"`; x.textAlign = 'center'; x.fillStyle = '#1c1020'; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(s, a + i, b + j); x.fillStyle = c; x.fillText(s, a, b); };
 
-const stage = (gig) => {
-  const c = canvas(W, H), p = new Pen(c.getContext('2d'));
-  for (let y = 0; y < FLOOR - 10; y++) for (let x = 0; x < W; x++) {
-    if (gig) { const m = x % 16, n = (y + (x >> 4) % 2 * 8) % 16; p.px(x, y, (m === 4 && n > 3 && n < 9) || (n === 6 && m > 1 && m < 7) ? '#80486c' : (x >> 3) % 2 ? '#5c3454' : '#64385c'); } else { const l = (y >> 3) % 2 * 8; p.px(x, y, y % 8 === 7 || (x + l) % 16 === 15 ? '#241c34' : hash((x + l) >> 4, y >> 3, 3) > 0.6 ? '#443458' : '#3a2c4c'); }
-  }
-  wood(p, 0, FLOOR - 10, W, 14, gig ? '#a06c44' : '#6a4028', { plank: 6 }); p.rect(0, FLOOR - 11, W, 1, '#24141c'); if (!gig) neon(p, 'STUDIO', 66, 26, '#a02878', '#ffb0e8', 2);
-  return c;
-};
+const beeld = (src) => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src })), STUDIO = beeld(studio), KAMER = beeld(kamer); // scripts/spel_muziek.py
 
 Object.assign(MiniGames.prototype, {
   band({ song: nr = 0, gig = false, easy = false, sleepy = false, name = '', wear = 'gewoon' }) {
     const song = SONGS[nr % SONGS.length], beat = 60 / (song.bpm * (easy ? 0.86 : 1) * (1 + this.lvl * 0.05)), lead = 2.8, bars = gig ? 14 : easy ? 8 : 11, snd = this.g.sound;
     const notes = []; for (let b = 0; b < bars; b++) { const [chord, mel] = song.bars[b % 8], set = easy || b < 2 ? EASY : MID, pat = set[(b * 3 + (b >> 2)) % set.length]; for (let i = 0; i < 8; i++) { const l = 'mfa'.indexOf(pat[i]); if (l >= 0) notes.push({ lane: l, at: lead + (b * 4 + i / 2) * beat, k: l === 0 ? (i === 6 && b % 4 === 3 ? 'x' : i % 4 === 0 ? 'k' : 's') : mel[i], chord }); } }
-    const last = notes[notes.length - 1].at, bg = stage(gig), man = this.g.sheet;
+    const last = notes[notes.length - 1].at, bg = gig ? KAMER : STUDIO;
     const G = { notes, text: 'Tik op wie er aan de beurt is!', hit: 0, stray: 0, combo: 0, flash: [0, 0, 0], bob: [0, 0, 0], was: [-9, -9, -9], awake: [sleepy ? 0 : 3, 3, 3] };
     // net als bij de andere muziekspelletjes loopt alles op de echte klok
     const clock = () => performance.now() / 1000, ctx = snd && snd.ctx, late = Math.min(0.2, Math.max(0, (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0));
@@ -63,22 +56,22 @@ Object.assign(MiniGames.prototype, {
       // de muzikanten
       for (let l = 0; l < 3; l++) {
         G.bob[l] = Math.max(0, G.bob[l] - dt); G.flash[l] = Math.max(0, G.flash[l] - dt); const a = LX + l * LW + LW / 2, on = G.bob[l] > 0, off = G.awake[l] <= 0, up = on ? 3 : 0;
-        const im = l === 1 ? man.downIdle : mate(l ? 'anita' : 'manny', wear)[off ? 0 : on ? (G.hit % 2 ? 1 : 2) : 0]; x.globalAlpha = 0.4; P.ellipse(a, FLOOR, 24, 3, '#1c1020'); x.globalAlpha = 1;
-        x.drawImage(im, Math.round(a - im.width * 0.95), Math.round(FLOOR + 1 - im.height * 1.9 - up + (off ? 3 : 0)), Math.round(im.width * 1.9), Math.round(im.height * 1.9));
-        if (l === 1) { x.save(); x.translate(a + 1, 62 - up); x.rotate(-0.95); x.scale(1.4, 1.4); guitar(new Pen(x), -5, -26, '#c82c2c', '#ff7860'); x.restore(); }
-        if (l === 0) { for (const q of [-22, 22]) { P.rect(a + q - 10, 63, 21, 11, '#c02c34'); P.ellipse(a + q, 63, 10, 3, '#d8dce8'); P.ellipse(a + q, 63, 9, 2, '#fff8f0'); } P.ellipse(a, 73, 14, 11, '#7c1824'); P.ellipse(a, 73, 12, 9, '#f4f0e4'); P.rect(a + 32, 53, 1, 28, '#a0a8b8'); P.ellipse(a + 32, 52 + (on ? 1 : 0), 9, 2, '#ffe070'); }
-        if (l === 2) { P.rect(a - 32, 60, 64, 14, '#5a2c1c'); P.rect(a - 32, 60, 64, 2, '#b87048'); P.rect(a - 29, 63, 58, 8, '#ffffff'); for (let i = 0; i < 14; i++) { P.rect(a - 25 + i * 4, 63, 1, 8, '#b8b4c4'); if (i % 7 !== 2 && i % 7 !== 6) P.rect(a - 26 + i * 4, 63, 3, 5, '#1c1820'); } if (on) P.rect(a - 24 + (G.hit * 12) % 44, 63, 7, 8, '#ffe060'); for (const q of [-26, 24]) P.rect(a + q, 74, 3, 9, '#3c1c14'); }
+        x.globalAlpha = 0.4; P.ellipse(a, FLOOR, 24, 3, '#1c1020'); x.globalAlpha = 1;
+        muzikant(x, ['manny', 'hans', 'anita'][l], wear, a, 19 - up, { suf: off, knik: t > 0 && (b + l) % 2 ? 1 : 0 });
+        if (l === 1) { speel(x, 'gitaartje', a - 30, 45 - up); speel(x, 'vuist', a - 23, 50 - up, 0.65); speel(x, 'vuist', a - 5, 66 - up + (on ? (G.hit % 2 ? 3 : -3) : 0), 0.65); }
+        if (l === 0) { speel(x, 'drum', a - 40, 43); if (on) { const k = G.hit % 2 ? 1 : -1; P.ellipse(a + k * 25, 65, 8, 2, '#ffffff'); P.line(a + k * 10, 56, a + k * 24, 64, '#ffd898'); } }
+        if (l === 2) { speel(x, 'toetsen', a - 32, 59); if (on) P.rect(a - 28 + (G.hit * 12) % 52, 65, 3, 7, '#ffe060'); }
         if (off) for (let i = 0; i < 3; i++) text(x, l === 0 ? 'z' : '?', a + 18 + i * 7, 34 - i * 6 - Math.sin(t * 3 + i) * 2, 12 + i * 3, '#ffffff');
       }
       // de banen
-      P.rect(0, FLOOR + 3, W, H, '#4a1c10'); for (let l = 0; l < 3; l++) { const a = LX + l * LW; P.rect(a, FLOOR + 5, LW - 1, H, l % 2 ? '#241c38' : '#2c2244'); if (G.flash[l]) { x.globalAlpha = G.flash[l] * 3; P.rect(a, FLOOR + 5, LW - 1, H, COL[l][1]); x.globalAlpha = 1; } }
-      for (let k = -1; k < 6; k++) { const y = LINE - (k * beat - ((((t - lead) % beat) + beat) % beat)) * FALL; if (y > FLOOR + 5 && y < H) for (let l = 0; l < 3; l++) P.rect(LX + l * LW, y, LW - 1, 1, '#4a3c68'); }
-      for (let l = 0; l < 3; l++) { const a = LX + l * LW + LW / 2, pr = G.flash[l] ? 2 : 0; P.ellipse(a, LINE + 2, 34, 13, '#140c20'); P.ellipse(a, LINE, 34, 13, '#ffffff'); P.ellipse(a, LINE, 32, 11, '#140c20'); P.ellipse(a, LINE + pr, 31, 10, COL[l][0]); P.ellipse(a, LINE - 1 + pr, 30, 9, G.flash[l] ? COL[l][2] : COL[l][1]); text(x, WHO[l], a, LINE + 21, 13, '#ffffff'); }
-      if (gig && t > lead) for (let i = 0; i < 9; i++) { const up = G.combo > 5 && (b + i) % 2 ? 4 : 0; x.globalAlpha = 0.9; const a = 14 + i * 29.5; P.ellipse(a, FLOOR + 8 - up, 6, 6, '#1c1020'); P.rect(a - 8, FLOOR + 12 - up, 17, 6, '#1c1020'); if (G.combo > 9 && i % 2 === 0) { P.rect(a - 9, FLOOR - 2 - up, 3, 14, '#1c1020'); P.rect(a + 7, FLOOR - 2 - up, 3, 14, '#1c1020'); } x.globalAlpha = 1; } // hoofden van het publiek
+      for (let l = 0; l < 3; l++) if (G.flash[l]) for (let i = 0; i < 4; i++) { x.globalAlpha = G.flash[l] * 1.2; P.rect(LX + l * LW, FLOOR + 6 + i * 18, LW - 1, H, COL[l][1]); x.globalAlpha = 1; }
+      for (let k = -1; k < 6; k++) { const y = LINE - (k * beat - ((((t - lead) % beat) + beat) % beat)) * FALL; if (y > FLOOR + 5 && y < H) for (let l = 0; l < 3; l++) P.rect(LX + l * LW, y, LW - 1, 1, '#6c5c98'); }
+      for (let l = 0; l < 3; l++) { const a = LX + l * LW + LW / 2, pr = G.flash[l] ? 2 : 0; speel(x, `${G.flash[l] ? 'B' : 'b'}${l}`, a - 36, LINE - 14); text(x, WHO[l], a, LINE + 21, 13, '#ffffff'); }
+      if (gig && t > lead) for (let i = 0; i < 9; i++) { const up = G.combo > 5 && (b + i) % 2 ? 4 : 0; const a = 14 + i * 29.5; if (G.combo > 9 && i % 2 === 0) for (const q of [-10, 7]) { P.rect(a + q - 1, FLOOR - 4 - up, 5, 20, '#100a16'); P.rect(a + q, FLOOR - 3 - up, 3, 18, '#3c2848'); P.rect(a + q, FLOOR - 3 - up, 3, 4, '#c08060'); } speel(x, `h${(i * 2 + (i >> 1)) % 3}`, a - 11, FLOOR - 1 - up); } // hoofden van het publiek
       x.save(); x.beginPath(); x.rect(0, FLOOR + 5, W, H); x.clip();
       for (const n of notes) {
         if (n.done) continue; const y = LINE - (n.at - t) * FALL; if (t - n.at > 0.3 && !n.miss) { n.miss = true; G.combo = 0; G.awake[n.lane]--; } if (y < FLOOR - 8 || y > H + 8) continue;
-        const a = LX + n.lane * LW + LW / 2, hot = Math.abs(n.at - t) < 0.12; x.globalAlpha = n.miss ? 0.25 : 1; P.ellipse(a, y + 1, 21, 6, '#140c20'); P.ellipse(a, y, 20, 6, hot ? '#ffffff' : COL[n.lane][0]); P.ellipse(a, y - 1, 18, 4, COL[n.lane][1]); P.ellipse(a - 6, y - 2, 7, 1, COL[n.lane][2]); x.globalAlpha = 1;
+        const a = LX + n.lane * LW + LW / 2, hot = Math.abs(n.at - t) < 0.12; x.globalAlpha = n.miss ? 0.25 : 1; speel(x, `${hot ? 'M' : 'm'}${n.lane}`, a - 22, y - 7); x.globalAlpha = 1;
       }
       x.restore();
       G.goodT = Math.max(0, (G.goodT || 0) - dt); if (G.goodT) text(x, G.good, LX + G.goodL * LW + LW / 2, 118 + G.goodT * 20, 18, G.good === 'Perfect!' ? '#ffe858' : '#c8ff98'); if (G.combo > 4) text(x, `${G.combo} op rij`, W / 2, 100, 16, '#ffffff');

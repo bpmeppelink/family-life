@@ -6,6 +6,9 @@ import { WALK_FRAMES } from './sprites.js';
 import boom from '../images/spel/perenboom.webp';
 import dak from '../images/spel/zeil.webp';
 import wolken from '../images/spel/wolken.webp';
+import zoek from '../images/spel/zoek.webp';
+import zoekLos from '../images/spel/zoek-los.webp';
+import henkSloot from '../images/spel/henk-sloot.webp';
 import { kwameMan } from './kwameart.js';
 import { thief } from './inbreker.js';
 import { mate } from './band.js';
@@ -14,6 +17,8 @@ import { farmer as henkMan } from './henk.js';
 const W = 264, H = 176;
 const beeld = (src) => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src }));
 const BOOM = beeld(boom), ZEIL = beeld(dak), WOLK = beeld(wolken); // de nachtboom is aangeleverd (scripts/perenboom.py), het torendak komt uit scripts/zeil.py
+const ZOEK = beeld(zoek), ZOEKLOS = beeld(zoekLos), SLOOT = beeld(henkSloot); // scripts/spel_zoek.py: links het weiland in lamplicht, rechts bij nacht
+const DING = { schaap: [0, 0, 38, 28], pop: [38, 0, 40, 48], kikker: [78, 0, 18, 14], hoed: [0, 48, 34, 20], laars: [34, 48, 26, 26] };
 const layer = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d')), c.getContext('2d')); return c; };
 const word = (x, t, px, py, size, col, align = 'center') => { x.font = `${size}px "Jersey 15"`; x.textAlign = align; x.fillStyle = '#100c18'; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(t, px + a, py + b); x.fillStyle = col; x.fillText(t, px, py); };
 const free = (m, G) => { G.vrij = true; G.quit = () => { m.finish(0, G.weg || 'Dat ging mis!', 0); return true; }; return G; };
@@ -147,32 +152,29 @@ Object.assign(MiniGames.prototype, {
   // ---------- zoeken in het donker met een zaklamp ----------
   zoek({ sec = 45 } = {}) {
     const LOST = [{ id: 'hoed', text: 'Een hoed! Dit is het goede pad.' }, { id: 'laars', text: 'Een laars. Hij kan niet ver zijn.' }, { id: 'henk', text: 'Daar! In de sloot!' }], HINT = [['Hallo?', 'Is daar iemand?', 'Joehoe!'], ['Hier!', 'Deze kant op!', 'Ik zie je lampje!'], ['HIER, SUKKEL!', 'WARM! HEEL WARM!', 'NIET OP MIJN HOED STAAN!']];
-    const scene = (n) => layer((p) => {
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x += 2) p.rect(x, y, 2, 1, y < 34 ? '#38507c' : hash(x >> 1, y >> 1, n + 4) > 0.82 ? '#88a850' : (y >> 3) % 2 ? '#587c40' : '#648a48'); p.rect(0, 33, W, 2, '#2c4030');
-      const sy = 96 + n * 8; for (let x = 0; x < W; x++) { const o = Math.round(Math.sin(x / 34 + n) * 9); p.rect(x, sy + o, 1, 30, '#3c5c80'); p.rect(x, sy + o, 1, 2, '#5c4830'); p.rect(x, sy + o + 28, 1, 3, '#5c4830'); if ((x * 7 + n) % 19 < 6) p.rect(x, sy + o + 8 + (x % 13), 1, 1, '#90b8d8'); }
-      for (let i = 0; i < 26; i++) { const x = hash(i, n, 8) * W, y = 50 + hash(i, n, 9) * 116; for (let k = -3; k < 4; k++) p.line(x + k, y, x + k * 2, y - 9 - (k & 1) * 4, k % 2 ? '#b0b060' : '#809040'); }
-      p.poly([[200, 40], [206, 20], [240, 20], [246, 40]], '#5c3830'); p.rect(206, 38, 34, 16, '#8c5840');
-    });
     const at = (n) => (n < 2 ? [40 + Math.random() * 184, 60 + Math.random() * 92] : [40 + Math.random() * 184, 128]), decoys = (n) => [['schaap', 0], ['pop', 1], ['kikker', 2]].filter(([, k]) => (k + n) % 3 < 2).map(([k]) => ({ k, x: 26 + Math.random() * 210, y: 62 + Math.random() * 88 }));
-    const G = free(this, { text: 'Sleep met je zaklamp. Luister waar hij roept!', n: 0, left: sec, lx: W / 2, ly: H / 2, hold: 0, call: 0.6, weg: 'Je keert om. Het is te donker.' }); let bg, p0, fake; const load = () => { bg = scene(G.n); p0 = at(G.n); fake = decoys(G.n); G.hold = 0; }; load();
+    const G = free(this, { text: 'Sleep met je zaklamp. Luister waar hij roept!', n: 0, left: sec, lx: W / 2, ly: H / 2, hold: 0, call: 0.6, weg: 'Je keert om. Het is te donker.' }); let p0, fake; const load = () => { p0 = at(G.n); fake = decoys(G.n); G.hold = 0; }; load();
     G.drag = (x, y) => { G.lx = x; G.ly = y; }; G.tap = G.drag; G.auto = () => { [G.lx, G.ly] = p0; }; G.at = () => p0;
     G.draw = (x, dt) => {
-      const P = new Pen(x), go = !this.over, id = LOST[G.n].id, [ox, oy] = p0, d = Math.hypot(G.lx - ox, G.ly - oy); x.drawImage(bg, 0, 0);
-      for (const f of fake) {
-        if (f.k === 'schaap') { P.ellipse(f.x, f.y - 6, 11, 7, '#f0ece0'); P.ellipse(f.x - 3, f.y - 8, 6, 4, '#ffffff'); P.rect(f.x + 8, f.y - 12, 6, 7, '#302830'); P.rect(f.x + 11, f.y - 10, 1, 1, '#f8f060'); P.rect(f.x - 6, f.y, 2, 4, '#302830'); P.rect(f.x + 4, f.y, 2, 4, '#302830'); }
-        else if (f.k === 'pop') { P.rect(f.x, f.y - 26, 2, 28, '#6c4828'); P.rect(f.x - 11, f.y - 19, 24, 5, '#a04838'); P.rect(f.x - 5, f.y - 19, 12, 13, '#b85848'); P.ellipse(f.x + 1, f.y - 25, 5, 5, '#e0c078'); P.rect(f.x - 6, f.y - 31, 15, 3, '#584028'); P.rect(f.x - 1, f.y - 26, 1, 1, '#201818'); P.rect(f.x + 3, f.y - 26, 1, 1, '#201818'); }
-        else { P.ellipse(f.x, f.y - 2, 5, 3, '#58a838'); P.rect(f.x - 4, f.y - 7, 3, 3, '#88d050'); P.rect(f.x + 2, f.y - 7, 3, 3, '#88d050'); P.rect(f.x - 3, f.y - 6, 1, 1, '#201818'); P.rect(f.x + 3, f.y - 6, 1, 1, '#201818'); }
-      }
-      if (id === 'hoed') { P.ellipse(ox, oy, 11, 3, '#5c4028'); P.rect(ox - 6, oy - 8, 12, 8, '#7c5838'); P.rect(ox - 6, oy - 3, 12, 2, '#c84030'); P.rect(ox - 5, oy - 8, 4, 5, '#a07850'); }
-      else if (id === 'laars') { P.rect(ox - 4, oy - 13, 7, 12, '#2c6040'); P.rect(ox - 4, oy - 13, 2, 12, '#4c9060'); P.rect(ox - 4, oy - 4, 13, 5, '#2c6040'); P.rect(ox - 4, oy + 1, 13, 1, '#142c20'); }
-      else { x.drawImage(henkMan({ talk: Math.floor(this.time * 6) % 2 === 0 }), 0, 0, 20, 20, Math.round(ox) - 15, Math.round(oy) - 22, 30, 30); P.rect(ox - 20, oy + 6, 40, 3, '#5c80a8'); P.rect(ox - 14, oy + 5, 28, 1, '#c8e0f0'); }
+      const P = new Pen(x), go = !this.over, id = LOST[G.n].id, [ox, oy] = p0, d = Math.hypot(G.lx - ox, G.ly - oy), t = this.time, gone = !go && this.result;
+      const ding = (k, a, b) => { const [u, v, w, h] = DING[k]; x.drawImage(ZOEKLOS, u, v, w, h, Math.round(a - w / 2), Math.round(b - h), w, h); };
+      const spullen = () => {
+        for (const f of fake) { P.ellipse(f.x, f.y + 1, DING[f.k][2] * 0.4, 2, 'rgba(8,16,8,0.45)'); ding(f.k, f.x, f.y + 2 - (f.k === 'kikker' && (t * 0.8 + f.x) % 3 < 0.25 ? 4 : 0)); }
+        if (id !== 'henk') { P.ellipse(ox + 1, oy + 3, 14, 2, 'rgba(8,16,8,0.5)'); ding(id, ox, oy + 4); return; }
+        const dob = Math.round(Math.sin(t * 3)); P.ellipse(ox, oy + 8, 27, 5, '#1c3c58'); x.drawImage(SLOOT, 0, 0, 48, 40, Math.round(ox) - 24, Math.round(oy) - 31 + dob, 48, 40); for (const [q, w, c] of [[6, 44, '#1c3c58'], [7, 52, '#4880a4'], [9, 44, '#84b4cc'], [10, 30, '#2c587c']]) P.rect(ox - w / 2 + Math.sin(t * 2 + q) * 2, oy + q, w, q === 9 ? 1 : 2, c); for (let i = 0; i < 4; i++) P.rect(ox - 26 + i * 15, oy + 8 + Math.sin(t * 4 + i * 2), 6, 1, '#d8f0f4');
+      };
+      // eerst alles bij nacht, met de spullen als donkere vormen; dan een rond stuk in het licht van de lamp
+      x.drawImage(ZOEK, W, G.n * H, W, H, 0, 0, W, H); x.save(); x.globalAlpha = 0.16; spullen(); x.restore();
+      const cx = Math.round(gone ? ox : G.lx), cy = Math.round(gone ? oy : G.ly), r = Math.round((gone ? 34 + Math.min(1, this.over * 1.5) * 190 : 34) + Math.sin(t * 9) * 0.5), ring = (r) => { x.beginPath(); for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(r * r - j * j)); x.rect(cx - w, cy + j, w * 2, 1); } };
+      for (const [q, a] of [[8, 0.3], [4, 0.6], [0, 1]]) { x.save(); ring(r + q); x.clip(); x.globalAlpha = a; x.drawImage(ZOEK, 0, G.n * H, W, H, 0, 0, W, H); if (a === 1) spullen(); x.restore(); }
+      x.save(); x.globalAlpha = 0.1; ring(Math.round(r * 0.72)); x.fillStyle = '#fff0b0'; x.fill(); ring(Math.round(r * 0.4)); x.fill(); x.restore();
       if (go) {
         G.left -= dt; G.call -= dt; if (d < 15) { G.hold += dt; if (G.hold > 0.45) { this.sfx('done'); this.puff(ox, oy - 8, ['#ffffff', '#ffe860'], 12, 80); if (G.n < 2) { this.cap.textContent = LOST[G.n].text; G.n++; load(); } else this.finish(1, LOST[2].text, 0); } } else G.hold = 0;
         if (G.call <= 0) { const w = HINT[d < 45 ? 2 : d < 105 ? 1 : 0]; G.say = { t: 1.4, w: w[Math.floor(Math.random() * w.length)], big: d < 45 ? 17 : d < 105 ? 14 : 12 }; G.call = 2.2; this.sfx('type'); } if (G.left <= 0) this.finish(0, 'Je zaklamp is leeg. Je vindt hem niet.', 0);
       }
-      dark(x, this.over && this.result ? [{ x: ox, y: oy, r: 200 }] : [{ x: G.lx, y: G.ly, r: 34 }], 0.9);
       if (G.say && (G.say.t -= dt) > 0 && go) { const q = Math.max(50, Math.min(W - 50, ox + (G.lx - ox) * 0.45)), r = Math.max(48, Math.min(H - 20, oy + (G.ly - oy) * 0.45 - 20)); word(x, G.say.w, q, r, G.say.big, d < 45 ? '#ffe860' : '#d0d8f0'); }
-      P.rect(8, 161, 84, 11, '#100c18'); P.rect(9, 162, 82, 9, '#38304c'); P.rect(9, 162, Math.round(82 * Math.max(0, G.left / sec)), 9, G.left < 12 ? '#f05040' : '#f0e060'); word(x, 'zaklamp', 97, 170, 13, '#ffffff', 'left');
+      const k = Math.max(0, G.left / sec), low = G.left < 12; // de zaklamp zelf laat zien hoeveel stroom er nog is
+      P.rect(6, 159, 88, 13, '#140c18'); P.rect(7, 160, 86, 11, '#5a2e10'); P.rect(7, 160, 86, 1, '#e0ac40'); P.rect(9, 162, 82, 7, '#1c1420'); for (let i = 0; i < 10; i++) if (k * 10 > i) { P.rect(10 + i * 8, 163, 7, 5, low ? '#c02c20' : '#d89820'); P.rect(10 + i * 8, 163, 7, 2, low ? '#ff8060' : '#ffe878'); } P.rect(94, 162, 2, 7, '#e0ac40'); word(x, 'zaklamp', 100, 170, 13, '#ffffff', 'left');
     };
     return G;
   },
