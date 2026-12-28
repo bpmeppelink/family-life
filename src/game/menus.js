@@ -116,7 +116,7 @@ export class Menus {
   can(k) { return Object.entries(RECIPES[k].need).every(([i, n]) => (this.s.bag[i] || 0) >= n); }
   t_options() {
     const mute = this.g.muted;
-    return `<div class="side" style="justify-content:center;gap:calc(var(--u)*7)">${this.btn(`Geluid: ${mute ? 'uit' : 'aan'}`, 'mute')}${this.btn(`Muziek: ${this.g.music.on ? 'aan' : 'uit'}`, 'music')}${this.btn('Opslaan en naar het startscherm', 'quit', { go: true })}<p>Je spel wordt vanzelf opgeslagen, ook als je gaat slapen.</p></div>`;
+    return `<div class="side" style="justify-content:center;gap:calc(var(--u)*7)">${this.btn(`Geluid: ${mute ? 'uit' : 'aan'}`, 'mute')}${this.btn(`Muziek: ${this.g.music.on ? 'aan' : 'uit'}`, 'music')}${this.btn('Naar het startscherm', 'quit', { go: true })}<p>Alles wat je doet, wordt vanzelf bewaard.</p></div>`;
   }
 
   // ---------- fornuis ----------
@@ -205,7 +205,7 @@ export class Menus {
     if (a === 'confess') { this.close(); return g.secret.confess(); }
     if (a === 'mute') { g.setMuted(!g.muted); return this.draw(); }
     if (a === 'music') { g.music.on = !g.music.on; g.setMuted(g.muted); return this.draw(); }
-    if (a === 'quit') { g._save(); location.reload(); }
+    if (a === 'quit') { g.saver.now(); location.reload(); }
     return undefined;
   }
 }

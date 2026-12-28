@@ -154,7 +154,7 @@ export class Game {
       if (this.saver.restore()) this.hud.msg(`Welkom terug, Hans! Het is dag ${this.state.day}, ${at} uur.`, 3);
       else { this._placeInBed(); this.hud.msg(`Goedemorgen! Dag ${this.state.day}.`, 3); }
     } else {
-      this.state = newState(); setCalendar(1, 1);
+      this.saver.keep(); this.state = newState(); setCalendar(1, 1);
       this._newDayChores(true);
       this.sound.ring(7.5);
       this.phase = 'white'; this.phaseT = 0;
@@ -169,7 +169,7 @@ export class Game {
   get floor() { return this.floors[this.floorIdx]; }
 
   // ================= opslaan =================
-  _save() {
+  _save() { // ook als het nog niet rustig is: bij een nieuw spel en in de nacht
     if (!this.saver.now()) this.saver.write();
   }
   _load() {
@@ -285,10 +285,10 @@ export class Game {
   _askSleep(more = [], away = true) {
     if (this.drama.hot) { this.hud.msg('Slapen? Nu? Er is geen tijd!', 2); return; }
     const early = this.state.time < 18 * 60;
-    this.hud.menus.ask(early ? 'Wil je nu al gaan slapen? Het is nog lang geen avond. Je spel wordt opgeslagen en er begint een nieuwe dag.' : 'Wil je gaan slapen? Je spel wordt opgeslagen en er begint een nieuwe dag.', [{ label: 'Slapen en opslaan', fn: () => this._sleep(false, away) }, ...more, { label: 'Nog niet' }]);
+    this.hud.menus.ask(early ? 'Wil je nu al gaan slapen? Het is nog lang geen avond. Er begint dan een nieuwe dag.' : 'Wil je gaan slapen? Er begint dan een nieuwe dag.', [{ label: 'Slapen', fn: () => this._sleep(false, away) }, ...more, { label: 'Nog niet' }]);
   }
   _sleep(passedOut = false, away = false) {
-    if (this._sleeping) return;
+    if (this._sleeping) return; this.saver.now();
     if (!passedOut && !this.state.today.wakker) { this.state.today.wakker = 1; if (this.drama.sleep(() => this._sleep(false, away))) return; } // soms word je ’s nachts wakker van iets anders
     this._sleeping = true;
     this.hud.fade(true); this.sound.sfx('sleep');
@@ -319,7 +319,7 @@ export class Game {
       lines.push(...secret);
       if (earned) { lines.push(`De verkoopkist bracht ${earned} munten op.`); setTimeout(() => this.sound.sfx('coin'), 500); }
       if (s.eggs) lines.push(s.eggs === 1 ? 'Er ligt een ei in het kippenhok.' : 'De kippen hebben eieren gelegd.');
-      lines.push(forecast(s.day), 'Je spel is opgeslagen.'); this.hud.msg(lines.join('\n'), 4.5);
+      lines.push(forecast(s.day)); this.hud.msg(lines.join('\n'), 4.5);
       for (const q of prank) this.hud.say(q);
       this._sleeping = false;
       if (!passedOut) this.prog.ev('sleep');
@@ -361,7 +361,7 @@ export class Game {
     if (c.trash === 'full') add(HUIS, [p0.trash.x, p0.trash.y], 0.8, 'Vuilniszak pakken', () => { c.trash = 'carry'; this._applyVisuals(); this.hud.msg('Breng de vuilniszak naar de grijze container bij de schuur.', 2.5); });
     if (c.trash === 'carry') add(0, SPOTS.bins, 1.1, 'Zak in de grijze container', () => { c.trash = 'none'; c.trashDone = true; this._applyVisuals(); this.sound.sfx('hoe'); this._choreDone('Opgeruimd staat netjes!', 'trash'); });
     if (c.bed) add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Bed opmaken', () => this._work(0.9, 'scrub', 'hand', () => { c.bed = false; this._applyVisuals(); this._choreDone('Het bed is opgemaakt.', 'bed'); }));
-    else add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Slapen en opslaan', () => this._askSleep([], false));
+    else add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Slapen', () => this._askSleep([], false));
     if (c.laundry === 'full') add(HUIS, [p0.basket.x, p0.basket.y], 0.9, 'Was in de machine', () => { c.laundry = 'washing'; c.washT = 40; this.sound.sfx('wash'); this._applyVisuals(); this.hud.msg('De wasmachine draait. Kom straks terug.', 2.5); });
     if (c.laundry === 'wet') add(HUIS, [p0.washer.x, p0.washer.y], 0.9, 'Was eruit halen', () => { c.laundry = 'carry'; this._applyVisuals(); this.hud.msg('Hang de was op aan het droogrek op het terras.', 2.5); });
     if (c.laundry === 'carry') add(0, SPOTS.rack, 1.1, 'Was ophangen', () => this._work(1.0, 'scrub', 'hand', () => { c.laundry = 'none'; c.rack = true; c.dry = 0; c.soaked = this.weather.raining; this._applyVisuals(); this._choreDone(this.weather.raining ? 'De was hangt, maar in de regen droogt er niks.' : 'De was hangt te drogen. Haal hem binnen als hij droog is.', 'laundry'); }));
