@@ -27,7 +27,8 @@ const beeld = (src) => (typeof Image === 'undefined' ? null : Object.assign(new 
 Object.assign(MiniGames.prototype, {
   band({ song: nr = 0, gig = false, easy = false, sleepy = false, name = '', wear = 'gewoon' }) {
     const song = SONGS[nr % SONGS.length], beat = 60 / (song.bpm * (easy ? 0.86 : 1) * (1 + this.lvl * 0.05)), lead = 2.8, bars = gig ? 14 : easy ? 8 : 11, snd = this.g.sound;
-    const notes = []; for (let b = 0; b < bars; b++) { const [chord, mel] = song.bars[b % 8], set = easy || b < 2 ? EASY : MID, pat = set[(b * 3 + (b >> 2)) % set.length]; for (let i = 0; i < 8; i++) { const l = 'mfa'.indexOf(pat[i]); if (l >= 0) notes.push({ lane: l, at: lead + (b * 4 + i / 2) * beat, k: l === 0 ? (i === 6 && b % 4 === 3 ? 'x' : i % 4 === 0 ? 'k' : 's') : mel[i], chord }); } }
+    const drum = (b, i) => (b % 4 < 3 ? (i % 4 ? 's' : 'k') : i === 6 ? 'x' : i === 4 ? 'f' : i ? 's' : 't'); // elke vierde maat over de toms, met een klap op het bekken
+    const notes = []; for (let b = 0; b < bars; b++) { const [chord, mel] = song.bars[b % 8], set = easy || b < 2 ? EASY : MID, pat = set[(b * 3 + (b >> 2)) % set.length]; for (let i = 0; i < 8; i++) { const l = 'mfa'.indexOf(pat[i]); if (l >= 0) notes.push({ lane: l, at: lead + (b * 4 + i / 2) * beat, k: l === 0 ? drum(b, i) : mel[i], chord }); } }
     const last = notes[notes.length - 1].at, bg = gig ? KAMER : STUDIO;
     const G = { notes, text: 'Tik op wie er aan de beurt is!', hit: 0, stray: 0, combo: 0, flash: [0, 0, 0], bob: [0, 0, 0], was: [-9, -9, -9], awake: [sleepy ? 0 : 3, 3, 3] };
     // net als bij de andere muziekspelletjes loopt alles op de echte klok
