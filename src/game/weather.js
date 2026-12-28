@@ -73,7 +73,7 @@ export class Weather {
     }
     if (m.mist && !c.dew) { c.dew = true; for (const t of g.farm.tiles.values()) if (t.crop) t.wet = true; } // dauw
     if (wet && !c.filled) { c.filled = true; if (s.water < g.maxWater) { s.water = g.maxWater; g.hud.say(b && b.snow ? 'Je gieter zit vol gesmolten sneeuw. Scheelt weer sjouwen!' : 'Je gieter is volgeregend. Scheelt weer sjouwen!'); } }
-    if (!c.fall && !isWinter(s.day) && ((m.wind > 0.55 && h > 9 && this.k < 0.1) || (this.k > 0.8 && b.storm))) { // afgewaaide peren
+    if (!c.fall && !isWinter(s.day) && ((m.wind > 0.55 && h > 9 && this.k < 0.1) || (this.k > 0.8 && b && b.storm))) { // afgewaaide peren
       const r = rng(s.day * 71 + 3); c.fall = []; for (let i = 0; i < 40 && c.fall.length < 3; i++) { const x = (SPOTS.pear[0] + r() * 4 - 2) * 16, y = (SPOTS.pear[1] + r() * 2.4 - 0.6) * 16; if (g._fits(g.floors[0], x, y) && !c.fall.some((q) => Math.hypot(q[0] - x, q[1] - y) < 14)) c.fall.push([Math.round(x), Math.round(y)]); }
     }
     if (this.hot && !c.hotTip) { c.hotTip = true; g.hud.say('Pfoe, wat een hitte! Werken in de tuin kost nu meer energie.'); }
