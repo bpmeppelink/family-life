@@ -3,6 +3,7 @@
 // Toon: warm. De grap gaat over zijn aandringen, nooit over het geloof zelf. Zijn naam staat op één plek: PASTOOR in portraits.js.
 import { canvas, makeSprite, PPM, rng } from './pix.js';
 import { addPortrait, portrait, PASTOOR } from './portraits.js';
+import { SHORT } from './politicusart.js';
 
 const SPOT = [12.8, 30.4], FROM = 36.6, SPEED = 1.8; // waar hij staat op het klinkerpad, waar hij om de hoek van de veranda komt (m), en meters per seconde
 const FIRST_DAY = 2, START = 8 * 60, END = 11 * 60;  // vanaf dag 2, tussen acht en elf; daarna is het erf voor boer Henk
@@ -76,6 +77,7 @@ const CHURCH = [
   'Frans zong uit volle borst mee. Anita hield zijn hand vast. De organist hield zijn oren vast.',
   'Boer Henk zat achterin en mopperde dat de psalmen uit het buitenland komen. Hij kende ze wel allemaal uit zijn hoofd.',
   'Buurman Manny was er ook. Hij komt voor de rust, zegt hij. Bij de koffie at hij elf plakken koek.',
+  `Raadslid ${SHORT} zat naast Frans en sliep al voor de eerste klok. Bij het amen stak hij zijn hand op en stemde voor.`,
 ];
 // af en toe belt hij 's middags aan: wat hij wil, wat Frans kan doen (tekst, antwoord, munten) en anders een nee
 const DOOR = [

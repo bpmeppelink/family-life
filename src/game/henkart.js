@@ -4,7 +4,7 @@ import { makeSprite, hash } from './pix.js';
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 // kleur uit een reeks van donker naar licht, met een rasterpatroon tussen twee tinten
-const tone = (ramp, v, x, y) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(v * (ramp.length - 1) + (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16)))];
+export const tone = (ramp, v, x, y) => ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(v * (ramp.length - 1) + (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16)))];
 const SKIN = ['#7c3c30', '#a85c44', '#cc8060', '#e4a07c', '#f4bc98', '#fcd4b4'], NOSE = ['#8c3430', '#b8504a', '#d8705f', '#ec9480', '#fcc0a8'], STRAW = ['#6c4c20', '#98702c', '#c49c48', '#e0c070', '#f4e0a0'],
   SHIRT = ['#2c0c20', '#481430', '#682040', '#883050', '#a04464'], DENIM = ['#243c64', '#38588c', '#5078b0', '#6c98cc', '#94bce4'], HAIR = ['#5c5854', '#84807c', '#aca8a0', '#d0ccc4', '#f0ece4'], STEEL = ['#4c5468', '#747c90', '#a0a8b8', '#ccd4e0', '#f0f4f8'], WOOD = ['#5c3818', '#845424', '#ac7438', '#d09c58'];
 
