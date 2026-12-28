@@ -12,7 +12,7 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
 // wat Henk zegt, per antwoord van Hans wat hij terugzegt, en soms een reactie van iemand anders
 const HELLO = ['Zo. Dus jij bent de import. Ik ben Henk. Mijn familie woont hier al vier generaties. Jij net vier minuten.', [
-  ['Aangenaam, ik ben Hans', 'Hans? Dat klinkt Duits. Eerst kom jij, en straks ligt mijn hele aardappelveld vol handdoeken.'],
+  ['Aangenaam, ik ben Hans', 'Hans? Zo heet mijn haan ook. Grote bek, en nog nooit een ei gelegd.'],
   ['En voor die vier generaties?', 'Toen kwam mijn overgrootvader uit Duitsland. Maar dat was anders. Hij was op de fiets.']],
 'Sabine appt: Heb je boer Henk al ontmoet? Trek het je niet aan, schat. Hij vindt zijn eigen broer al een buitenlander.'];
 const TALKS = [
