@@ -18,7 +18,7 @@ const TALKS = [
   ['De kippen hebben een plan, Hans. Ik mag er niks over zeggen.', [['Vertel!', 'Het begint met tok. Meer kan ik niet zeggen.'], ['Laat ze maar', 'Dat is precies wat ze willen.']]],
   ['Heb jij wel eens naar een wortel geluisterd?', [['Nee, nooit', 'Geeft niks. Hij is zelf ook vrij stil.'], ['Ja, net nog', 'En? Begon hij weer over vroeger?']]],
   ['Als jij slaapt, wie weet dan of de tuin er nog is?', [['Jij toch?', 'Ik doe dan ook mijn ogen dicht. Spannend, hè?'], ['Daar moet ik van zitten', 'Rustig maar. Het gras vangt je wel op.']]],
-  ['Buurman Manny groet mij elke avond. Hij denkt dat ik zijn oom ben.', [['En wat zeg jij dan?', 'Dag jongen. Wat moet ik anders?'], ['Je lijkt er wel op', 'Ik weet het. We hebben dezelfde baard.']]],
+  ['Buurman Manny groet mij elke avond. Hij denkt dat ik zijn oom ben.', [['En wat zeg jij dan?', 'Dag jongen. Wat moet ik anders?'], ['Je lijkt er wel op', 'Ik weet het. We hebben altijd allebei trek.']]],
   ['Waarom dragen mensen eigenlijk geen puntmuts? Jullie hoofd houdt zo raar op.', [['Voor in de auto', 'Kijk, daarom heb ik geen auto.'], ['Mag ik de jouwe passen?', 'Nee. Dan zie je wat eronder zit. Dat wil je niet.']]],
   ['Onkruid bestaat niet, Hans. Het zijn plantjes die niemand heeft uitgenodigd.', [['Dat is mooi', 'Toch moet je ze wel wieden. Ik zie straks niks meer.'], ['Dan wied ik niet meer', 'Zeg dat maar tegen Sabine. Ik kijk wel, van een afstandje.']]],
   ['Ik heb vannacht met de maan gepraat. Hij vindt dat je te laat naar bed gaat.', [['Bemoeial', 'Dat zei de zon ook al over hem.'], ['Hij heeft gelijk', 'Natuurlijk. Hij ziet alles. Ook dat met die pyjama.']]],
@@ -126,7 +126,7 @@ export class Gnome {
   cake() {
     const g = this.g, s = g.state; if (s.today.cake) { this.hungry(); return; }
     s.bag.spacecake--; if (!s.bag.spacecake) delete s.bag.spacecake; s.today.cake = 1; this.s.cake = s.day; s.happy = Math.min(100, s.happy + 4); g.sound.sfx('eat'); g._hearts(this.spot.at[0] * PPM, this.spot.at[1] * PPM - 18); g._gain(6); g.saver.soon();
-    this.more('O. Ooooh. Ik voel mijn baard groeien. Jij bent een goed mens, Hans. Vannacht zorg ik voor je plantjes.');
+    this.more('O. Ooooh. Mijn buik gloeit ervan. Jij bent een goed mens, Hans. Vannacht zorg ik voor je plantjes.');
   }
 
   // ---------- verstoppertje ----------

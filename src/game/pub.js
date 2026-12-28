@@ -46,7 +46,7 @@ const SMOKE = ['Knor geeft door. Hans blaast een kringetje. Knor blaast er een k
 const DEEP = ['Ik ben gewoon... Hans.', 'Een tafel is een vloer voor bier.', 'Wat zijn mijn handen groot hier.', 'Boven bestaat even niet.', 'Kabouters snappen het.'];
 const SING = ['Hans zingt uit volle borst. Hij kent de woorden niet, maar dat geldt voor iedereen.', 'De hele kroeg haakt in. Hans moet wel bukken.', 'Daar in dat kleine café onder de boom! Er wordt gestampt en geklapt.', 'Hans zingt zo hard dat boven een peer uit de boom valt.'];
 const SNACK = ['Bitterballen! Ze zijn zo groot als een knikker, dus Hans neemt er twintig.', 'Nog een handje bitterballen. Er komen er vanzelf nieuwe bij.'];
-const IDLE = ['Proost!', 'Hé, Hans!', 'Haha!', 'Nog een rondje!', 'Gezellig hè?', 'Lalala...', 'Bukken, Hans!'];
+const IDLE = ['Proost!', 'Hé, Hans!', 'Haha!', 'Nog een rondje!', 'Gezellig hè?', 'Lalala...', 'Bukken, Hans!', 'Hik!'];
 // wat de nachtploeg kan doen
 export const CREW = {
   water: ['Planten water geven', 'De kabouters hebben vannacht al je planten water gegeven.', (g) => { for (const t of g.farm.tiles.values()) if (t.crop) g.farm.water(t.tx, t.ty); }],

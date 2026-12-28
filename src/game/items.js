@@ -1,4 +1,5 @@
 // Alles wat in je rugzak past: oogst, eieren, peren en gerechten. Prijs = wat de verkoopkist ervoor geeft.
+import { drawGnome } from './gnomeart.js';
 import { makeSprite } from './pix.js';
 import { CROPS, CROP_KEYS } from './farm.js';
 import { drawIcon } from './icons.js';
@@ -54,7 +55,7 @@ export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowe
 
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----
 export const DECOR = {
-  kabouter: { name: 'Tuinkabouter', price: 40, extra: ' Kijkt hij je nou aan?', at: [19.15, 31.2], size: [9, 16], draw: (p) => { p.poly([[4, 0], [8, 6], [0, 6]], '#d83028'); p.rect(3, 2, 1, 4, '#ff7060'); p.rect(1, 6, 7, 3, '#f4c09a'); p.px(2, 7, '#1c1626'); p.px(6, 7, '#1c1626'); p.rect(1, 8, 7, 4, '#ffffff'); p.rect(2, 12, 5, 2, '#ffffff'); p.rect(0, 10, 1, 4, '#3a68b8'); p.rect(8, 10, 1, 4, '#3a68b8'); p.rect(1, 12, 1, 3, '#3a68b8'); p.rect(7, 12, 1, 3, '#3a68b8'); p.rect(2, 14, 5, 1, '#3a68b8'); p.rect(1, 15, 3, 1, '#4a3426'); p.rect(5, 15, 3, 1, '#4a3426'); } },
+  kabouter: { name: 'Tuinkabouter', price: 40, extra: ' Kijkt hij je nou aan?', at: [19.15, 31.2], size: [12, 16], draw: (p) => drawGnome(p) },
   molentje: { name: 'Windmolentje', price: 35, at: [11.75, 33.7], size: [13, 24], draw: (p) => { p.rect(6, 6, 1, 18, '#b89060'); p.poly([[6, 6], [6, 0], [10, 2]], '#e84858'); p.poly([[6, 6], [12, 6], [10, 10]], '#f8c830'); p.poly([[6, 6], [6, 12], [2, 10]], '#48a8e8'); p.poly([[6, 6], [0, 6], [2, 2]], '#58c048'); p.rect(5, 5, 3, 3, '#ffffff'); } },
   bloembak: { name: 'Bloembak', price: 60, at: [16.75, 28.0], size: [22, 15], draw: (p) => { for (let i = 0; i < 7; i++) { p.ellipse(2 + i * 3, 6 - (i % 2) * 2, 2, 2, i % 2 ? '#3a9038' : '#2c7430'); p.rect(1 + i * 3, 2 + (i % 3), 2, 2, ['#f85878', '#f8d040', '#ffffff', '#b070e0'][i % 4]); } p.rect(0, 8, 22, 7, '#b0703c'); p.rect(0, 8, 22, 1, '#e0a468'); p.rect(0, 11, 22, 1, '#8a5228'); } },
   vogelbad: { name: 'Vogelbad', price: 80, at: [14.75, 34.3], size: [18, 18], draw: (p) => { p.ellipse(9, 3, 8, 3, '#c8c8c0'); p.ellipse(9, 3, 6, 2, '#58b0e0'); p.rect(6, 2, 4, 1, '#c8f0ff'); p.rect(7, 6, 4, 8, '#b0b0a8'); p.rect(7, 6, 1, 8, '#e0e0d8'); p.rect(4, 14, 10, 3, '#a0a098'); p.rect(12, 0, 3, 2, '#c85838'); p.px(15, 0, '#f0b040'); } },
