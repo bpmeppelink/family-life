@@ -260,7 +260,12 @@ export class Game {
   _gain(xp) { const p = this.player; this.particles.push({ x: p.x, y: p.y - 36, vx: 0, vy: -14, t: 1.1, text: `+${this.score.gain(xp)}` }); this.prog.xp(xp); }
   _confetti() { const p = this.player, c = ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff']; for (let i = 0; i < 26; i++) this.particles.push({ x: p.x + (Math.random() - 0.5) * 20, y: p.y - 34, vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 50, t: 1 + Math.random() * 0.5, c: c[i % 5] }); }
 
-  _sleep(passedOut = false) {
+  // slapen kan in elk bed: je wordt wakker naast het bed waar je in stapte
+  _askSleep(more = [], away = true) {
+    const early = this.state.time < 18 * 60;
+    this.hud.menus.ask(early ? 'Wil je nu al gaan slapen? Het is nog lang geen avond. Je spel wordt opgeslagen en er begint een nieuwe dag.' : 'Wil je gaan slapen? Je spel wordt opgeslagen en er begint een nieuwe dag.', [{ label: 'Slapen en opslaan', fn: () => this._sleep(false, away) }, ...more, { label: 'Nog niet' }]);
+  }
+  _sleep(passedOut = false, away = false) {
     if (this._sleeping) return;
     this._sleeping = true;
     this.hud.fade(true); this.sound.sfx('sleep');
@@ -280,7 +285,7 @@ export class Game {
       this.pat.night(); this.high.night(); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100, low ? 70 : 100); const late = s.late; s.late = false;
       s.water = this.maxWater;
       this._newDayChores(); this.bell.morning(slip);
-      this._placeInBed();
+      if (away) { this.player.dir = 'down'; this._enterFloor(); } else this._placeInBed();
       this._applyVisuals();
       this._save();
       this.hud.fade(false);
@@ -331,7 +336,7 @@ export class Game {
     if (c.trash === 'full') add(HUIS, [p0.trash.x, p0.trash.y], 0.8, 'Vuilniszak pakken', () => { c.trash = 'carry'; this._applyVisuals(); this.hud.msg('Breng de vuilniszak naar de grijze container bij de schuur.', 2.5); });
     if (c.trash === 'carry') add(0, SPOTS.bins, 1.1, 'Zak in de grijze container', () => { c.trash = 'none'; c.trashDone = true; this._applyVisuals(); this.sound.sfx('hoe'); this._choreDone('Opgeruimd staat netjes!', 'trash'); });
     if (c.bed) add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Bed opmaken', () => this._work(0.9, 'scrub', 'hand', () => { c.bed = false; this._applyVisuals(); this._choreDone('Het bed is opgemaakt.', 'bed'); }));
-    else add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Slapen en opslaan', () => this.hud.menus.ask(s.time < 18 * 60 ? 'Wil je nu al gaan slapen? Het is nog lang geen avond. Je spel wordt opgeslagen en er begint een nieuwe dag.' : 'Wil je gaan slapen? Je spel wordt opgeslagen en er begint een nieuwe dag.', [{ label: 'Slapen en opslaan', fn: () => this._sleep() }, { label: 'Nog niet' }]));
+    else add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Slapen en opslaan', () => this._askSleep([], false));
     if (c.laundry === 'full') add(HUIS, [p0.basket.x, p0.basket.y], 0.9, 'Was in de machine', () => { c.laundry = 'washing'; c.washT = 40; this.sound.sfx('wash'); this._applyVisuals(); this.hud.msg('De wasmachine draait. Kom straks terug.', 2.5); });
     if (c.laundry === 'wet') add(HUIS, [p0.washer.x, p0.washer.y], 0.9, 'Was eruit halen', () => { c.laundry = 'carry'; this._applyVisuals(); this.hud.msg('Hang de was op aan het droogrek op het terras.', 2.5); });
     if (c.laundry === 'carry') add(0, SPOTS.rack, 1.1, 'Was ophangen', () => this._work(1.0, 'scrub', 'hand', () => { c.laundry = 'none'; c.rack = true; c.dry = 0; c.soaked = this.weather.raining; this._applyVisuals(); this._choreDone(this.weather.raining ? 'De was hangt, maar in de regen droogt er niks.' : 'De was hangt te drogen. Haal hem binnen als hij droog is.', 'laundry'); }));
@@ -467,7 +472,8 @@ export class Game {
   action() {
     if (this.phase === 'awake') { this._getUp(); return; }
     const a = this.currentAction(); if (!a) return;
-    if (this.state.energy <= 0 && /Schoffel|Water geven|Afwas|lappen|opmaken|ophangen/.test(a.label)) { this.sound.sfx('bad'); this.hud.msg('Je bent te moe. Ga eerst slapen.', 2.5); return; }
+    // een bed opmaken mag altijd, anders kun je niet gaan slapen als je moe bent
+    if (this.state.energy <= 0 && /Schoffel|Water geven|Afwas|lappen|ophangen/.test(a.label)) { this.sound.sfx('bad'); this.hud.msg('Je bent te moe. Ga eerst slapen.', 2.5); return; }
     a.fn();
   }
   // de deur van de schuur: pas open als je genoeg voor Regina hebt gedaan
