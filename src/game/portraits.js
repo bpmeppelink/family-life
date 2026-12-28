@@ -17,4 +17,4 @@ export const addPortrait = (who, src) => { FACES[who] ||= src; }; // eigen teken
 export const portrait = (who) => FACES[who];
 export const faceOf = (who) => FACES[String(who).split(' ').pop()] || null; // 'Buurvrouw Anita' geeft het plaatje van Anita
 // wie praat er? "Sabine appt: ..." telt ook; "Patricia: ..." krijgt haar gezicht naast de tekst
-export const speaker = (text) => (text.startsWith(`${PASTOOR}:`) ? FACES[PASTOOR] : text.startsWith(`${ACTIVIST}:`) ? FACES[ACTIVIST] : null) || FACES[(/^(?:Buur(?:vrouw|man|jongen) |Bakker |Juf |Boer |Meneer |Raadslid )?([A-Z][a-z]+)(?: appt| belt)?:/.exec(text) || [])[1]] || null;
+export const speaker = (text) => (text.startsWith(`${PASTOOR}:`) ? FACES[PASTOOR] : text.startsWith(`${ACTIVIST}:`) ? FACES[ACTIVIST] : null) || FACES[(/^(?:Buur(?:vrouw|man|jongen) |Bakker |Juf |Boer |Meneer |Raadslid |Agent )?([A-Z][a-z]+)(?: appt| belt)?:/.exec(text) || [])[1]] || null;

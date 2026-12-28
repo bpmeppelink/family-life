@@ -19,12 +19,13 @@ const HEDGE = [9.3, 25.0], COP = [12.9, 43.8], DOOR = SPOTS.shedDoor;
 const FIRES = [[8.15, 42.15], [8.9, 42.3], [10.95, 42.25], [11.75, 42.15], [12.6, 42.3]];
 export const THINGS = { drums: { name: 'drumstel', the: 'het drumstel', hem: 'het', at: 32 }, gitaar: { name: 'gitaar', the: 'de gitaar', hem: 'hem', at: 50 }, game: { name: 'gamekast', the: 'de gamekast', hem: 'hem', at: 16 } }; // at = bij zoveel seconden over is het verbrand
 const REPAIR = 150;
+const COPPER = 'Wiersma'; // de dorpsagent; zo heet ook zijn portret
 const cap = (t) => t[0].toUpperCase() + t.slice(1), pick = (l) => l[Math.floor(Math.random() * l.length)];
 const list = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} en ${l[l.length - 1]}`);
 
 // wie kan de politie getipt hebben: twee aanwijzingen, en wat diegene zegt als je hem of haar terecht beschuldigt
 const TIP = {
-  Patricia: { clues: ['Sem: Ik heb de agent gesproken, Hans! De melder kan vanuit het raam in jouw tuin kijken, zei hij.', 'Sem: De agent liep de hele ochtend met de brief van de melder rond. Hij hield hem steeds onder zijn neus. En hij glimlachte.'],
+  Patricia: { clues: ['Sem: Ik heb agent Wiersma gesproken, Hans! De melder kan vanuit het raam in jouw tuin kijken, zei hij.', 'Sem: De agent liep de hele ochtend met de brief van de melder rond. Hij hield hem steeds onder zijn neus. En hij glimlachte.'],
     yes: 'Jij zei steeds nee tegen mij, schat. En een agent komt tenminste meteen. Hier, voor de schrik. Ik doe het niet meer.' },
   Henk: { clues: ['Sem: De agent zei dat de melder heel hard praatte, Hans. Hij moest de telefoon op zijn knie leggen.', 'Sem: Op het politiebureau ligt overal klei. Van de deur tot aan de balie. En weer terug.'],
     yes: 'Ja, dat was ik! Ik dacht dat het buitenlandse tomaten waren. Hier heb je wat geld, en nu praten we er nooit meer over.' },
@@ -129,7 +130,7 @@ export class Drama {
       if (s.gnome && s.gnome.pub) add(TUIN, HATCH, 1.2, 'Wiet verstoppen onder het luik', hide('luik', 'Toon: Geef maar hier. En doe het luik dicht, het tocht.'), 'hand', true);
       add(TUIN, HEDGE, 1.3, 'Wiet verstoppen bij Patricia', hide('patricia', 'Patricia: Gooi maar over de schutting, schat. Ik vraag er later wel iets voor terug.'), 'hand', true);
     };
-    this.ask('Sem', 'Hans! Er staat een politieauto bij de kerk. De agent vroeg waar jij woont. En hij vroeg naar je planten!', [
+    this.ask('Sem', 'Hans! De politieauto staat bij de kerk. Agent Wiersma vroeg waar jij woont. En hij vroeg naar je planten!', [
       { label: 'Hoeveel tijd heb ik?', fn: () => this.ask('Sem', 'Eén minuut. Ik heb hem de verkeerde kant op gestuurd. Trek ze eruit en verstop ze! In de schuur zoekt hij vast ook.', [{ label: 'Rennen!', fn: () => { L.on = true; } }]) }]);
   }
   stash(L, where) { const d = this.s, s = this.g.state; (d.stash ||= []).push(...L.arm); if (s.bag.wiet) { d.stashBag = (d.stashBag || 0) + s.bag.wiet; delete s.bag.wiet; } L.arm = []; L.hidden = [...new Set([...(L.hidden || []), where])]; this.g.saver.soon(); }
@@ -139,17 +140,17 @@ export class Drama {
   cops() {
     const g = this.g, s = g.state, L = this.live, left = this.weeds(), n = left.length + L.arm.length, H = L.hidden || []; L.wait = 1e9;
     const caught = (k, where) => { const fine = Math.min(s.coins, Math.min(150, 40 * k)); this.pay(-fine); this.happy(-15); s.kaal = s.day + 4; this.later(4, 'stekjes'); if (where === 'schuur') { this.s.stash = null; this.s.stashBag = 0; } for (const t of left) { t.crop = null; t.age = 0; } L.arm = [];
-      this.fact('inval', 'betrapt'); this.weet('Sabine', 'Er stond een politieauto op je oprit.'); this.scene([['Agent', `${where === 'schuur' ? 'Achter het drumstel. Creatief.' : 'Dit zijn dus geen tomaten.'} ${k === 1 ? 'Deze plant gaat' : `Deze ${k} planten gaan`} mee, en dat kost u ${fine} munten.`], ['Sabine', 'Hans, het staat al in de dorpsapp. Met foto. Je kijkt er wel heel zielig op.']], [{ label: 'Dit was verraad', fn: () => this.raidDone(H) }]); };
-    const clean = () => { this.fact('inval', 'vrij'); this.happy(12); g._gain(15); this.ask('Agent', 'Dan was het een valse tip. Goedemiddag, meneer Hans. Mooie tomaten, trouwens.', [{ label: 'Dag agent', fn: () => { g.sound.sfx('quest'); this.raidDone(H); this.say('Je zet de planten weer terug in de grond. Je handen trillen nog een beetje.'); } }]); };
+      this.fact('inval', 'betrapt'); this.weet('Sabine', 'Er stond een politieauto op je oprit.'); this.scene([[COPPER, `${where === 'schuur' ? 'Achter het drumstel. Creatief.' : 'Dit zijn dus geen tomaten.'} ${k === 1 ? 'Deze plant gaat' : `Deze ${k} planten gaan`} mee, en dat kost u ${fine} munten.`], ['Sabine', 'Hans, het staat al in de dorpsapp. Met foto. Je kijkt er wel heel zielig op.']], [{ label: 'Dit was verraad', fn: () => this.raidDone(H) }]); };
+    const clean = () => { this.fact('inval', 'vrij'); this.happy(12); g._gain(15); this.ask(COPPER, 'Dan was het een valse tip. Goedemiddag, meneer Hans. Mooie tomaten, trouwens.', [{ label: 'Dag, agent', fn: () => { g.sound.sfx('quest'); this.raidDone(H); this.say('Je zet de planten weer terug in de grond. Je handen trillen nog een beetje.'); } }]); };
     const search = () => {
       if (n) return caught(n);
-      if (H.includes('schuur')) return this.ask('Agent', 'Wat ruik ik daar in die schuur? Hij kijkt naar zijn schoenen. Ze zijn splinternieuw en glimmen als een spiegel.', [
-        { label: 'Verse kippenmest', fn: () => this.ask('Agent', 'Kippenmest? Eh... dan geloof ik het wel. Ik kijk hier vandaan. Ziet er goed uit.', [{ label: 'Pfoe', fn: clean }]) }, { label: 'Dat is buurman Manny', fn: () => this.ask('Agent', 'Die ken ik. Die ruikt precies zo. En dáárom ga ik even kijken.', [{ label: 'O nee', fn: () => caught((this.s.stash || []).length || 1, 'schuur') }]) }, { label: 'Ik ruik niks', fn: () => caught((this.s.stash || []).length || 1, 'schuur') }]);
-      if (H.includes('luik')) return this.ask('Agent', 'Hoorde ik daar iemand lachen? Onder de grond?', [{ label: 'Dat is mijn maag', fn: () => this.ask('Agent', 'U moet eens wat eten, meneer.', [{ label: 'Doe ik', fn: clean }]) }, { label: 'Dat zijn de kabouters', fn: () => this.ask('Agent', 'Kabouters. Ik schrijf op: meneer werkt goed mee, maar is moe.', [{ label: 'Klopt', fn: clean }]) }]);
-      if (H.includes('patricia')) return this.scene([['Patricia', 'Agent! Wat staat die pet je goed. Mag ik hem eens passen? De rest mag ook.'], ['Agent', 'Eh. Mevrouw. Ik ben in functie. Meneer Hans, ik zie dat hier alles in orde is.']], [{ label: 'Bedankt, Patricia', fn: clean }]);
+      if (H.includes('schuur')) return this.ask(COPPER, 'Wat ruik ik daar in die schuur? Hij kijkt naar zijn schoenen. Ze zijn splinternieuw en glimmen als een spiegel.', [
+        { label: 'Verse kippenmest', fn: () => this.ask(COPPER, 'Kippenmest? Eh... dan geloof ik het wel. Ik kijk hier vandaan. Ziet er goed uit.', [{ label: 'Pfoe', fn: clean }]) }, { label: 'Dat is buurman Manny', fn: () => this.ask(COPPER, 'Die ken ik. Die ruikt precies zo. En dáárom ga ik even kijken.', [{ label: 'O nee', fn: () => caught((this.s.stash || []).length || 1, 'schuur') }]) }, { label: 'Ik ruik niks', fn: () => caught((this.s.stash || []).length || 1, 'schuur') }]);
+      if (H.includes('luik')) return this.ask(COPPER, 'Hoorde ik daar iemand lachen? Onder de grond?', [{ label: 'Dat is mijn maag', fn: () => this.ask(COPPER, 'U moet eens wat eten, meneer.', [{ label: 'Doe ik', fn: clean }]) }, { label: 'Dat zijn de kabouters', fn: () => this.ask(COPPER, 'Kabouters. Ik schrijf op: meneer werkt goed mee, maar is moe.', [{ label: 'Klopt', fn: clean }]) }]);
+      if (H.includes('patricia')) return this.scene([['Patricia', 'Agent Wiersma! Wat staat die pet je goed. Mag ik hem eens passen? De rest mag ook.'], [COPPER, 'Eh. Mevrouw. Ik ben in functie. Meneer Hans, ik zie dat hier alles in orde is.']], [{ label: 'Bedankt, Patricia', fn: clean }]);
       return clean();
     };
-    this.ask('Agent', 'Meneer Hans? Wij kregen een tip. Er zouden hier bijzondere planten staan.', [{ label: 'Kijkt u gerust rond', fn: search }, { label: 'Koffie, agent?', fn: () => this.ask('Agent', 'Lekker, zwart graag. Maar ik kijk eerst even rond.', [{ label: 'Natuurlijk', fn: search }]) }]);
+    this.ask(COPPER, 'Meneer Hans? Wiersma, politie. Wij kregen een tip. Er zouden hier bijzondere planten staan.', [{ label: 'Kijkt u gerust rond', fn: search }, { label: 'Koffie, agent?', fn: () => this.ask(COPPER, 'Lekker, zwart graag. Maar ik kijk eerst even rond.', [{ label: 'Natuurlijk', fn: search }]) }]);
   }
   raidDone(H) {
     const g = this.g, s = g.state, who = s.secret.no >= 2 ? 'Patricia' : (s.politicus || {}).met && Math.random() < 0.5 ? POL : (s.henk || {}).met ? 'Henk' : 'Patricia';
@@ -195,10 +196,10 @@ export class Drama {
         if (!r) return lost(0.5, 'Hij springt door het raam en laat de helft vallen.');
         this.ask(null, 'De muts zakt af. Eronder zit een jongen van een jaar of twintig, van heel ergens anders. Hij huilt. "Ik heb twee dagen niks gegeten, meneer."', [
           { label: 'Ga zitten, ik maak soep', fn: () => { this.happy(8); this.fact('inbreker', 'soep'); this.later(5, 'pakje'); this.ask(null, 'Hij eet drie borden. Daarna veegt hij het glas op en zet hij alles terug. Zelfs rechter dan het stond.', [{ label: 'Welterusten', fn: go }]); } },
-          { label: 'Ik bel de politie', fn: () => { this.pay(75); this.fact('inbreker', 'politie'); this.ask('Agent', s.feit.inval ? 'Meneer Hans! Nu heeft ú eens iemand gepakt. Goed werk. Hier is een beloning van 75 munten.' : 'Met een koekenpan? Goed werk, meneer. Hier is een beloning van 75 munten.', [{ label: 'Graag gedaan', fn: go }]); } }]);
+          { label: 'Ik bel de politie', fn: () => { this.pay(75); this.fact('inbreker', 'politie'); this.ask(COPPER, s.feit.inval ? 'Meneer Hans! Nu heeft ú eens iemand gepakt. Goed werk. Hier is een beloning van 75 munten.' : 'Met een koekenpan? Goed werk, meneer. Hier is een beloning van 75 munten.', [{ label: 'Graag gedaan', fn: go }]); } }]);
       }) },
       { label: 'Doen alsof je slaapt', fn: () => lost(1, 'Je knijpt je ogen dicht en snurkt zo echt mogelijk. Een half uur later is het stil.') },
-      { label: 'De politie bellen', fn: () => (this.knows('inval') === 'betrapt' ? lost(1, '"O, ú weer," zegt de agent. "Van die tomaten." Als hij eindelijk komt, is de inbreker al lang weg.') : lost(0.4, 'De politie is er na twintig minuten. De inbreker was er na negentien weg.')) }]);
+      { label: 'De politie bellen', fn: () => (this.knows('inval') === 'betrapt' ? lost(1, '"O, ú weer," zegt agent Wiersma. "Van die tomaten." Als hij eindelijk komt, is de inbreker al lang weg.') : lost(0.4, 'De politie is er na twintig minuten. De inbreker was er na negentien weg.')) }]);
   }
 
   // ================= brand =================
@@ -299,12 +300,12 @@ const LATER = {
       { label: 'Dief!', fn: () => { back(); stayAway(s, 'manny', 6); d.happy(-6); d.weet('Manny', 'Je noemde hem een dief.'); d.say('Manny: Wow. Dat komt binnen, man. Hier is je gitaar. Zoek voorlopig maar een andere drummer.'); } }]);
   },
   pakje: (d) => { d.pay(120); d.happy(10); d.say('Er staat een pakje op de stoep. Er zitten 120 munten in en een briefje:\n"Voor de soep. Ik heb nu een baan, bij een glaszetter. Uw ruit was mijn proefwerk."'); },
-  oorzaak: (d) => d.say(pick(['Agent: We weten de oorzaak van de brand, meneer Hans. Er lag een tosti in de studio. In een sok. Op een versterker.', 'Agent: De brand begon bij een stekkerdoos met daarin nog een stekkerdoos. Met daarin nog een stekkerdoos.'])),
+  oorzaak: (d) => d.say(pick(['Agent Wiersma: We weten de oorzaak van de brand, meneer Hans. Er lag een tosti in de studio. In een sok. Op een versterker.', 'Agent Wiersma: De brand begon bij een stekkerdoos met daarin nog een stekkerdoos. Met daarin nog een stekkerdoos.'])),
   kwameMaakt: (d, k) => { if (d.gone(k) !== 'kapot') return; d.fix(k); d.happy(6); d.weet(KWAME, `Hij knapte ${THINGS[k].the} voor je op. Voor niks.`); d.say(`Kwame: Ik zag ${THINGS[k].the} in het gras staan, Hans. Zwart, maar nog recht. ${k === 'drums' ? 'Het' : 'Hij'} staat weer binnen. Dingen verdienen een tweede kans.`); },
   verhoor: (d) => {
-    const g = d.g, ally = d.knows('anita') === 'vriend'; const bad = () => { const n = d.pay(-50); d.say(`Agent: Ik schrijf dit allemaal op. Dit gesprek kost u ${n} munten. Voor het papier.`); };
-    d.ask('Agent', 'Meneer Hans. Boer Henk ligt in het ziekenhuis en u sprak hem het laatst. Waar was u gisteravond?', [...(ally ? [{ label: 'Bij Anita aan de koffie', fn: () => d.say('Anita: Dat klopt, agent. Tot half twaalf. Drie koppen, en hij heeft de hele cake op.\nDe agent klapt zijn boekje dicht.') }] : []),
-      { label: 'Thuis. Ik had moeten zoeken', fn: () => { d.happy(4); d.say('Agent: Dat is het eerste eerlijke antwoord van vandaag. Breng hem eens een fruitmand.'); d.later(1, 'fruit'); } }, { label: 'Dat gaat u niks aan', fn: bad }]);
+    const g = d.g, ally = d.knows('anita') === 'vriend'; const bad = () => { const n = d.pay(-50); d.say(`Agent Wiersma: Ik schrijf dit allemaal op. Dit gesprek kost u ${n} munten. Voor het papier.`); };
+    d.ask(COPPER, 'Meneer Hans. Boer Henk ligt in het ziekenhuis en u sprak hem het laatst. Waar was u gisteravond?', [...(ally ? [{ label: 'Bij Anita aan de koffie', fn: () => d.say('Anita: Dat klopt, agent. Tot half twaalf. Drie koppen, en hij heeft de hele cake op.\nAgent Wiersma klapt zijn boekje dicht.') }] : []),
+      { label: 'Thuis. Ik had moeten zoeken', fn: () => { d.happy(4); d.say('Agent Wiersma: Dat is het eerste eerlijke antwoord van vandaag. Breng hem eens een fruitmand.'); d.later(1, 'fruit'); } }, { label: 'Dat gaat u niks aan', fn: bad }]);
   },
   fruit: (d) => { const s = d.g.state; d.ask(null, 'Henk ligt in het ziekenhuis in Groningen. Breng je hem een fruitmand van 40 munten?', [{ label: 'Natuurlijk', fn: () => { d.pay(-40); s.time = Math.min(20 * 60, s.time + 120); d.fact('henk', 'fruit'); d.weet('Henk', 'Jij kwam op bezoek met een fruitmand. Hij at alleen de appels.'); d.say('Boer Henk: Een banaan? Die komt niet van hier. ...Laat maar liggen. En ga zitten, het is hier zo stil.'); } }, { label: 'Geen tijd' }]); },
   henkTerug: (d) => d.say(d.knows('henk') === 'fruit' ? 'Boer Henk: Ik ben er weer. Jij kwam als enige op bezoek. Nou ja, jij en de pastoor. Maar die komt bij iedereen.' : 'Boer Henk: Ik ben er weer. Een week pap gegeten. En ik weet nog precies wie er níet kwam zoeken.'),

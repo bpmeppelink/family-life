@@ -1,21 +1,15 @@
-// Tekeningen bij de grote gebeurtenissen (drama.js): de agent, vlammen, een envelop, de collectebus en het kerkdak.
+// Tekeningen bij de grote gebeurtenissen (drama.js): agent Wiersma, vlammen, een envelop, de collectebus en het kerkdak.
 import { makeSprite } from './pix.js';
 import { person } from './partyart.js';
-import { face } from './dorpsboek.js';
-import { addPortrait } from './portraits.js';
 
-const COP = { hair: '#2c3c6c', hd: '#1c2848', hi: '#4c68a8', skin: '#f0b890', dark: '#c88860', shirt: ['#2c4078', '#4460a8', '#1c2850'], legs: ['#20284c', '#141a34'], shoe: '#14121c', snor: true };
-// de agent: van voren, van achteren en al pratend
-export const agent = ({ back = false, step = 0, talk = false } = {}) => makeSprite(16, 34, (p, w, h, c) => {
-  c.translate(0, 4); person(p, COP, talk ? 3 : step);
-  p.rect(2, -2, 12, 4, '#1c2848'); p.rect(3, -2, 9, 1, '#4c68a8'); p.rect(2, 2, 12, 1, '#0c1024'); if (back) p.rect(3, 3, 10, 7, '#6c4830'); else { p.rect(7, -1, 2, 2, '#f8d048'); p.rect(5, 13, 2, 2, '#f8d048'); }
-  p.rect(4, 16, 8, 2, '#d8f050');
+const COP = { hair: '#80746c', hd: '#585050', hi: '#a89c90', skin: '#e8a884', dark: '#b87458', shirt: ['#22304c', '#3c5074', '#141c30'], legs: ['#1c2438', '#10141f'], shoe: '#0c0a10' };
+// agent Wiersma: donkerblauwe jas, zwarte das, pet met een blauwe band en een grijze krulsnor. Zijn portret is src/images/wiersma.webp
+export const agent = ({ talk = false } = {}) => makeSprite(16, 34, (p, w, h, c) => {
+  c.translate(0, 4); person(p, COP);
+  p.rect(1, -3, 14, 3, '#141a30'); p.rect(3, -4, 10, 1, '#141a30'); p.rect(3, -3, 7, 1, '#34436c'); p.rect(3, 0, 10, 1, '#2c58b8'); p.rect(2, 1, 12, 2, '#0a0c18'); p.rect(3, 1, 10, 1, '#c89830'); p.rect(7, -3, 2, 3, '#f8c838'); p.px(8, -4, '#fff0b0');
+  p.rect(4, 9, 8, 2, '#685848'); p.rect(4, 9, 7, 1, '#94826c'); p.px(3, 8, '#685848'); p.px(12, 8, '#685848'); if (talk) p.rect(6, 11, 4, 1, '#58181c');
+  p.rect(6, 13, 4, 4, '#f4f4f0'); p.rect(7, 13, 2, 6, '#14141c'); p.px(4, 15, '#f8c838'); p.rect(2, 14, 1, 2, '#3868d0'); p.rect(4, 20, 8, 1, '#0a0c14'); p.px(7, 20, '#c8ccd4');
 });
-addPortrait('Agent', face({ sky: '#a8d0e8', wall: '#e8e0d0', hair: '#6c4830', hairL: '#8c6448', shirt: '#24386c', shirtL: '#3c58a0',
-  extra: (p) => {
-    p.rect(13, 13, 35, 9, '#1c2848'); p.rect(15, 10, 31, 6, '#2c4078'); p.rect(15, 10, 24, 2, '#5470b4'); p.rect(11, 21, 39, 4, '#0c1024'); p.rect(13, 21, 30, 1, '#4c68a8'); p.ellipse(30, 16, 4, 4, '#b88818'); p.ellipse(29, 15, 2, 2, '#fff0a0');
-    p.rect(20, 46, 21, 4, '#6c4830'); p.rect(18, 48, 5, 3, '#6c4830'); p.rect(38, 48, 5, 3, '#6c4830'); p.rect(21, 46, 14, 1, '#a07858'); p.rect(9, 66, 12, 4, '#f4f4e8'); p.rect(11, 67, 8, 1, '#24386c'); p.rect(41, 63, 5, 6, '#f8d048');
-  } }));
 
 export const flame = (f, big) => makeSprite(18, 28, (p) => {
   const h = big ? 22 : 13, s = [0, 1, -1, 0][f];

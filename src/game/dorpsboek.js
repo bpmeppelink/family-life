@@ -33,6 +33,8 @@ export const FOLK = [
     bio: `${ACTIVIST.split(' ')[0]} liep als kind al met een bord door de woonkamer, voor meer toetjes. Hen kwam naar Ezinge om één boom te redden en bleef voor de rest. Nu woont hen met huisgenoten in een oud huis waar ze alles samen beslissen, dus er gebeurt weinig. Maar het bushokje staat er nog, en dat is hun werk. Zelfs Henk vindt dat stiekem knap.` },
   { id: KWAME, name: KWAME_FULL, rol: 'Hij knapt de kerktoren op', uit: 'Accra, en daarna Utrecht', sinds: 'Drie weken, en iedereen weet het', voor: 'Goed gereedschap en een rechte muur', hobby: 'Pindasoep koken, puzzelen en mooie jassen', geheim: 'Hij schuurt zelfs zijn brandhout.',
     bio: 'Als jongen in Accra haalde Kwame de klok van zijn oma uit elkaar. Hij kreeg hem weer in elkaar, en toen liep hij voor het eerst op tijd. In Utrecht leerde hij oude gebouwen opknappen. Nu werkt hij aan de toren van Ezinge en maakt hij van de oude smederij een werkplaats. Het halve dorp wil hem helpen. Hij heeft liever een extra ladder.' },
+  { id: 'Wiersma', name: 'Agent Wiersma', rol: 'De dorpsagent', uit: 'Winsum', sinds: 'Tweeëntwintig jaar, elke werkdag', voor: 'Orde, rust en een kop zwarte koffie', hobby: 'Zijn snor bijhouden, vissen en modeltreinen', geheim: 'Hij heeft nog nooit iemand de boeien omgedaan.',
+    bio: 'Jan Wiersma wilde treinmachinist worden, maar hij kon niet tegen het wiebelen. Bij de politie kreeg hij een auto. Hij heeft zes dorpen, één notitieboekje en elk jaar nieuwe schoenen. Meestal zoekt hij katten en fietsen. Als er echt iets gebeurt, moet hij eerst even zitten. Hij is streng, maar wie eerlijk is, krijgt bij hem altijd een tweede kans.' },
   { id: 'Bertus', name: 'Bertus', rol: 'De tuinkabouter', uit: 'Onder een paddenstoel, zegt hij', sinds: 'Langer dan de kerk er staat', voor: 'Stilstaan en goed om je heen kijken', hobby: 'Raadsels, verstoppertje en praten met de maan', geheim: 'Hij heeft Hans uitgekozen, en niet andersom.',
     bio: 'Overdag is Bertus van steen, want dan hoeft hij niks. Hij stond al in heel wat tuinen en heeft veel mensen zien komen en gaan. Bij het kraampje op de oprit wachtte hij op iemand die eruitzag alsof hij kon luisteren. Dat bleek Hans te zijn, al moest die er wel eerst iets voor eten.' },
   { id: 'Sem', name: 'Sem', rol: 'De buurjongen, tien jaar', uit: 'Ezinge', sinds: 'Tien jaar, dus altijd', voor: 'Eerlijk delen en nog vijf minuten buiten', hobby: 'Voetballen, bomen klimmen en katten redden', geheim: 'Hij laat Henk op doel weleens een bal tegenhouden.',
@@ -55,7 +57,7 @@ export const FOLK = [
 ];
 
 // ---------- gezichten van dorpsgenoten zonder eigen plaatje, in dezelfde maat als de kabouters ----------
-export const face = ({ sky, wall, hair, hairL, shirt, shirtL, skin = '#f4c09a', skinD = '#d08860', extra = () => {}, back = () => {} }) => makeSprite(61, 72, (p) => {
+const face = ({ sky, wall, hair, hairL, shirt, shirtL, skin = '#f4c09a', skinD = '#d08860', extra = () => {}, back = () => {} }) => makeSprite(61, 72, (p) => {
   p.rect(0, 0, 61, 72, sky); p.rect(0, 44, 61, 28, wall); back(p);
   p.ellipse(30, 73, 24, 14, shirt); p.ellipse(27, 72, 18, 11, shirtL); p.rect(24, 52, 13, 11, skinD); p.ellipse(30, 61, 7, 4, skin);
   p.ellipse(30, 26, 19, 18, hair); p.ellipse(28, 23, 14, 12, hairL);
