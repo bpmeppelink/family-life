@@ -23,11 +23,12 @@ def romp(soort, c): # schouders, bovenlijf en mouwen
     if soort == 'jas': d.poly([(17, 2), (26, 2), (24, 37), (19, 37)], '#c8c4bc'); d.lijn(16, 2, 18, 37, c[0]); d.lijn(27, 2, 25, 37, c[0])
     if soort == 'bloem': g = np.random.default_rng(5).random((38, 44)); d.zet(m & (g > .86), '#e8c040'); d.zet(m & (g < .08), '#f0f0d8')
     return d.rand()
-s = {}
-s['manny'] = kop('src/images/manny.webp', [(.5, .4, .37, .4), (.3, .75, .16, .3), (.72, .75, .16, .3)], [(.52, .46, .19, .26), (.5, .2, .27, .11)], .77, 30)
-s['anita'] = kop('src/images/anita.webp', [(.52, .36, .33, .37)], [(.49, .4, .21, .25), (.48, .16, .22, .1)], .74, 28)
-s['hans'] = kop('src/images/hans/los.webp', [(.5, .28, .3, .3)], [], .6, 28, True)
-GR = ['#20242c', '#3c424c', '#5c6470', '#848c98', '#b0b8c0']; TL = ['#0c3c44', '#146068', '#208c88', '#48b8a8', '#a0e8d0']; BL = ['#141c3c', '#24346c', '#3c5898', '#7c8cc0', '#d8c8c8']; PA = ['#3c1448', '#702c84', '#a850b8', '#e090e0', '#fce0fc']; WOL = ['#6c3c08', '#a87420', '#e0ac38', '#f8d864', '#fff4b8']; ZL = ['#4c5870', '#7c8ca4', '#b0c0d4', '#dce8f4', '#ffffff']
-for wie, k in (('manny', (('gewoon', 'jas', GR), ('ruit', 'ruit', BL), ('trui', 'trui', WOL), ('glitter', 'glitter', PA))), ('anita', (('gewoon', 'bloem', TL), ('ruit', 'ruit', BL), ('trui', 'trui', WOL), ('glitter', 'glitter', PA))), ('hans', (('gewoon', 'ruit', BL), ('trui', 'trui', WOL), ('glitter', 'glitter', ZL)))):
-    for wear, soort, c in k: s[f'{wie}_{wear}'] = romp(soort, c)
-vel('band-los', s, 264)
+if __name__ == '__main__':
+    s = {}
+    s['manny'] = kop('src/images/manny.webp', [(.5, .4, .37, .4), (.3, .75, .16, .3), (.72, .75, .16, .3)], [(.52, .46, .19, .26), (.5, .2, .27, .11)], .77, 30)
+    s['anita'] = kop('src/images/anita.webp', [(.52, .36, .33, .37)], [(.49, .4, .21, .25), (.48, .16, .22, .1)], .74, 28)
+    s['hans'] = kop('src/images/hans/los.webp', [(.5, .28, .3, .3)], [], .6, 28, True)
+    GR = ['#20242c', '#3c424c', '#5c6470', '#848c98', '#b0b8c0']; TL = ['#0c3c44', '#146068', '#208c88', '#48b8a8', '#a0e8d0']; BL = ['#141c3c', '#24346c', '#3c5898', '#7c8cc0', '#d8c8c8']; PA = ['#3c1448', '#702c84', '#a850b8', '#e090e0', '#fce0fc']; WOL = ['#6c3c08', '#a87420', '#e0ac38', '#f8d864', '#fff4b8']; ZL = ['#4c5870', '#7c8ca4', '#b0c0d4', '#dce8f4', '#ffffff']
+    for wie, k in (('manny', (('gewoon', 'jas', GR), ('ruit', 'ruit', BL), ('trui', 'trui', WOL), ('glitter', 'glitter', PA))), ('anita', (('gewoon', 'bloem', TL), ('ruit', 'ruit', BL), ('trui', 'trui', WOL), ('glitter', 'glitter', PA))), ('hans', (('gewoon', 'ruit', BL), ('trui', 'trui', WOL), ('glitter', 'glitter', ZL)))):
+        for wear, soort, c in k: s[f'{wie}_{wear}'] = romp(soort, c)
+    vel('band-los', s, 264)

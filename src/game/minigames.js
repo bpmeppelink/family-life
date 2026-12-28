@@ -1,14 +1,24 @@
 // Minigames in een eigen houten lijst: afwassen, ramen lappen en peren vangen. Koken staat in koken.js. Tekening van 264 x 176 pixels.
-import { canvas, makeSprite, Pen, hash, rng, mix, hex, rgb } from './pix.js';
-import { drawIcon, orb, star, TOOL_DRAW } from './icons.js';
+import { canvas, makeSprite, Pen, hash, mix, rgb } from './pix.js';
+import { drawIcon, star } from './icons.js';
 import { RECIPES } from './items.js';
 import { RAMP, leaves, clump } from './art.js';
 import { CROSS } from './ui.js';
 import { keyOf, secs } from './score.js';
 import { lightAt } from './sky.js';
+import raam from '../images/spel/raam.webp';
+import raamVoor from '../images/spel/raam-voor.webp';
+import raamVuil from '../images/spel/raam-vuil.webp';
+import bak from '../images/spel/afwas.webp';
+import huisLos from '../images/spel/huis-los.webp';
 
 const W = 264, H = 176;
 const layer = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d')), c.getContext('2d')); return c; };
+const beeld = (src) => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src })); // scripts/spel_huis.py
+const RAAM = beeld(raam), VOOR = beeld(raamVoor), VUIL = beeld(raamVuil), BAK = beeld(bak), LOS = beeld(huisLos);
+const DEEL = { spons: [0, 0, 42, 36], b0: [42, 0, 106, 106], b1: [148, 0, 106, 106], b2: [0, 106, 106, 106], v0: [106, 106, 98, 94], v1: [204, 106, 98, 94], v2: [0, 212, 98, 94], bel0: [98, 212, 18, 18], bel1: [116, 212, 18, 18], bel2: [134, 212, 18, 18] };
+const deel = (g, n, x, y, z = 1) => { const [a, b, w, h] = DEEL[n]; g.drawImage(LOS, a, b, w, h, Math.round(x), Math.round(y), Math.round(w * z), Math.round(h * z)); };
+const spons = () => { const c = canvas(42, 36); deel(c.getContext('2d'), 'spons', 0, 0); return c; };
 const STAR = star(), STAR0 = star(['#5a4038', '#785848', '#907060', '#b09080']);
 
 export class MiniGames {
@@ -96,42 +106,17 @@ export class MiniGames {
     };
     return G;
   }
-  _big(k, z) { const im = makeSprite(16, 16, TOOL_DRAW[k]), c = canvas(im.width * z, im.height * z), g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); return c; }
 
   ramen() {
-    const bg = layer((p) => {
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const row = Math.floor(y / 8), off = (row % 2) * 10, m = y % 8 === 7 || (x + off) % 20 === 19, k = hash(Math.floor((x + off) / 20), row, 4); p.px(x, y, m ? '#d8bca0' : y % 8 === 0 ? '#d87860' : ['#b84c3c', '#c45844', '#a84034', '#cc6850'][Math.floor(k * 4)]); }
-      p.rect(38, 8, 188, 150, '#2a1c18'); p.rect(40, 10, 184, 146, '#fffaf0'); p.rect(220, 10, 4, 146, '#ccc4b4'); p.rect(40, 152, 184, 4, '#ccc4b4'); p.rect(34, 154, 196, 10, '#2a1c18'); p.rect(35, 155, 194, 7, '#8890a0'); p.rect(35, 155, 194, 2, '#d0d8e4');
-      p.rect(48, 18, 168, 130, '#18382e'); p.rect(50, 20, 164, 126, '#2c6450'); p.rect(50, 20, 164, 2, '#58987c');
-      // binnen: behang, plank met plant, lamp en gordijnen
-      const inside = (x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; p.px(X, Y, Y > 118 ? (Y === 119 ? '#f0c080' : '#a86838') : (X % 14 < 7 ? '#5a7494' : '#526a8a')); } };
-      inside(56, 26, 152, 114); p.rect(96, 70, 72, 50, '#7c3c50'); p.rect(96, 70, 72, 3, '#b86478'); p.rect(92, 84, 8, 36, '#8c485c'); p.rect(164, 84, 8, 36, '#64304a'); p.rect(102, 92, 28, 16, '#f0c050'); p.rect(102, 92, 28, 3, '#ffe898'); p.rect(131, 26, 2, 16, '#241a20'); p.poly([[116, 56], [124, 42], [140, 42], [148, 56]], '#f8d070'); p.rect(118, 53, 28, 3, '#fff4b8');
-      p.rect(184, 104, 14, 14, '#b85c38'); p.rect(184, 104, 14, 2, '#f09868'); for (const [a, b] of [[-10, -22], [-4, -30], [4, -32], [10, -24], [14, -14], [-14, -12]]) { p.line(191, 104, 191 + a, 104 + b, '#2c7038'); p.ellipse(191 + a, 104 + b, 4, 3, '#48a048'); p.px(190 + a, 103 + b, '#a8e078'); }
-      for (const [x, s] of [[56, 1], [188, -1]]) for (let i = 0; i < 20; i++) p.rect(x + (s > 0 ? i : 19 - i), 26, 1, 114 - i * 1.5, i % 6 < 2 ? '#fff4e0' : i % 6 < 4 ? '#ecd8bc' : '#d0b494');
-      // kat op de vensterbank
-      p.ellipse(76, 128, 12, 9, '#e88838'); p.ellipse(72, 114, 7, 6, '#f09c4c'); p.poly([[66, 111], [67, 103], [72, 108]], '#e88838'); p.poly([[73, 108], [78, 103], [79, 111]], '#e88838'); p.rect(69, 113, 2, 2, '#204020'); p.rect(75, 113, 2, 2, '#204020'); p.rect(72, 116, 2, 1, '#c04848'); for (const y of [122, 126, 130]) p.rect(80, y, 7, 1, '#b85c1c'); p.line(87, 134, 98, 130, '#c86c28'); p.line(87, 133, 98, 129, '#f09c4c');
-    });
-    const front = layer((p, g) => { for (const [x, w] of [[104, 5], [155, 5]]) { p.rect(x, 22, w, 122, '#18382e'); p.rect(x + 1, 22, w - 2, 122, '#2c6450'); p.rect(x + 1, 22, 1, 122, '#58987c'); } p.rect(52, 62, 160, 6, '#18382e'); p.rect(52, 63, 160, 4, '#2c6450'); p.rect(52, 63, 160, 1, '#58987c'); g.globalAlpha = 0.2; for (const [x, w] of [[70, 9], [84, 4], [172, 10]]) p.poly([[x, 26], [x + w, 26], [x + w - 28, 140], [x - 28, 140]], '#ffffff'); });
-    const sq = this._big('sponge', 2), rain = this.g.weather.raining;
-    return this._wipe({ clean: () => bg, front, par: rain ? [11, 16] : [6, 10], rain, areas: [[56, 26, 152, 114]], tool: sq, r: 15, text: rain ? 'Regen! Veeg de nieuwe strepen ook weg.' : 'Veeg het raam schoon met je vinger!', done: 'Het raam glimt weer!', paint: (p, [ax, ay, aw, ah]) => {
-      const r = rng(9 + Math.floor(Math.random() * 99)); p.ctx.globalAlpha = rain ? 0.5 : 0.72; for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) { const k = hash((x + ax) >> 1, (y + ay) >> 1, 7); p.px(ax + x, ay + y, k > 0.6 ? '#a89870' : k > 0.25 ? '#988860' : '#b8a880'); }
-      p.ctx.globalAlpha = 0.9; for (let i = 0; i < 16; i++) { const x = ax + 10 + r() * (aw - 24), y = ay + 8 + r() * (ah - 30), s = 3 + r() * 7; p.ellipse(x, y, s, s * 0.7, i % 3 ? '#7c6844' : '#645434'); p.rect(x - 1, y, 2, s * 2.2, '#7c6844'); } p.ctx.globalAlpha = 1;
-      for (const [x, y] of [[ax + 24, ay + ah - 34], [ax + 96, ay + 58]]) { p.ellipse(x, y, 4, 4, '#d8ccb0'); p.rect(x - 1, y + 2, 2, 8, '#d8ccb0'); }
-    } });
+    const rain = this.g.weather.raining;
+    return this._wipe({ clean: () => RAAM, front: VOOR, par: rain ? [11, 16] : [6, 10], rain, areas: [[56, 26, 152, 114]], tool: spons(), r: 15, text: rain ? 'Regen! Veeg de nieuwe strepen ook weg.' : 'Veeg het raam schoon met je vinger!', done: 'Het raam glimt weer!', paint: (p, [ax, ay]) => { p.ctx.globalAlpha = rain ? 0.75 : 1; p.ctx.drawImage(VUIL, ax, ay); p.ctx.globalAlpha = 1; } });
   }
   afwas() {
-    const plate = (g, cx, cy, i) => { const p = new Pen(g), rim = ['#4878c0', '#d85848', '#58a048'][i]; p.ellipse(cx, cy + 5, 50, 48, 'rgba(20,60,90,0.45)'); p.ellipse(cx, cy, 50, 48, '#5a6478'); p.ellipse(cx, cy, 48, 46, '#ffffff'); p.ellipse(cx, cy, 44, 42, rim); p.ellipse(cx, cy, 41, 39, '#ffffff'); p.ellipse(cx + 1, cy + 1, 32, 30, '#c8d0e0'); p.ellipse(cx, cy, 31, 29, '#f4f6fc'); for (let a = 0; a < 6.28; a += 0.524) { const x = cx + Math.cos(a) * 36, y = cy + Math.sin(a) * 34.5; p.rect(x - 1, y, 3, 1, rim); p.rect(x, y - 1, 1, 3, rim); } p.ellipse(cx - 14, cy - 16, 8, 4, '#ffffff'); };
-    const base = layer((p) => {
-      for (let y = 0; y < 34; y++) for (let x = 0; x < W; x++) p.px(x, y, x % 16 === 15 || y % 16 === 15 ? '#c0b494' : hash(x >> 4, y >> 4, 6) > 0.8 ? '#a8d0c8' : '#f4ecd4'); for (let y = 34; y < H; y++) for (let x = 0; x < W; x++) p.px(x, y, (y - 34) % 15 === 0 ? '#74441f' : hash(x >> 4, y, 8) > 0.72 ? '#b47840' : '#c48a50');
-      p.rect(38, 22, 188, 150, '#50586c'); p.rect(40, 24, 184, 146, '#c4ccdc'); p.rect(40, 24, 184, 2, '#ffffff'); p.rect(46, 30, 172, 134, '#707c94'); p.rect(48, 32, 168, 132, '#58b0dc'); for (let y = 32; y < 164; y++) for (let x = 48; x < 216; x++) { const k = hash(x >> 2, y >> 1, 3); if (k > 0.94) p.px(x, y, '#a8e4f8'); else if (k < 0.05) p.px(x, y, '#3c90c4'); }
-      p.rect(124, 0, 16, 22, '#50586c'); p.rect(126, 0, 12, 20, '#a8b4c8'); p.rect(126, 0, 3, 20, '#ffffff'); p.rect(126, 20, 12, 5, '#8c96ac'); for (const [x, c] of [[104, '#e84838'], [152, '#4888e0']]) { p.ellipse(x + 4, 12, 7, 5, '#50586c'); p.ellipse(x + 4, 11, 6, 4, '#c4ccdc'); p.rect(x + 3, 10, 3, 3, c); }
-      p.rect(8, 44, 18, 34, '#286838'); p.rect(9, 45, 16, 32, '#58b050'); p.rect(10, 45, 4, 32, '#98e080'); p.rect(12, 36, 10, 9, '#f4f0e0'); p.rect(12, 56, 10, 10, '#fff8d8'); p.ellipse(17, 60, 3, 3, '#f0c030');
-    });
-    const cv = canvas(W, H);
-    const clean = (n, t) => { const g = cv.getContext('2d'), p = new Pen(g); g.drawImage(base, 0, 0); for (let i = 0; i < 26; i++) { const x = 54 + (i * 37) % 156, y = 36 + (i * 53) % 122 + Math.sin(t * 1.5 + i) * 1.5, s = 3 + (i % 4) * 1.6; orb(p, x, y, s, s, ['#90c8e8', '#d0ecfc', '#f4fcff', '#ffffff']); } for (let i = 0; i < n; i++) { p.ellipse(244, 142 - i * 9, 17, 6, '#5a6478'); p.ellipse(244, 141 - i * 9, 16, 5, '#ffffff'); p.ellipse(244, 141 - i * 9, 12, 3, ['#4878c0', '#d85848', '#58a048'][i]); } plate(g, 132, 96, n); return cv; };
-    return this._wipe({ par: [9, 14], clean, areas: [0, 1, 2].map(() => [84, 50, 96, 92, true]), tool: this._big('sponge', 2), r: 13, text: 'Boen drie borden schoon!', done: 'De afwas is klaar!', paint: (p, [ax, ay, aw, ah], n) => {
-      const cs = [['#c83c20', '#e86030', '#f8a050'], ['#6a4020', '#94602c', '#c08840'], ['#5c7c28', '#88a838', '#c0d868']][n], r = rng(31 + n * 7); for (let i = 0; i < 46; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * 0.84, x = ax + aw / 2 + Math.cos(a) * d * (aw / 2 - 5), y = ay + ah / 2 + Math.sin(a) * d * (ah / 2 - 5), s = 3 + r() * 6; p.ellipse(x, y, s, s * 0.8, cs[i % 3 ? 1 : 0]); p.ellipse(x - 1, y - 1, s * 0.5, s * 0.35, cs[2]); }
-    } });
+    const cv = canvas(W, H), clean = (n, t) => {
+      const g = cv.getContext('2d'); g.drawImage(BAK, 0, 0); for (let i = 0; i < n; i++) deel(g, `b${i}`, 222, 128 - i * 5, 0.34); // schoon: op een stapeltje
+      deel(g, `b${n}`, 79, 45); for (let i = 0; i < 30; i++) { const a = (i * 2.4) % 6.28, k = 0.86 + ((i * 7) % 5) * 0.07; deel(g, `bel${i % 3}`, 123 + Math.cos(a) * 72 * k + Math.sin(t + i) * 1.5, 88 + Math.sin(a) * 56 * k + Math.sin(t * 1.5 + i) * 1.5); } return cv;
+    };
+    return this._wipe({ par: [9, 14], clean, areas: [0, 1, 2].map(() => [84, 50, 96, 92, true]), tool: spons(), r: 13, text: 'Boen drie borden schoon!', done: 'De afwas is klaar!', paint: (p, [ax, ay], n) => deel(p.ctx, `v${n}`, ax - 1, ay - 1) });
   }
 
   // ---------- peren vangen: schuif de mand heen en weer ----------

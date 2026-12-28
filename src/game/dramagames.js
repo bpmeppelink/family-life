@@ -11,12 +11,15 @@ import zoekLos from '../images/spel/zoek-los.webp';
 import henkSloot from '../images/spel/henk-sloot.webp';
 import { kwameMan } from './kwameart.js';
 import { thief } from './inbreker.js';
+import { figuur } from './figuren.js';
+import kamer from '../images/spel/sluip.webp';
 import { mate } from './band.js';
 import { farmer as henkMan } from './henk.js';
 
 const W = 264, H = 176;
 const beeld = (src) => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src }));
 const BOOM = beeld(boom), ZEIL = beeld(dak), WOLK = beeld(wolken); // de nachtboom is aangeleverd (scripts/perenboom.py), het torendak komt uit scripts/zeil.py
+const KAMER = beeld(kamer); // scripts/spel_huis.py
 const ZOEK = beeld(zoek), ZOEKLOS = beeld(zoekLos), SLOOT = beeld(henkSloot); // scripts/spel_zoek.py: links het weiland in lamplicht, rechts bij nacht
 const DING = { schaap: [0, 0, 38, 28], pop: [38, 0, 40, 48], kikker: [78, 0, 18, 14], hoed: [0, 48, 34, 20], laars: [34, 48, 26, 26] };
 const layer = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d')), c.getContext('2d')); return c; };
@@ -67,22 +70,13 @@ function cloak(R, Q) {
 Object.assign(MiniGames.prototype, {
   // ---------- drie uur 's nachts: met de koekenpan door je eigen huis ----------
   sluip() {
-    const planks = [84, 138], END = 182, fy = 152, sheet = this.g.tidy;
-    const bg = layer((p) => {
-      p.rect(0, 0, W, 112, '#8c7898'); for (let x = 0; x < W; x += 12) { p.rect(x, 0, 6, 112, '#9c88a8'); p.rect(x + 2, 8 + (x % 5) * 3, 2, 2, '#c0a8b8'); } p.rect(0, 104, W, 8, '#d8c8b0'); p.rect(0, 104, W, 1, '#fff0d8');
-      p.rect(0, 112, W, 64, '#9c6438'); for (let i = 0; i < 4; i++) { p.rect(0, 112 + i * 16, W, 1, '#6c4020'); for (let x = (i * 37) % 60; x < W; x += 60) p.rect(x, 112 + i * 16, 1, 16, '#6c4020'); }
-      for (const x of planks) { p.rect(x, 134, 13, 34, '#c08850'); p.rect(x, 134, 13, 1, '#e8b878'); p.rect(x, 167, 13, 1, '#5c3418'); p.rect(x, 134, 1, 34, '#5c3418'); p.rect(x + 12, 134, 1, 34, '#5c3418'); for (const y of [137, 163]) { p.rect(x + 3, y, 1, 1, '#30201c'); p.rect(x + 9, y, 1, 1, '#30201c'); } }
-      p.rect(24, 26, 40, 50, '#5c3420'); p.rect(27, 29, 34, 44, '#1c2850'); p.rect(43, 29, 2, 44, '#5c3420'); p.rect(27, 50, 34, 2, '#5c3420'); p.ellipse(52, 38, 5, 5, '#f8f4d8');
-      p.rect(196, 20, 44, 60, '#f0e8d8'); p.rect(199, 23, 38, 54, '#24386c'); p.poly([[204, 30], [214, 42], [230, 27], [225, 46], [236, 58], [220, 60], [212, 74], [208, 57], [200, 50]], '#0c1430'); p.line(214, 42, 222, 50, '#c8e0f8'); p.line(225, 46, 220, 60, '#c8e0f8');
-      p.rect(92, 62, 48, 48, '#4c2c1c'); p.rect(94, 64, 44, 44, '#7c4c2c'); for (const y of [76, 91]) p.rect(94, y, 44, 2, '#4c2c1c'); for (let i = 0; i < 18; i++) p.rect(96 + (i % 9) * 4, 66 + (i > 8 ? 13 : 0), 3, 9, ['#c84838', '#d8a030', '#487898', '#589048', '#d8c8a8'][i % 5]); p.rect(150, 84, 34, 28, '#6c4028'); p.rect(150, 84, 34, 2, '#a87048');
-      for (let i = 0; i < 9; i++) p.rect(204 + (i * 11) % 38, 114 + (i * 7) % 12, 3, 1, '#d8f0ff');
-    });
+    const planks = [84, 138], END = 182, fy = 152;
     const G = free(this, { text: 'Hou vast om te sluipen. Sta stil als hij kijkt!', x: 18, noise: 0, st: 'rommelt', t: 2.4, step: 0, weg: 'Hij hoorde je en rende weg!' });
     let hop = 0, near = false; const stepOver = () => planks.find((q) => G.x > q - 26 && G.x < q - 6);
     G.tap = () => { const q = stepOver(); if (q && !(hop > 0)) { hop = 0.45; G.from = G.x; G.to = q + 17; } };
     G.key = (c) => c === 'Space' && G.tap(); G.auto = () => { G.x = END + 1; };
     G.draw = (x, dt) => {
-      const P = new Pen(x), go = !this.over, look = G.st === 'kijkt'; let walk = false; x.drawImage(bg, 0, 0);
+      const P = new Pen(x), go = !this.over, look = G.st === 'kijkt'; let walk = false; x.drawImage(KAMER, 0, 0);
       if (go) {
         G.t -= dt; if (G.t <= 0) { [G.st, G.t] = G.st === 'rommelt' ? ['stopt', 0.6] : G.st === 'stopt' ? ['kijkt', 1.1 + Math.random() * 0.9] : ['rommelt', 1.3 + Math.random() * 1.5]; if (G.st === 'rommelt') this.sfx('scrub'); if (G.st === 'stopt') this.sfx('type'); }
         if (hop > 0) { hop -= dt; G.x = G.from + (G.to - G.from) * Math.min(1, 1 - hop / 0.45); walk = true; } else if (this.down && this.time > 0.4) { walk = true; const old = G.x; G.x += 30 * dt; for (const q of planks) if (old < q - 5 && G.x >= q - 5) { G.noise += 0.55; G.kraak = 1; this.sfx('hoe'); } }
@@ -93,10 +87,9 @@ Object.assign(MiniGames.prototype, {
       // de inbreker: grijze capuchon, leren jas en een blauwe koevoet. Hij rommelt met zijn rug naar je toe, luistert, en draait zich dan om
       const run = this.over && !G.bonk ? (2 - this.over) * 90 : 0, bx = 222 + run, bob = G.st === 'rommelt' && go ? Math.floor(this.time * 9) % 2 : 0, by = fy - 76 + bob, pose = G.bonk ? 'uithaal' : !go ? 'zij' : look ? 'voor' : G.st === 'stopt' ? 'achter' : 'schuin';
       P.ellipse(bx, fy + 2, 21, 3, '#4c2c1c');
-      const cx = Math.round(G.x), idle = !walk, im = this.over && G.bonk ? sheet.rightUse : idle ? sheet.rightIdle : sheet.right[Math.floor((G.step % 1) * WALK_FRAMES)]; x.save(); x.translate(cx, fy + 3 - (hop > 0 ? Math.sin((1 - hop / 0.45) * Math.PI) * 9 : 0)); x.scale(1.8, 1.8); x.drawImage(im, -9, -32); x.restore();
+      const cx = Math.round(G.x), idle = !walk; P.ellipse(cx, fy + 2, 17, 3, '#2c1810'); figuur(x, `l${this.over && G.bonk ? 7 : idle ? 6 : Math.floor((G.step % 1) * 6)}`, cx, fy + 3, hop > 0 ? Math.sin((1 - hop / 0.45) * Math.PI) * 9 : 0, false, 33);
       thief(x, pose, bx, fy + 4 + bob - (run ? Math.abs(Math.sin(this.time * 14)) * 3 : 0));
-      const px = cx + 13, py = G.bonk ? fy - 62 : fy - 34 + (walk ? Math.floor(G.step * 8) % 2 : 0); P.rect(px, py + 3, 9, 3, '#5c3418'); P.ellipse(px + 15, py + 4, 8, 4, '#20242c'); P.ellipse(px + 14, py + 3, 6, 2, '#606878');
-      const s = [{ x: cx, y: fy - 26, r: 34 }]; if (look && go) s.push({ x: bx, y: fy - 40, r: 44 }); s.push(look && go ? { tri: [[bx - 8, by + 14], [10, fy - 78], [10, fy + 24]] } : { x: bx, y: fy - 38, r: 46 }); dark(x, G.bonk ? [{ x: 210, y: 110, r: 110 }] : s, 0.8);
+      const s = [{ x: cx + 4, y: fy - 42, r: 50 }]; if (look && go) s.push({ x: bx, y: fy - 40, r: 44 }); s.push(look && go ? { tri: [[bx - 8, by + 14], [10, fy - 78], [10, fy + 24]] } : { x: bx, y: fy - 38, r: 46 }); dark(x, G.bonk ? [{ x: 210, y: 110, r: 110 }] : s, 0.7);
       if (go && G.st === 'stopt') word(x, '?', bx, by - 6, 26, '#ffe860'); if (go && look) word(x, '!', bx, by - 6, 30, '#ff7060'); if (go && G.st === 'rommelt') word(x, 'rommel rommel', bx, by - 7 + bob, 13, '#d8d0e8');
       if (G.kraak > 0) { G.kraak -= dt; word(x, 'KRAAK!', cx, fy - 66, 22, '#ff9060'); } if (G.bonk) word(x, 'BONK!', 196, 70, 36, '#ffe860');
       word(x, 'Lawaai', 8, 170, 14, '#ffffff', 'left'); P.rect(44, 161, 84, 11, '#100c18'); P.rect(45, 162, 82, 9, '#38304c'); P.rect(45, 162, Math.round(82 * Math.min(1, G.noise)), 9, G.noise > 0.6 ? '#f05040' : '#f0b040');
