@@ -878,7 +878,7 @@ export class Game {
     if (this.politicus.here && !(this.politicus.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(/wakker maken$/); if (d) arrow(d[0], d[1] - 2.3, '#5c88e0'); }
     if (this.band.arrow) arrow(this.band.arrow[0], this.band.arrow[1] - 2.2, '#68c8ff');
     if (this.wong.here && !(this.wong.wordT > 0)) { const d = this._where(/^(Praten met meneer Wong|Eten aannemen)/); if (d) arrow(d[0], d[1] - 2.1, '#ff6048'); }
-    if (this.pastoor.here && !(this.pastoor.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(this.pastoor.find); if (d) arrow(d[0], d[1] - 2.1, '#ff5468'); }
+    if (this.pastoor.here && !(this.pastoor.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(this.pastoor.find); if (d) arrow(d[0], d[1] - 2.5, '#ff5468'); }
     if (this.activist.here && !(this.activist.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(this.activist.find); if (d) arrow(d[0], d[1] - 2.1, '#74c850'); }
     if (this.kwame.here && !(this.kwame.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(/Kwame/); if (d) arrow(d[0], d[1] - 2.3, '#f0c050'); }
     if (at) arrow(at[0], at[1] - 1.7, '#ffd840');

@@ -103,9 +103,9 @@ const drawPriest = (p, { back = false, step = 0, talk = false, blink = false } =
   R(6, 13, 2, 15, BAND); R(10, 13, 2, 15, BAND); for (let y = 14; y < 27; y += 3) { R(6 + (y % 2), y, 1, 2, GOLD); R(11 - (y % 2), y, 1, 2, GOLD); }
   R(3, 3, 12, 6, W); R(4, 2, 10, 9, SK); R(12, 4, 2, 7, SKD); // hoofd met wit haar opzij
   if (back) { R(3, 1, 12, 9, W); R(5, 0, 8, 1, W); R(13, 3, 2, 7, WD); R(4, 9, 10, 1, WD); R(6, 3, 5, 2, SK); R(5, 11, 8, 2, REDD); return; }
-  R(5, 0, 8, 2, W); R(4, 1, 2, 3, W); R(12, 1, 2, 3, WD);
+  R(5, 0, 8, 1, W); R(4, 1, 2, 2, W); R(12, 1, 2, 2, WD); R(6, 1, 6, 1, WD); R(3, 3, 1, 4, W); R(14, 3, 1, 4, WD); // hoog voorhoofd, golvend wit haar opzij
   if (blink) { R(6, 6, 2, 1, SKD); R(10, 6, 2, 1, SKD); } else { R(6, 5, 2, 2, INK); R(10, 5, 2, 2, INK); R(6, 5, 1, 1, '#ffffff'); R(10, 5, 1, 1, '#ffffff'); }
-  R(5, 3, 3, 1, W); R(10, 3, 3, 1, W); R(5, 7, 3, 1, '#a08478'); R(10, 7, 3, 1, '#a08478'); R(8, 5, 2, 1, '#a08478'); // witte wenkbrauwen en een rond brilletje
+  R(5, 3, 3, 1, W); R(10, 3, 3, 1, W); R(5, 5, 1, 2, '#fff4e4'); R(12, 5, 1, 2, '#fff4e4'); R(5, 7, 3, 1, '#94705c'); R(10, 7, 3, 1, '#94705c'); R(8, 5, 2, 1, '#94705c'); // witte wenkbrauwen en een rond brilletje
   R(8, 7, 2, 1, SKD); R(4, 8, 10, 4, W); R(5, 12, 8, 1, W); R(6, 13, 6, 1, WD); R(12, 8, 2, 4, WD); if (talk) R(7, 9, 4, 2, '#702830'); else { R(7, 10, 4, 1, '#b04c4c'); R(6, 9, 1, 1, '#b04c4c'); R(11, 9, 1, 1, '#b04c4c'); } // baard met een glimlach
   R(2, 18, 4, 3, REDL); R(12, 18, 4, 3, REDD); R(4, 17, 10, 5, BOOK); R(4, 17, 10, 1, W); R(8, 17, 2, 5, '#4c0c18'); R(3, 19, 2, 2, SK); R(13, 19, 2, 2, SKD); // open boek
 };
