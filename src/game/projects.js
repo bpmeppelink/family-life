@@ -16,7 +16,7 @@ export const PLANS = {
 export const PLAN_KEYS = Object.keys(PLANS);
 export const OVEN = [11.95, 25.6], TUB = [11.7, 9.7];
 const GLASS = BEDS[1], inGlass = (x, y) => x >= GLASS[0] && x < GLASS[0] + 2 && y >= GLASS[1] && y < GLASS[1] + 2;
-const TUB_SAY = ['Aaah. Bubbels op precies de goede plek.', 'Frans sluit zijn ogen. Heel even bestaat er geen afwas.', 'Dit is het leven. Alleen een biertje ontbreekt nog.', 'Je vingers worden rimpelig. Dat hoort erbij.'];
+const TUB_SAY = ['Aaah. Bubbels op precies de goede plek.', 'Hans sluit zijn ogen. Heel even bestaat er geen afwas.', 'Dit is het leven. Alleen een biertje ontbreekt nog.', 'Je vingers worden rimpelig. Dat hoort erbij.'];
 
 // ---------- tekeningen ----------
 const sprinkler = () => makeSprite(12, 12, (p) => { p.rect(1, 9, 10, 2, '#3a5a9c'); p.rect(1, 9, 10, 1, '#78a8ec'); p.rect(5, 3, 2, 6, '#a4acc0'); p.rect(5, 3, 1, 6, '#ffffff'); p.rect(2, 1, 8, 3, '#e8a828'); p.rect(2, 1, 8, 1, '#fff0a0'); p.px(2, 3, '#a86c18'); p.px(9, 3, '#a86c18'); });
@@ -51,7 +51,7 @@ const water = (f) => makeSprite(44, 18, (p) => {
   p.ellipse(22, 9, 20, 8, '#38a0cc'); p.ellipse(22, 10, 18, 6, '#58c0e0');
   for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 0.35 + ((i * 7 + f * 3) % 10) / 16, x = 22 + Math.cos(a) * 19 * r, y = 9 + Math.sin(a) * 7 * r, big = (i + f) % 3 === 0; p.rect(x, y, big ? 3 : 2, big ? 2 : 1, '#c8f4ff'); p.px(x, y, '#ffffff'); }
 }, { outline: false });
-const tubFront = () => makeSprite(TW, 24, (p) => { // duigen aan de voorkant, over Frans heen
+const tubFront = () => makeSprite(TW, 24, (p) => { // duigen aan de voorkant, over Hans heen
   for (let x = 1; x < TW - 1; x++) { const q = Math.sqrt(Math.max(0, 1 - ((x - 25.5) / 25.5) ** 2)), y = Math.round(q * 9), k = x % 6; p.rect(x, y, 1, 14, k === 0 ? '#6c3c1c' : k === 1 ? '#d89458' : '#b06c38'); p.rect(x, y, 1, 2, '#f0bc80'); p.rect(x, y + 4, 1, 1, '#8890a4'); p.rect(x, y + 11, 1, 1, '#8890a4'); }
 });
 const duck = () => makeSprite(8, 7, (p) => { p.rect(1, 3, 6, 3, '#ffd830'); p.rect(4, 0, 3, 4, '#ffd830'); p.rect(1, 3, 3, 1, '#fff4a0'); p.px(5, 1, '#201818'); p.rect(7, 2, 1, 1, '#f07820'); });
@@ -129,11 +129,11 @@ export class Projects {
       if (first) { s.energy = 100; s.happy = Math.min(100, s.happy + 20); g._gain(5); g.hud.msg('Je bent weer helemaal fit en je krijgt er een hartje bij.', 3); } else { s.happy = Math.min(100, s.happy + 2); g.hud.msg('Nog even nagenieten.', 2); }
     };
   }
-  // Frans in bad: alleen zijn hoofd en schouders komen boven het water uit
+  // Hans in bad: alleen zijn hoofd en schouders komen boven het water uit
   bather(sheet) {
     return (this.bath ||= (() => { const c = canvas(18, 32), g = c.getContext('2d'); g.drawImage(sheet.downIdle, 0, 0, 18, 14, 0, 0, 18, 14); const r = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x, y, w, h); }; r(5, 14, 8, 1, '#c88460'); r(2, 15, 14, 1, '#3c2418'); r(1, 16, 16, 14, '#3c2418'); r(3, 15, 12, 1, '#f4c09a'); r(2, 16, 14, 14, '#f0b48c'); r(3, 16, 4, 2, '#ffd8b8'); r(4, 21, 4, 1, '#d08c68'); r(10, 21, 4, 1, '#d08c68'); return c; })());
   }
-  _busyWeeds() { // ligt er een klusje om onkruid te wieden, dan laat de maaier dat voor Frans staan
+  _busyWeeds() { // ligt er een klusje om onkruid te wieden, dan laat de maaier dat voor Hans staan
     const g = this.g, s = this.s, w = (t) => t && t.ev === 'weed'; return w(g.regina.cur) || w(g.regina.offer) || w(g.pat.cur) || w(g.pat.offer) || s.orders.some((o) => o.ev === 'weed' && o.have < o.n);
   }
   update(dt) {
@@ -160,7 +160,7 @@ export class Projects {
     }
     const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy), v = 13 * dt, p = g.player;
     if (d < 3) { if (m.w && !skip && s.chores.weeds.includes(m.w)) { const w = m.w; s.chores.weeds = s.chores.weeds.filter((q) => q !== w); for (let i = 0; i < 8; i++) g.particles.push({ x: w[0], y: w[1] - 3, vx: (Math.random() - 0.5) * 50, vy: -20 - Math.random() * 30, t: 0.5, c: i % 2 ? '#7a9a28' : '#a8c840' }); g.saver.soon(); } m.tx = 0; return; }
-    if (g.floorIdx === TUIN && Math.hypot(p.x - m.x, p.y - m.y) < 15 && (p.x - m.x) * dx + (p.y - m.y) * dy > 0) return; // even wachten tot Frans weg is
+    if (g.floorIdx === TUIN && Math.hypot(p.x - m.x, p.y - m.y) < 15 && (p.x - m.x) * dx + (p.y - m.y) * dy > 0) return; // even wachten tot Hans weg is
     const free = (x, y) => !inPlot(Math.floor(x / PPM), Math.floor((y - 2) / PPM)) && [-6, 0, 6].every((q) => g.floors[TUIN].isWalk(x + q, y));
     const nx = m.x + (dx / d) * v, ny = m.y + (dy / d) * v, sx = Math.sign(dx) * v, sy = Math.sign(dy) * v;
     if (free(nx, ny)) { m.x = nx; m.y = ny; } else if (free(m.x + sx, m.y)) m.x += sx; else if (free(m.x, m.y + sy)) m.y += sy; else { m.no = m.w; m.tx = 0; }

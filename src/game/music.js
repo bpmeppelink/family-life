@@ -1,4 +1,4 @@
-// Muziek: twee stukken die elkaar afwisselen, op het startscherm en als Frans binnen is (huis, zolder, studio). Buiten is het stil.
+// Muziek: twee stukken die elkaar afwisselen, op het startscherm en als Hans binnen is (huis, zolder, studio). Buiten is het stil.
 // Toch geen muziek meer tijdens het spelen? Zet BINNEN op false.
 export const BINNEN = true;
 const TRACKS = [new URL('../music/deel1.m4a', import.meta.url).href, new URL('../music/deel2.m4a', import.meta.url).href];

@@ -1,4 +1,4 @@
-// Het bandje: Frans op gitaar, buurman Manny op drums en buurvrouw Anita op de piano. Elke middag oefenen ze in de studio.
+// Het bandje: Hans op gitaar, buurman Manny op drums en buurvrouw Anita op de piano. Elke middag oefenen ze in de studio.
 // Met genoeg sterren zijn ze klaar voor een optreden op het feest van Patricia. Loopt dat goed, dan hangt er een gouden plaat.
 import { PPM, makeSprite } from './pix.js';
 import { LOOKS, person } from './partyart.js';
@@ -39,7 +39,7 @@ export const mate = (id, wear = 'gewoon') => cache[id + wear] ||= [0, 1, 2, 3].m
 const goldRecord = () => makeSprite(13, 17, (p) => { p.rect(0, 0, 13, 17, '#5a3018'); p.rect(1, 1, 11, 15, '#241828'); p.ellipse(6, 6, 5, 5, '#c88818'); p.ellipse(6, 6, 4, 4, '#ffd848'); p.ellipse(6, 6, 1, 1, '#a02828'); p.rect(3, 3, 2, 1, '#fffbd0'); p.rect(3, 13, 7, 2, '#f4ecd8'); p.rect(4, 14, 5, 1, '#8c7c60'); });
 
 // ---------- gesprekken ----------
-const NAMES = ['De Schuurdeuren', 'Frans en de Kippen', 'Puur Medicinaal'];
+const NAMES = ['De Schuurdeuren', 'Hans en de Kippen', 'Puur Medicinaal'];
 const STYLES = [{ label: 'Rock', say: 'Manny: Yes! Dan mag ik heel hard op dat grote ding slaan.' }, { label: 'Een smartlap', say: 'Anita: Heerlijk! Ik heb vast zakdoeken meegenomen.' }, { label: 'Disco', say: 'Anita: Disco! Daar heb ik mijn eerste man nog mee versierd. En mijn tweede.' }];
 const CLOTHES = [{ id: 'ruit', label: 'Ruitjeshemden', say: 'Manny: Nu zijn we net een drieling, man.' }, { id: 'trui', label: 'Gebreide truien', say: 'Anita: Ik heb ze al af! Ze kriebelen alleen een beetje.' }, { id: 'glitter', label: 'Glitters', say: 'Manny: Als ik beweeg, zie ik overal sterretjes. Of komt dat ergens anders van?' }];
 const AFTER = [
@@ -49,16 +49,16 @@ const AFTER = [
   ['Anita: Prachtig! Ik heb kippenvel tot in mijn steunkousen.', 'Manny: Wow. Dat waren wij, man. Wij met zijn drieën.'],
 ];
 const CHAT = {
-  manny: ['Ik tel altijd tot vier, man. Daarna weet ik het ook niet meer.', 'Regina zei dat jij voorzichtig moet zijn met het drumstel. Over mij heeft ze niks gezegd.', 'Dit krukje zit zo lekker. Als je niks hoort, slaap ik.', 'Vroeger speelde ik in een band. Denk ik.'],
+  manny: ['Ik tel altijd tot vier, man. Daarna weet ik het ook niet meer.', 'Sabine zei dat jij voorzichtig moet zijn met het drumstel. Over mij heeft ze niks gezegd.', 'Dit krukje zit zo lekker. Als je niks hoort, slaap ik.', 'Vroeger speelde ik in een band. Denk ik.'],
   anita: ['Ik heb vijftig jaar in het kerkkoor gezongen. Dit is veel leuker!', 'Neem een plakje cake, lieverd. Op een lege maag kun je geen gitaar spelen.', 'Let jij een beetje op Manny? Hij knikte net weg op de maat.', 'Mijn vingers zijn wat stijf, maar ze weten de weg nog.'],
 };
 const READY = ['Vanavond', 'Morgenavond', 'Overmorgen'], when = (n) => READY[n] || `Over ${n} dagen`;
-const INVITE = (n) => `Vanavond treedt ${n} op in mijn woonkamer! Ik zit op de eerste rij, Frans. Of op je schoot, als het vol is.`;
+const INVITE = (n) => `Vanavond treedt ${n} op in mijn woonkamer! Ik zit op de eerste rij, Hans. Of op je schoot, als het vol is.`;
 const SHOW = [
-  'Oei, Frans. Mijn man is er wakker van geworden, en die slaapt overal doorheen. Oefen nog een keer, dan mag je terugkomen.',
+  'Oei, Hans. Mijn man is er wakker van geworden, en die slaapt overal doorheen. Oefen nog een keer, dan mag je terugkomen.',
   'Het was een beetje rommelig, maar ik hou van een man die durft. Oefen nog een keer en maak het volgende keer af.',
   'Wat een optreden! Mijn gasten willen allemaal je handtekening. Ik weet al waar ik hem wil.',
-  'Ze gillen, ze huilen, ze zwaaien met hun sokken! Frans, ik tril nog helemaal na. Dat heeft mijn man nog nooit voor elkaar gekregen.',
+  'Ze gillen, ze huilen, ze zwaaien met hun sokken! Hans, ik tril nog helemaal na. Dat heeft mijn man nog nooit voor elkaar gekregen.',
 ];
 
 export class Band {
@@ -74,7 +74,7 @@ export class Band {
   get ready() { return !!this.b && this.b.stars >= NEED; }
   get due() { return this.ready && !this.b.done; } // klaar, maar nog niet opgetreden
   get invite() { return this.due ? INVITE(this.name) : null; }
-  // over hoeveel dagen is het feest? Na ruzie met Regina houdt Patricia zich even stil, dan duurt het langer
+  // over hoeveel dagen is het feest? Na ruzie met Sabine houdt Patricia zich even stil, dan duurt het langer
   nextParty() { const s = this.s; let n = s.today.been ? 1 : 0; while ((s.day + n) % 3 !== 1 || s.day + n < s.secret.quiet) n++; return n; }
   visuals() { this.record.alpha = this.b && this.b.done ? 1 : 0; }
   update(dt) {
@@ -109,14 +109,14 @@ export class Band {
     const g = this.g, s = this.s, b = this.b, go = () => this.play(false);
     if (s.energy < 10) { g.sound.sfx('bad'); g.hud.msg('Je bent te moe om te oefenen. Eet iets of ga even in bad.', 3); return; }
     const ask = (who, text, opts) => g.hud.menus.ask(`${who}: ${text}`, opts, portrait(who)), then = (line) => g.hud.menus.ask(line, [{ label: 'Spelen!', fn: go }], portrait(line.split(/[ :]/)[0]));
-    if (!b.name) return ask('Anita', 'Joehoe! Ik heb bladmuziek mee, en cake. Maar een band heeft eerst een naam nodig. Hoe heten we?', NAMES.map((n) => ({ label: n, fn: () => { b.name = n; then(`Regina appt: Een bandje? Met die naam? Ik wil een foto van ${n}! En niet te laat naar bed, hè.`); } })));
+    if (!b.name) return ask('Anita', 'Joehoe! Ik heb bladmuziek mee, en cake. Maar een band heeft eerst een naam nodig. Hoe heten we?', NAMES.map((n) => ({ label: n, fn: () => { b.name = n; then(`Sabine appt: Een bandje? Met die naam? Ik wil een foto van ${n}! En niet te laat naar bed, hè.`); } })));
     if (b.n === 1) return ask('Anita', 'Wat gaan we eigenlijk spelen op het feest? Manny zegt dat hij alles kent, maar hij weet de titels niet meer.', STYLES.map((q, i) => ({ label: q.label, fn: () => { b.song = i; then(q.say); } })));
     if (b.n === 2) return ask('Anita', 'En wat trekken we aan op het podium? Manny wilde in zijn badjas, maar daar heb ik een stokje voor gestoken.', CLOTHES.map((q) => ({ label: q.label, fn: () => { b.wear = q.id; then(q.say); } })));
     if (b.n === 3 && !this.bonus) {
       const k = Object.keys(RECIPES).find((r) => s.bag[r]) || null, no = { label: 'Eerst spelen', fn: () => { this.sleepy = true; then('Manny: Oké, man. Maar als ik omval, was het de honger.'); } };
       return ask('Manny', 'Ik kan niet drummen met een lege maag, man. Heb je iets te eten voor me?', k ? [{ label: `Geef ${ITEMS[k].name.toLowerCase()}`, fn: () => { s.bag[k]--; if (!s.bag[k]) delete s.bag[k]; this.bonus = 1; plus(s, 3); then('Manny: Man, jij kunt koken! Nu ben ik wakker. Bijna.'); } }, no] : [no]);
     }
-    if (b.n === 4) return ask('Anita', 'Ik word een beetje zenuwachtig, Frans. Straks zit de hele buurt naar mijn vingers te kijken!', [{ label: 'Jij bent de beste van ons', fn: () => { plus(s, 3); then('Anita: Ach, lieverd. Dat zei mijn man ook altijd. Kom, we gaan ervoor!'); } }, { label: 'Kijk maar naar Manny', fn: () => then('Anita: Je hebt gelijk. Die merkt niet eens dat er publiek is.') }]);
+    if (b.n === 4) return ask('Anita', 'Ik word een beetje zenuwachtig, Hans. Straks zit de hele buurt naar mijn vingers te kijken!', [{ label: 'Jij bent de beste van ons', fn: () => { plus(s, 3); then('Anita: Ach, lieverd. Dat zei mijn man ook altijd. Kom, we gaan ervoor!'); } }, { label: 'Kijk maar naar Manny', fn: () => then('Anita: Je hebt gelijk. Die merkt niet eens dat er publiek is.') }]);
     return go();
   }
   play(fun) {

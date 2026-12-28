@@ -1,6 +1,6 @@
-// Boer Henk woont ook in het dorp. Hij is tegen alles wat van buiten komt, en dus ook tegen Frans.
+// Boer Henk woont ook in het dorp. Hij is tegen alles wat van buiten komt, en dus ook tegen Hans.
 // Satire: de grap gaat altijd over Henk zelf. Zijn praatjes kloppen niet, hij spreekt zichzelf tegen,
-// en Frans, de buren of de feiten prikken er doorheen. Partij en dokter zijn verzonnen.
+// en Hans, de buren of de feiten prikken er doorheen. Partij en dokter zijn verzonnen.
 // Hij komt een keer per dag de oprit op. Hem laten staan kost niks.
 import { makeSprite, PPM, rng } from './pix.js';
 import { portrait } from './portraits.js';
@@ -10,23 +10,23 @@ const SPOT = [11.4, 44.2], FROM = 46.6, SPEED = 1.5; // waar hij staat, waar hij
 const STAY = 240, LAST = 20 * 60;                    // hij blijft vier uur op de klok staan, maar nooit na acht uur
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
-// wat Henk zegt, per antwoord van Frans wat hij terugzegt, en soms een reactie van iemand anders
+// wat Henk zegt, per antwoord van Hans wat hij terugzegt, en soms een reactie van iemand anders
 const HELLO = ['Zo. Dus jij bent de import. Ik ben Henk. Mijn familie woont hier al vier generaties. Jij net vier minuten.', [
-  ['Aangenaam, ik ben Frans', 'Frans? Dat klinkt buitenlands. Daar hebben ze een heel land van gemaakt, en daar eten ze slakken.'],
+  ['Aangenaam, ik ben Hans', 'Hans? Dat klinkt Duits. Eerst kom jij, en straks ligt mijn hele aardappelveld vol handdoeken.'],
   ['En voor die vier generaties?', 'Toen kwam mijn overgrootvader uit Duitsland. Maar dat was anders. Hij was op de fiets.']],
-'Regina appt: Heb je boer Henk al ontmoet? Trek het je niet aan, schat. Hij vindt zijn eigen broer al een buitenlander.'];
+'Sabine appt: Heb je boer Henk al ontmoet? Trek het je niet aan, schat. Hij vindt zijn eigen broer al een buitenlander.'];
 const TALKS = [
   ['Eigen dorp eerst, zeg ik altijd. Van buiten komt niks goeds. Ik eet gewoon Hollandse aardappels.', [
     ['Aardappels komen uit Peru', 'De mijne niet. Die komen uit de schuur.'],
     ['En je koffie dan?', 'Die komt uit de supermarkt in Winsum. Dat is wel ver genoeg.']]],
   ['Die Anita breit sokken voor iedereen. Ook voor mensen van buiten! Zo lok je ze hierheen.', [
-    ['Met sokken?', 'Let op mijn woorden, Frans. Straks heeft half Groningen warme voeten.'],
+    ['Met sokken?', 'Let op mijn woorden, Hans. Straks heeft half Groningen warme voeten.'],
     ['Mooie sokken heb je aan', 'Die eh... die lagen bij mij op de stoep. Van Anita, ja. Ze kriebelen niet eens. Verdacht.']],
   'Buurvrouw Anita: Henk moppert al veertig jaar, lieverd. Elke winter brei ik sokken voor hem, en hij draagt ze allemaal.'],
   ['De nieuwe huisarts heet dokter Yilmaz. Die is niet van hier, dat hoor je zo. Ik ga er niet heen.', [
-    ['Waar komt ze dan vandaan?', 'Uit Assen! Dat is Drenthe, Frans. Een totaal andere cultuur.'],
+    ['Waar komt ze dan vandaan?', 'Uit Assen! Dat is Drenthe, Hans. Een totaal andere cultuur.'],
     ['Wat zit er om je duim?', 'Verband. Van dokter Yilmaz. Er zat een hooivork in. Ze was de enige die niet flauwviel, dat moet ik haar nageven.']]],
-  ['Bakker Joost verkoopt nu baklava. Baklava! In Ezinge! Zo begint het, Frans.', [
+  ['Bakker Joost verkoopt nu baklava. Baklava! In Ezinge! Zo begint het, Hans.', [
     ['Er zit honing op je kin', 'Dat is onderzoek. Je moet weten waar je tegen bent. Ik heb er voor de zekerheid zes onderzocht.'],
     ['Wat begint er dan?', 'Eerst baklava, dan gezelligheid. En voor je het weet praat iedereen met elkaar.']]],
   ['Manny ligt de hele dag op de bank. Een profiteur is het! En dat van mijn belastinggeld.', [
@@ -49,22 +49,22 @@ const TALKS = [
   ['Buurjongen Sem heeft een vriendje dat Samir heet. Ze zaten samen in mijn boom. Ik vertrouw dat niet.', [
     ['Wat deden ze daar?', 'Ze haalden mijn kat eruit. En ze wilden er niet eens iets voor hebben. Zo brutaal zijn ze tegenwoordig.'],
     ['Het zijn kinderen, Henk', 'Ja, en ze vroegen of ik mee wilde voetballen. Ik heb twee uur op doel gestaan. Onder protest.']]],
-  ['Ik hou jou in de gaten, Frans. Mensen van buiten pakken alles af. Eerst onze huizen, dan onze peren.', [
+  ['Ik hou jou in de gaten, Hans. Mensen van buiten pakken alles af. Eerst onze huizen, dan onze peren.', [
     ['Dit huis stond te koop', 'Ja, acht maanden lang! Niemand wilde het hebben. En toen kwam jij het zomaar afpakken.'],
     ['Wil je een peer?', 'Zie je wel, omkoping! Geef er maar twee. Eén is voor het bewijs.']]],
   ['Wij waren hier het eerst. Dit is onze grond, al sinds het begin der tijden. Dat staat vast.', [
     ['De eersten kwamen ook van elders', 'Ja, dat zei de juf ook al. Dan zijn we dus allemaal import. Daar heb ik slecht van geslapen.'],
     ['Waar staat dat dan?', 'Op internet. Op mijn eigen pagina. Ik heb het er zelf op gezet.']]],
   ['Chinees eten, midden in Ezinge! Dat hoort hier niet. Ik eet gewoon Hollandse pot, elke dag van de week.', [
-    ['Wat zit er in dat tasje?', 'Babi pangang. Dat is Hollands, Frans! Dat eet ik al veertig jaar, elke vrijdag.'],
+    ['Wat zit er in dat tasje?', 'Babi pangang. Dat is Hollands, Hans! Dat eet ik al veertig jaar, elke vrijdag.'],
     ['Heb je het weleens geprobeerd?', 'Alleen de nummers 1 tot en met 80. Je moet weten waar je tegen bent. Nummer 39 heb ik wat vaker onderzocht.']],
   'Meneer Wong: Henk zit elke vrijdag achter de grote plant, dan ziet niemand hem. We zwaaien allemaal even.'],
   ['Mijn trekker lag vannacht in de sloot. Iedereen kwam helpen. Manny, Anita, dokter Yilmaz, zelfs Patricia in haar badjas. Ik snap er niks van.', [
     ['Dat heet buren, Henk', 'Buren. Hm. Dat staat niet in mijn folder. Ik zal er vanavond iets in doorstrepen. Met potlood.'],
     ['Heb je ze bedankt?', 'Ik heb geknikt. Twee keer. In Groningen is dat bijna een omhelzing.']],
-  'Boer Henk: Jij mag voorlopig blijven, Frans. Op proef. Over veertig jaar kijken we verder.'],
+  'Boer Henk: Jij mag voorlopig blijven, Hans. Op proef. Over veertig jaar kijken we verder.'],
 ];
-const SHOUT = ['Hé! Import!', 'Vroeger was alles beter!', 'Ik zie alles, Frans!', 'Hm. Vreemd volk.', 'Eigen erf eerst!'];
+const SHOUT = ['Hé! Import!', 'Vroeger was alles beter!', 'Ik zie alles, Hans!', 'Hm. Vreemd volk.', 'Eigen erf eerst!'];
 const BYE = ['Ik hou je in de gaten.', 'Ik moet door. Mijn folders vouwen zichzelf niet.', 'Hm. Je praat veel, voor import.'];
 
 // hij komt elke dag op een ander moment, tussen elf en vier
@@ -101,7 +101,7 @@ export class Henk {
   }
   get s() { return (this.g.state.henk ||= {}); }
   get here() { return this.mode === 'staat'; }
-  // hoort hij er nu te zijn? Hij gaat weg als Frans met hem gepraat heeft
+  // hoort hij er nu te zijn? Hij gaat weg als Hans met hem gepraat heeft
   get due() { const s = this.g.state, at = henkHour(s.day) * 60; return !s.today.henk && s.time >= at && s.time < Math.min(at + STAY, LAST); }
   say(t, sec = 2.4) { this.word = t; this.wordT = sec; }
   actions(add) { if (this.here && !this.g.state.today.henk) add(0, SPOT, 1.5, 'Praten met boer Henk', () => this.talk(), 'hand', true); }

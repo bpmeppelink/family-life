@@ -1,30 +1,30 @@
 // Patricia appt: klusjes, uitnodigingen en zomaar wat geflirt. Je telefoon trilt en het bericht opent pas als je erop tikt.
 // Nee zeggen kost niets, ze probeert het gewoon opnieuw.
-// Regina en Patricia vragen nooit tegelijk iets, en een klusje van Patricia vervalt als je het te lang laat liggen.
+// Sabine en Patricia vragen nooit tegelijk iets, en een klusje van Patricia vervalt als je het te lang laat liggen.
 import { STUDIO_AT } from './regina.js';
 import { rng } from './pix.js';
 
 const dry = (g) => [...g.farm.tiles.values()].filter((t) => t.crop && !t.watered).length;
 export const TASKS = [
-  { id: 'onkruid', q: 'Buk jij nog eens voor me, Frans? Trek vier plukjes onkruid uit. Ik zit al klaar voor het raam.', short: 'Bukken voor Patricia', ev: 'weed', n: 4, find: /Onkruid wieden/, can: (g, c) => c.weeds.length >= 4 },
+  { id: 'onkruid', q: 'Buk jij nog eens voor me, Hans? Trek vier plukjes onkruid uit. Ik zit al klaar voor het raam.', short: 'Bukken voor Patricia', ev: 'weed', n: 4, find: /Onkruid wieden/, can: (g, c) => c.weeds.length >= 4 },
   { id: 'raam', q: 'Jouw ramen zijn zo vies, ik kan bijna niet naar binnen kijken. Lap er eens eentje. Zonder shirt mag ook.', short: 'Raam lappen voor Patricia', ev: 'window', find: /Raam lappen/, can: (g, c) => Object.values(c.windows).some(Boolean) },
   { id: 'aaien', q: 'Aai je kippen eens voor me. Dan kan ik vast zien hoe zacht je handen zijn.', short: 'Kippen aaien voor Patricia', ev: 'pet', n: 2, can: (g) => g.state.chickens.filter(Boolean).length >= 2 && !g.state.petted.some(Boolean) },
   { id: 'vuilnis', q: 'Zet je vuilnis eens buiten. Toevallig sta ik dan ook net buiten. In mijn badjas.', short: 'Vuilnis voor Patricia', ev: 'trash', find: /Vuilniszak pakken|grijze container/, can: (g, c) => c.trash !== 'none' },
-  { id: 'bad', q: 'Ga eens lekker in bad, Frans. Vanaf mijn zolder kijk ik zo jouw badkamer in.', short: 'In bad voor Patricia', ev: 'bath', find: /In bad/, can: (g, c) => c.bath !== false },
+  { id: 'bad', q: 'Ga eens lekker in bad, Hans. Vanaf mijn zolder kijk ik zo jouw badkamer in.', short: 'In bad voor Patricia', ev: 'bath', find: /In bad/, can: (g, c) => c.bath !== false },
   { id: 'roeien', q: 'Mijn man is al buiten adem als hij de trap op gaat. Laat jij eens zien hoelang je kunt roeien?', short: 'Roeien voor Patricia', ev: 'row', find: /Roeien/, can: (g, c) => c.row !== false && g.state.energy > 30 },
   { id: 'sproeien', q: 'Ik hou van een man die goed kan sproeien. Geef eens drie plantjes water. Ik word al nat van het kijken.', short: 'Sproeien voor Patricia', ev: 'water', n: 3, can: (g) => dry(g) >= 3 && g.state.water >= 3 },
-  { id: 'kachel', q: 'Ik heb het zo koud, Frans. Stook jij je kachel eens flink op? Dan kom ik me zo bij jou opwarmen.', short: 'Kachel voor Patricia', ev: 'stove', find: /Kachel|Hout pakken/, can: (g) => !g.state.stove },
+  { id: 'kachel', q: 'Ik heb het zo koud, Hans. Stook jij je kachel eens flink op? Dan kom ik me zo bij jou opwarmen.', short: 'Kachel voor Patricia', ev: 'stove', find: /Kachel|Hout pakken/, can: (g) => !g.state.stove },
   { id: 'bed', q: 'Maak je bed eens netjes op. Je weet nooit wie er vanavond nog in wil.', short: 'Bed opmaken voor Patricia', ev: 'bed', find: /Bed opmaken/, can: (g, c) => c.bed },
-  { id: 'eieren', q: 'Raap je eitjes eens, Frans. Voorzichtig, hè? Niet te hard knijpen.', short: 'Eieren voor Patricia', ev: 'egg', find: /Eieren rapen/, can: (g) => g.state.eggs > 0 },
+  { id: 'eieren', q: 'Raap je eitjes eens, Hans. Voorzichtig, hè? Niet te hard knijpen.', short: 'Eieren voor Patricia', ev: 'egg', find: /Eieren rapen/, can: (g) => g.state.eggs > 0 },
   { id: 'zuigen', q: 'Pak je stofzuiger er eens bij en zuig vijf stofwolkjes op. Ik word altijd zo rustig van dat gebrom.', short: 'Zuigen voor Patricia', ev: 'dust', n: 5, can: (g, c) => c.dust.length >= 5 },
   { id: 'was', q: 'Hang je was eens buiten. Ik wil al weken weten of je boxers draagt of slips.', short: 'Was voor Patricia', ev: 'laundry', find: /^Was /, can: (g, c) => c.laundry === 'full' },
   { id: 'muziek', q: 'Speel eens een nummer voor me in je studio. Ik wil zien wat jij met die vingers kunt.', short: 'Muziek voor Patricia', ev: 'jam', find: /spelen$|^Drummen/, can: (g) => g.state.helped >= STUDIO_AT },
 ];
-const THANKS = ['Ik heb alles gezien, Frans. Echt alles. Mijn verrekijker is beslagen.', 'Wat ben jij handig! Mijn man heeft twee linkerhanden en die doen allebei niks.', 'Zo! Daar moet ik even van gaan liggen. Er is nog plek naast me.', 'Als jij zo doorgaat, Frans, verhuis ik mijn man naar de logeerkamer.', 'Heerlijk om een man te zien die iets afmaakt.', 'Tegen Regina zeg ik dat je geweldig bent in huis. De rest hou ik voor me.', 'Kijk nou, je zweet helemaal. Zal ik je even droog komen wrijven?', 'Ik heb een nat washandje voor je klaargelegd. En mezelf ook.'];
+const THANKS = ['Ik heb alles gezien, Hans. Echt alles. Mijn verrekijker is beslagen.', 'Wat ben jij handig! Mijn man heeft twee linkerhanden en die doen allebei niks.', 'Zo! Daar moet ik even van gaan liggen. Er is nog plek naast me.', 'Als jij zo doorgaat, Hans, verhuis ik mijn man naar de logeerkamer.', 'Heerlijk om een man te zien die iets afmaakt.', 'Tegen Sabine zeg ik dat je geweldig bent in huis. De rest hou ik voor me.', 'Kijk nou, je zweet helemaal. Zal ik je even droog komen wrijven?', 'Ik heb een nat washandje voor je klaargelegd. En mezelf ook.'];
 const COMES = ['Zo goed! Ik kom je even persoonlijk bedanken. Doe de deur maar vast van het slot.', 'Daar krijg je een kusje voor. Blijf waar je bent, ik kom eraan!'];
-const NO = ['Nee? Ik hou wel van een beetje tegenstand.', 'Jammer. Dan vraag ik het straks nog een keer, maar dan met minder aan.', 'Bang voor Regina? Dat maakt het juist spannend, schat.', 'Oké. Maar je weet me te vinden. Roze gordijntjes, deur op een kier.'];
-const LATE = ['Laat maar, Frans. Ik doe het zelf wel. Zoals altijd.', 'Duurt het zo lang? Dat ben ik niet van je gewend.'];
-const YES = ['Mmm, wat gewillig. Zo heb ik ze graag.', 'Ik pak vast mijn verrekijker!', 'Braaf, Frans. Ik kijk mee.', 'Oeh, ik ga er even voor zitten.', 'Daar krijg je van mij iets lekkers voor.', 'Ik doe mijn gordijn alvast open.'];
+const NO = ['Nee? Ik hou wel van een beetje tegenstand.', 'Jammer. Dan vraag ik het straks nog een keer, maar dan met minder aan.', 'Bang voor Sabine? Dat maakt het juist spannend, schat.', 'Oké. Maar je weet me te vinden. Roze gordijntjes, deur op een kier.'];
+const LATE = ['Laat maar, Hans. Ik doe het zelf wel. Zoals altijd.', 'Duurt het zo lang? Dat ben ik niet van je gewend.'];
+const YES = ['Mmm, wat gewillig. Zo heb ik ze graag.', 'Ik pak vast mijn verrekijker!', 'Braaf, Hans. Ik kijk mee.', 'Oeh, ik ga er even voor zitten.', 'Daar krijg je van mij iets lekkers voor.', 'Ik doe mijn gordijn alvast open.'];
 // zomaar een appje: vraag, en per antwoord wat ze terugstuurt
 const CHAT = [
   { id: 'slaap', eve: true, q: 'Slaap je al? Ik lig hier maar te woelen in mijn eentje.', a: [['Ja, bijna', 'Zal ik je een slaapliedje komen zingen? Ik weet dat je alleen ligt.'], ['Tel schaapjes', 'Ik tel liever buurmannen. Ik kom steeds tot één.']] },
@@ -34,10 +34,10 @@ const CHAT = [
   { id: 'kraken', q: 'Ik hoor jouw bed tot hier kraken. Of wens ik dat gewoon?', a: [['Dat is de trap', 'Op de trap kan ook, hoor.'], ['Dat wens je', 'Betrapt. Ik wens wel meer.']] },
   { id: 'geur', q: 'Wat ruikt er toch zo lekker bij jou? Zeg alsjeblieft dat jij het zelf bent.', a: [['Dat is de soep', 'Dan kom ik een keer je lepel aflikken.'], ['Kippenmest', 'Zelfs dat staat jou goed.']] },
   { id: 'gordijn', q: 'Ik heb nieuwe gordijnen. Heel dunne. Kijk vanavond maar eens of je erdoorheen kunt kijken.', a: [['Ik kijk niet, hoor', 'Dat zei je gisteren ook, en toen zwaaide je.'], ['Mooie kleur', 'Zie je wel dat je kijkt!']] },
-  { id: 'kast', q: 'Regina vertelde dat jij zo goed kunt schroeven. Ik heb nog een heel losse kast staan.', a: [['Leen mijn boor maar', 'Ik leen liever de man die eraan vastzit.'], ['Vraag het Manny', 'Manny? Die valt in slaap voordat hij hem vastheeft.']] },
+  { id: 'kast', q: 'Sabine vertelde dat jij zo goed kunt schroeven. Ik heb nog een heel losse kast staan.', a: [['Leen mijn boor maar', 'Ik leen liever de man die eraan vastzit.'], ['Vraag het Manny', 'Manny? Die valt in slaap voordat hij hem vastheeft.']] },
   { id: 'yoga', q: 'Ik doe yoga voor het open raam en mijn benen liggen in mijn nek. Wat doe jij?', a: [['Onkruid wieden', 'Dan bukken we tegelijk. Gezellig!'], ['Afwassen', 'Ik hou wel van een man met natte handen.']] },
-  { id: 'kruidig', can: (s) => s.baked, q: 'Wat ruikt het kruidig bij jou, Frans. Bewaar je een stukje voor me? Ik word er altijd zo lekker los van.', a: [['Het is oregano', 'Tuurlijk, schat. En ik ben de tandarts.'], ['Alleen voor Manny', 'Manny valt er alleen maar van in slaap. Ik juist niet.']] },
-  { id: 'geheim', q: 'Zeg Frans, kun jij een geheim bewaren?', a: [['Ja, hoor', 'Mooi. Achterdeur, tien uur, en trek je schoenen uit op de mat.'], ['Nee, sorry', 'Jammer. Het was een heel leuk geheim. Met een strikje eromheen.']] },
+  { id: 'kruidig', can: (s) => s.baked, q: 'Wat ruikt het kruidig bij jou, Hans. Bewaar je een stukje voor me? Ik word er altijd zo lekker los van.', a: [['Het is oregano', 'Tuurlijk, schat. En ik ben de tandarts.'], ['Alleen voor Manny', 'Manny valt er alleen maar van in slaap. Ik juist niet.']] },
+  { id: 'geheim', q: 'Zeg Hans, kun jij een geheim bewaren?', a: [['Ja, hoor', 'Mooi. Achterdeur, tien uur, en trek je schoenen uit op de mat.'], ['Nee, sorry', 'Jammer. Het was een heel leuk geheim. Met een strikje eromheen.']] },
 ];
 // hooguit drie appjes per dag: ochtend, middag en vroege avond. Op een feestdag twee, want dan komt de uitnodiging er nog bij.
 export const appHours = (day) => { const r = rng(day * 4391 + 11); for (let i = 0; i < 5; i++) r(); const l = [8.8 + r() * 1.7, 13.2 + r() * 1.8, 18 + r() * 1.5]; return day % 3 === 1 ? l.slice(0, 2) : l; };

@@ -1,4 +1,4 @@
-// De tuinkabouter. Overdag gewoon van steen, maar als Frans stoned is, heet hij Bertus en praat hij terug.
+// De tuinkabouter. Overdag gewoon van steen, maar als Hans stoned is, heet hij Bertus en praat hij terug.
 // Kletsen, raadsels, verstoppertje en een stuk spacecake. De ochtend erna is hij weer van steen, maar staat hij wel ergens anders.
 import { PPM } from './pix.js';
 import { DECOR } from './items.js';
@@ -10,19 +10,19 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const COINS = 5, RIDDLES = 3, FINDS = 3, PRIZE = 10, TIME = 100; // munten per raadsel, raadsels per dag, keer vinden, munten voor verstoppertje, seconden om te zoeken
 
 const HELLO = ['Bertus: Psst. Hier beneden. Nee, lager. Ja, hallo. Ik ben Bertus.', [['Jij kunt praten!', 'Al jaren. Jij kunt eindelijk luisteren.'], ['Jij bent van steen!', 'En jij bent zo stoned als een garnaal. Dan zijn we allebei van steen.']]];
-// wat hij zegt, en per antwoord van Frans wat hij daarop zegt
+// wat hij zegt, en per antwoord van Hans wat hij daarop zegt
 const TALKS = [
-  ['Ik sta hier al jaren, Frans. Jij bent degene die beweegt.', [['Ik heb je net gekocht', 'Dat denk jij. Ik heb jou uitgekozen.'], ['Wauw...', 'Ja hè? Ik had er ook acht jaar voor nodig.']]],
+  ['Ik sta hier al jaren, Hans. Jij bent degene die beweegt.', [['Ik heb je net gekocht', 'Dat denk jij. Ik heb jou uitgekozen.'], ['Wauw...', 'Ja hè? Ik had er ook acht jaar voor nodig.']]],
   ['Weet je wat Patricia doet als jij onkruid wiedt? Ze zet een stoel voor het raam. Met een kussentje.', [['Dat wist ik al', 'En toch buk je elke dag wat langer.'], ['Wat voor kussentje?', 'Roze. Met jouw naam erop geborduurd.']]],
-  ['Regina weet meer dan je denkt. Zij heeft mij laatst gegroet.', [['Regina is er nooit!', 'Precies. Knap, hè?'], ['Wat zei ze dan?', 'Dat jij de vuilnis nog moest buitenzetten.']]],
-  ['De kippen hebben een plan, Frans. Ik mag er niks over zeggen.', [['Vertel!', 'Het begint met tok. Meer kan ik niet zeggen.'], ['Laat ze maar', 'Dat is precies wat ze willen.']]],
+  ['Sabine weet meer dan je denkt. Zij heeft mij laatst gegroet.', [['Sabine is er nooit!', 'Precies. Knap, hè?'], ['Wat zei ze dan?', 'Dat jij de vuilnis nog moest buitenzetten.']]],
+  ['De kippen hebben een plan, Hans. Ik mag er niks over zeggen.', [['Vertel!', 'Het begint met tok. Meer kan ik niet zeggen.'], ['Laat ze maar', 'Dat is precies wat ze willen.']]],
   ['Heb jij wel eens naar een wortel geluisterd?', [['Nee, nooit', 'Geeft niks. Hij is zelf ook vrij stil.'], ['Ja, net nog', 'En? Begon hij weer over vroeger?']]],
   ['Als jij slaapt, wie weet dan of de tuin er nog is?', [['Jij toch?', 'Ik doe dan ook mijn ogen dicht. Spannend, hè?'], ['Daar moet ik van zitten', 'Rustig maar. Het gras vangt je wel op.']]],
   ['Buurman Manny groet mij elke avond. Hij denkt dat ik zijn oom ben.', [['En wat zeg jij dan?', 'Dag jongen. Wat moet ik anders?'], ['Je lijkt er wel op', 'Ik weet het. We hebben dezelfde baard.']]],
   ['Waarom dragen mensen eigenlijk geen puntmuts? Jullie hoofd houdt zo raar op.', [['Voor in de auto', 'Kijk, daarom heb ik geen auto.'], ['Mag ik de jouwe passen?', 'Nee. Dan zie je wat eronder zit. Dat wil je niet.']]],
-  ['Onkruid bestaat niet, Frans. Het zijn plantjes die niemand heeft uitgenodigd.', [['Dat is mooi', 'Toch moet je ze wel wieden. Ik zie straks niks meer.'], ['Dan wied ik niet meer', 'Zeg dat maar tegen Regina. Ik kijk wel, van een afstandje.']]],
+  ['Onkruid bestaat niet, Hans. Het zijn plantjes die niemand heeft uitgenodigd.', [['Dat is mooi', 'Toch moet je ze wel wieden. Ik zie straks niks meer.'], ['Dan wied ik niet meer', 'Zeg dat maar tegen Sabine. Ik kijk wel, van een afstandje.']]],
   ['Ik heb vannacht met de maan gepraat. Hij vindt dat je te laat naar bed gaat.', [['Bemoeial', 'Dat zei de zon ook al over hem.'], ['Hij heeft gelijk', 'Natuurlijk. Hij ziet alles. Ook dat met die pyjama.']]],
-  ['Anita gaf mij gisteren een compliment. Ze zei: wat een leuk ding. Een ding, Frans!', [['Jij bent geen ding', 'Dank je. Nu moet ik een beetje huilen. Van steen, dat duurt even.'], ['Je bent wel leuk', 'Dat hoorde ik ook. Maar het deed toch pijn.']]],
+  ['Anita gaf mij gisteren een compliment. Ze zei: wat een leuk ding. Een ding, Hans!', [['Jij bent geen ding', 'Dank je. Nu moet ik een beetje huilen. Van steen, dat duurt even.'], ['Je bent wel leuk', 'Dat hoorde ik ook. Maar het deed toch pijn.']]],
 ];
 const RIDDLE = [ // het eerste antwoord is goed
   ['Wat wordt steeds natter als het droogt?', ['Een handdoek', 'De regenton', 'Een eend']],
@@ -45,14 +45,14 @@ const MAP = [
   'Links onder die boom groeit klimop. Daar loop jij elke dag langs.',
   'Zet je schoffel in de grond waar het kruis staat. En graaf niet te zuinig.',
 ];
-const WRONG = ['Hahaha! Zelfs de kippen wisten dit.', 'Hihihi! Nee, Frans. Maar je keek er heel slim bij.', 'Haha, fout! Ik val bijna van mijn paddenstoel. En ik heb niet eens een paddenstoel.', 'Hihi! Ik ga dit aan de egel vertellen.'];
+const WRONG = ['Hahaha! Zelfs de kippen wisten dit.', 'Hihihi! Nee, Hans. Maar je keek er heel slim bij.', 'Haha, fout! Ik val bijna van mijn paddenstoel. En ik heb niet eens een paddenstoel.', 'Hihi! Ik ga dit aan de egel vertellen.'];
 const RIGHT = ['Goed! Er zit dus toch iemand in dat hoofd.', 'Goed! Je hersens doen het nog. Een beetje.', 'Verdorie, goed. Wie heeft het je verteld? De egel?'];
 
 // verstopplekken in de tuin (m); base = sorteerlijn, zodat hij achter iets kan staan
 export const HIDE = [
   [11.0, 24.2], [14.0, 25.6], [16.35, 25.0, 25.3, -8], [19.1, 23.75, 23.9], [18.75, 26.0], [14.0, 28.15], [12.75, 34.9], [18.9, 30.2], [16.75, 35.0], [18.75, 37.6, 37.8, -7], [17.95, 40.5], [13.75, 40.55], [15.5, 42.1], [11.0, 36.4], [12.3, 43.2],
 ];
-// waar hij de ochtend erna staat: verdieping, plek, sorteerlijn, hoogte in pixels, en wat Regina bij de foto schrijft
+// waar hij de ochtend erna staat: verdieping, plek, sorteerlijn, hoogte in pixels, en wat Sabine bij de foto schrijft
 export const PLACES = {
   keuken: { floor: HUIS, at: [6.6, 30.6], q: 'Waarom staat die kabouter in de keuken?', a: 'Hij had trek.' },
   wc: { floor: HUIS, at: [7.0, 17.4], q: 'Waarom staat die kabouter in de wc?', a: 'Ik heb nog geklopt, hoor.' },
@@ -69,7 +69,7 @@ export class Gnome {
   }
   get s() { const s = this.g.state; return (s.gnome ||= {}); }
   get owned() { return !!this.g.state.decor.kabouter; }
-  // met de gouden puntmuts op verstaat Frans hem ook als hij nuchter is
+  // met de gouden puntmuts op verstaat Hans hem ook als hij nuchter is
   get awake() { return this.owned && (this.g.high.on || !!(this.s.muts && this.s.op)); }
   get spot() { // waar hij nu staat
     if (this.hide) { const [x, y, base = y, up = 0] = HIDE[this.hide.at]; return { floor: TUIN, at: [x, y], base, up }; }
@@ -115,7 +115,7 @@ export class Gnome {
     } })); for (let k = opts.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [opts[k], opts[j]] = [opts[j], opts[k]]; }
     this.ask(q, opts);
   }
-  // ---------- het geheim: elke keer dat Frans stoned is een stukje van de schatkaart ----------
+  // ---------- het geheim: elke keer dat Hans stoned is een stukje van de schatkaart ----------
   get canTell() { const h = this.g.state.high; return !!h && !h.map && (this.s.map || 0) < MAP.length && !this.s.open; }
   secret() {
     const g = this.g, m = this.s; m.map = (m.map || 0) + 1; g.state.high.map = true; g.sound.sfx('quest'); g._gain(5); g.saver.soon(); const all = m.map >= MAP.length;
@@ -126,12 +126,12 @@ export class Gnome {
   cake() {
     const g = this.g, s = g.state; if (s.today.cake) { this.hungry(); return; }
     s.bag.spacecake--; if (!s.bag.spacecake) delete s.bag.spacecake; s.today.cake = 1; this.s.cake = s.day; s.happy = Math.min(100, s.happy + 4); g.sound.sfx('eat'); g._hearts(this.spot.at[0] * PPM, this.spot.at[1] * PPM - 18); g._gain(6); g.saver.soon();
-    this.more('O. Ooooh. Ik voel mijn baard groeien. Jij bent een goed mens, Frans. Vannacht zorg ik voor je plantjes.');
+    this.more('O. Ooooh. Ik voel mijn baard groeien. Jij bent een goed mens, Hans. Vannacht zorg ik voor je plantjes.');
   }
 
   // ---------- verstoppertje ----------
   start() { if (this.g.floorIdx !== TUIN) return; this.puff(); this.hide = { n: 0, t: TIME, at: -1, hint: 3 }; this.next(); this.g.sound.giggle(); this.g.hud.msg(`Bertus: Ogen dicht! Vind me ${FINDS} keer. Als je warm bent, hoor je me giechelen.`, 4); }
-  next() { // een andere plek, niet vlak naast Frans
+  next() { // een andere plek, niet vlak naast Hans
     const p = this.g.player, l = HIDE.map((q, i) => i).filter((i) => i !== this.hide.at && Math.hypot(HIDE[i][0] - p.x / PPM, HIDE[i][1] - p.y / PPM) > 4); this.hide.at = pick(l); this.hide.hint = 2.5;
   }
   found() {
@@ -150,19 +150,19 @@ export class Gnome {
     const { floor, at } = this.spot, d = floor === g.floorIdx ? Math.hypot(at[0] - g.player.x / PPM, at[1] - g.player.y / PPM) : 99, h = this.hide;
     if (h) {
       h.t -= dt; h.hint -= dt; if (g.floorIdx !== TUIN) { this.stop('Bertus is het zoeken zat. Hij staat weer op zijn eigen plek.'); return; }
-      if (h.t <= 0) { this.stop('Bertus: Hier ben ik! Ik kreeg kramp in mijn muts. Volgende keer beter, Frans.'); return; }
+      if (h.t <= 0) { this.stop('Bertus: Hier ben ik! Ik kreeg kramp in mijn muts. Volgende keer beter, Hans.'); return; }
       if (h.hint <= 0) { h.hint = d < 5 ? 2.2 : 3; h.hihi = d < 3; g.high.say(d < 2.5 ? 'Heet! Heet!' : d < 5 ? 'Warm...' : d < 9 ? 'Lauw.' : 'Koud. Brr.', d < 3 ? 1 : 1.5); if (d < 7) g.sound.giggle(Math.max(0.25, 1 - d / 8)); }
       if (h.hihi && h.hint < 1.1) { h.hihi = false; this.say('Hihi!', 1); }
       return;
     }
-    if (g.high.wordT > 0) return; // eerst Frans, dan Bertus
-    const h2 = g.state.high, call = !!h2 && !h2.gnome; this.psst -= dt; if (this.psst <= 0) { this.psst = (g.high.on ? 6 : 16) + Math.random() * 3; if (d < 12) { this.say(!call ? pick(['Hihi.', 'Mooi weertje.', 'La la la...', 'Hé, een mier.']) : 'Psst! Frans!', 2.4); if (call) g.sound.giggle(0.5); } }
+    if (g.high.wordT > 0) return; // eerst Hans, dan Bertus
+    const h2 = g.state.high, call = !!h2 && !h2.gnome; this.psst -= dt; if (this.psst <= 0) { this.psst = (g.high.on ? 6 : 16) + Math.random() * 3; if (d < 12) { this.say(!call ? pick(['Hihi.', 'Mooi weertje.', 'La la la...', 'Hé, een mier.']) : 'Psst! Hans!', 2.4); if (call) g.sound.giggle(0.5); } }
   }
   // de ochtend erna: de moestuin is nat als hij iets lekkers kreeg, en hij staat ergens waar hij niet hoort
   night(day) { // day = de dag die net voorbij is
     const g = this.g, m = this.s, out = []; this.hide = null; if (!this.owned) return out;
     if (m.cake === day) { let n = 0; for (const t of g.farm.tiles.values()) if (t.crop && g.farm.water(t.tx, t.ty)) n++; if (n) out.push('Je plantjes hebben al water gehad! In de modder staan heel kleine laarsafdrukken.'); }
-    if (m.met === day) { m.place = pick(Object.keys(PLACES).filter((k) => k !== m.place)); const q = PLACES[m.place]; out.push(`Regina appt: Leuke foto, schat, zo midden in de nacht. ${q.q}\nFrans: ${q.a}`); }
+    if (m.met === day) { m.place = pick(Object.keys(PLACES).filter((k) => k !== m.place)); const q = PLACES[m.place]; out.push(`Sabine appt: Leuke foto, schat, zo midden in de nacht. ${q.q}\nHans: ${q.a}`); }
     return out;
   }
 

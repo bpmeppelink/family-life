@@ -1,4 +1,4 @@
-// Gegeten van iets met wiet erin: eerst merkt Frans niks, dan golft de wereld, krijgt hij diepe gedachten en trek, en daarna is hij gaar.
+// Gegeten van iets met wiet erin: eerst merkt Hans niks, dan golft de wereld, krijgt hij diepe gedachten en trek, en daarna is hij gaar.
 import { canvas } from './pix.js';
 
 const WAIT = 7, LEN = 34, EXTRA = 9; // seconden tot het begint, basisduur, en extra per sterkte
@@ -7,7 +7,7 @@ const THINK = {
   buiten: ['Hebben kippen eigenlijk knieën?', 'Dat gras is zo... groen, man.', 'Ik voel de wortels groeien.', 'Zou een wolk weten dat hij een wolk is?', 'Die kip weet meer dan ze zegt.'],
   binnen: ['Wie heeft bedacht dat dit een stoel heet?', 'De koelkast zingt. Best mooi.', 'Mijn handen zijn echt heel ver weg.', 'Is een trap naar boven ook naar beneden?', 'Waarom ging ik ook alweer hierheen?'],
 };
-const TEXTS = ['Regina appt: Waarom stuur jij mij een foto van een wortel?\nFrans: Kijk dan hoe oranje hij is.', 'Regina belt: Je praat zo langzaam. Gaat het wel?\nFrans: Ik... heb... een kip geaaid.', 'Regina appt: Je hebt me net elf hartjes en een pompoen gestuurd.\nFrans: Zo voel ik me.', 'Regina belt: Waar lach je zo om?\nFrans: Zeg het woord "lepel" nog eens.'];
+const TEXTS = ['Sabine appt: Waarom stuur jij mij een foto van een wortel?\nHans: Kijk dan hoe oranje hij is.', 'Sabine belt: Je praat zo langzaam. Gaat het wel?\nHans: Ik... heb... een kip geaaid.', 'Sabine appt: Je hebt me net elf hartjes en een pompoen gestuurd.\nHans: Zo voel ik me.', 'Sabine belt: Waar lach je zo om?\nHans: Zeg het woord "lepel" nog eens.'];
 const START = ['Hé... de vloer ademt.', 'O. Daar is het.', 'Wauw. Kleuren.'];
 const TINT = ['#ff9ad0', '#ffd070', '#90f0a0', '#80c8ff', '#c8a0ff'];
 
@@ -19,8 +19,8 @@ export class High {
   get munchies() { return this.on ? 1.5 : 1; }
   eat(n) {
     const g = this.g, s = g.state;
-    if (s.high) { s.high.t = Math.min(90, s.high.t + 15); s.high.n = Math.min(3, s.high.n + 1); s.energy = Math.max(5, s.energy - 12); g.hud.msg('Nog eentje? Frans wordt ineens heel stil. Dat was er misschien een te veel.', 4); return; }
-    s.high = { n, wait: WAIT, t: LEN + EXTRA * n, food: 0 }; g.hud.msg('Best lekker! Frans merkt er alleen niks van...', 3.5);
+    if (s.high) { s.high.t = Math.min(90, s.high.t + 15); s.high.n = Math.min(3, s.high.n + 1); s.energy = Math.max(5, s.energy - 12); g.hud.msg('Nog eentje? Hans wordt ineens heel stil. Dat was er misschien een te veel.', 4); return; }
+    s.high = { n, wait: WAIT, t: LEN + EXTRA * n, food: 0 }; g.hud.msg('Best lekker! Hans merkt er alleen niks van...', 3.5);
   }
   snack() { const h = this.g.state.high; if (h) h.food++; }
   night() { this.g.state.high = null; this.k = 0; this.wordT = 0; }
@@ -31,11 +31,11 @@ export class High {
     if (!h || !calm || g.pub.in) return; // in de kroeg staat de klok stil
     if (h.wait > 0) { h.wait -= dt; if (h.wait <= 0) { this.say(pick(START)); this.next = 7; this.hint = 3.5; g.sound.sfx('app'); } return; }
     if (!g.gnome.hide) { h.t -= dt; this.next -= dt; } // tijdens verstoppertje raakt het niet uitgewerkt
-    if (this.hint > 0) { this.hint -= dt; if (this.hint <= 0) g.hud.say('Frans is zo stoned als een garnaal. Hij loopt traag, maar heeft enorme trek. Gewoon eten geeft nu veel meer energie en hartjes.'); if (this.hint <= 0 && g.gnome.owned) g.hud.say('Hoorde je dat? Er fluisterde iemand. Het leek wel... de tuinkabouter?'); }
+    if (this.hint > 0) { this.hint -= dt; if (this.hint <= 0) g.hud.say('Hans is zo stoned als een garnaal. Hij loopt traag, maar heeft enorme trek. Gewoon eten geeft nu veel meer energie en hartjes.'); if (this.hint <= 0 && g.gnome.owned) g.hud.say('Hoorde je dat? Er fluisterde iemand. Het leek wel... de tuinkabouter?'); }
     if (this.next <= 0 && h.t > 5 && !(g.gnome.wordT > 0)) { this.next = 9 + Math.random() * 4; const l = THINK[g.floorIdx === 0 ? 'buiten' : 'binnen'].filter((q) => q !== this.word); this.say(pick(l)); }
     if (h.t <= 0) {
       const hungry = !h.food; s.high = null; if (hungry) s.energy = Math.max(5, s.energy - 10);
-      g.hud.say(hungry ? 'Het is uitgewerkt. Frans rammelt van de honger en is gaar.' : 'Het is uitgewerkt. Gelukkig heeft Frans goed gegeten!'); if (s.today.high !== s.day) { s.today.high = s.day; g.hud.say(pick(TEXTS)); }
+      g.hud.say(hungry ? 'Het is uitgewerkt. Hans rammelt van de honger en is gaar.' : 'Het is uitgewerkt. Gelukkig heeft Hans goed gegeten!'); if (s.today.high !== s.day) { s.today.high = s.day; g.hud.say(pick(TEXTS)); }
     }
   }
   // over het beeld: golvende stroken, zachte wisselende kleuren en een denkwolkje

@@ -1,4 +1,4 @@
-// Minigame van het bandje: jij geeft aan wie er moet spelen. Links Manny (drums), midden Frans (gitaar), rechts Anita (piano).
+// Minigame van het bandje: jij geeft aan wie er moet spelen. Links Manny (drums), midden Hans (gitaar), rechts Anita (piano).
 // Elke noot die je raakt, hoor je echt; mis je er te veel van iemand, dan raakt die de draad kwijt.
 import { canvas, Pen, hash } from './pix.js';
 import { MiniGames } from './minigames.js';
@@ -17,9 +17,9 @@ const SONGS = [
   { name: 'Tranen in mijn regenton', bpm: 88, bars: [['C', 'EEEDCCEG'], ['a', 'AAGEEECC'], ['F', 'FFFEDDFA'], ['G', 'GGFFEEDD'], ['C', 'GGGEccBA'], ['a', 'AAGECCDE'], ['F', 'FFAAGGFF'], ['G', 'GGBBDDCC']] },
   { name: 'Heupen van hooi', bpm: 114, bars: [['a', 'AAcAGGEE'], ['F', 'FFAcAAFF'], ['C', 'EEGGccGE'], ['G', 'DDGGBBGD'], ['a', 'AcAGEEGA'], ['F', 'AAFFccAA'], ['C', 'GGEECCEG'], ['G', 'BBGGDDGG']] },
 ];
-// wie is wanneer aan de beurt: m = Manny, f = Frans, a = Anita
+// wie is wanneer aan de beurt: m = Manny, f = Hans, a = Anita
 const EASY = ['m-f-m-a-', 'm-f-f-a-', 'm-a-m-f-', 'f-f-a-m-'], MID = ['m-f-mfa-', 'm-ffm-a-', 'a-f-mfm-', 'mfm-a-f-', 'f-a-m-fa'];
-const COL = [['#a01c30', '#f04858', '#ffb0a8'], ['#a86c10', '#f8c030', '#fff0a0'], ['#1c4c98', '#48a0f0', '#c0e8ff']], WHO = ['MANNY', 'FRANS', 'ANITA'];
+const COL = [['#a01c30', '#f04858', '#ffb0a8'], ['#a86c10', '#f8c030', '#fff0a0'], ['#1c4c98', '#48a0f0', '#c0e8ff']], WHO = ['MANNY', 'HANS', 'ANITA'];
 const text = (x, s, a, b, size, c) => { x.font = `${size}px "Jersey 15"`; x.textAlign = 'center'; x.fillStyle = '#1c1020'; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(s, a + i, b + j); x.fillStyle = c; x.fillText(s, a, b); };
 
 const stage = (gig) => {

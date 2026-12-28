@@ -6,10 +6,10 @@ export const MEDALS = [{ name: 'brons', at: 2, coins: 25 }, { name: 'zilver', at
 const COINS = [0, 0, 1, 3], XP = [0, 1, 2, 4], PAID = 3; // de eerste drie potjes van elk spel per dag leveren iets op
 export const secs = (n) => `${n.toFixed(1).replace('.', ',')} sec`;
 
-// geluk: vanaf vier hartjes is Frans blij, met een hartje of minder is hij somber. Met wat speling, zodat het niet heen en weer springt.
+// geluk: vanaf vier hartjes is Hans blij, met een hartje of minder is hij somber. Met wat speling, zodat het niet heen en weer springt.
 export const BLIJ = 2, GEWOON = 1, SOMBER = 0;
-const MOOD_TEXT = ['Frans is somber: hij is traag, leert minder en verdient minder met briefjes.', 'Met vier hartjes krijg je korting en loop je sneller.', 'Frans is blij: 20% korting, 10% meer voor briefjes en hij loopt sneller.'];
-const MOOD_SAY = ['Je hebt bijna geen hartjes meer. Frans sloft, leert minder, krijgt minder voor briefjes en wordt morgen moe wakker.\nDoe iets leuks, eet iets lekkers of help Regina.', '', 'Vier hartjes! Frans straalt. Je krijgt 20% korting in de winkel, meer munten voor briefjes en je loopt sneller.'];
+const MOOD_TEXT = ['Hans is somber: hij is traag, leert minder en verdient minder met briefjes.', 'Met vier hartjes krijg je korting en loop je sneller.', 'Hans is blij: 20% korting, 10% meer voor briefjes en hij loopt sneller.'];
+const MOOD_SAY = ['Je hebt bijna geen hartjes meer. Hans sloft, leert minder, krijgt minder voor briefjes en wordt morgen moe wakker.\nDoe iets leuks, eet iets lekkers of help Sabine.', '', 'Vier hartjes! Hans straalt. Je krijgt 20% korting in de winkel, meer munten voor briefjes en je loopt sneller.'];
 
 export class Score {
   constructor(game) { this.g = game; }
@@ -40,7 +40,7 @@ export class Score {
   get pay() { return this.mood === BLIJ ? 1.1 : this.mood === SOMBER ? 0.8 : 1; }
   get speed() { return [0.82, 1, 1.08][this.mood]; }
   gain(n) { return this.mood === SOMBER ? Math.max(1, Math.round(n * 0.5)) : n; }
-  update() { // zeg het als Frans blij of somber wordt, hooguit een keer per dag
+  update() { // zeg het als Hans blij of somber wordt, hooguit een keer per dag
     const s = this.s, m = this.mood; if (m === s.mood) return; if (!this.g.regina._calm()) return;
     s.mood = m; if (MOOD_SAY[m] && !s.today[`bui:${m}`]) { s.today[`bui:${m}`] = 1; this.g.hud.say(MOOD_SAY[m]); }
   }

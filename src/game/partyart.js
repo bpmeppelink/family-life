@@ -55,7 +55,7 @@ export const lantern = (lit) => makeSprite(9, 12, (p) => {
   p.rect(3, 0, 3, 1, '#5c4438'); p.ellipse(4, 5, 4, 4, c[2]); p.ellipse(4, 5, 3, 4, c[1]); p.rect(3, 3, 3, 4, c[0]); for (const y of [3, 7]) p.rect(1, y, 7, 1, c[3]); p.rect(3, 10, 3, 1, '#5c4438'); p.px(4, 11, '#ffd860');
 });
 
-// ---------- gasten, even groot als Frans ----------
+// ---------- gasten, even groot als Hans ----------
 export const LOOKS = {
   patricia: { skin: '#f0aa78', dark: '#d08858', hair: '#e8b858', hi: '#fff0a0', hd: '#a87030', long: 1, dress: ['#f4e0a8', '#fff8dc', '#c89850'], dots: '#e85878', lip: '#e0184c', shoe: '#ffd840' },
   rood: { skin: '#f8ccac', dark: '#d89c7c', hair: '#b04428', hi: '#e07c48', hd: '#70281c', long: 1, dress: ['#2c8c84', '#54bcac', '#1c5c60'], lip: '#c03850', shoe: '#1c4c50' },
@@ -116,15 +116,15 @@ export class PartyRoom {
     this.cones = GLOW.map((g) => [-1, 0, 1].map((s) => { const q = canvas(150, 118), d = new Pen(q.getContext('2d')); for (let y = 0; y < 118; y++) { const mid = 75 + s * y * 0.32, r = 2 + y * 0.2; for (let x = Math.floor(mid - r); x <= mid + r; x++) if (dither(x, y, Math.abs(x - mid) > r - 3 ? 0.4 : 0.85)) d.px(x, y, g[2]); } return q; }));
   }
   table(p, x, y) { p.box(x, y + 4, 27, 20, '#54405c'); p.rect(x + 1, y + 1, 25, 5, '#2c2434'); for (const a of [6, 20]) { p.ellipse(x + a, y + 3, 4, 2, '#100c18'); p.px(x + a, y + 3, '#f0c050'); } p.rect(x + 12, y + 2, 3, 1, '#e85868'); p.rect(x + 12, y + 4, 3, 1, '#68dc90'); p.rect(x + 9, y + 11, 9, 7, '#e85878'); p.rect(x + 11, y + 13, 5, 3, '#ffc0cc'); }
-  draw(ctx, vw, vh, t, frans, stage = null) {
+  draw(ctx, vw, vh, t, hans, stage = null) {
     ctx.fillStyle = '#181218'; ctx.fillRect(0, 0, vw, vh); const ox = Math.round((vw - RW) / 2), oy = Math.round((vh - RH) / 2); ctx.save(); ctx.translate(ox, oy);
     ctx.drawImage(this.bg, 0, 0); ctx.drawImage(this.floor[Math.floor(t / 1.07) % 4], FX, FY); const p = new Pen(ctx), beat = Math.floor(t / 0.535);
     let n = 0; for (let i = 0; i < 6; i++) { lights(p, i * 56, 6, i * 56 + 56, 6, 7, null, false, n); n = lights(p, i * 56, 6, i * 56 + 56, 6, 7, beat >> 1, true, n); }
     if (stage) stage(ctx);
     const S = (l) => l.sort((a, b) => a[2] - b[2]); // wie voor staat, wordt het laatst getekend
-    for (const [id, x, y, f] of S([['blauw', 100, 116, 0], ['paars', 124, 112, 1], ['rood', 214, 114, 2], ['geel', 238, 152, 3], ['groen', 92, 156, 1], ['patricia', 172, 141, 2], ['frans', 150, 142, 0]])) {
+    for (const [id, x, y, f] of S([['blauw', 100, 116, 0], ['paars', 124, 112, 1], ['rood', 214, 114, 2], ['geel', 238, 152, 3], ['groen', 92, 156, 1], ['patricia', 172, 141, 2], ['hans', 150, 142, 0]])) {
       const b = beat + f, pose = [1, 0, 2, 0, 3, 0, 1, 0][b % 8]; ctx.fillStyle = 'rgba(28,14,28,0.4)'; ctx.fillRect(x - 5, y - 1, 11, 2); ctx.fillRect(x - 4, y - 2, 9, 4);
-      const im = id === 'frans' ? frans(b) : guest(id)[pose], h = pose === 3 && id !== 'frans' ? 2 : 0; ctx.drawImage(im, x - (im.width >> 1), y - im.height + 2 - h);
+      const im = id === 'hans' ? hans(b) : guest(id)[pose], h = pose === 3 && id !== 'hans' ? 2 : 0; ctx.drawImage(im, x - (im.width >> 1), y - im.height + 2 - h);
     }
     ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.34; const s = Math.floor(t / 1.6), sw = (k) => [0, 1, 2, 1][k % 4]; ctx.drawImage(this.cones[s % 5][sw(s)], 25, 48); ctx.drawImage(this.cones[(s + 2) % 5][sw(s + 2)], 161, 48); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     p.rect(168, 4, 1, 22, '#241c2c'); ctx.drawImage(this.ball[Math.floor(t * 2) % 4], 159, 25);

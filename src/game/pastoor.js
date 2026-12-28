@@ -1,5 +1,5 @@
-// De pastoor van het dorp. Hij komt bijna elke ochtend langs met een wijze les en wil Frans dolgraag in de kerk hebben.
-// Drinkt Frans bier of doet hij iets met wiet, dan weet hij dat meteen: dat is van de duivel.
+// De pastoor van het dorp. Hij komt bijna elke ochtend langs met een wijze les en wil Hans dolgraag in de kerk hebben.
+// Drinkt Hans bier of doet hij iets met wiet, dan weet hij dat meteen: dat is van de duivel.
 // Toon: warm. De grap gaat over zijn aandringen, nooit over het geloof zelf. Zijn naam staat op één plek: PASTOOR in portraits.js.
 import { canvas, makeSprite, PPM, rng } from './pix.js';
 import { addPortrait, portrait, PASTOOR } from './portraits.js';
@@ -10,21 +10,21 @@ const FIRST_DAY = 2, START = 8 * 60, END = 11 * 60;  // vanaf dag 2, tussen acht
 const BLESS = 4, REST = 3, JOIN = 3, SERMON = 60;    // plantjes per zegen, dagen tussen twee diensten, na hoeveel diensten hij je vraagt, minuten per dienst
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
-// wat hij zegt, en per antwoord van Frans wat hij terugzegt
+// wat hij zegt, en per antwoord van Hans wat hij terugzegt
 const HELLO = [`Goedemorgen, mijn zoon! Ik ben ${PASTOOR}, van de kerk hier in het dorp. Ik heb een plekje voor je vrijgehouden. Voorste rij!`, [
-  ['Aangenaam, ik ben Frans', 'Dat weet ik. Ik bid al voor je sinds de verhuiswagen de straat in reed. Vooral toen ik die biertap naar binnen zag gaan.'],
+  ['Aangenaam, ik ben Hans', 'Dat weet ik. Ik bid al voor je sinds de verhuiswagen de straat in reed. Vooral toen ik die biertap naar binnen zag gaan.'],
   ['Ik ben niet zo van de kerk', 'Dat zeggen ze allemaal. Geeft niks, ik heb geduld. En ik kom elke ochtend langs.']]];
 const TALKS = [
-  ['Alcohol is van de duivel, Frans. Eén glas en hij zit al naast je aan de bar.', [
+  ['Alcohol is van de duivel, Hans. Eén glas en hij zit al naast je aan de bar.', [
     ['En de miswijn dan?', 'Dat is geen drinken. Dat is werk.'],
     ['Betaalt hij ook een rondje?', 'Nooit! Daar kun je hem aan herkennen.']]],
   ['Wiet is ook van de duivel. Hij heeft het zelf geplant, let maar op die puntige blaadjes.', [
     ['Het zijn tomaten, vader', 'Tomaten. Juist. Dan heeft buurman Manny gisteren wel een heel vrolijke tomaat gerookt.'],
     ['Alles groeit toch van boven?', 'Hm. Daar heb je een punt. Dat neem ik mee naar mijn volgende gebed.']]],
   ['Ledigheid is des duivels oorkussen. Weet je wat dat betekent?', [
-    ['Dat ik moet werken', 'Heel goed! Je klinkt nu al als Regina.'],
+    ['Dat ik moet werken', 'Heel goed! Je klinkt nu al als Sabine.'],
     ['Dat de duivel goed slaapt', 'Eh... nee. Of ja. Zo had ik het nog nooit bekeken.']]],
-  ['Heb je naaste lief, Frans. Zo staat het geschreven.', [
+  ['Heb je naaste lief, Hans. Zo staat het geschreven.', [
     ['Ook Patricia?', 'Liefhebben, ja. Maar wel met de deur open en je schoenen aan.'],
     ['Ook boer Henk?', 'Ook boer Henk. Ik zeg niet dat het makkelijk is. Ik oefen zelf al dertig jaar.']]],
   ['Wie zaait, zal oogsten. Jij hebt een moestuin, dus jij snapt al de helft van mijn preek.', [
@@ -39,7 +39,7 @@ const TALKS = [
   ['Wie zonder zonde is, werpe de eerste steen.', [
     ['Ik gooi niks, hoor', 'Heel verstandig. Vorig jaar ging er een raam van de kerk aan. Dat was Henk.'],
     ['Hebt u ook zonden, vader?', 'Eén. Ik neem weleens twee koekjes en zeg dan dat het er één was.']]],
-  ['Keer ook de andere wang toe, Frans. Al zie ik dat daar soms lippenstift op zit.', [
+  ['Keer ook de andere wang toe, Hans. Al zie ik dat daar soms lippenstift op zit.', [
     ['Dat is tomatensaus', 'Tomatensaus in de vorm van een mond. De wegen van de keuken zijn ondoorgrondelijk.'],
     ['Dat was mijn tante', 'Dan heb je een erg jonge tante. Met roze gordijntjes, geloof ik.']]],
   ['Het koor zoekt nog een bas. Jij hebt het postuur ervoor, en wij hebben de gewaden.', [
@@ -53,38 +53,38 @@ const TALKS = [
     ['U volhardt wel, zeg', 'Dank je! Volharding is een deugd. En ik woon hier vlakbij, dat scheelt.']]],
 ];
 const MORE = ['Kan ik nog iets voor je ziel doen? Ik ben er nu toch.', 'Verder nog iets op je hart, mijn zoon?', 'Ik heb de hele ochtend. En ook de hele dag morgen.'];
-const SHOUT = ['Frans! Goed nieuws!', 'Psst, voorste rij!', 'Alles goed met je ziel?', 'Er is koffie na de dienst!', 'Mooie dag om te zingen!'];
+const SHOUT = ['Hans! Goed nieuws!', 'Psst, voorste rij!', 'Alles goed met je ziel?', 'Er is koffie na de dienst!', 'Mooie dag om te zingen!'];
 const BYE = ['Tot morgen, mijn zoon!', 'Ik bid voor je. Hard.', 'De voorste rij blijft vrij!', 'Dag! En blijf van die tap af.'];
 
-// biechten: hij begint over het ergste wat Frans vandaag of kort geleden deed
+// biechten: hij begint over het ergste wat Hans vandaag of kort geleden deed
 const CONFESS = {
-  slip: 'Frans: Ik ben bij de buurvrouw geweest. Tien minuten.\nWe zwijgen allebei even. Ga in bad, mijn zoon. En vertel het aan de vrouw die je hartjes stuurt.',
-  bier: 'Frans: Ik heb bier gedronken.\nIk weet het. Je ruikt als het buurthuis na carnaval. Drink een glas water en denk aan je lever, want die is ook geschapen.',
-  wiet: 'Frans: Ik heb iets gegeten waar wiet in zat.\nDaarom sta je al vijf minuten tegen de regenton te praten. Ik vergeef het je. De regenton ook.',
-  niks: ['Frans: Ik heb een sok van Regina bij het vuil gegooid.\nEén sok? Dan is er ook één eenzame sok achtergebleven. Denk daar maar eens over na.', 'Frans: Ik heb gezegd dat de afwas klaar was. De pan stond nog te weken.\nAch jongen. Zelfs de apostelen lieten weleens een pan weken.', 'Frans: Ik heb gelachen toen boer Henk in de sloot viel.\nIk ook. We houden het onder ons.', 'Frans: Ik heb een kip beloofd dat ze de liefste was. Allebei de kippen.\nDat is een lastige. Morgen aai je ze even lang.'],
+  slip: 'Hans: Ik ben bij de buurvrouw geweest. Tien minuten.\nWe zwijgen allebei even. Ga in bad, mijn zoon. En vertel het aan de vrouw die je hartjes stuurt.',
+  bier: 'Hans: Ik heb bier gedronken.\nIk weet het. Je ruikt als het buurthuis na carnaval. Drink een glas water en denk aan je lever, want die is ook geschapen.',
+  wiet: 'Hans: Ik heb iets gegeten waar wiet in zat.\nDaarom sta je al vijf minuten tegen de regenton te praten. Ik vergeef het je. De regenton ook.',
+  niks: ['Hans: Ik heb een sok van Sabine bij het vuil gegooid.\nEén sok? Dan is er ook één eenzame sok achtergebleven. Denk daar maar eens over na.', 'Hans: Ik heb gezegd dat de afwas klaar was. De pan stond nog te weken.\nAch jongen. Zelfs de apostelen lieten weleens een pan weken.', 'Hans: Ik heb gelachen toen boer Henk in de sloot viel.\nIk ook. We houden het onder ons.', 'Hans: Ik heb een kip beloofd dat ze de liefste was. Allebei de kippen.\nDat is een lastige. Morgen aai je ze even lang.'],
 };
 // hij merkt het meteen als er bier of wiet in het spel is; [waar, wat hij zegt]
 const DEVIL = {
-  bier: ['Bier! Ik hoorde de tap tot in de kerk. Alcohol is van de duivel, Frans!\nFrans: Het was maar een kleintje.', 'Dat schuim, Frans, dat is de baard van de duivel zelf!\nFrans: Het smaakt anders best goed.', 'Zet dat glas neer! In de kerk schenken we koffie, en daar kun je ook wakker van liggen.', 'Elke keer als jij tapt, gaat er in de toren een klok scheef hangen. Van de duivel is het!'],
-  wiet: ['Je ogen zijn zo rood als mijn gewaad! Dat duivelse kruid, Frans!\nFrans: Wauw. U bent echt heel erg rood, vader.', 'Weg met die duivelse dampen! Heb je trek? In de kerk is koek.\nFrans: Koek... Vertel eens wat meer over de kerk.', 'Zie je sterretjes, mijn zoon? Dat is geen openbaring. Dat is de wiet van de duivel!'],
-  oogst: ['Ik ruik het tot in de biechtstoel! Wat pluk jij daar?\nFrans: Oregano, vader.\nDe oregano van de duivel, zul je bedoelen!', 'Er staat een tuin vol goeds, en jij plukt uitgerekend dat duivelse kruid!\nFrans: Het is voor de rug van Manny.'],
+  bier: ['Bier! Ik hoorde de tap tot in de kerk. Alcohol is van de duivel, Hans!\nHans: Het was maar een kleintje.', 'Dat schuim, Hans, dat is de baard van de duivel zelf!\nHans: Het smaakt anders best goed.', 'Zet dat glas neer! In de kerk schenken we koffie, en daar kun je ook wakker van liggen.', 'Elke keer als jij tapt, gaat er in de toren een klok scheef hangen. Van de duivel is het!'],
+  wiet: ['Je ogen zijn zo rood als mijn gewaad! Dat duivelse kruid, Hans!\nHans: Wauw. U bent echt heel erg rood, vader.', 'Weg met die duivelse dampen! Heb je trek? In de kerk is koek.\nHans: Koek... Vertel eens wat meer over de kerk.', 'Zie je sterretjes, mijn zoon? Dat is geen openbaring. Dat is de wiet van de duivel!'],
+  oogst: ['Ik ruik het tot in de biechtstoel! Wat pluk jij daar?\nHans: Oregano, vader.\nDe oregano van de duivel, zul je bedoelen!', 'Er staat een tuin vol goeds, en jij plukt uitgerekend dat duivelse kruid!\nHans: Het is voor de rug van Manny.'],
 };
 const WHERE = ['Er tikt iemand op het raam.', 'Er gaat een zolderraam open. Buiten staat een ladder.', 'Er tikt iemand op het raam.', 'Er bonst iemand op de deur van de schuur.'];
 // de dienst: wat er die ochtend gebeurde
 const CHURCH = [
-  'Frans zat op de voorste rij. Na vijf minuten viel hij in slaap. Hij snurkte precies op de maat van het orgel.',
+  'Hans zat op de voorste rij. Na vijf minuten viel hij in slaap. Hij snurkte precies op de maat van het orgel.',
   'De preek ging over een man met een biertap in zijn schuur. Hij noemde geen namen, maar wel jouw huisnummer.',
-  'Frans zong uit volle borst mee. Anita hield zijn hand vast. De organist hield zijn oren vast.',
+  'Hans zong uit volle borst mee. Anita hield zijn hand vast. De organist hield zijn oren vast.',
   'Boer Henk zat achterin en mopperde dat de psalmen uit het buitenland komen. Hij kende ze wel allemaal uit zijn hoofd.',
   'Buurman Manny was er ook. Hij komt voor de rust, zegt hij. Bij de koffie at hij elf plakken koek.',
-  `Raadslid ${SHORT} zat naast Frans en sliep al voor de eerste klok. Bij het amen stak hij zijn hand op en stemde voor.`,
+  `Raadslid ${SHORT} zat naast Hans en sliep al voor de eerste klok. Bij het amen stak hij zijn hand op en stemde voor.`,
 ];
-// af en toe belt hij 's middags aan: wat hij wil, wat Frans kan doen (tekst, antwoord, munten) en anders een nee
+// af en toe belt hij 's middags aan: wat hij wil, wat Hans kan doen (tekst, antwoord, munten) en anders een nee
 const DOOR = [
   ['Ik kom met de collectebus, mijn zoon. Het dak van de kerk lekt precies boven het orgel. Heb je een paar muntjes?', ['Hier, 5 munten', 'Wat een gulle gever! Hiervoor krijg je een plekje dicht bij de verwarming.', 5], ['Ik ben blut, vader', 'Zalig zijn de armen. Maar ik zag net een nieuwe biertap naar binnen gaan.']],
   ['Ik was toevallig in de buurt. Vijfde keer deze week. Zou er misschien koffie zijn?', ['Kom binnen, vader', 'Heerlijke koffie. Ik heb een foldertje onder je kopje gelegd. En onder je kussen. En in de koelkast.'], ['Ik eh... moet stofzuigen', 'Een schoon huis, een schone ziel! Ik wacht hier wel tot je klaar bent.']],
   ['Ik heb een folder voor je: tien redenen om op tijd in de kerk te zijn. Reden één is de koek.', ['Geef maar hier', 'Lees hem voor het slapengaan. Reden zeven gaat over bier. Reden acht ook.'], ['Ik heb een sticker: geen reclame', 'Die sticker heb ik er zelf vanaf gehaald, mijn zoon. Dit is geen reclame. Dit is redding.']],
-  ['Is dat wierook wat ik ruik, Frans? Of is het dat kruid van de duivel?', ['Wierook, natuurlijk', 'Mooi! Dan neem ik een zakje mee voor de dienst.\nFrans: Nee! Eh... het is op.'], ['Dat is de soep', 'Dan bid ik voor je soep. Hard, en vanaf een veilige afstand.']],
+  ['Is dat wierook wat ik ruik, Hans? Of is het dat kruid van de duivel?', ['Wierook, natuurlijk', 'Mooi! Dan neem ik een zakje mee voor de dienst.\nHans: Nee! Eh... het is op.'], ['Dat is de soep', 'Dan bid ik voor je soep. Hard, en vanaf een veilige afstand.']],
   ['Het koor repeteert vanavond en we hebben maar één man. Hij is negentig en hij slaapt. Zing jij even iets voor?', ['Laaa!', 'Prachtig! De kippen van de buren zijn er stil van. Je hoort nog van ons.'], ['Ik ben hees', 'Dat hoorde ik gisteren in de tuin anders niet. Je zong een heel lied voor een wortel.']],
 ];
 const AT_DOOR = ['Vrede zij met dit huis!', 'Joehoe! Ik ben het, met goed nieuws!', 'Klopt en u zal worden opengedaan!'];
@@ -148,7 +148,7 @@ export class Pastoor {
   night() { this.mode = 'weg'; this.y = FROM; this.wordT = 0; this.sin = null; this.asks = false; }
 
   // ---------- bier en wiet zijn van de duivel ----------
-  // hooguit een keer per dag per zonde, en pas als het gesprek of het glas waar Frans mee bezig is klaar is
+  // hooguit een keer per dag per zonde, en pas als het gesprek of het glas waar Hans mee bezig is klaar is
   devil(dt) {
     const g = this.g, t = g.state.today, now = { bier: t.glas || 0, wiet: g.high.on ? 1 : 0, oogst: t['harvest:wiet'] || 0 }, was = this.seen; this.seen = now;
     if (!was || !this.s.met || !WHERE[g.floorIdx]) return;
@@ -168,10 +168,10 @@ export class Pastoor {
       const s = g.state; if (m.met) m.n = (n + 1) % TALKS.length; m.met = true; s.today.pastoor = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon(); this.menu(back);
     } })));
   }
-  // hij heeft aangebeld en Frans doet open (de deur zelf zit in doorbell.js)
+  // hij heeft aangebeld en Hans doet open (de deur zelf zit in doorbell.js)
   door() {
     const g = this.g, s = g.state, m = this.s, i = m.deur || 0, [q, yes, no] = DOOR[i % DOOR.length], bye = (t) => { g.hud.say(`${PASTOOR}: ${t}`); g.saver.soon(); };
-    if (s.today.slip) { this.ask(KISS, [{ label: 'Dat is tomatensaus', fn: () => bye('Dan zou ik maar in bad gaan, voor de soep koud wordt. Ik heb niets gezien. Hij daarboven wel.') }, { label: 'Biechten, snel!', fn: () => { s.today.biecht = 1; s.happy = Math.min(100, s.happy + 3); bye('Dat dacht ik al. Ga in bad, mijn zoon, en vertel het aan Regina voordat een ander het doet.'); } }]); return; }
+    if (s.today.slip) { this.ask(KISS, [{ label: 'Dat is tomatensaus', fn: () => bye('Dan zou ik maar in bad gaan, voor de soep koud wordt. Ik heb niets gezien. Hij daarboven wel.') }, { label: 'Biechten, snel!', fn: () => { s.today.biecht = 1; s.happy = Math.min(100, s.happy + 3); bye('Dat dacht ik al. Ga in bad, mijn zoon, en vertel het aan Sabine voordat een ander het doet.'); } }]); return; }
     m.deur = i + 1; const cost = yes[2] || 0, opts = [];
     if (s.coins >= cost) opts.push({ label: yes[0], fn: () => { s.coins -= cost; if (cost) g.sound.sfx('coin'); s.happy = Math.min(100, s.happy + 5); g._hearts(g.player.x, g.player.y - 34); g._gain(4); bye(yes[1]); } });
     opts.push({ label: no[0], fn: () => bye(no[1]) }); this.ask(q, opts);
@@ -198,16 +198,16 @@ export class Pastoor {
   church() {
     const g = this.g, s = g.state, m = this.s, n = m.diensten || 0; m.diensten = n + 1; m.kerk = s.day; g._switching = true; g.hud.fade(true, 'Een heel lange preek later...'); g.sound.sfx('klok');
     setTimeout(() => {
-      s.time += SERMON; if (s.regina && s.regina.by) s.regina.by += SERMON; // Regina rekent de kerk niet mee
+      s.time += SERMON; if (s.regina && s.regina.by) s.regina.by += SERMON; // Sabine rekent de kerk niet mee
       s.happy = Math.min(100, s.happy + 8); s.energy = Math.min(100, s.energy + 10); g._gain(8); g._snapCam(); g.hud.fade(false); g._switching = false; g.saver.soon();
       g.hud.say(`${CHURCH[n % CHURCH.length]}\nJe krijgt er geluk en energie van.`);
-      if (!m.lid && m.diensten >= JOIN) this.asks = true; else g.hud.say(`${PASTOOR}: ${m.lid ? 'De koffie was weer heerlijk, Frans. Niemand heeft geslapen!' : 'Zie je wel dat het meeviel? Over een paar dagen weer!'}`);
+      if (!m.lid && m.diensten >= JOIN) this.asks = true; else g.hud.say(`${PASTOOR}: ${m.lid ? 'De koffie was weer heerlijk, Hans. Niemand heeft geslapen!' : 'Zie je wel dat het meeviel? Over een paar dagen weer!'}`);
     }, 3000);
   }
   join() {
     const g = this.g, m = this.s;
-    this.ask(`Je bent nu al ${m.diensten} keer geweest, Frans. Hoor je dat? De klokken zeggen je naam. Kom je bij onze kerk?`, [
-      { label: 'Vooruit, ik doe mee', fn: () => { m.lid = true; g.sound.sfx('quest'); g._confetti(); g.state.happy = Math.min(100, g.state.happy + 20); g.prog.xp(20); g.saver.soon(); g.hud.say(`${PASTOOR}: ${JOINED}`); g.hud.say('Regina appt: Jij? Koffie schenken in de kerk? Stuur een foto, anders geloof ik het niet.\nJe krijgt een hartje.'); } },
+    this.ask(`Je bent nu al ${m.diensten} keer geweest, Hans. Hoor je dat? De klokken zeggen je naam. Kom je bij onze kerk?`, [
+      { label: 'Vooruit, ik doe mee', fn: () => { m.lid = true; g.sound.sfx('quest'); g._confetti(); g.state.happy = Math.min(100, g.state.happy + 20); g.prog.xp(20); g.saver.soon(); g.hud.say(`${PASTOOR}: ${JOINED}`); g.hud.say('Sabine appt: Jij? Koffie schenken in de kerk? Stuur een foto, anders geloof ik het niet.\nJe krijgt een hartje.'); } },
       { label: 'Ik kom alleen voor de koek', fn: () => g.hud.say(`${PASTOOR}: Dat zei ik veertig jaar geleden ook. En kijk nu eens. Ik vraag het je gewoon de volgende keer weer!`) }]);
   }
 

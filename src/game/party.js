@@ -3,16 +3,16 @@ import { PPM, Pen } from './pix.js';
 import { GLOW, WINDOWS, windowImg, spillImg, lights, flags, lantern, PartyRoom } from './partyart.js';
 import { portrait } from './portraits.js';
 
-export const GATE = [9.3, 24.4];              // hier glipt Frans door de schutting
+export const GATE = [9.3, 24.4];              // hier glipt Hans door de schutting
 const FROM = 20.5, TILL = 25.5;
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 export const isParty = (s) => s.day % 3 === 1 && s.time >= FROM * 60 && s.time < TILL * 60;
-const INVITE = ['Hoor je dat, Frans? Feestje! Mijn man slaapt door alles heen. Trek iets aan wat makkelijk weer uit kan.', 'Ik heb een discobal, drie flessen wijn en geen danspartner. Raad eens aan wie ik denk?', 'Het is hier zo warm op de dansvloer dat er van alles uitgaat. Alleen het licht nog niet. Kom je?'];
-const HELLO = ['Daar is mijn lekkere buurman! Kom, leg je handen maar op mijn heupen. Dansen, Frans!', 'Je bent er! Niet verlegen zijn, ik doe het voor. Wil je dansen?', 'Eindelijk iemand die langer dan één nummer volhoudt. Dans je met me?'];
-const MORE = [['Au, mijn tenen! Geeft niks, ik hou van een man die nog wat moet leren. Nog een keer?', 'Je danst als een tuinhek, Frans. Maar wel een lekker tuinhek. Nog een nummer?'], ['Zo! Jij kunt met je heupen draaien. Ik ben helemaal buiten adem. Nog een dansje?', 'Je hebt ritme in je lijf, Frans. Dat zie ik graag. Nog een nummer, wat langzamer en dichterbij?']];
-const LAST = ['Iedereen is naar huis, Frans. Nou ja, bijna iedereen. Help je me nog even met... opruimen?', 'De muziek is uit, maar ik nog lang niet. Blijf je nog even?'];
+const INVITE = ['Hoor je dat, Hans? Feestje! Mijn man slaapt door alles heen. Trek iets aan wat makkelijk weer uit kan.', 'Ik heb een discobal, drie flessen wijn en geen danspartner. Raad eens aan wie ik denk?', 'Het is hier zo warm op de dansvloer dat er van alles uitgaat. Alleen het licht nog niet. Kom je?'];
+const HELLO = ['Daar is mijn lekkere buurman! Kom, leg je handen maar op mijn heupen. Dansen, Hans!', 'Je bent er! Niet verlegen zijn, ik doe het voor. Wil je dansen?', 'Eindelijk iemand die langer dan één nummer volhoudt. Dans je met me?'];
+const MORE = [['Au, mijn tenen! Geeft niks, ik hou van een man die nog wat moet leren. Nog een keer?', 'Je danst als een tuinhek, Hans. Maar wel een lekker tuinhek. Nog een nummer?'], ['Zo! Jij kunt met je heupen draaien. Ik ben helemaal buiten adem. Nog een dansje?', 'Je hebt ritme in je lijf, Hans. Dat zie ik graag. Nog een nummer, wat langzamer en dichterbij?']];
+const LAST = ['Iedereen is naar huis, Hans. Nou ja, bijna iedereen. Help je me nog even met... opruimen?', 'De muziek is uit, maar ik nog lang niet. Blijf je nog even?'];
 const BYE = ['Nu al? Ik dans nog wel even voor jouw raam.', 'Welterusten, buurman. Als je niet kunt slapen, weet je waar ik lig.'];
-const AFTER = ['Dat was een mooi slotnummer, Frans. Jammer dat het maar tien minuten duurde.', 'Er is niks opgeruimd, maar wat was het gezellig!'];
+const AFTER = ['Dat was een mooi slotnummer, Hans. Jammer dat het maar tien minuten duurde.', 'Er is niks opgeruimd, maar wat was het gezellig!'];
 
 export class Party {
   constructor(game) { this.g = game; this.k = 0; this.in = false; }
@@ -43,7 +43,7 @@ export class Party {
   _home(line, slip) {
     const g = this.g, s = g.state; this.in = this.show = false; s.today.been = true; if (s.time >= 23 * 60) s.late = true;
     g.floorIdx = 0; g._enterFloor(); g.player.x = GATE[0] * PPM; g.player.y = GATE[1] * PPM; g.player.dir = 'down'; g._snapCam(); g.hud.fade(false);
-    setTimeout(() => { g._switching = false; g.hud.say(line); if (slip) g.bell.proof(); else if (s.late) g.hud.say('Het is laat geworden. Dat ga je morgen voelen, Frans.'); }, 500);
+    setTimeout(() => { g._switching = false; g.hud.say(line); if (slip) g.bell.proof(); else if (s.late) g.hud.say('Het is laat geworden. Dat ga je morgen voelen, Hans.'); }, 500);
   }
   // Vanuit de tuin zie je alleen de ramen en de slingers. decor() hoort bij de tuin en wordt 's avonds mee donker, draw() geeft licht.
   _art() { return this.art ||= { win: WINDOWS.map((w) => GLOW.map((g) => windowImg(w, g))), off: WINDOWS.map((w) => windowImg(w)), spill: WINDOWS.map((w) => GLOW.map((g) => spillImg(w, g))), lamp: [lantern(false), lantern(true)] }; }
@@ -65,6 +65,6 @@ export class Party {
     });
     if (k > 0.1) { this._lights(new Pen(ctx), X, Y, Math.floor(t / 1.3), true); ctx.drawImage(A.lamp[1], X(131), Y(353)); }
   }
-  // binnen: de feestkamer, met Frans en Patricia op de dansvloer
+  // binnen: de feestkamer, met Hans en Patricia op de dansvloer
   inside(ctx, vw, vh) { const S = this.g.sheet; (this.room ||= new PartyRoom()).draw(ctx, vw, vh, this.g.t, (b) => S[['left', 'down', 'right', 'down'][(b >> 1) % 4] + (b % 2 ? 'Use' : 'Idle')], (c) => this.g.band.onStage(c)); }
 }

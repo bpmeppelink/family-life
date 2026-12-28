@@ -46,7 +46,7 @@ export const PEOPLE = {
   Sjaan: { hat: '#e85898', hi: '#ffb0d0', beard: null, braid: '#f0c040', coat: '#2c8890' },
   Kees: { hat: '#e8a020', hi: '#ffe070', beard: null, coat: '#a83830' },
 };
-// de gouden puntmuts op het hoofd van Frans
+// de gouden puntmuts op het hoofd van Hans
 export const goldHat = () => makeSprite(14, 12, (p) => { p.poly([[7, -1], [12, 10], [2, 10]], '#c88818'); p.poly([[7, 0], [10, 9], [2, 9]], '#f8c830'); p.line(6, 3, 4, 8, '#fff4b0'); p.rect(1, 9, 12, 2, '#e8a020'); p.rect(1, 9, 12, 1, '#fff0a0'); p.px(8, 5, '#ffffff'); });
 // schatkaart: n van de vijf stukken zijn al bekend, het midden met het kruis komt als laatste
 export const treasureMap = (n) => makeSprite(61, 72, (p) => {

@@ -1,5 +1,5 @@
 // Meneer Wong is de eigenaar van De Lachende Draak, het Chinees-Indische restaurant in het dorp.
-// Eerst brengt hij zelf de menukaart langs. Daarna bestelt Frans bij de koelkast en komt meneer Wong op zijn scooter.
+// Eerst brengt hij zelf de menukaart langs. Daarna bestelt Hans bij de koelkast en komt meneer Wong op zijn scooter.
 // Toon: warm en gevat, hij maakt zelf de grappen. Geen grappen over accent of afkomst.
 // Balans: een bestelling per dag, duurder dan zelf koken, en je kunt het eten niet verkopen of aan de buren geven.
 import { makeSprite, PPM } from './pix.js';
@@ -20,7 +20,7 @@ const TALKS = [
     ['Waarom lacht hij dan?', 'Vooruit dan. Het had een boze draak moeten worden. Maar de schilder had die dag zo\'n goed humeur.'],
     ['Ik hoef het niet te weten', 'Verstandig. De schilder heeft het er ook liever niet over.']]],
   ['Namen vergeet ik, nummers nooit. Anita is nummer 24. Manny is nummer 12, keer acht.', [
-    ['En welk nummer ben ik?', 'Dat moet je verdienen, Frans. Je staat nu nog met potlood in mijn boekje.'],
+    ['En welk nummer ben ik?', 'Dat moet je verdienen, Hans. Je staat nu nog met potlood in mijn boekje.'],
     ['En Patricia?', 'Die belt en zegt: verras me maar. Dan stuur ik mijn vrouw.']]],
   ['Weet je wat het moeilijkste is van dit vak? Een zak kroepoek heel over de klinkers van Ezinge krijgen.', [
     ['Hoe doe je dat?', 'Heel langzaam rijden. Vorige week werd ik ingehaald door een schaap. Het keek nog om ook.'],
@@ -36,29 +36,29 @@ const TALKS = [
     ['Stamppot?', 'Alleen op woensdag. Met sambal. Mijn vrouw doet dan alsof ze het niet ziet.']]],
   ['In mijn aquarium zwemt een grote, deftige vis. Hij heet Burgemeester.', [
     ['Waarom heet hij zo?', 'Hij zwemt de hele dag rondjes en doet steeds zijn mond open. Maar er komt nooit iets uit.'],
-    ['Kan ik hem bestellen?', 'Frans! Hij heeft een naam. En wie een naam heeft, krijgt bij mij geen nummer.']]],
+    ['Kan ik hem bestellen?', 'Hans! Hij heeft een naam. En wie een naam heeft, krijgt bij mij geen nummer.']]],
   ['Manny belde me vannacht om half twaalf wakker. Hij wilde weten of loempia\'s kunnen dromen.', [
     ['Wat heb je gezegd?', 'Alleen als ze goed zijn ingestopt. Toen was het heel lang stil. Daarna bestelde hij er acht.'],
     ['Wat een vraag!', 'Ach, van diepe vragen krijgen mensen trek. Daar leef ik van.']]],
   ['Vandaag ben ik veertig jaar getrouwd. Mijn vrouw wilde uit eten, in een ánder restaurant.', [
     ['En, was het lekker?', 'Heel lekker. Ik heb het ze niet verteld. Ik heb alleen streng naar de saus gekeken.'],
     ['Gefeliciteerd!', 'Dank je! Ons geheim? Zij telt de kassa, en ik zeg dat het klopt.']]],
-  ['Ik heb het uitgerekend, Frans. Ik heb meer saus geroerd dan er water in het Reitdiep zit.', [
+  ['Ik heb het uitgerekend, Hans. Ik heb meer saus geroerd dan er water in het Reitdiep zit.', [
     ['Klopt dat wel?', 'Nee. Maar je keek heel even onder de indruk. Daar doe ik het voor.'],
     ['Wat zit er in die saus?', 'Dat recept ligt in een kluis. Nou ja, in een koektrommel. Maar dat weten de dieven niet.']]],
-  ['Ik heb lang over je nummer nagedacht, Frans. Jij wordt nummer 57. Met pen!', [
+  ['Ik heb lang over je nummer nagedacht, Hans. Jij wordt nummer 57. Met pen!', [
     ['Wat is nummer 57?', 'Dat gerecht bestaat nog niet. Ik moet het nog verzinnen, en het moet wel bij je passen. Dat duurt even.'],
     ['Wat een eer!', 'Zeker. Je staat nu tussen de tjap tjoy en de gebakken banaan. Het hele dorp wil daar wel staan.']]],
 ];
 // zelfgeschreven spreuken; de helft is stiekem een tip
 const LUCK = [
-  'Een volle gieter is beter dan twee keer lopen.', 'Regina weet het al.', 'Vandaag komt er geluk. Of een loempia. Vaak is dat hetzelfde.',
+  'Een volle gieter is beter dan twee keer lopen.', 'Sabine weet het al.', 'Vandaag komt er geluk. Of een loempia. Vaak is dat hetzelfde.',
   'Van drie dezelfde krijg je het volle geld. Van de vierde nog maar de helft.', 'Wie zijn kippen voert, krijgt twee uur later een ei.', 'Wie met regen de kachel aansteekt, slaapt met een glimlach.',
-  'Een man met vier hartjes betaalt minder in de winkel.', 'Zeg nooit nee tegen Regina. Zeg ook niet te vaak ja tegen Patricia.', 'Een ander koekje had meer geluk gebracht. Maar dit is het geworden.',
+  'Een man met vier hartjes betaalt minder in de winkel.', 'Zeg nooit nee tegen Sabine. Zeg ook niet te vaak ja tegen Patricia.', 'Een ander koekje had meer geluk gebracht. Maar dit is het geworden.',
   'Bier geeft moed. De volgende ochtend neemt hij hem weer mee.', 'Wie zelf kookt, spaart sneller voor een hottub. Wie bestelt, heeft geen afwas.', 'Je hebt sla tussen je tanden.',
 ];
-const SHOUT = ['Eten!', 'Het is nog warm, Frans!', 'De kroepoek is nog heel!', 'Toet toet!'];
-const BYE = ['Eet smakelijk!', 'Tot het volgende nummer!', 'Niet te veel sambal, Frans!'];
+const SHOUT = ['Eten!', 'Het is nog warm, Hans!', 'De kroepoek is nog heel!', 'Toet toet!'];
+const BYE = ['Eet smakelijk!', 'Tot het volgende nummer!', 'Niet te veel sambal, Hans!'];
 
 // ---------- tekenen ----------
 const SK = '#eca880', SKD = '#c87c58', SKL = '#fccca8', HAIR = '#34343c', HAIRL = '#74747e', JAS = '#6c5c50', JASL = '#8c7a6a', JASD = '#483c36', VEST = '#24405c', RED = '#d83028', REDL = '#ff7058', REDD = '#941c20', GOLD = '#f8c840', JEANS = '#3c4458', JEANSD = '#2a3044', SHOE = '#28242c', TIRE = '#24222c', STEEL = '#b0b8c8';
@@ -134,7 +134,7 @@ export class Wong {
     this.shout -= dt; if (this.shout > 0 || g.henk.wordT > 0) return; this.shout = 8 + Math.random() * 4;
     if (g.henk.here && !this.teased) { this.teased = true; this.say('Dag Henk! Vrijdag weer babi pangang?', 3); this.hush = 2.6; } else this.say(this.s.due ? pick(SHOUT) : 'Goedemiddag!');
   }
-  // ging Frans slapen voordat hij het eten aannam? Dan hangt het aan de deur
+  // ging Hans slapen voordat hij het eten aannam? Dan hangt het aan de deur
   night() {
     const d = this.s.due; this.mode = 'weg'; this.y = FROM; this.wordT = 0; this.teased = false; if (!d) return [];
     this.s.due = null; this._give(d.k); return [`Je ${TAKEOUT[d.k].name.toLowerCase()} hing vanochtend aan de deurklink. Koud, maar nog prima te eten.`, ...this._stamp()];
@@ -149,8 +149,8 @@ export class Wong {
   order(k) {
     const g = this.g, s = g.state, q = TAKEOUT[k]; if (!q || this.why() || s.coins < q.cost) return;
     s.coins -= q.cost; s.today.wong = k; this.s.due = { k, at: s.time + RIDE }; g.sound.sfx('coin'); g.hud.menus.close(); g.saver.soon();
-    g.hud.say(`Meneer Wong: Nummer ${q.nr}, komt eraan! ${pick(['Over drie kwartier sta ik op je oprit.', 'Zet de borden maar klaar. Drie kwartier!', 'Drie kwartier, Frans. Met de kroepoek op schoot.'])}`);
-    const re = { rijsttafel: 'Regina appt: Een rijsttafel voor twee? Met wie eet jij, Frans?\nFrans: Met mezelf. Twee keer.' }[k] || (this.s.count ? null : 'Regina appt: Eten van De Lachende Draak, zonder mij? Bewaar een loempia voor me, schat.');
+    g.hud.say(`Meneer Wong: Nummer ${q.nr}, komt eraan! ${pick(['Over drie kwartier sta ik op je oprit.', 'Zet de borden maar klaar. Drie kwartier!', 'Drie kwartier, Hans. Met de kroepoek op schoot.'])}`);
+    const re = { rijsttafel: 'Sabine appt: Een rijsttafel voor twee? Met wie eet jij, Hans?\nHans: Met mezelf. Twee keer.' }[k] || (this.s.count ? null : 'Sabine appt: Eten van De Lachende Draak, zonder mij? Bewaar een loempia voor me, schat.');
     if (re && !this.s[`re_${k}`]) { this.s[`re_${k}`] = 1; g.hud.say(re); }
   }
   // de menukaart (menus.js tekent de lijst eromheen)
@@ -169,7 +169,7 @@ export class Wong {
   }
   talk() {
     const g = this.g, m = this.s, n = m.n || 0, [text, answers] = m.met ? TALKS[n % TALKS.length] : HELLO; this.wordT = 0;
-    this.ask(text, answers.map(([label, back]) => ({ label, fn: () => this.ask(back, [{ label: m.met ? 'Dank je, meneer Wong' : 'Aangenaam, ik ben Frans', fn: () => this.hand(n) }]) })));
+    this.ask(text, answers.map(([label, back]) => ({ label, fn: () => this.ask(back, [{ label: m.met ? 'Dank je, meneer Wong' : 'Aangenaam, ik ben Hans', fn: () => this.hand(n) }]) })));
   }
   hand(n) {
     const g = this.g, m = this.s, s = g.state, first = !m.met, k = first ? 'loempia' : m.due.k, more = first ? [] : this._stamp();
