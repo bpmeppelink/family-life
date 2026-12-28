@@ -61,7 +61,7 @@ const SHOUT = ['Eten!', 'Het is nog warm, Frans!', 'De kroepoek is nog heel!', '
 const BYE = ['Eet smakelijk!', 'Tot het volgende nummer!', 'Niet te veel sambal, Frans!'];
 
 // ---------- tekenen ----------
-const SK = '#eca880', SKD = '#c87c58', SKL = '#fccca8', HAIR = '#34343c', HAIRL = '#74747e', JAS = '#6c5c50', JASL = '#8c7a6a', JASD = '#483c36', VEST = '#24405c', RED = '#d83028', REDL = '#ff7058', REDD = '#941c20', GOLD = '#f8c840', BRIL = '#b07820', JEANS = '#3c4458', JEANSD = '#2a3044', SHOE = '#28242c', TIRE = '#24222c', STEEL = '#b0b8c8';
+const SK = '#eca880', SKD = '#c87c58', SKL = '#fccca8', HAIR = '#34343c', HAIRL = '#74747e', JAS = '#6c5c50', JASL = '#8c7a6a', JASD = '#483c36', VEST = '#24405c', RED = '#d83028', REDL = '#ff7058', REDD = '#941c20', GOLD = '#f8c840', JEANS = '#3c4458', JEANSD = '#2a3044', SHOE = '#28242c', TIRE = '#24222c', STEEL = '#b0b8c8';
 const dragon = (p, x, y) => { p.rect(x, y + 1, 7, 4, GOLD); p.px(x, y, GOLD); p.px(x + 6, y, GOLD); p.px(x + 1, y + 2, REDD); p.px(x + 5, y + 2, REDD); p.rect(x + 2, y + 4, 3, 1, '#ffffff'); }; // lachend drakenkopje, 7 x 5
 // staand, van voren, met een tasje eten in zijn hand
 const man = ({ talk = false, blink = false, bag = true } = {}) => makeSprite(20, 30, (p) => {
@@ -70,8 +70,8 @@ const man = ({ talk = false, blink = false, bag = true } = {}) => makeSprite(20,
   R(2, 12, 12, 10, JAS); R(2, 12, 2, 9, JASL); R(12, 13, 2, 9, JASD); R(5, 12, 6, 9, VEST); R(6, 12, 4, 2, RED); R(7, 14, 2, 1, RED); R(7, 12, 2, 1, SKD); p.px(8, 17, STEEL);
   R(1, 13, 2, 6, JASL); R(1, 19, 2, 2, SK); R(13, 13, 2, 6, JASD); R(13, 19, 2, 2, SKD);
   R(3, 2, 10, 10, SK); R(4, 1, 8, 2, SK); R(5, 2, 5, 2, SKL); R(11, 4, 2, 8, SKD); R(2, 6, 1, 3, SK); R(13, 6, 1, 3, SKD);
-  R(3, 0, 10, 2, HAIR); R(2, 1, 1, 5, HAIRL); R(13, 1, 1, 5, HAIRL); R(3, 2, 2, 2, HAIR); R(11, 2, 2, 2, HAIR); R(5, 0, 4, 1, HAIRL); R(3, 4, 1, 2, HAIRL); R(12, 4, 1, 2, HAIRL); // volle, grijzende bos haar
-  R(4, 4, 3, 1, HAIR); R(9, 4, 3, 1, HAIR); R(5, 6, 2, 2, SKL); R(9, 6, 2, 2, SKL); R(5, 8, 2, 1, BRIL); R(9, 8, 2, 1, BRIL); R(7, 6, 2, 1, BRIL); R(4, 6, 1, 2, BRIL); R(11, 6, 1, 2, BRIL); if (!blink) { R(5, 6, 2, 1, '#2a2030'); R(9, 6, 2, 1, '#2a2030'); } // ronde bril met lachogen
+  R(4, 1, 8, 2, SK); R(5, 1, 5, 2, SKL); R(3, 2, 1, 4, HAIR); R(12, 2, 1, 4, HAIR); R(3, 1, 2, 1, HAIR); R(11, 1, 2, 1, HAIR); R(2, 3, 1, 3, HAIRL); R(13, 3, 1, 3, HAIRL); // kaal van boven, donkergrijs haar opzij
+  R(5, 4, 2, 1, HAIR); R(9, 4, 2, 1, HAIR); if (blink) { R(5, 6, 2, 1, SKD); R(9, 6, 2, 1, SKD); } else { R(5, 6, 2, 1, '#2a2030'); R(9, 6, 2, 1, '#2a2030'); } R(7, 7, 2, 1, SKD); // lachogen
   R(5, 9, 6, 1, '#ffffff'); if (talk) R(6, 10, 4, 1, '#702830'); else R(6, 10, 4, 1, '#b05840'); // brede lach
   if (bag) { R(13, 21, 1, 2, '#e8e8f0'); R(16, 21, 1, 2, '#e8e8f0'); R(12, 23, 7, 6, '#ffffff'); R(17, 23, 2, 6, '#c8ccd8'); R(14, 25, 3, 2, RED); }
 });
