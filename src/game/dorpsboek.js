@@ -1,9 +1,7 @@
 // Het dorpsboek: van iedereen in Ezinge een paspoort en een levensverhaal, te lezen via een tabblad in de rugzak.
 // Alles is verzonnen, maar moet kloppen met wat de personages zelf zeggen (henk.js, wong.js, pastoor.js, politicus.js, band.js, ...).
 // Iemand toevoegen: een regel in FOLK met id = de naam van het portret in portraits.js. De rest gaat vanzelf.
-import { makeSprite } from './pix.js';
-import { hen } from './chickens.js';
-import { addPortrait, portrait, ACTIVIST, PASTOOR } from './portraits.js';
+import { portrait, ACTIVIST, PASTOOR } from './portraits.js';
 import { FULL, SHORT } from './politicusart.js';
 import { FULL as KWAME_FULL, SHORT as KWAME } from './kwameart.js';
 
@@ -56,33 +54,6 @@ export const FOLK = [
     bio: 'Kees is de enige kabouter die vaak boven komt. Elke dinsdag kijkt hij bij de mensen naar de was, want dat vindt hij mooier dan televisie. De linkersokken neemt hij mee. Hij is damkampioen van onder de grond, al is de finale steeds tegen hemzelf. De damstenen waren van drop. Daar is het misgegaan.' },
 ];
 
-// ---------- gezichten van dorpsgenoten zonder eigen plaatje, in dezelfde maat als de kabouters ----------
-const face = ({ sky, wall, hair, hairL, shirt, shirtL, skin = '#f4c09a', skinD = '#d08860', extra = () => {}, back = () => {} }) => makeSprite(61, 72, (p) => {
-  p.rect(0, 0, 61, 72, sky); p.rect(0, 44, 61, 28, wall); back(p);
-  p.ellipse(30, 73, 24, 14, shirt); p.ellipse(27, 72, 18, 11, shirtL); p.rect(24, 52, 13, 11, skinD); p.ellipse(30, 61, 7, 4, skin);
-  p.ellipse(30, 26, 19, 18, hair); p.ellipse(28, 23, 14, 12, hairL);
-  for (const x of [13, 47]) { p.ellipse(x, 38, 4, 5, skinD); p.ellipse(x, 38, 2, 3, skin); }
-  p.ellipse(30, 38, 17, 19, skinD); p.ellipse(29, 37, 16, 18, skin);
-  for (const x of [22, 38]) { p.ellipse(x, 37, 4, 3, '#ffffff'); p.rect(x - 1, 35, 3, 5, '#2c2030'); p.px(x - 1, 35, '#ffffff'); p.rect(x - 4, 30, 8, 2, hair); }
-  p.ellipse(18, 45, 3, 2, '#f09c84'); p.ellipse(42, 45, 3, 2, '#f09c84'); p.ellipse(30, 43, 3, 3, skinD); p.ellipse(29, 42, 2, 2, '#ffd8b8');
-  p.rect(23, 49, 15, 1, '#8c3038'); p.rect(24, 50, 13, 2, '#ffffff'); p.rect(26, 52, 9, 1, '#8c3038'); extra(p);
-}, { outline: false }).toDataURL();
-
-const sem = () => face({ sky: '#8cd0f0', wall: '#58a848', hair: '#a85c24', hairL: '#d08438', shirt: '#c83028', shirtL: '#e85040',
-  back: (p) => { p.ellipse(8, 14, 9, 8, '#3c8c40'); p.ellipse(6, 12, 6, 5, '#60b054'); p.rect(6, 21, 4, 25, '#7c5028'); },
-  extra: (p) => { p.poly([[12, 28], [20, 17], [44, 18], [48, 29], [40, 23], [34, 28], [28, 22], [21, 28]], '#a85c24'); p.line(20, 20, 26, 14, '#e8a050'); p.rect(33, 6, 3, 6, '#a85c24'); p.rect(37, 8, 2, 5, '#a85c24'); for (const [x, y] of [[17, 42], [20, 43], [40, 42], [43, 43], [25, 44], [35, 44]]) p.px(x, y, '#b86838'); p.rect(30, 50, 1, 2, '#b8a8a0'); p.ellipse(50, 63, 8, 8, '#ffffff'); p.ellipse(50, 63, 2, 2, '#282838'); for (const [x, y] of [[44, 60], [55, 59], [46, 68], [55, 68]]) p.rect(x, y, 2, 2, '#282838'); } });
-const joost = () => face({ sky: '#f0d8a8', wall: '#c89058', hair: '#5c3c28', hairL: '#7c5438', shirt: '#d8d4cc', shirtL: '#ffffff', skin: '#f0b48c', skinD: '#c87c58',
-  back: (p) => { for (const y of [22, 44]) { p.rect(0, y, 61, 2, '#8c5830'); for (const x of [1, 50]) { p.ellipse(x + 4, y - 4, 5, 4, '#a86028'); p.ellipse(x + 3, y - 5, 4, 2, '#e8a858'); } } },
-  extra: (p) => { p.rect(14, 15, 33, 8, '#d8d4cc'); p.rect(14, 15, 26, 7, '#ffffff'); for (const x of [16, 30, 44]) { p.ellipse(x, 9, 9, 8, '#d8d4cc'); p.ellipse(x - 1, 8, 8, 7, '#ffffff'); } p.rect(20, 46, 21, 3, '#5c3c28'); p.rect(18, 48, 4, 2, '#5c3c28'); p.rect(39, 48, 4, 2, '#5c3c28'); p.rect(12, 41, 5, 2, '#ffffff'); p.rect(43, 51, 3, 2, '#ffffff'); p.rect(29, 64, 2, 2, '#8c8890'); } });
-const marloes = () => face({ sky: '#2c5c4c', wall: '#2c5c4c', hair: '#7c2c1c', hairL: '#b84c2c', shirt: '#c89020', shirtL: '#f0bc40',
-  back: (p) => { p.rect(0, 0, 61, 2, '#a87040'); for (const [x, y, w] of [[3, 7, 8], [3, 12, 5], [50, 8, 7], [51, 13, 5]]) p.rect(x, y, w, 1, '#d8ece0'); p.ellipse(30, 40, 22, 25, '#7c2c1c'); p.ellipse(27, 38, 18, 22, '#b84c2c'); },
-  extra: (p) => { p.poly([[13, 30], [18, 16], [42, 16], [47, 31], [36, 23], [24, 26]], '#b84c2c'); p.line(20, 20, 32, 18, '#e88050'); for (const x of [22, 38]) { p.rect(x - 6, 32, 12, 1, '#2c4c8c'); p.rect(x - 6, 41, 12, 1, '#2c4c8c'); p.rect(x - 6, 32, 1, 10, '#2c4c8c'); p.rect(x + 5, 32, 1, 10, '#2c4c8c'); } p.rect(28, 36, 4, 1, '#2c4c8c'); for (const x of [12, 48]) p.rect(x, 45, 2, 3, '#58c8c0'); } });
-const hens = () => makeSprite(61, 72, (p, w, h, x) => {
-  p.rect(0, 0, 61, 72, '#8cd0f0'); p.rect(0, 34, 61, 38, '#68b044'); for (let i = 0; i < 22; i++) p.rect((i * 23) % 60, 37 + (i * 11) % 33, 2, 1, i % 2 ? '#90d85c' : '#48903c'); for (let i = 2; i < 61; i += 9) { p.rect(i, 22, 3, 16, '#a87848'); p.rect(i, 22, 1, 16, '#d8a870'); } p.rect(0, 26, 61, 2, '#c08c58');
-  x.imageSmoothingEnabled = false; const a = hen(0, '#b8682c'), b = hen(0, '#f4f0e6'); x.save(); x.translate(60, 13); x.scale(-1, 1); x.drawImage(a, 0, 0, a.width * 3, a.height * 3); x.restore(); x.drawImage(b, 3, 32, b.width * 3, b.height * 3);
-}, { outline: false }).toDataURL();
-addPortrait('Sem', sem()); addPortrait('Joost', joost()); addPortrait('Marloes', marloes()); addPortrait('Kippen', hens());
-
 // ---------- tabblad: links de gezichten, rechts het paspoort of het levensverhaal ----------
 const mem = (s, f) => { const l = (s.mem || {})[f.id]; return l && `Dag ${l[l.length - 1][0]}: ${l[l.length - 1][1]}`; }; // wat diegene het laatst van Hans onthield
 export function folkTab(m) {
@@ -92,7 +63,7 @@ export function folkTab(m) {
     <div class="pas"><div class="wie"><img src="${img(cur)}"><div><h3>${cur.name}</h3><small>${cur.rol}</small>${m.btn(story ? 'Paspoort' : 'Levensverhaal', 'story', { go: true })}</div></div><div class="cut"></div><div class="txt scroll">${page}</div></div>`;
 }
 export const folkCss = `
-#fmenu .folk { flex: none; display: grid; grid-template-columns: repeat(5, calc(var(--u) * 27)); grid-auto-rows: calc(var(--u) * 34); gap: calc(var(--u) * 2); align-content: start; }
+#fmenu .folk { flex: none; display: grid; grid-template-columns: repeat(5, calc(var(--u) * 27)); grid-auto-rows: calc(var(--u) * 27); gap: calc(var(--u) * 2); align-content: start; }
 #fmenu .folk .sl { width: auto; height: auto; padding: 0; } #fmenu .folk .sl img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 #fmenu .pas { flex: 1; min-width: 0; display: flex; flex-direction: column; } #fmenu .pas .wie { display: flex; gap: calc(var(--u) * 6); align-items: center; padding-right: calc(var(--u) * 12); }
 #fmenu .pas .wie img { width: calc(var(--u) * 40); height: calc(var(--u) * 43); object-fit: cover; object-position: 50% 25%; border: calc(var(--u) * 1.5) solid #6a3a1c; flex: none; } #fmenu .pas .wie .wbtn { margin-top: calc(var(--u) * 2); }

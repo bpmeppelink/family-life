@@ -1,13 +1,12 @@
 // Grote portretten voor bij de tekstvensters. De plaatjes zijn door de maker van het spel aangeleverd.
 import { reginaPhone } from './icons.js';
-import { gnomeFace, PEOPLE } from './gnomeart.js';
 import { henkFace } from './henkart.js';
 import { SHORT } from './politicusart.js';
 // Een nieuw portret toevoegen: zet src/images/<naam>.webp neer, dan verschijnt het vanzelf bij de teksten van die persoon.
 const files = import.meta.glob('../images/*.webp', { eager: true, import: 'default' });
 
 const FACES = Object.fromEntries(Object.entries(files).map(([f, src]) => { const n = f.split('/').pop().slice(0, -5); return [n[0].toUpperCase() + n.slice(1), src]; }));
-FACES.Sabine ||= reginaPhone(); FACES.Henk ||= henkFace(); FACES[SHORT] = FACES.Raadslid; for (const [n, c] of Object.entries(PEOPLE)) FACES[n] ||= gnomeFace(c, n !== 'Bertus'); // de kabouters
+FACES.Sabine ||= reginaPhone(); FACES.Henk ||= henkFace(); FACES[SHORT] = FACES.Raadslid;
 if (typeof Image !== 'undefined') for (const src of Object.values(FACES)) new Image().src = src; // alvast laden
 export const PASTOOR = 'Vader Wijwater'; // zijn naam in het hele spel; zijn plaatje heet pastoor.webp
 FACES[PASTOOR] = FACES.Pastoor;
