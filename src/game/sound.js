@@ -168,9 +168,10 @@ Sound.prototype.sample = function (name, vol = 1, rate = 1) {
   if (/^drums-[ho]$/.test(name)) { const t = this.ctx.currentTime, o = this._hat; if (o) { o.g.gain.setTargetAtTime(0, t, 0.02); o.n.stop(t + 0.15); } this._hat = name === 'drums-o' ? { n, g } : null; } // de hihat gaat dicht: de open slag stopt
   return true;
 };
+// het eigen drumstel, alleen voor de drumgame in de studio; het bandje, het dansen en de radio houden via note('drums') het opgewekte geluid
+Sound.prototype.drumstel = function (k, vol = 1) { if (!this.sample(`drums-${k}`, vol)) this.note('drums', 0, DRUMS[k] || 'x', vol); };
 Sound.prototype.note = function (kind, freq, k, vol = 1) {
-  if (this.sample(`${kind}-${k}`, vol) || (kind !== 'drums' && this.sample(kind, vol, (freq || 261.63) / 261.63))) return;
-  if (kind === 'drums') k = DRUMS[k] || 'x';
+  if (kind !== 'drums' && (this.sample(`${kind}-${k}`, vol) || this.sample(kind, vol, (freq || 261.63) / 261.63))) return;
   const c = this.ctx, t = c.currentTime, out = c.createGain(); out.gain.value = vol; out.connect(this.master);
   const osc = (type, f, vol, len, f1 = f, to = out) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1 !== f) o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0006, t + len); o.connect(g).connect(to); o.start(t); o.stop(t + len + 0.02); };
   const hiss = (len, type, f, vol) => { const b = this._white || (this._white = (() => { const q = c.createBuffer(1, c.sampleRate, c.sampleRate), d = q.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return q; })()), n = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); n.buffer = b; fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0006, t + len); n.connect(fl).connect(g).connect(out); n.start(t, Math.random() * 0.2, len); };

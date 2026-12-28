@@ -42,6 +42,7 @@ Object.assign(MiniGames.prototype, {
     const last = notes[notes.length - 1].at;
     const G = { notes, text: `${song.name}: tik mee op de maat!`, combo: 0, hit: 0, stray: 0, was: [-9, -9, -9, -9], flash: [0, 0, 0, 0], t0: this.time };
     // Alles loopt op de echte klok, niet op beeldjes: een haperend beeld kost je dan nooit een noot.
+    const play = (k, vol = 1) => { const q = this.g.sound; if (!q) return; if (snd === 'drums') q.drumstel(k, vol); else q.note(snd, F[k] || 0, k, vol); };
     const clock = () => performance.now() / 1000, ctx = this.g.sound && this.g.sound.ctx;
     const late = Math.min(0.2, Math.max(0, (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0)); // het beeld wacht op het geluid
     let bias = Math.max(-0.12, Math.min(0.16, +localStorage.getItem(BIAS) || 0)); G.t0 = clock(); G.seen = G.t0;
@@ -53,9 +54,9 @@ Object.assign(MiniGames.prototype, {
       let n = near(l, t);
       if (!n && side < 0.4 && l > 0) n = near(l - 1, t); if (!n && side > 0.6 && l < 3) n = near(l + 1, t); // net over de rand telt ook
       G.flash[n ? n.lane : l] = 0.18;
-      if (!n) { if (this.g.sound) this.g.sound.note(snd, F[LKEY[l]], snd === 'drums' ? 'kshx'[l] : LKEY[l], 0.35); if (t > lead - 0.4 && t < last + 0.3 && t - G.was[l] > 0.2) { G.stray++; G.combo = 0; } return; } // een paar keer mis is niet erg, maar rammen kost sterren
+      if (!n) { play(snd === 'drums' ? 'kshx'[l] : LKEY[l], 0.35); if (t > lead - 0.4 && t < last + 0.3 && t - G.was[l] > 0.2) { G.stray++; G.combo = 0; } return; } // een paar keer mis is niet erg, maar rammen kost sterren
       const off = Math.abs(n.at - t); bias = Math.max(-0.12, Math.min(0.16, bias + (raw - n.at - bias) * 0.12)); localStorage.setItem(BIAS, bias.toFixed(3));
-      n.done = true; G.was[n.lane] = t; G.hit++; G.combo++; G.good = off < 0.11 ? 'Perfect!' : 'Goed!'; G.goodT = 0.4; G.bob = 0.14; if (this.g.sound) this.g.sound.note(snd, F[n.k] || 0, n.k); this.puff(LX + n.lane * LW + LW / 2, LINE, COL[n.lane], 9, 90, 120, 2);
+      n.done = true; G.was[n.lane] = t; G.hit++; G.combo++; G.good = off < 0.11 ? 'Perfect!' : 'Goed!'; G.goodT = 0.4; G.bob = 0.14; play(n.k); this.puff(LX + n.lane * LW + LW / 2, LINE, COL[n.lane], 9, 90, 120, 2);
     };
     G.tap = (x, y, stamp) => { const u = (x - LX) / LW; if (u < -0.6) return; const l = Math.max(0, Math.min(3, Math.floor(u))); G.press(l, u - l, stamp); };
     G.key = (c) => { const l = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(c); if (l >= 0) G.press(l); };
