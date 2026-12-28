@@ -5,6 +5,7 @@ import { makeSprite } from './pix.js';
 import { hen } from './chickens.js';
 import { addPortrait, portrait, ACTIVIST, PASTOOR } from './portraits.js';
 import { FULL, SHORT } from './politicusart.js';
+import { FULL as KWAME_FULL, SHORT as KWAME } from './kwameart.js';
 
 const days = (s) => (s.day === 1 ? 'Sinds vandaag' : `${s.day} dagen, en hij telt ze`);
 // uit = komt uit, sinds = hoelang in Ezinge (tekst of functie van de stand), voor = staat voor, hobby, geheim, en het levensverhaal
@@ -29,6 +30,8 @@ export const FOLK = [
     bio: 'Toen Douwe van Garnwerd naar Ezinge verhuisde, vond hij dat zo\'n grote stap dat hij er nooit meer een heeft gezet. Hij ging de politiek in om de rust te bewaken. In twaalf jaar kreeg hij één bankje voor elkaar, met de rug naar het uitzicht. Hij is er trots op. Hij heeft er al heel wat uurtjes op geslapen.' },
   { id: ACTIVIST, name: ACTIVIST, rol: 'De demonstrant van het dorp', uit: 'Nijmegen', sinds: 'Vijf jaar', voor: 'Het klimaat, de bijen en de bus', hobby: 'Borden schilderen, vergaderen en afval keuren', geheim: 'Hen vindt de kerkklokken eigenlijk best mooi.', // hen en hun
     bio: `${ACTIVIST.split(' ')[0]} liep als kind al met een bord door de woonkamer, voor meer toetjes. Hen kwam naar Ezinge om één boom te redden en bleef voor de rest. Nu woont hen met huisgenoten in een oud huis waar ze alles samen beslissen, dus er gebeurt weinig. Maar het bushokje staat er nog, en dat is hun werk. Zelfs Henk vindt dat stiekem knap.` },
+  { id: KWAME, name: KWAME_FULL, rol: 'Hij knapt de kerktoren op', uit: 'Accra, en daarna Utrecht', sinds: 'Drie weken, en iedereen weet het', voor: 'Goed gereedschap en een rechte muur', hobby: 'Pindasoep koken, puzzelen en mooie jassen', geheim: 'Hij schuurt zelfs zijn brandhout.',
+    bio: 'Als jongen in Accra haalde Kwame de klok van zijn oma uit elkaar. Hij kreeg hem weer in elkaar, en toen liep hij voor het eerst op tijd. In Utrecht leerde hij oude gebouwen opknappen. Nu werkt hij aan de toren van Ezinge en maakt hij van de oude smederij een werkplaats. Het halve dorp wil hem helpen. Hij heeft liever een extra ladder.' },
   { id: 'Bertus', name: 'Bertus', rol: 'De tuinkabouter', uit: 'Onder een paddenstoel, zegt hij', sinds: 'Langer dan de kerk er staat', voor: 'Stilstaan en goed om je heen kijken', hobby: 'Raadsels, verstoppertje en praten met de maan', geheim: 'Hij heeft Frans uitgekozen, en niet andersom.',
     bio: 'Overdag is Bertus van steen, want dan hoeft hij niks. Hij stond al in heel wat tuinen en heeft veel mensen zien komen en gaan. Bij het kraampje op de oprit wachtte hij op iemand die eruitzag alsof hij kon luisteren. Dat bleek Frans te zijn, al moest die er wel eerst iets voor eten.' },
   { id: 'Sem', name: 'Sem', rol: 'De buurjongen, tien jaar', uit: 'Ezinge', sinds: 'Tien jaar, dus altijd', voor: 'Eerlijk delen en nog vijf minuten buiten', hobby: 'Voetballen, bomen klimmen en katten redden', geheim: 'Hij laat Henk op doel weleens een bal tegenhouden.',

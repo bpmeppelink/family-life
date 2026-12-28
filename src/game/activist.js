@@ -62,6 +62,10 @@ const TALKS = [
   ['Ik ben ook weleens onzeker, hoor. Dan denk ik: helpt het wel, een bord en een vlag?', [
     ['Het bushokje staat er nog', 'Ja, hè? Dat staat er mooi nog. Dank je, Frans. Zo. En nu terug naar jouw container.'],
     ['Je maakt wel lawaai', 'Dat is waar. En van lawaai is nog nooit iemand per ongeluk in slaap gevallen.']]],
+  ['Ik sta volledig achter Kwame! Henk moet ophouden met dat gemopper. Dat heb ik Henk ook verteld, namens Kwame.', [
+    ['Wat vond Kwame daarvan?', 'O. Dat ben ik eigenlijk vergeten te vragen. Ik schrijf het op: Kwame vragen wat Kwame vindt.'],
+    ['Mooi dat je hem helpt', 'Ik hield gisteren zijn ladder vast. De pastoor ook. We hebben een uur vergaderd over wie er mocht loslaten.']],
+  'Kwame: Robin is een schat. Maar ik hing intussen wel een uur aan de dakgoot.'],
 ];
 // ruzie met de pastoor: wat de demonstrant zegt, wat hij zegt, en de antwoorden als Frans kiest voor de demonstrant, voor hem of voor koffie
 const CHURCH = [

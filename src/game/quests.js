@@ -1,6 +1,7 @@
 // Opdrachten en beloningen: een verhaallijn, briefjes van buren op het prikbord, ervaring en niveaus.
 import { rng } from './pix.js';
 import { ACTIVIST } from './portraits.js';
+import { SHORT as KWA } from './kwameart.js';
 import { ITEMS, RECIPES, amount } from './items.js';
 import { CROPS } from './farm.js';
 import { TITLE as POL } from './politicusart.js';
@@ -46,7 +47,7 @@ const PERKS = { 3: 'Je krijgt een grotere gieter. Daar past twee keer zoveel wat
 export const levelTitle = (l) => TITLES[Math.min(TITLES.length, l) - 1];
 
 const PAT = 'Buurvrouw Patricia';
-const WHO = ['Buurvrouw Anita', 'Buurman Manny', 'Buurjongen Sem', 'Bakker Joost', 'Juf Marloes', 'Boer Henk', POL, ACTIVIST, PAT];
+const WHO = ['Buurvrouw Anita', 'Buurman Manny', 'Buurjongen Sem', 'Bakker Joost', 'Juf Marloes', 'Boer Henk', POL, ACTIVIST, KWA, PAT];
 const OLD_WHO = { 'Buurvrouw Ans': 'Buurvrouw Anita', 'Opa Geert': 'Buurman Manny', 'Postbode Fien': PAT }; // namen uit oudere saves
 // Patricia flirt met alles en iedereen, en vooral met Frans
 // Patricia is getrouwd, verveelt zich en heeft haar oog op Frans laten vallen. Ze windt er geen doekjes om.
@@ -121,6 +122,13 @@ const PUC_ASK = [
   (w) => `Voor de actievoerders heb ik ${w} nodig. Nou ja, voor de actievoerder.`,
 ];
 const PUC_THX = ['Top! De hele beweging bedankt je. Dat ben ik.', 'Geen verpakking, geen vrachtwagen, alleen jij en je tuin. Zo moet het!', 'Dank je! Ik heb het briefje al bij het papier gedaan.'];
+// Kwame zit de hele dag op de steiger bij de kerktoren (zie kwame.js)
+const KWA_ASK = [
+  (w) => `Van klimmen krijg je trek. Heb jij ${w} voor me? Ik laat het mandje wel zakken.`,
+  (w) => `Vanavond eet ik voor het eerst in de smederij. Met ${w} erbij wordt het een feest.`,
+  (w) => `De pastoor heeft weer boterhammen met spruitjes gesmeerd. Red me, Frans! Heb jij ${w}?`,
+];
+const KWA_THX = ['Vakwerk, Frans. En dat zeg ik niet snel.', 'Dank je! Kijk even omhoog, ik zwaai.', 'Netjes gedaan. Henk keek mee en kon niks vinden om over te mopperen.'];
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 // de tekst volgt altijd uit de opdracht, zodat oude saves ook de nieuwe teksten krijgen
 const noteText = (o) => {
@@ -130,6 +138,7 @@ const noteText = (o) => {
   if (o.who === HEN) return o.item ? HEN_ASK[(o.day + o.n) % 3](amount(o.n, o.item)) : `Ik hou je in de gaten, import. ${(JOBS.find((j) => j.ev === o.ev) || o).text}`;
   if (o.who === POL) return o.item ? POL_ASK[(o.day + o.n) % 3](amount(o.n, o.item)) : `Namens de Partij voor VERANDERING. ${(JOBS.find((j) => j.ev === o.ev) || o).text}`;
   if (o.who === ACTIVIST) return o.item ? PUC_ASK[(o.day + o.n) % 3](amount(o.n, o.item)) : `Kleine moeite, groot gebaar! ${(JOBS.find((j) => j.ev === o.ev) || o).text}`;
+  if (o.who === KWA) return o.item ? KWA_ASK[(o.day + o.n) % 3](amount(o.n, o.item)) : `Vanaf de toren zie ik je hele tuin, Frans. ${(JOBS.find((j) => j.ev === o.ev) || o).text}`;
   if (o.item) return ((o.who === PAT && PAT_ITEM[o.item]) || (o.who === PAT ? PAT_ASK[(o.day * 3 + o.n) % 5] : ASK[(o.day + o.n) % 4]))(amount(o.n, o.item));
   return (o.who === PAT && PAT_JOB[o.ev]) || (JOBS.find((j) => j.ev === o.ev) || o).text;
 };
@@ -248,7 +257,7 @@ export class Progress {
     const coins = Math.round(o.coins * (1 + 0.03 * this.skill('buurt')) * this.g.score.pay);
     s.orders = s.orders.filter((q) => q !== o); s.coins += coins; s.happy = Math.min(100, s.happy + 4);
     this.g.sound.sfx('coin'); this.g._confetti();
-    this.g.hud.say(`${o.who}: ${o.who === PAT ? PAT_THX[(s.day + o.n + o.coins) % PAT_THX.length] : o.who === MAN ? MAN_THX[(s.day + o.n) % 4] : o.who === ANI ? ANI_THX[(s.day + o.n) % 4] : o.who === HEN ? HEN_THX[(s.day + o.n) % 3] : o.who === POL ? POL_THX[(s.day + o.n) % 3] : o.who === ACTIVIST ? PUC_THX[(s.day + o.n) % 3] : 'Dank je wel, wat fijn!'}\nJe krijgt ${coins} munten.`);
+    this.g.hud.say(`${o.who}: ${o.who === PAT ? PAT_THX[(s.day + o.n + o.coins) % PAT_THX.length] : o.who === MAN ? MAN_THX[(s.day + o.n) % 4] : o.who === ANI ? ANI_THX[(s.day + o.n) % 4] : o.who === HEN ? HEN_THX[(s.day + o.n) % 3] : o.who === POL ? POL_THX[(s.day + o.n) % 3] : o.who === ACTIVIST ? PUC_THX[(s.day + o.n) % 3] : o.who === KWA ? KWA_THX[(s.day + o.n) % 3] : 'Dank je wel, wat fijn!'}\nJe krijgt ${coins} munten.`);
     if (o.who === PAT && Math.random() < 0.5) this.g.secret.rumour();
     this.xp(15); this.ev('order');
   }
