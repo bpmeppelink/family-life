@@ -297,7 +297,7 @@ export class Game {
       s.day += 1; s.time = 6 * 60 + 30; setCalendar(s.lente, s.day);
       this.pat.night(); this.high.night(); const prank = this.gnome.night(s.day - 1); this.henk.night(); prank.push(...this.wong.night()); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100, low ? 70 : 100); const late = s.late; s.late = false;
       s.water = this.maxWater;
-      this._newDayChores(); const crew = this.pub.night(); if (crew) prank.unshift(crew); this.bell.morning(slip); this.season.morning();
+      this._newDayChores(); prank.unshift(...this.pub.night()); this.bell.morning(slip); this.season.morning();
       if (away) { this.player.dir = 'down'; this._enterFloor(); } else this._placeInBed();
       this._applyVisuals();
       this._save();

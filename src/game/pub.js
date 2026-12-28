@@ -7,6 +7,7 @@ import { persian, mat } from './furniture.js';
 import { STUDIO_SIZE, ST } from './studio.js';
 import { gnome, PEOPLE } from './gnomeart.js';
 import { portrait } from './portraits.js';
+import { KroegHenk, PLEK } from './kroeghenk.js';
 
 const TUIN = 0; export const KROEG = 4;
 export const HATCH = [18.95, 28.3]; // links onder de perenboom (m)
@@ -126,7 +127,7 @@ export class Pub {
   constructor(game) {
     this.g = game; this.haze = 0; this.dance = 0; this.word = ''; this.wordT = 0; this.who = 'Toon'; this.next = 4; this.smoke = []; this.turn = {}; this.last = null;
     this.img = Object.fromEntries(Object.entries(PEOPLE).map(([n, c]) => [n, { idle: gnome({ c }), talk: gnome({ c, talk: true }), wave: gnome({ c, wave: true }), blink: gnome({ c, look: 'dicht' }) }]));
-    this.acc = [0, 1, 2, 3].map(squeeze); this.ground = { holes: [cross(), hole(0), hole(1), hole(2)], hatch: hatch() };
+    this.acc = [0, 1, 2, 3].map(squeeze); this.ground = { holes: [cross(), hole(0), hole(1), hole(2)], hatch: hatch() }; this.floor = KROEG; this.henk = new KroegHenk(this);
   }
   get in() { return this.g.floorIdx === KROEG; }
   get s() { return this.g.gnome.s; }
@@ -138,7 +139,7 @@ export class Pub {
     if (!m.open) { if ((m.map || 0) >= 5) add(TUIN, HATCH, 1.2, 'Graven', () => this.dig(), 'hoe', true); return; }
     add(TUIN, HATCH, 1.1, 'Naar de kabouterkroeg', () => { g.sound.sfx('hoe'); g._goTo(KROEG, 9, 8.9, 'up', true); }, 'hand');
     add(KROEG, AT.tap, 1.0, 'Biertje drinken', () => this.beer(), 'hand'); add(KROEG, AT.rook, 1.0, 'Jointje roken', () => this.joint(), 'hand'); add(KROEG, AT.zing, 0.9, 'Meezingen', () => this.sing(), 'hand'); add(KROEG, AT.hap, 1.1, 'Bitterballen eten', () => this.snack(), 'hand');
-    for (const [n, q] of Object.entries(GUESTS)) add(KROEG, q.talk || q.at, q.r, `Praten met ${n}`, () => this.talk(n), 'hand');
+    for (const [n, q] of Object.entries(GUESTS)) add(KROEG, q.talk || q.at, q.r, `Praten met ${n}`, () => this.talk(n), 'hand'); this.henk.actions(add);
   }
   leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; g._goTo(TUIN, HATCH[0], HATCH[1] + 0.3, 'down', true); g.saver.soon(); }
 
@@ -178,7 +179,7 @@ export class Pub {
     const m = this.s, now = CREW[m.job]; this.ask('Toon', now ? `Nu doen we elke nacht: ${now[0].toLowerCase()}. Wat wordt het?` : 'De jongens doen elke nacht één klusje voor je. Wat wordt het?', Object.entries(CREW).map(([k, q]) => ({ label: q[0], fn: () => { m.job = k; this.g.saver.soon(); this.ask('Toon', 'Komt voor elkaar! Vanaf vannacht, en elke nacht weer. Tot je iets anders kiest.', [{ label: 'Bedankt!' }]); } })));
   }
   // na het slapen: de kabouters hebben hun klusje gedaan
-  night() { this.haze = 0; const q = CREW[this.s.job]; if (!q || !this.s.open) return null; q[2](this.g, this.g.state.chores); return q[1]; }
+  night() { this.haze = 0; const q = this.s.open && CREW[this.s.job], henk = this.henk.night(); if (q) q[2](this.g, this.g.state.chores); return [q && q[1], henk].filter(Boolean); }
 
   say(who, t, sec = 1.8) { this.who = who; this.word = t; this.wordT = sec; }
   puff(x, y, n = 2) { if (this.smoke.length < 90) this.smoke.push({ x, y, r: n, t: 0, l: 3 + Math.random() * 2.5, s: Math.random() * 6 }); }
@@ -190,7 +191,7 @@ export class Pub {
     const f = g.floors[KROEG], p = f.props; p.hearth.e.img = p.hearth.frames[Math.floor(g.t * 8) % 4]; if (p.lei.n !== (this.s.bier || 0)) { p.lei.n = this.s.bier || 0; p.lei.e.img = slate(p.lei.n % 20 || (p.lei.n ? 20 : 0)); }
     if (g._switching || g.hud._dlgOpen || g.busy > 0) return; if (!this.s.pub || !this.s.muts) { this.welcome(); return; }
     if (this.haze > 0 && (this.deep -= dt) <= 0 && !g.hud.msgOpen()) { this.deep = 9; g.high.say(this.one(DEEP)); }
-    this.next -= dt; if (this.next <= 0) { this.next = 5 + Math.random() * 4; this.say(pick(Object.keys(GUESTS)), pick(IDLE)); }
+    this.next -= dt; if (this.next <= 0) { this.next = 5 + Math.random() * 4; if (this.henk.here && Math.random() < 0.45) this.henk.call(); else this.say(pick(Object.keys(GUESTS)), pick(IDLE)); }
   }
 
   // ---------- tekenen ----------
@@ -198,10 +199,10 @@ export class Pub {
     const g = this.g, m = this.s, t = g.t;
     if (g.floorIdx === TUIN) { if (!m.open && (m.map || 0) < 5) return []; const im = m.open ? this.ground.hatch : this.ground.holes[m.dig || 0], x = Math.round(HATCH[0] * PPM - im.width / 2), y = Math.round(HATCH[1] * PPM - im.height / 2); return [{ base: (HATCH[1] - 1.3) * PPM, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }]; }
     if (!this.in) return [];
-    return Object.entries(GUESTS).map(([n, q], i) => {
+    return [...this.henk.actors(this.wordT > 0 && this.who === 'Henk', this.dance > 0), ...Object.entries(GUESTS).map(([n, q], i) => {
       const I = this.img[n], on = this.wordT > 0 && this.who === n, im = on && Math.floor(t * 7) % 2 ? I.talk : this.dance > 0 && Math.floor(t * 5 + i) % 2 ? I.wave : (t + i * 0.7) % 3.3 < 0.14 ? I.blink : I.idle, hop = this.dance > 0 ? Math.floor(Math.abs(Math.sin(t * 8 + i)) * 4) : Math.floor(t * 1.6 + i * 0.4) % 2;
       const x = Math.round(q.at[0] * PPM - 6), y = Math.round(q.at[1] * PPM) - im.height + (q.up || 0) - hop; return { base: (q.base || q.at[1]) * PPM + 1, z: 1, drawFn: (c, cx, cy) => { c.drawImage(im, x - cx, y - cy); if (n === 'Sjaan') c.drawImage(this.acc[Math.floor(t * 5) % 4], x - 1 - cx, y + 9 - cy); if (n === 'Bertus' && !on) { c.fillStyle = '#f0a828'; c.fillRect(x + 11 - cx, y + 9 - cy, 3, 4); c.fillStyle = '#fffdf4'; c.fillRect(x + 11 - cx, y + 8 - cy, 3, 2); } } };
-    });
+    })];
   }
   // schemerig, met het flakkeren van de haard en een laagje rook onder het plafond
   light(ctx, cx, cy) {
@@ -210,5 +211,5 @@ export class Pub {
     ctx.save(); ctx.beginPath(); ctx.rect(PPM - cx, 0, 16 * PPM, H); ctx.clip(); ctx.fillStyle = 'rgba(236,224,200,0.05)'; for (let i = 0; i < 7; i++) { const w = 60 + (i * 23) % 50, x = Math.round((i * 47 + t * (3 + i % 3)) % (18 * PPM + w)) - w, y = Math.round(3.1 * PPM + (i * 13) % 34 + Math.sin(t * 0.5 + i) * 3); ctx.fillRect(x - cx, y - cy, w, 5); ctx.fillRect(x + 6 - cx, y - 2 - cy, w - 12, 9); }
     ctx.restore();
   }
-  bubble(ctx) { if (!this.in || !(this.wordT > 0)) return; const q = GUESTS[this.who]; this.g.high.bubble(ctx, this.word, q.at[0] * PPM, q.at[1] * PPM + (q.up || 0) - 18, this.wordT); }
+  bubble(ctx) { if (!this.in || !(this.wordT > 0)) return; const q = GUESTS[this.who] || { at: PLEK, up: -25 }; this.g.high.bubble(ctx, this.word, q.at[0] * PPM, q.at[1] * PPM + (q.up || 0) - 18, this.wordT); }
 }

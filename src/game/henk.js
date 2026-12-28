@@ -4,6 +4,7 @@
 // Hij komt een keer per dag de oprit op. Hem laten staan kost niks.
 import { makeSprite, PPM, rng } from './pix.js';
 import { portrait } from './portraits.js';
+import { DROOM } from './kroeghenk.js';
 
 const SPOT = [11.4, 44.2], FROM = 46.6, SPEED = 1.5; // waar hij staat, waar hij vandaan komt (m) en hoe snel hij loopt (m per seconde)
 const STAY = 240, LAST = 20 * 60;                    // hij blijft vier uur op de klok staan, maar nooit na acht uur
@@ -72,7 +73,9 @@ export const henkHour = (day) => { const r = rng(day * 5231 + 17); for (let i = 
 // ---------- tekenen ----------
 const SK = '#f0b490', SKD = '#cc8464', HAT = '#e0c078', HATL = '#f8e4a8', HATD = '#a88040', BAND = '#282c48', SHIRT = '#7c2444', SHIRTD = '#541430', DEN = '#5c88c0', DENL = '#88b0e0', DEND = '#3c5c94', SHOE = '#e8e4d4', SHOED = '#a8a08c';
 // 20 x 31, van voren of (als hij wegloopt) van achteren; step = 0 staan, 1 en 2 zijn de pasjes
-const farmer = ({ back = false, step = 0, talk = false, blink = false } = {}) => makeSprite(20, 31, (p) => {
+// in de kroeg: mug = een pul bier in plaats van zijn schop (up = omhoog), red = rode neus, hat = een puntmuts op
+export const farmer = ({ back = false, step = 0, talk = false, blink = false, mug = false, up = false, red = false, hat = false } = {}) => makeSprite(20, hat ? 38 : 31, (p, w, h, ctx) => {
+  if (hat) ctx.translate(0, 7); // ruimte voor de punt
   const R = (x, y, w, h, c) => p.rect(x, y, w, h, c), l = step === 1 ? 2 : 0, r = step === 2 ? 2 : 0;
   R(3, 21, 5, 7 - l, DEN); R(8, 21, 5, 7 - r, DEND); R(3, 26 - l, 5, 1, DENL); R(8, 26 - r, 5, 1, DENL); R(3, 28 - l, 5, 2, SHOE); R(8, 28 - r, 5, 2, SHOED); // benen met omgeslagen pijpen
   R(1, 13, 2, 4, SHIRT); R(1, 17, 2, 4, SK); R(13, 13, 3, 3, SHIRTD); R(14, 16, 3, 2, SKD); // armen
@@ -84,7 +87,10 @@ const farmer = ({ back = false, step = 0, talk = false, blink = false } = {}) =>
     if (blink) { R(5, 7, 2, 1, SKD); R(9, 7, 2, 1, SKD); } else { R(5, 7, 2, 2, '#2a2030'); R(9, 7, 2, 2, '#2a2030'); R(5, 7, 1, 1, '#ffffff'); R(9, 7, 1, 1, '#ffffff'); } R(4, 6, 3, 1, '#c8c4bc'); R(9, 6, 3, 1, '#c8c4bc'); // borstelige wenkbrauwen
     R(7, 8, 2, 1, '#d87060'); if (talk) R(6, 10, 4, 2, '#702830'); else R(7, 11, 2, 1, '#8c4438'); R(4, 9, 8, 1, '#d8d4cc'); R(4, 10, 2, 1, '#b0aca4'); R(10, 10, 2, 1, '#b0aca4');
   }
-  R(4, 0, 8, 4, HAT); R(4, 0, 6, 1, HATL); R(4, 2, 8, 2, BAND); R(0, 4, 16, 1, HATL); R(0, 5, 16, 1, HATD); // strohoed
+  if (red) { R(7, 8, 2, 2, '#e85848'); R(4, 9, 2, 1, '#f08070'); R(11, 9, 2, 1, '#e07060'); }
+  if (hat) { p.poly([[8, -7], [13, 5], [2, 5]], '#d83028'); p.line(7, -4, 4, 4, '#ff7860'); R(2, 5, 12, 1, '#8c1c1c'); }
+  else { R(4, 0, 8, 4, HAT); R(4, 0, 6, 1, HATL); R(4, 2, 8, 2, BAND); R(0, 4, 16, 1, HATL); R(0, 5, 16, 1, HATD); } // strohoed
+  if (mug) { const y = up ? 5 : 13; if (up) R(14, 9, 3, 7, SHIRTD); R(15, y + 1, 4, 6, '#f0a828'); R(15, y, 4, 2, '#fffdf4'); R(16, y + 3, 1, 3, '#ffd870'); R(14, y + 3, 2, 3, SK); return; }
   R(16, 9, 2, 21, '#a87440'); R(16, 9, 1, 21, '#d0a060'); R(14, 3, 6, 6, '#98a0b0'); R(15, 1, 4, 2, '#98a0b0'); R(15, 3, 2, 5, '#d0d8e4'); R(18, 3, 2, 6, '#687088'); R(15, 16, 4, 2, SK); // schop
 });
 
@@ -114,9 +120,9 @@ export class Henk {
 
   // elke dag het volgende gesprek, zodat je alles een keer hoort
   talk() {
-    const g = this.g, m = this.s, n = m.n || 0, [text, answers, after] = m.met ? TALKS[n % TALKS.length] : HELLO; this.wordT = 0;
+    const g = this.g, m = this.s, n = m.n || 0, droom = m.met && m.kroeg && m.kroeg.droom && g.state.day >= m.kroeg.droom, [text, answers, after] = droom ? DROOM : m.met ? TALKS[n % TALKS.length] : HELLO; this.wordT = 0;
     this.ask(text, answers.map(([label, back]) => ({ label, fn: () => this.ask(back, [{ label: 'Dag, Henk', fn: () => {
-      const s = g.state; if (m.met) m.n = (n + 1) % TALKS.length; m.met = true; s.today.henk = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon();
+      const s = g.state; if (droom) m.kroeg.droom = 0; else if (m.met) m.n = (n + 1) % TALKS.length; m.met = true; s.today.henk = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon();
       this.say(pick(BYE), 3); if (after) g.hud.say(after);
     } }]) })));
   }
