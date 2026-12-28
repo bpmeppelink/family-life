@@ -2,7 +2,7 @@
 // Satire: de grap gaat altijd over Henk zelf. Zijn praatjes kloppen niet, hij spreekt zichzelf tegen,
 // en Frans, de buren of de feiten prikken er doorheen. Partij en dokter zijn verzonnen.
 // Hij komt een keer per dag de oprit op. Hem laten staan kost niks.
-import { makeSprite, PPM, rng } from './pix.js';
+import { canvas, makeSprite, PPM, rng } from './pix.js';
 import { portrait } from './portraits.js';
 
 const SPOT = [11.4, 44.2], FROM = 46.6, SPEED = 1.5; // waar hij staat, waar hij vandaan komt (m) en hoe snel hij loopt (m per seconde)
@@ -84,6 +84,9 @@ const farmer = ({ back = false, step = 0, talk = false, blink = false } = {}) =>
   R(16, 9, 2, 21, '#a87440'); R(16, 9, 1, 21, '#d0a060'); R(14, 3, 6, 6, '#98a0b0'); R(15, 1, 4, 2, '#98a0b0'); R(15, 3, 2, 5, '#d0d8e4'); R(18, 3, 2, 6, '#687088'); R(15, 16, 4, 2, SK); // schop
 });
 
+// zolang er geen portret in src/images staat: het hoofd van ons eigen poppetje, groot
+const face = (im) => { const c = canvas(61, 72), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#a0d8f4'; x.fillRect(0, 0, 61, 72); x.fillStyle = '#68b844'; x.fillRect(0, 50, 61, 22); x.drawImage(im, 0, 0, 20, 20, 0, 6, 66, 66); return c.toDataURL(); };
+
 export class Henk {
   constructor(game) {
     this.g = game; this.y = FROM; this.mode = 'weg'; this.word = ''; this.wordT = 0; this.shout = 2;
@@ -116,7 +119,7 @@ export class Henk {
       this.say(pick(BYE), 3); if (after) g.hud.say(after);
     } }]) })));
   }
-  ask(text, opts) { this.g.hud.menus.ask(text, opts, portrait('Henk')); }
+  ask(text, opts) { this.g.hud.menus.ask(text, opts, portrait('Henk') || (this.face ||= face(this.img.sta))); }
 
   actors() {
     if (this.mode === 'weg' || this.g.floorIdx !== 0) return [];
