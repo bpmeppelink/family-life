@@ -6,6 +6,7 @@ import { makeSprite, PPM } from './pix.js';
 import { next } from './bezoek.js';
 import { portrait } from './portraits.js';
 import { TAKEOUT } from './items.js';
+import { GROOT } from './eten.js';
 
 const HUIS = 2, FRIDGE = [6.2, 28.75], FACE = () => portrait('Wong');
 const SPOT = [12.75, 45.9], BIKE = [11.0, 46.3], FROM = 47.4, SPEED = 2.4; // waar hij staat, waar zijn scooter staat, waar hij vandaan komt (m)
@@ -159,7 +160,7 @@ export class Wong {
     const s = this.g.state, keys = Object.keys(TAKEOUT); if (!keys.includes(m.sel)) m.sel = keys[0]; const k = m.sel, q = TAKEOUT[k], why = this.why(), have = (this.s.count || 0) % FULL_CARD;
     const rows = keys.map((r) => `<button style="width:100%" class="md ${r === k ? 'on' : ''}" data-a="pick:${r}"><span style="min-width:calc(var(--u)*14)">${TAKEOUT[r].nr}</span><img src="${m.item[r]}"><span class="nm">${TAKEOUT[r].name}</span><img style="width:calc(var(--u)*9);height:calc(var(--u)*9)" src="${m.hud.coinUrl}"><b>${TAKEOUT[r].cost}</b></button>`).join('');
     const stamps = `<div class="row"><small>Spaarkaart</small>${[...Array(FULL_CARD)].map((_, i) => `<img class="ic" style="${i < have ? '' : 'filter:grayscale(1);opacity:0.35'}" src="${m.ic.star}">`).join('')}</div>`;
-    return m.frame(`<div class="body"><div style="width:calc(var(--u)*205);flex:none"><img style="display:block;width:100%;height:calc(var(--u)*48)" src="${this.front ||= front()}">${rows}</div><div class="side" style="padding-top:0"><div class="sl pic"><img src="${m.item[k]}"></div><h3>${q.name}</h3><p class="grow">${q.desc}</p><div class="row good">+${q.energy} energie <img class="ic" src="${m.ic.heart}">+${q.happy}</div>${stamps}${why ? `<p class="bad">${why}</p>` : m.btn(s.coins < q.cost ? 'Te weinig munten' : `Bestellen ${m.coin(q.cost)}`, `order:${k}`, { go: true, off: s.coins < q.cost })}</div></div>`, { tabs: [['takeout', 'De Lachende Draak', m.item.nasi]], on: 'takeout' });
+    return m.frame(`<div class="body"><div style="width:calc(var(--u)*205);flex:none"><img style="display:block;width:100%;height:calc(var(--u)*48)" src="${this.front ||= front()}">${rows}</div><div class="side" style="padding-top:0"><div class="sl pic eten"><img src="${GROOT[k]}"></div><h3>${q.name}</h3><p class="grow">${q.desc}</p><div class="row good">+${q.energy} energie <img class="ic" src="${m.ic.heart}">+${q.happy}</div>${stamps}${why ? `<p class="bad">${why}</p>` : m.btn(s.coins < q.cost ? 'Te weinig munten' : `Bestellen ${m.coin(q.cost)}`, `order:${k}`, { go: true, off: s.coins < q.cost })}</div></div>`, { tabs: [['takeout', 'De Lachende Draak', m.item.nasi]], on: 'takeout' });
   }
 
   // ---------- aan de deur ----------
@@ -179,7 +180,7 @@ export class Wong {
     if (first) more.push('De menukaart van De Lachende Draak hangt nu op je koelkast. Daar kun je elke dag eten bestellen, van 12 tot 9 uur.');
     else more.push(`In je gelukskoekje zit een briefje:\n"${LUCK[(m.count - 1) % LUCK.length]}"`);
     const end = () => { for (const t of more) g.hud.say(t); };
-    g.hud.menus.ask(first ? 'Je krijgt een loempia van het huis!\nWil je hem nu opeten of bewaren?' : `${TAKEOUT[k].name}, nog lekker warm, met gratis kroepoek.\nWil je het nu opeten of bewaren?`, [{ label: 'Opeten', fn: () => { g._eat(k); end(); } }, { label: 'Bewaren', fn: end }], g.hud.produce[k]);
+    g.hud.menus.ask(first ? 'Je krijgt een loempia van het huis!\nWil je hem nu opeten of bewaren?' : `${TAKEOUT[k].name}, nog lekker warm, met gratis kroepoek.\nWil je het nu opeten of bewaren?`, [{ label: 'Opeten', fn: () => { g._eat(k); end(); } }, { label: 'Bewaren', fn: end }], GROOT[k]);
   }
   ask(text, opts) { this.g.hud.menus.ask(text, opts, FACE()); }
 

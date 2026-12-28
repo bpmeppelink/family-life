@@ -6,6 +6,7 @@ import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCH
 import { buildStudio, studioSign, stall, ST, STUDIO_SIZE, PROGS } from './studio.js';
 import './studiogames.js';
 import { smaak } from './koken.js';
+import { GROOT } from './eten.js';
 import './dance.js';
 import './bandgame.js';
 import { Band } from './band.js';
@@ -434,7 +435,7 @@ export class Game {
       const n = score === 2 ? (this.projects.has('keuken') ? 3 : 2) : 1; s.bag[k] = (s.bag[k] || 0) + n; if (q.high) s.baked = true; s.chores.dishes = true; this._applyVisuals();
       const done = () => { this._gain(score === 2 ? 14 : 8); this.prog.ev('cook', 1, k); };
       const txt = smaak(k, score, n);
-      this.hud.menus.ask(`${txt}\nWil je ${n > 1 ? 'er nu een ' : 'het nu '}opeten of ${n > 1 ? 'alles ' : 'het '}bewaren?`, [{ label: 'Opeten', fn: () => { this._eat(k); done(); } }, { label: 'Bewaren', fn: done }], this.hud.produce[k]);
+      this.hud.menus.ask(`${txt}\nWil je ${n > 1 ? 'er nu een ' : 'het nu '}opeten of ${n > 1 ? 'alles ' : 'het '}bewaren?`, [{ label: 'Opeten', fn: () => { this._eat(k); done(); } }, { label: 'Bewaren', fn: done }], GROOT[k]);
     }, { recipe: k, skill: this.prog.skill('koken') });
   }
   _eat(k) {

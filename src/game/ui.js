@@ -46,7 +46,7 @@ export const uiCss = () => {
 #fmenu .grid { display: grid; grid-template-columns: repeat(var(--n, 9), calc(var(--u) * 26)); gap: calc(var(--u) * 1.5); align-content: start; }
 .sl .ic { width: auto !important; }
 #fmenu .side { flex: 1; padding-top: calc(var(--u) * 6); min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: calc(var(--u) * 3); }
-#fmenu .side .pic { width: calc(var(--u) * 36); height: calc(var(--u) * 36); } #fmenu .side .pic img { width: calc(var(--u) * 27); height: calc(var(--u) * 27); }
+#fmenu .side .pic { width: calc(var(--u) * 36); height: calc(var(--u) * 36); } #fmenu .side .pic img { width: calc(var(--u) * 27); height: calc(var(--u) * 27); } #fmenu .side .pic.eten { width: calc(var(--u) * 58); height: calc(var(--u) * 48); flex: none; overflow: hidden; } #fmenu .side .pic.eten img { width: calc(var(--u) * 54); height: calc(var(--u) * 54); }
 #fmenu h3 { margin: 0; font-weight: 400; font-size: calc(var(--u) * 15); line-height: 1; } #fmenu p { margin: 0; } #fmenu small { font-size: calc(var(--u) * 10); color: #8a4c24; display: block; }
 #fmenu .row { display: flex; align-items: center; gap: calc(var(--u) * 3); } #fmenu .ic { height: calc(var(--u) * 12); vertical-align: middle; }
 #fmenu .side .row { flex-wrap: wrap; justify-content: center; } #fmenu .grow { flex: 1; min-height: 0; } #fmenu .scroll { overflow-y: auto; touch-action: pan-y; scrollbar-width: none; }
