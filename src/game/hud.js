@@ -243,7 +243,7 @@ export class Hud {
     this.hideMsg();
     el.className = `panel show${tip ? ' tip' : ''}`;
     if (tip) { el.textContent = text; this._msgT = setTimeout(() => this.hideMsg(), sec * 1000); return; }
-    const face = speaker(text), pic = this.$('#l2face'); if (face) { pic.src = face; pic.classList.add('show'); }
+    const face = speaker(text), pic = this.$('#l2face'); if (face) { pic.src = face === portrait('Hans') ? this.menus.portrait() : face; pic.classList.add('show'); }
     const a = document.createElement('span'), b = document.createElement('span'); b.className = 'rest'; el.replaceChildren(a, b);
     let n = 0; this._skip = false; this._step = () => { this._skip = true; step(); };
     const step = () => {

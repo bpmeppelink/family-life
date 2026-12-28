@@ -14,7 +14,7 @@ const plus = (o, n) => { o.happy = Math.max(0, Math.min(100, o.happy + n)); };
 // ---------- hoe ze eruitzien; na de derde keer kiest de band kleren voor op het podium ----------
 const WEAR = {
   gewoon: { anita: ['#2c8c84', '#d8b45c', '#1c5c60'], manny: ['#7c8088', '#a8acb4', '#54585f'] },
-  ruit: { anita: ['#c83434', '#f07060', '#7c1c24'], manny: ['#c83434', '#f07060', '#7c1c24'] },
+  ruit: { anita: ['#34509a', '#4a68b4', '#22346c'], manny: ['#34509a', '#4a68b4', '#22346c'] },
   trui: { anita: ['#f0c850', '#fff0a8', '#b88828'], manny: ['#f0c850', '#fff0a8', '#b88828'] },
   glitter: { anita: ['#c050b8', '#ffc8f8', '#802c80'], manny: ['#c050b8', '#ffc8f8', '#802c80'] },
 };
@@ -28,7 +28,7 @@ const extra = (p, id, pose, wear) => {
     R(2, 9, 2, 8, '#7c4428'); R(12, 9, 2, 8, '#54301c'); for (const [a, b] of [[2, 10], [3, 13], [2, 16], [12, 11], [13, 14]]) R(a, b, 1, 1, '#a8623c');
     R(3, -1, 10, 3, '#80848c'); R(2, 1, 12, 2, '#686c74'); R(4, -1, 6, 1, '#b4b8c0'); R(1, 2, 7, 1, '#4c5058'); R(6, 10, 4, 2, '#a87050'); R(7, 10, 2, 1, '#b05c48');
   } else { R(3, 0, 10, 2, '#eeeef4'); R(2, 1, 2, 6, '#dcdce4'); R(12, 1, 2, 6, '#b4b4c4'); }
-  if (wear === 'ruit') for (let a = 4; a < 12; a += 2) for (let b = 13; b < 20; b += 2) R(a, b, 1, 1, '#38141c');
+  if (wear === 'ruit') { for (const a of [5, 9]) R(a, 13, 1, 7, '#b8465c'); for (const b of [14, 18]) { R(4, b, 8, 1, '#b8465c'); R(5, b, 1, 1, '#f4dce4'); R(9, b, 1, 1, '#f4dce4'); } } // net zo'n blauwe ruit als Hans
   if (wear === 'trui') { R(4, 15, 8, 1, '#d84838'); R(4, 17, 8, 1, '#3c70b0'); }
   if (wear === 'glitter') for (const [a, b] of [[5, 13], [9, 14], [6, 16], [10, 17], [4, 18], [8, 19]]) R(a, b, 1, 1, '#ffffff');
   if (wear === 'gewoon' && id === 'anita') for (const [a, b] of [[5, 14], [9, 13], [7, 17], [10, 18], [5, 19]]) R(a, b, 1, 1, '#ecc864');

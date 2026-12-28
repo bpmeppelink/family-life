@@ -3,7 +3,7 @@ import { canvas, makeSprite } from './pix.js';
 import { ITEMS, RECIPES, TAKEOUT, DECOR, decorImg, crateValue } from './items.js';
 import { CROPS, CROP_KEYS } from './farm.js';
 import * as I from './icons.js';
-import { portrait, faceOf } from './portraits.js';
+import { portrait, faceOf, hansFace } from './portraits.js';
 import { goldHat } from './gnomeart.js';
 import { CROSS } from './ui.js';
 import { GAMES, MEDALS, secs } from './score.js';
@@ -70,12 +70,7 @@ export class Menus {
     }
     return `<div class="grid" style="--n:9">${list.map(([t, k, im, n]) => this.slot(`pick:${t + k}`, im, n, t + k === this.sel ? 'on' : '')).join('')}${this.empty(45 - list.length)}</div><div class="side">${side}</div>`;
   }
-  portrait() {
-    const c = canvas(46, 58), g = c.getContext('2d'), im = this.g.sheet.downIdle;
-    ['#58b0e8', '#78c4f0', '#a0d8f4', '#c8ecf8'].forEach((q, i) => { g.fillStyle = q; g.fillRect(0, i * 11, 46, 11); }); g.fillStyle = '#ffffff'; for (const [x, y, w] of [[4, 8, 12], [7, 6, 6], [30, 15, 12], [33, 13, 5]]) g.fillRect(x, y, w, 2);
-    g.fillStyle = '#3c8c4c'; for (let x = 0; x < 46; x++) g.fillRect(x, 36 - Math.round(Math.sin(x * 0.5) * 2 + Math.sin(x * 0.21) * 2), 1, 22); g.fillStyle = '#68b844'; g.fillRect(0, 42, 46, 16); g.fillStyle = '#90d85c'; for (let i = 0; i < 14; i++) g.fillRect((i * 17) % 45, 44 + (i * 7) % 13, 2, 1);
-    g.fillStyle = 'rgba(20,60,20,0.4)'; g.fillRect(12, 52, 22, 3); g.drawImage(im, 8, 6, im.width * 1.65, im.height * 1.5); return url(c);
-  }
+  portrait() { return hansFace(this.g.sheet === this.g.messy); }
   t_skills() {
     const s = this.s, pr = this.g.prog, cur = SKILLS.find((q) => q.id === this.sel);
     const rows = SKILLS.map((k) => { const l = skillLevel(s.skills[k.id] || 0); return `<button class="sk ${this.sel === k.id ? 'on' : ''}" data-a="pick:${k.id}"><span class="nm">${k.name}</span><img src="${this.skillIcon[k.id]}">${[...Array(10)].map((_, i) => `<u class="${i % 5 === 4 ? 'big' : ''} ${i < l ? 'f' : ''}"></u>`).join('')}<b>${l}</b></button>`; }).join('');

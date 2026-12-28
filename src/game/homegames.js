@@ -1,6 +1,7 @@
 // Minigames voor de andere kamers in huis: kleren opvouwen, mailtjes van de baas, de spiegel en de verstopte wc.
 import { canvas, Pen, hash, rng } from './pix.js';
 import { MiniGames } from './minigames.js';
+import { hansLoose } from './portraits.js';
 import { orb } from './icons.js';
 
 const W = 264, H = 176;
@@ -19,9 +20,9 @@ const shape = (parts, paint, line) => { // vlakken invullen met een patroon en d
 };
 const TORSO = [[50, 34], [90, 34], [92, 106], [48, 106]], SLEEVES = [[[50, 34], [52, 60], [30, 76], [18, 62]], [[90, 34], [88, 60], [110, 76], [122, 62]]];
 const CLOTHES = [
-  { c: ['#a02828', '#e05848'], make: () => { // houthakkershemd
-    const [c, p] = shape([TORSO, ...SLEEVES], (x, y) => { const a = x % 12 < 5, b = y % 12 < 5; return a && b ? '#3c1420' : a || b ? '#8c2028' : (x + y) % 9 === 0 ? '#e86050' : '#d04038'; }, '#30101c');
-    p.poly([[60, 33], [80, 33], [70, 46]], '#30101c'); p.poly([[62, 33], [78, 33], [70, 43]], '#f0e8dc'); p.rect(69, 44, 3, 60, '#702028'); for (let y = 52; y < 102; y += 12) p.rect(70, y, 1, 2, '#fff0d0'); p.rect(76, 54, 11, 12, '#8c2028'); p.rect(76, 54, 11, 2, '#f08070'); return c; } },
+  { c: ['#22346c', '#b8465c'], make: () => { // het blauwe ruitjeshemd van Hans
+    const [c, p] = shape([TORSO, ...SLEEVES], (x, y) => { const a = x % 14 < 4, b = y % 14 < 4, r = x % 14 === 6 || y % 14 === 6; return a && b ? '#f4e4ec' : r ? '#c04858' : a || b ? '#8c90c8' : '#34509a'; }, '#141c3c');
+    p.poly([[60, 33], [80, 33], [70, 46]], '#141c3c'); p.poly([[62, 33], [78, 33], [70, 43]], '#7c8cc8'); p.rect(69, 44, 3, 60, '#1c2c60'); for (let y = 52; y < 102; y += 12) p.rect(70, y, 1, 2, '#fff0d0'); p.rect(76, 54, 11, 12, '#22346c'); p.rect(76, 54, 11, 2, '#8c90c8'); return c; } },
   { c: ['#2868a8', '#70b8f0'], make: () => { // T-shirt met een kip
     const [c, p] = shape([TORSO, [[50, 34], [52, 56], [36, 64], [26, 50]], [[90, 34], [88, 56], [104, 64], [114, 50]]], (x, y) => (y < 38 ? '#90ccf8' : hash(x >> 1, y >> 1, 3) > 0.9 ? '#5ca4e4' : '#4890d8'), '#16305c');
     p.poly([[60, 33], [80, 33], [70, 42]], '#16305c'); p.poly([[62, 33], [78, 33], [70, 40]], '#2c5c98'); p.ellipse(69, 73, 12, 9, '#ffffff'); p.ellipse(78, 64, 5, 6, '#ffffff'); p.poly([[56, 74], [54, 62], [64, 70]], '#ffffff'); p.rect(75, 56, 6, 3, '#e83838'); p.rect(83, 64, 4, 2, '#f8b030'); p.rect(79, 63, 2, 2, '#202028'); p.rect(65, 82, 2, 6, '#f8b030'); p.rect(73, 82, 2, 6, '#f8b030'); p.ellipse(66, 74, 5, 3, '#d8e0ec'); return c; } },
@@ -132,7 +133,8 @@ Object.assign(MiniGames.prototype, {
     const bg = layer((p, g) => {
       tiles(p, 0, H, '#e4e0d8', '#c0bab0', '#d4dcd8'); p.ellipse(132, 80, 72, 76, '#4a2c1c'); p.ellipse(132, 80, 70, 74, '#c88c48'); p.ellipse(131, 78, 68, 71, '#f0c078'); p.ellipse(132, 80, 63, 67, '#5c3c24');
       for (let y = 14; y < 147; y++) for (let x = 70; x < 194; x++) { const nx = (x + 0.5 - 132) / 61, ny = (y + 0.5 - 80) / 65; if (nx * nx + ny * ny < 1) p.px(x, y, (x + y) % 46 < 9 ? '#d4ecf0' : (x >> 4) % 2 ? '#b4d4dc' : '#bcdce4'); }
-      const im = this.g.sheet.downIdle, k = 5, hh = 17; g.save(); g.beginPath(); for (let y = 14; y < 147; y++) { const ny = (y + 0.5 - 80) / 65, w = Math.round(Math.sqrt(Math.max(0, 1 - ny * ny)) * 61); g.rect(132 - w, y, w * 2, 1); } g.clip(); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, im.width, hh, Math.round(132 - (im.width * k) / 2), 147 - hh * k, im.width * k, hh * k); g.restore();
+      const im = hansLoose(this.g.sheet === this.g.messy), iw = 138, ih = Math.round(iw * im.naturalHeight / im.naturalWidth) || 0; // in spiegelbeeld
+      g.save(); g.beginPath(); for (let y = 14; y < 147; y++) { const ny = (y + 0.5 - 80) / 65, w = Math.round(Math.sqrt(Math.max(0, 1 - ny * ny)) * 61); g.rect(132 - w, y, w * 2, 1); } g.clip(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(264, 0); g.scale(-1, 1); if (ih) g.drawImage(im, 132 - iw / 2, 28, iw, ih); g.restore();
     });
     const front = layer((p, g) => { g.globalAlpha = 0.25; p.poly([[92, 52], [112, 30], [120, 30], [84, 72]], '#ffffff'); p.poly([[84, 84], [128, 32], [132, 32], [84, 92]], '#ffffff'); });
     return this._wipe({ par: [6, 10], clean: () => bg, front, areas: [[70, 14, 124, 132, true]], tool: this._big('sponge', 2), r: 14, text: 'Poets de spiegel met je vinger!', done: 'Kijk eens aan, wat een knappe vent!', paint: (p, [ax, ay, aw, ah]) => {
