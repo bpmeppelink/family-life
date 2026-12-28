@@ -1,14 +1,19 @@
 // Spannende minigames bij de grote gebeurtenissen: sluipen, op de loer liggen, zoeken met een zaklamp en het zeil op de toren.
 // vrij = geen sterren of munten; wegtikken telt als mislukt.
 import { MiniGames } from './minigames.js';
-import { canvas, Pen, hash } from './pix.js';
+import { canvas, makeSprite, Pen, hash, hex } from './pix.js';
 import { WALK_FRAMES } from './sprites.js';
 import boom from '../images/spel/perenboom.webp';
+import dak from '../images/spel/zeil.webp';
+import wolken from '../images/spel/wolken.webp';
+import { kwameMan } from './kwameart.js';
 import { thief } from './inbreker.js';
 import { mate } from './band.js';
 import { farmer as henkMan } from './henk.js';
 
-const W = 264, H = 176, BOOM = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: boom }); // de grote boom bij nacht, aangeleverd door de maker van het spel (scripts/perenboom.py)
+const W = 264, H = 176;
+const beeld = (src) => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src }));
+const BOOM = beeld(boom), ZEIL = beeld(dak), WOLK = beeld(wolken); // de nachtboom is aangeleverd (scripts/perenboom.py), het torendak komt uit scripts/zeil.py
 const layer = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d')), c.getContext('2d')); return c; };
 const word = (x, t, px, py, size, col, align = 'center') => { x.font = `${size}px "Jersey 15"`; x.textAlign = align; x.fillStyle = '#100c18'; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(t, px + a, py + b); x.fillStyle = col; x.fillText(t, px, py); };
 const free = (m, G) => { G.vrij = true; G.quit = () => { m.finish(0, G.weg || 'Dat ging mis!', 0); return true; }; return G; };
@@ -18,6 +23,41 @@ const dark = (x, spots, alpha) => {
   for (const [k, a] of [[1, 0.35], [0.82, 0.5], [0.62, 1]]) for (const s of spots) { g.fillStyle = `rgba(0,0,0,${a})`; if (s.r) { const r = s.r * k; for (let j = -r | 0; j <= r; j++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - j * j))); g.fillRect(Math.round(s.x) - w, Math.round(s.y) + j, w * 2, 1); } } else { g.beginPath(); const [a0, b0, c0] = s.tri, my = (b0[1] + c0[1]) / 2; g.moveTo(a0[0], a0[1]); g.lineTo(b0[0], my + (b0[1] - my) * k); g.lineTo(c0[0], my + (c0[1] - my) * k); g.fill(); } }
   x.drawImage(c, 0, 0);
 };
+
+// ---------- het zeil: een doek dat echt plooit ----------
+const BLAUW = ['#0c1c48', '#143070', '#1c4898', '#2c64b8', '#4488d4', '#70b0ec', '#acd8fa'].map(hex), GRIJS = ['#28303c', '#3c4858', '#566478', '#748498', '#94a4b4', '#b4c0cc', '#d8e0e8'].map(hex), RASTER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const bolt = () => { const r = Math.random() < 0.5, grens = (b) => (r ? [218 + b * 0.27, 262] : [2, 68 - b * 0.36]); let a = r ? 246 : 26, b = 0; const l = [[a, b]]; while (b < 114) { b += 5 + Math.random() * 9; const [p, q] = grens(b); a = Math.max(p, Math.min(q, a + (Math.random() - 0.5) * 22)); l.push([a, Math.min(116, b)]); } return l; }; // naast het dak, nooit ervoor
+let fist; const VUIST = () => fist ||= makeSprite(17, 15, (p) => { // een hand die aan een touw trekt
+  p.rect(7, 0, 3, 15, '#c8a468'); for (let y = 0; y < 15; y += 3) p.rect(7, y, 3, 1, '#8c683c'); p.rect(3, 4, 11, 7, '#f0c098'); p.rect(3, 4, 11, 1, '#ffe0c0'); for (const y of [6, 8]) p.rect(3, y, 8, 1, '#c07c58'); p.rect(11, 5, 3, 5, '#e0a47c'); p.rect(13, 6, 4, 5, '#c83830'); p.rect(13, 6, 4, 1, '#f07868');
+});
+// R = de ringen, Q = de vier hoeken in rust. Het resultaat tekent het zeil en geeft terug waar de ringen nu zitten.
+function cloak(R, Q) {
+  const NU = 20, NV = 14, cv = canvas(W, H), g = cv.getContext('2d'), im = g.createImageData(W, H), D = im.data, sh = canvas(W, H), sg = sh.getContext('2d'), si = sg.createImageData(W, H), pts = [], base = (u, v) => { const [a, b, c, d] = Q; return [0, 1].map((k) => (a[k] * (1 - u) + b[k] * u) * (1 - v) + (d[k] * (1 - u) + c[k] * u) * v); };
+  return (x, t, lift, tear, away, rust) => {
+    const at = (u, v) => { // plek en hoogte van een punt van het doek
+      let [a, b] = base(u, v), z = (Math.sin(u * 9 + v * 4 - t * 5) + Math.sin(u * 4 - v * 7 - t * 3.4) * 0.8) * 1.8 * rust, dx = 0, dy = 0;
+      const vast = Math.min(1, 4 * Math.min(...R.map((r, i) => (lift[i] ? 9 : Math.hypot(u - r.u, v - r.v))))); z *= vast;
+      R.forEach((r, i) => { if (!lift[i]) return; const d = Math.hypot((u - r.u) * 1.15, v - r.v), w = Math.max(0, 1 - d / 0.62) ** 1.6 * lift[i], wv = Math.sin(d * 13 - t * 13 + i * 2); dx += (r.u < 0.4 ? 10 : r.u > 0.6 ? -14 : 3) * w + wv * 4 * w; dy += (r.v ? -40 : -13) * w + Math.cos(d * 11 - t * 15 + i) * 6 * w; z += (6 + wv * 7) * w; });
+      if (away) { const q = away * away; dx += -150 * q - 30 * away * (1 - v); dy += -90 * q + Math.sin(u * 6 + away * 9) * 14 * Math.min(1, away * 2); z += Math.sin(u * 8 + v * 5 - t * 14) * 7; } return [a + dx, b + dy - z * 0.8, z];
+    };
+    D.fill(0); si.data.fill(0); pts.length = 0; for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) pts.push(at(i / NU, j / NV));
+    const licht = pts.map((q, n) => { const i = n % (NU + 1), j = Math.floor(n / (NU + 1)), l = pts[j * (NU + 1) + Math.max(0, i - 1)], r = pts[j * (NU + 1) + Math.min(NU, i + 1)], o = pts[Math.max(0, j - 1) * (NU + 1) + i], u = pts[Math.min(NV, j + 1) * (NU + 1) + i]; return 0.5 + (r[2] - l[2]) * 0.085 - (u[2] - o[2]) * 0.06; });
+    const scheur = [[0.3, 0.3], [0.66, 0.45], [0.42, 0.68]].slice(0, tear), tri = (A, B, C, back) => {
+      const [p, q, r] = [pts[A[0]], pts[B[0]], pts[C[0]]], det = (q[1] - r[1]) * (p[0] - r[0]) + (r[0] - q[0]) * (p[1] - r[1]); if (Math.abs(det) < 0.01) return; const pal = back ? GRIJS : BLAUW;
+      for (let y = Math.max(0, Math.floor(Math.min(p[1], q[1], r[1]))); y <= Math.min(H - 1, Math.ceil(Math.max(p[1], q[1], r[1]))); y++) for (let X = Math.max(0, Math.floor(Math.min(p[0], q[0], r[0]))); X <= Math.min(W - 1, Math.ceil(Math.max(p[0], q[0], r[0]))); X++) {
+        const a = ((q[1] - r[1]) * (X - r[0]) + (r[0] - q[0]) * (y - r[1])) / det, b = ((r[1] - p[1]) * (X - r[0]) + (p[0] - r[0]) * (y - r[1])) / det, c = 1 - a - b; if (a < -0.02 || b < -0.02 || c < -0.02) continue;
+        const u = a * A[1] + b * B[1] + c * C[1], v = a * A[2] + b * B[2] + c * C[2]; if (scheur.some(([e, f], k) => { const s = Math.abs(v - f) * 5.5, w = 0.034 * (1 - s) * (0.7 + 0.6 * hash(Math.floor(v * 40), k)); return s < 1 && Math.abs(u - e - (v - f) * 0.4) < w; })) continue;
+        const zoom = Math.min(u, 1 - u) * 1.3 < 0.022 || Math.min(v, 1 - v) < 0.026, vouw = Math.abs(u - 0.333) < 0.006 || Math.abs(u - 0.666) < 0.006 || Math.abs(v - 0.5) < 0.008;
+        let s = a * licht[A[0]] + b * licht[B[0]] + c * licht[C[0]] + (zoom ? 0.16 : 0) - (vouw ? 0.12 : 0); s = Math.max(0, Math.min(6, Math.floor(s * 6 + RASTER[(y & 3) * 4 + (X & 3)] / 20 + 0.1))); const col = pal[s], n = (y * W + X) * 4; D[n] = col[0]; D[n + 1] = col[1]; D[n + 2] = col[2]; D[n + 3] = 255;
+        const hoog = Math.max(2, (a * p[2] + b * q[2] + c * r[2]) * 0.8 + 3) | 0, m = ((Math.min(H - 1, y + hoog)) * W + Math.min(W - 1, X + 3)) * 4; si.data[m + 3] = 120;
+      }
+    };
+    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const n = (a, b) => [(j + b) * (NU + 1) + i + a, (i + a) / NU, (j + b) / NV], A = n(0, 0), B = n(1, 0), C = n(1, 1), E = n(0, 1), [p, q, r] = [pts[A[0]], pts[B[0]], pts[C[0]]], back = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]) < 0; tri(A, B, C, back); tri(A, C, E, back); }
+    // donkere rand om het doek
+    for (let y = 1; y < H - 1; y++) for (let X = 1; X < W - 1; X++) { const n = (y * W + X) * 4; if (D[n + 3] === 0 && (D[n + 7] === 255 || D[n - 1] === 255 || D[n + 3 + W * 4] === 255 || D[n + 3 - W * 4] === 255)) { D[n] = 10; D[n + 1] = 14; D[n + 2] = 34; D[n + 3] = 254; } }
+    if (!away) { sg.putImageData(si, 0, 0); x.drawImage(sh, 0, 0); } g.putImageData(im, 0, 0); x.drawImage(cv, 0, 0); return R.map((r) => { const q = at(r.u + (r.u === 0 ? 0.03 : r.u === 1 ? -0.03 : 0), r.v ? 0.97 : 0.03); return [q[0], q[1]]; });
+  };
+}
 
 Object.assign(MiniGames.prototype, {
   // ---------- drie uur 's nachts: met de koekenpan door je eigen huis ----------
@@ -139,26 +179,49 @@ Object.assign(MiniGames.prototype, {
 
   // ---------- storm op de toren: hou het zeil vast ----------
   zeil() {
-    const C = [[62, 58], [202, 58], [46, 128], [218, 128], [132, 44]], bg = layer((p) => {
-      for (let y = 0; y < H; y++) p.rect(0, y, W, 1, y < 50 ? '#2c3450' : y < 100 ? '#3c4868' : '#4c5878'); for (let i = 0; i < 8; i++) p.ellipse(i * 40, 12 + (i % 3) * 8, 34, 11, i % 2 ? '#222a44' : '#30385a');
-      p.poly([[132, 26], [246, 152], [18, 152]], '#5c4030'); for (let i = 0; i < 12; i++) { const y = 40 + i * 10, w = (y - 26) * 0.9; p.rect(132 - w, y, w * 2, 2, '#8c6040'); } p.rect(0, 152, W, 24, '#7c5038'); for (let i = 0; i < W; i += 22) p.rect(i, 152, 1, 24, '#4c2c20'); p.rect(0, 152, W, 2, '#b88058');
-    });
-    const G = free(this, { text: 'Het zeil waait los! Tik op elk los touw.', left: 24, scheur: 0, ropes: C.map(() => ({ los: 0, tik: 0 })), next: 0.8, weg: 'Het zeil vliegt over het dorp.' });
-    G.tap = (x, y) => { let b = null, m = 34; G.ropes.forEach((r, i) => { const d = Math.hypot(C[i][0] - x, C[i][1] - y); if (r.los > 0 && d < m) { m = d; b = i; } }); if (b === null) return; const r = G.ropes[b]; r.tik++; this.sfx('scrub'); if (r.tik >= 3) { r.los = 0; r.tik = 0; this.sfx('pop'); this.puff(...C[b], ['#ffffff', '#ffe860'], 8, 60); } };
+    // vijf ringen in het zeil (u en v op het doek) en waar het touw aan de muur zit
+    const R = [{ u: 0, v: 0, m: [70, 62] }, { u: 1, v: 0, m: [221, 62] }, { u: 0, v: 1, m: [16, 137] }, { u: 1, v: 1, m: [208, 146] }, { u: 0.5, v: 1, m: [104, 160] }], Q = [[88, 56], [201, 36], [177, 129], [34, 136]], KNOP = [[58, 48], [226, 50], [26, 118], [212, 128], [105, 146]];
+    const kwame = kwameMan(), roept = kwameMan({ talk: true }), hans = this.g.tidy, cloth = cloak(R, Q), G = free(this, { text: 'Het zeil waait los! Tik op elk los touw.', left: 24, scheur: 0, ropes: R.map(() => ({ los: 0, tik: 0 })), next: 0.8, weg: 'Het zeil vliegt over het dorp.' });
+    G.tap = (x, y) => {
+      let b = null, m = 34; G.ropes.forEach((r, i) => { const d = Math.hypot(KNOP[i][0] - x, KNOP[i][1] - y); if (r.los > 0 && d < m) { m = d; b = i; } }); if (b === null) return;
+      const r = G.ropes[b]; r.tik++; r.ruk = 0.18; G.trek = 0.3; G.kant = KNOP[b][0] < 132 ? 0 : 1; this.sfx('scrub'); if (r.tik >= 3) { r.los = 0; r.tik = 0; this.sfx('pop'); this.puff(...KNOP[b], ['#ffffff', '#ffe860', '#a8d0f8'], 9, 60); }
+    };
     G.auto = () => { G.left = 0.01; };
     G.draw = (x, dt) => {
-      const P = new Pen(x), go = !this.over, t = this.time; x.drawImage(bg, 0, 0);
+      const P = new Pen(x), go = !this.over, t = this.time, weg = this.over && !this.result; x.drawImage(ZEIL, 0, 0, W, H);
       if (go) {
-        G.left -= dt; G.next -= dt; if (G.next <= 0) { const f = G.ropes.map((r, i) => i).filter((i) => !G.ropes[i].los); if (f.length) G.ropes[f[Math.floor(Math.random() * f.length)]].los = 0.01; G.next = Math.max(0.75, 1.7 - (24 - G.left) * 0.04); if (Math.random() < 0.3) { G.flits = 0.25; this.g.sound.thunder(0); } }
+        G.left -= dt; G.next -= dt; if (G.next <= 0) { const f = G.ropes.map((r, i) => i).filter((i) => !G.ropes[i].los); if (f.length) G.ropes[f[Math.floor(Math.random() * f.length)]].los = 0.01; G.next = Math.max(0.75, 1.7 - (24 - G.left) * 0.04); if (Math.random() < 0.3) { G.flits = 0.5; G.bout = bolt(); this.g.sound.thunder(0); } }
         for (const r of G.ropes) if (r.los > 0) { r.los += dt; if (r.los > 3.4) { r.los = 0; r.tik = 0; G.scheur++; this.sfx('bad'); if (G.scheur >= 3) this.finish(0, 'Het zeil scheurt los en waait weg!', 0); } }
         if (G.left <= 0 && !this.over) this.finish(1, 'De wind gaat liggen. Het zeil zit nog vast!', 0);
       }
-      const pt = C.map(([a, b], i) => { const r = G.ropes[i]; return r.los > 0 || (this.over && !this.result) ? [a + Math.sin(t * 17 + i) * 8, b - 9 + Math.cos(t * 13 + i * 2) * 8] : [a, b]; }), poly = [pt[4], pt[1], pt[3], [132, 136 + Math.sin(t * 6) * 4], pt[2], pt[0]];
-      if (!(this.over && !this.result && this.over < 1.4)) { P.poly(poly, '#2c68b0'); P.poly(poly.map(([a, b]) => [132 + (a - 132) * 0.86, 92 + (b - 92) * 0.84]), '#4888d0'); for (let i = 0; i < 5; i++) { const q = 84 + i * 24, w = Math.sin(t * 9 + i) * 4; P.line(q, 66 + w, q - 6, 122 + w, i % 2 ? '#78b0f0' : '#2c68b0'); } for (let i = 0; i < G.scheur; i++) P.poly([[100 + i * 30, 76], [106 + i * 30, 90], [101 + i * 30, 112], [97 + i * 30, 92]], '#5c4030'); }
-      G.ropes.forEach((r, i) => { const [a, b] = pt[i]; P.rect(C[i][0] - 2, C[i][1] + 5, 5, 7, '#b0b8c8'); if (r.los > 0) { P.ellipse(a, b, 9, 9, '#100c18'); P.ellipse(a, b, 8, 8, r.los > 2.2 ? '#f05040' : '#f0a030'); for (let k = 0; k < 3; k++) P.rect(a - 6 + k * 4, b - 1, 3, 3, k < r.tik ? '#ffffff' : '#7c3018'); } else { P.ellipse(a, b, 4, 4, '#e8d8a0'); P.ellipse(a, b, 2, 2, '#8c7040'); } });
-      for (let i = 0; i < 70; i++) { const y = (hash(i, 1, 5) * H + t * 330) % (H + 20) - 12, a = ((hash(i, 2, 5) * W - t * 190) % (W + 20) + W + 20) % (W + 20) - 8; P.line(a, y, a - 3, y + 6, i % 3 ? '#88a0c8' : '#d0e0f8'); }
-      if (G.flits > 0) { G.flits -= dt; x.fillStyle = 'rgba(240,248,255,0.45)'; x.fillRect(0, 0, W, H); }
-      P.rect(8, 161, 84, 11, '#100c18'); P.rect(9, 162, 82, 9, '#38304c'); P.rect(9, 162, Math.round(82 * Math.max(0, G.left / 24)), 9, '#78c8f0'); word(x, 'storm', 97, 170, 13, '#ffffff', 'left'); for (let i = 0; i < 3; i++) word(x, i < 3 - G.scheur ? '■' : '×', 232 + i * 10, 170, 13, i < 3 - G.scheur ? '#78b0f0' : '#f05040');
+      G.trek = Math.max(0, (G.trek || 0) - dt); for (const r of G.ropes) r.ruk = Math.max(0, (r.ruk || 0) - dt);
+      const rust = this.over && this.result ? Math.max(0.15, 1 - (2 - this.over)) : 1; // aan het eind gaat de wind liggen
+      G.wolk = (G.wolk || 0) + dt * 46 * rust; const wx = -Math.round(G.wolk % 528); for (const q of [0, 528]) x.drawImage(WOLK, 0, 0, 528, 34, wx + q, 0, 528, 34); for (const [a, b, c, d] of [[71, 35, 15, 20], [202, 9, 16, 22]]) x.drawImage(ZEIL, a, b, c, d, a, b, c, d); // de schoorsteentjes staan voor de wolken
+      // bliksem achter het dak: een schicht en een helder moment
+      if (G.flits > 0) { G.flits -= dt; if (G.bout && G.flits > 0.24) for (const [c, w] of [['#5c74c0', 3], ['#f4f8ff', 1]]) for (let i = 1; i < G.bout.length; i++) for (let k = 0; k < w; k++) P.line(G.bout[i - 1][0] + k - (w >> 1), G.bout[i - 1][1], G.bout[i][0] + k - (w >> 1), G.bout[i][1], c); }
+      // het zeil, met schaduw op het dak
+      const lift = G.ropes.map((r) => (weg ? 1.5 : r.los > 0 ? Math.min(1, 0.45 + r.los * 0.3) * (1 - r.tik * 0.22) : 0)), away = weg ? 2 - this.over : 0, ring = cloth(x, t, lift, G.scheur, away, rust);
+      // touwen: strak om de ring in de muur, of los in de wind
+      R.forEach(({ m: [mx, my] }, i) => {
+        const r = G.ropes[i], [ax, ay] = ring[i]; P.ellipse(mx, my, 3, 3, '#14101c'); P.ellipse(mx, my, 2, 2, '#a8b4c8'); P.rect(mx, my, 1, 1, '#14101c');
+        const n = 12, los = r.los > 0 || weg, pts = []; for (let k = 0; k <= n; k++) { const q = k / n; pts.push(los ? [ax + (R[i].u < 0.5 ? -1 : 1) * q * 12 + Math.sin(t * 15 + q * 6 + i) * q * 7, ay + q * 10 - Math.cos(t * 12 + q * 5) * q * 9] : [ax + (mx - ax) * q, ay + (my - ay) * q + Math.sin(q * Math.PI) * Math.sin(t * 30 + i) * 0.7 * rust]); }
+        if (away < 0.5) { for (let k = 1; k <= n; k++) { const [a, b] = pts[k - 1], [c, d] = pts[k]; for (const [o, col] of [[-1, '#14101c'], [2, '#14101c'], [0, k % 2 ? '#f0dca8' : '#c8a468'], [1, k % 2 ? '#b89058' : '#8c683c']]) P.line(a, b + o, c, d + o, col); } P.ellipse(ax, ay, 3, 3, '#14101c'); P.ellipse(ax, ay, 2, 2, '#f0c860'); P.rect(ax, ay, 1, 1, '#3c2818'); }
+      });
+      // Hans en Kwame op de steiger; ze trekken mee
+      const pull = (k) => (G.trek > 0 && G.kant === k ? Math.round(Math.sin(G.trek * 20)) : 0); x.drawImage(G.trek > 0 && G.kant === 0 ? hans.rightUse : hans.rightIdle, 1 + pull(0), 171 - hans.rightIdle.height); x.drawImage(go && t % 3 < 0.7 ? roept : kwame, 238 - pull(1), 171 - kwame.height);
+      // regen in twee lagen, met spatjes
+      for (const [n, v, l, c, s] of [[60, 260, 5, '#5c7498', 5], [34, 390, 10, '#b8cce8', 6]]) for (let i = 0; i < n * (0.35 + rust * 0.65); i++) { const y = (hash(i, 1, s) * H + t * v) % (H + 20) - 14, q = ((hash(i, 2, s) * W - t * v * 0.55) % (W + 20) + W + 20) % (W + 20) - 6; P.line(q, y, q - l * 0.5, y + l, c); }
+      for (let i = 0; i < 16; i++) { const k = Math.floor(t * 9 + i * 0.37), u = hash(k, i, 3), v = hash(k, i, 4), a = 84 + 122 * u - (58 - 30 * u) * v, b = 52 - 22 * u + (94 + 14 * u) * v; P.rect(a - 1, b, 3, 1, '#a8c4e4'); P.rect(a, b - 1, 1, 1, '#e8f4ff'); }
+      if (G.flits > 0) { const f = G.flits > 0.38 || (G.flits > 0.2 && G.flits < 0.28) ? 0.3 : 0.08; x.save(); x.globalCompositeOperation = 'lighter'; x.fillStyle = `rgba(150,176,232,${f})`; x.fillRect(0, 0, W, H); x.restore(); }
+      // knop bij een los touw: houten bordje met een hand, en drie knopen die vol lopen
+      if (go) G.ropes.forEach((r, i) => {
+        if (!(r.los > 0)) return; const hot = r.los > 2.2, [kx, ky] = KNOP[i], a = Math.round(kx + (hot ? Math.sin(t * 40) : 0)), b = Math.round(ky + (r.ruk > 0 ? 2 : Math.sin(t * 7) * 1.5)), [d, m, l] = hot ? ['#781c1c', '#e04838', '#ff9080'] : ['#6a3418', '#f0b040', '#ffe088'];
+        P.rect(a - 13, b - 12, 27, 25, '#14101c'); P.rect(a - 12, b - 13, 25, 27, '#14101c'); P.rect(a - 12, b - 12, 25, 25, d); P.rect(a - 11, b - 11, 23, 22, m); P.rect(a - 11, b - 11, 23, 1, l); P.rect(a - 11, b - 11, 1, 22, l); P.rect(a - 11, b + 10, 23, 1, d); x.drawImage(VUIST(), a - 8, b - 10 + (r.ruk > 0 ? 2 : 0));
+        for (let k = 0; k < 3; k++) { P.rect(a - 9 + k * 7, b + 6, 5, 4, '#14101c'); P.rect(a - 8 + k * 7, b + 7, 3, 2, k < r.tik ? '#ffffff' : d); }
+      });
+      // hoe lang de storm nog duurt, en hoeveel scheuren het zeil nog aankan
+      P.rect(118, 162, 92, 12, '#14101c'); P.rect(119, 163, 90, 10, '#6a3418'); P.rect(120, 164, 88, 8, '#241828'); const lw = Math.round(88 * Math.max(0, G.left / 24)); P.rect(120, 164, lw, 8, '#4c88c8'); P.rect(120, 164, lw, 2, '#a8dcf8'); word(x, 'storm', 164, 172, 12, '#ffffff');
+      for (let i = 0; i < 3; i++) { const q = 30 + i * 13, ok = i < 3 - G.scheur; P.rect(q, 162, 12, 11, '#14101c'); P.rect(q + 1, 163, 10, 9, ok ? '#2c68b8' : '#4c2030'); P.rect(q + 1, 163, 10, 2, ok ? '#8cc0f0' : '#803440'); if (ok) P.line(q + 7, 164, q + 4, 171, '#5c98dc'); else { P.line(q + 3, 165, q + 8, 170, '#ff8070'); P.line(q + 8, 165, q + 3, 170, '#ff8070'); } }
     };
     return G;
   },
