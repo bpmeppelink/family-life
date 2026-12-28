@@ -25,9 +25,9 @@ const tune = (s) => { let t = 0; return s.trim().split(/\s+/).map((q) => { const
 const SONGS = {
   piano: [{ name: 'Vader Jacob', bpm: 126, notes: tune('C D E C C D E C E F G2 E F G2 G.5 A.5 G.5 F.5 E C G.5 A.5 G.5 F.5 E C C g C2 C g C2') }, { name: 'Ode aan de vreugde', bpm: 126, notes: tune('E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2') }],
   gitaar: [{ name: 'Schuurblues', bpm: 120, notes: tune('g C E C D E C2 g C E G F E D2 G E C E D C g2 C E G A G E C2') }, { name: 'Kampvuur', bpm: 116, notes: tune('C E G E D F A F E G c G F D C2 C E G E D F A F G F E D C2 C2') }],
-  drums: [{ name: 'Rock in de schuur', bpm: 112, notes: tune('k h s h k k s h k h s h k k s x k h s h k k s h k h s s k.5 k.5 s x2') }],
+  drums: [{ name: 'Rock in de schuur', bpm: 112, notes: tune('k h s h k k s o k h s h k k s p k r s r k k s b k r t t f.5 f.5 s x2') }],
 };
-const LANE = { C: 0, g: 0, D: 1, a: 1, E: 2, F: 3, G: 3, A: 2, B: 1, c: 3, k: 0, s: 1, h: 2, x: 3 };
+const LANE = { C: 0, g: 0, D: 1, a: 1, E: 2, F: 3, G: 3, A: 2, B: 1, c: 3, k: 0, f: 0, s: 1, t: 1, h: 2, o: 2, r: 2, b: 2, x: 3, p: 3 }; // drums: zie DRUMS in sound.js
 const COL = KLEUR;
 const LKEY = ['C', 'D', 'E', 'F'];
 const LX = 88, LW = 43, LINE = 150; // LINE = midden van de knoppen: daar moet de noot zijn, en daar kijk en tik je ook

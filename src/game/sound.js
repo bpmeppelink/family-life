@@ -148,19 +148,29 @@ Sound.prototype.giggle = function (vol = 1) {
 };
 // losse noten voor de band in de studio
 // Eigen opnames: zet een bestand in src/sounds/ en het vervangt vanzelf het opgewekte geluid met die naam.
-// piano.m4a of gitaar.m4a = een C, wordt meegestemd; piano-E.m4a = precies die noot; drums-k/s/h/x.m4a = bas, snare, hihat, bekken;
+// piano.m4a of gitaar.m4a = een C, wordt meegestemd; piano-E.m4a = precies die noot; zie DRUMS voor het drumstel (geknipt door scripts/drums.py).
+// Met -2, -3 erachter (drums-s-2.m4a) komen de opnames om de beurt, zodat niet elke slag precies gelijk klinkt;
 // verder elke naam uit sfx(), zoals coin.m4a of cluck.m4a.
+// het drumstel: k bas, s snare, h hihat dicht, o hihat open, x crash, p splash, r ride, b bel van de ride, t tom, f vloertom.
+// Zolang de opname nog niet geladen is, klinkt het opgewekte geluid dat er het meest op lijkt.
+const DRUMS = { k: 'k', s: 's', h: 'h', o: 'h', x: 'x', p: 'x', r: 'h', b: 'h', t: 's', f: 'k' };
+// stilte vooraan (die maakt m4a er soms zelf bij) overslaan, anders komt elke slag te laat
+const startOf = (b) => { const d = b.getChannelData(0); let top = 0, i = 0; for (let j = 0; j < d.length; j++) top = Math.max(top, Math.abs(d[j])); while (i < d.length && Math.abs(d[i]) < top * 0.03) i++; return i < d.length ? Math.max(0, i / b.sampleRate - 0.002) : 0; };
 const FILES = import.meta.glob('../sounds/*.{m4a,mp3,ogg,wav}', { eager: true, query: '?url', import: 'default' });
 Sound.prototype.loadSamples = function () {
-  this.samples = {};
-  for (const [p, url] of Object.entries(FILES)) fetch(url).then((q) => q.arrayBuffer()).then((b) => this.ctx.decodeAudioData(b)).then((b) => { this.samples[p.split('/').pop().replace(/\.\w+$/, '')] = b; }).catch(() => {});
+  this.samples = {}; this.starts = {}; this.turn = {};
+  for (const [p, url] of Object.entries(FILES)) fetch(url).then((q) => q.arrayBuffer()).then((b) => this.ctx.decodeAudioData(b)).then((b) => { const name = p.split('/').pop().replace(/\.\w+$/, ''); this.starts[name] = startOf(b); this.samples[name] = b; }).catch(() => {});
 };
 Sound.prototype.sample = function (name, vol = 1, rate = 1) {
-  const b = this.samples && this.samples[name]; if (!b) return false;
-  const n = this.ctx.createBufferSource(), g = this.ctx.createGain(); n.buffer = b; n.playbackRate.value = rate; g.gain.value = vol; n.connect(g).connect(this.master); n.start(); return true;
+  if (!this.samples || !this.samples[name]) return false;
+  const i = this.turn[name] = (this.turn[name] || 0) + 1, all = [name, `${name}-2`, `${name}-3`].filter((q) => this.samples[q]), pick = all[i % all.length], b = this.samples[pick];
+  const n = this.ctx.createBufferSource(), g = this.ctx.createGain(); n.buffer = b; n.playbackRate.value = rate; g.gain.value = vol; n.connect(g).connect(this.master); n.start(0, this.starts[pick]);
+  if (/^drums-[ho]$/.test(name)) { const t = this.ctx.currentTime, o = this._hat; if (o) { o.g.gain.setTargetAtTime(0, t, 0.02); o.n.stop(t + 0.15); } this._hat = name === 'drums-o' ? { n, g } : null; } // de hihat gaat dicht: de open slag stopt
+  return true;
 };
 Sound.prototype.note = function (kind, freq, k, vol = 1) {
   if (this.sample(`${kind}-${k}`, vol) || (kind !== 'drums' && this.sample(kind, vol, (freq || 261.63) / 261.63))) return;
+  if (kind === 'drums') k = DRUMS[k] || 'x';
   const c = this.ctx, t = c.currentTime, out = c.createGain(); out.gain.value = vol; out.connect(this.master);
   const osc = (type, f, vol, len, f1 = f, to = out) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1 !== f) o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.6); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0006, t + len); o.connect(g).connect(to); o.start(t); o.stop(t + len + 0.02); };
   const hiss = (len, type, f, vol) => { const b = this._white || (this._white = (() => { const q = c.createBuffer(1, c.sampleRate, c.sampleRate), d = q.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return q; })()), n = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); n.buffer = b; fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0006, t + len); n.connect(fl).connect(g).connect(out); n.start(t, Math.random() * 0.2, len); };
