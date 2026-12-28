@@ -17,7 +17,7 @@ const AFTER = ['Dat was een mooi slotnummer, Frans. Jammer dat het maar tien min
 export class Party {
   constructor(game) { this.g = game; this.k = 0; this.in = false; }
   get on() { return isParty(this.g.state); }
-  get open() { const s = this.g.state; return this.on && !s.today.been && !this.in; }
+  get open() { const s = this.g.state; return this.on && !s.today.been && !this.in && !this.g.secret.quiet; }
   update(dt) {
     const g = this.g, s = g.state, p = g.player, on = this.on && g.phase === 'play'; this.k += Math.max(-dt * 0.5, Math.min(dt * 0.5, (on ? 1 : 0) - this.k));
     if (this.dancing && !g.hud.mini.game) { this.dancing = false; this.leave(`Patricia: ${pick(BYE)}`); } // op het kruisje getikt
@@ -32,7 +32,7 @@ export class Party {
   dance() {
     const g = this.g, s = g.state; this.dancing = true; g.hud.mini.play('dans', (st) => {
       this.dancing = false; this.round++; s.energy = Math.max(4, s.energy - 12); s.happy = Math.min(100, s.happy + 2 + st * 2); s.time += 40; g.prog.xp(3 + st * 2);
-      if (this.round >= 3 || s.time >= 24.5 * 60) g.hud.menus.ask(`Patricia: ${pick(LAST)}`, [{ label: 'Nee, naar huis', fn: () => this.leave(`Patricia: ${pick(BYE)}`) }, { label: 'Nog even blijven', fn: () => this.stay() }], portrait('Patricia'));
+      if (this.round >= 3 || s.time >= 24.5 * 60) g.hud.menus.ask(`Patricia: ${pick(LAST)}`, [{ label: 'Nee, naar huis', fn: () => { g.secret.no(); this.leave(`Patricia: ${pick(BYE)}`); } }, { label: 'Nog even blijven', fn: () => this.stay() }], portrait('Patricia'));
       else this.ask(pick(MORE[st > 1 ? 1 : 0]), 'Nog een dansje');
     }, { nr: this.round });
   }

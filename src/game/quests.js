@@ -75,7 +75,6 @@ const PAT_THX = [
   'Er zit lippenstift op je kraag, schat. Zeg maar dat het tomatensaus is.\nFrans begint driftig te boenen.',
   'Blijf je volgende keer iets langer? Mijn man is pas om zes uur thuis.\nFrans springt over de heg.',
 ];
-const JEALOUS = ['Patricia stuurde me drie hartjes. Per ongeluk, zei ze. Weet jij daar iets van?', 'Je was wel erg lang bij Patricia, hoor ik van Anita. Moest ze soms ook gestofzuigd worden?', 'Je appt zo laat terug. Zat je weer bij Patricia?', 'Anita zag Patricia naar je zwaaien. In haar badjas. Om drie uur \'s middags.'];
 // Anita is de lieve buurvrouw die alles bakt, breit en ziet
 const ANI = 'Buurvrouw Anita';
 const ANI_ASK = [
@@ -219,7 +218,7 @@ export class Progress {
     s.orders = s.orders.filter((q) => q !== o); s.coins += coins; s.happy = Math.min(100, s.happy + 4);
     this.g.sound.sfx('coin'); this.g._confetti();
     this.g.hud.say(`${o.who}: ${o.who === PAT ? PAT_THX[(s.day + o.n + o.coins) % PAT_THX.length] : o.who === MAN ? MAN_THX[(s.day + o.n) % 4] : o.who === ANI ? ANI_THX[(s.day + o.n) % 4] : 'Dank je wel, wat fijn!'}\nJe krijgt ${coins} munten.`);
-    if (o.who === PAT && Math.random() < 0.5) this.g.hud.say(`Regina appt: ${JEALOUS[Math.floor(Math.random() * JEALOUS.length)]}`);
+    if (o.who === PAT && Math.random() < 0.5) this.g.secret.rumour();
     this.xp(15); this.ev('order');
   }
 }

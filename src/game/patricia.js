@@ -56,7 +56,7 @@ export class Patricia {
     if (this.cur) { s.pat.t -= dt; if (s.pat.t <= 0) { s.pat = null; this.wait = PAUSE; g.hud.say(`Patricia: ${this.pick(LATE)}`); } return; }
     this.held = r.cur ? this.held + dt : 0; this.wait -= dt;
     const n = s.today.app || 0, at = appHours(s.day)[n]; if (at === undefined || s.time < Math.max(at * 60, (s.today.appAt || 0) + APART)) return;
-    if (this.wait > 0 || r.offer || (r.cur && this.held < 60) || g.bell.waiting || g.bell.away || s.time >= 22 * 60) return;
+    if (this.wait > 0 || g.secret.busy || g.secret.quiet || r.offer || (r.cur && this.held < 60) || g.bell.waiting || g.bell.away || s.time >= 22 * 60) return;
     const eve = s.time > 19 * 60, chats = CHAT.filter((c) => (!c.eve || eve) && (!c.can || c.can(s)) && !this.done.includes(c.id)); // twee klusjes, en 's avonds een kletspraatje
     const count = (ok) => { if (ok) { s.today.app = n + 1; s.today.appAt = s.time; } };
     if (n === 2 && chats.length) { count(this.send({ kind: 'chat', ...chats[Math.floor(Math.random() * chats.length)] })); return; }
@@ -65,7 +65,7 @@ export class Patricia {
     count(this.send(list[Math.floor(Math.random() * list.length)]));
   }
   // een appje versturen: de telefoon trilt en links verschijnt een melding
-  send(m) { const g = this.g; if (this.offer || g.regina.offer || !g.regina._calm()) return false; this.offer = m; if (m.id) this.done.push(m.id); this.show = SHOW; g.sound.sfx('app'); return true; }
+  send(m) { const g = this.g; if (this.offer || g.regina.offer || g.secret.busy || g.secret.quiet || !g.regina._calm()) return false; this.offer = m; if (m.id) this.done.push(m.id); this.show = SHOW; g.sound.sfx('app'); return true; }
   read() { // melding aangetikt: de telefoon gaat open
     const g = this.g, m = this.offer; if (!m) return; const done = () => { this.offer = null; this.wait = PAUSE; };
     const opts = m.kind === 'chat' ? m.a.map(([label, reply]) => ({ label, reply, fn: done })) : m.kind === 'party' ? [{ label: m.yes, reply: m.ok, fn: done }, { label: m.no, reply: m.nope, fn: done }]

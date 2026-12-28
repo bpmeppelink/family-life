@@ -67,7 +67,7 @@ export class Regina {
     const g = this.g, calm = this._calm(); g.hud.regina(this.offer && calm ? this.offer : null, this.cur);
     this._deadline(calm); if (!calm) return;
     if (this.offer) { this.show -= dt; if (this.show <= 0) this.accept(false); return; }
-    if (this.cur || hour(g) >= 22 || g.pat.busy) return; // Patricia is net aan de beurt
+    if (this.cur || hour(g) >= 22 || g.pat.busy || g.secret.busy) return; // Patricia is net aan de beurt
     this.wait -= dt; if (this.wait > 0) return;
     if (this.again && this.again.can(g, g.state.chores)) { this.offer = this.again; this.again = null; this.show = SHOW; g.sound.sfx('app'); return; } // straks is nu
     const c = g.state.chores, list = TASKS.filter((t) => t.id !== this.last && t.can(g, c)); if (!list.length) { this.wait = PAUSE; return; }
@@ -102,6 +102,6 @@ export class Regina {
     s.regina.have += n; if (s.regina.have < this.need(t)) return;
     const late = !!s.regina.late, pay = late ? 2 : 5, low = g.score.mood === 0; s.regina = null; s.coins += pay; const back = s.sulk || 0; s.happy = Math.min(100, s.happy + 3 + back); s.sulk = 0; this.wait = PAUSE; s.helped = (s.helped || 0) + 1; g._applyVisuals();
     const gift = GIFT[s.helped], next = Object.keys(GIFT).map(Number).find((n) => n > s.helped), what = { 3: 'mag je pianospelen', 5: 'mag je drummen', 7: 'mag je gamen' }[next];
-    g.hud.say(`Regina appt: ${late ? pick(LATE_DONE) : low ? pick(KORT) : back ? pick(MADE_UP) : OWN[t.id] && Math.random() < 0.5 ? OWN[t.id] : pick(THANKS)}\nJe krijgt ${back ? 'je geluk terug en ' : ''}${pay} munten${late ? ', want je was te laat' : ''}.${next && !gift ? `\nNog ${next - s.helped === 1 ? 'één klusje' : `${next - s.helped} klusjes`} en je mag ${what.replace('mag je ', '')}.` : ''}`); if (gift) { g.hud.say(`Regina appt: ${gift}`); g.sound.sfx('quest'); g._confetti(); } g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8);
+    g.hud.say(`Regina appt: ${late ? pick(LATE_DONE) : low || g.secret.cross ? pick(KORT) : back ? pick(MADE_UP) : OWN[t.id] && Math.random() < 0.5 ? OWN[t.id] : pick(THANKS)}\nJe krijgt ${back ? 'je geluk terug en ' : ''}${pay} munten${late ? ', want je was te laat' : ''}.${next && !gift ? `\nNog ${next - s.helped === 1 ? 'één klusje' : `${next - s.helped} klusjes`} en je mag ${what.replace('mag je ', '')}.` : ''}`); if (gift) { g.hud.say(`Regina appt: ${gift}`); g.sound.sfx('quest'); g._confetti(); } g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8); g.secret.made();
   }
 }

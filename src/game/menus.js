@@ -9,7 +9,7 @@ import { GAMES, MEDALS, secs } from './score.js';
 import { PLANS, PLAN_KEYS, planImg } from './projects.js';
 import { levelTitle, SKILLS, skillLevel } from './quests.js';
 
-const TABS = [['bag', 'Rugzak'], ['skills', 'Vaardigheden'], ['medals', 'Medailles'], ['quests', 'Opdrachten'], ['recipes', 'Kookboek'], ['options', 'Opties']];
+const TABS = [['bag', 'Rugzak'], ['skills', 'Vaardigheden'], ['medals', 'Medailles'], ['quests', 'Opdrachten'], ['secrets', 'Geheimen'], ['recipes', 'Kookboek'], ['options', 'Opties']];
 const url = (c) => c.toDataURL();
 
 export class Menus {
@@ -23,7 +23,7 @@ export class Menus {
       const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
       const [a, v] = b.dataset.a.split(':'); this.act(a, v);
     });
-    this.ic = { bag: url(I.backpackIcon()), skills: url(I.star()), quests: url(I.bookIcon()), recipes: url(I.potIcon()), options: url(I.gearIcon()), star: url(I.star()), heart: url(I.heartIcon()), hout: url(I.drawIcon('hout')), house: url(I.houseIcon()), hen: url(I.henIcon()), lips: url(I.lipsIcon()), people: url(I.peopleIcon()) };
+    this.ic = { bag: url(I.backpackIcon()), skills: url(I.star()), quests: url(I.bookIcon()), recipes: url(I.potIcon()), options: url(I.gearIcon()), star: url(I.star()), heart: url(I.heartIcon()), hout: url(I.drawIcon('hout')), house: url(I.houseIcon()), hen: url(I.henIcon()), lips: url(I.lipsIcon()), secrets: url(I.lipsIcon()), people: url(I.peopleIcon()) };
     const M = [['#a89878', '#c8b898', '#dcd0b0', '#fff8e0'], ['#6a3414', '#b8682c', '#e09850', '#ffd8a8'], ['#5c6478', '#a4acc0', '#d8dcea', '#ffffff'], undefined].map((c) => url(I.star(c))); this.medal = M; this.ic.medals = url(I.cup());
     this.item = hud.produce; this.seed = Object.fromEntries(CROP_KEYS.map((k) => [k, url(I.seedIcon(k))]));
     this.decor = Object.fromEntries(Object.keys(DECOR).map((k) => { const im = decorImg(k), n = Math.max(im.width, im.height), c = canvas(n, n); c.getContext('2d').drawImage(im, (n - im.width) >> 1, (n - im.height) >> 1); return [k, url(c)]; }));
@@ -94,6 +94,7 @@ export class Menus {
       <div class="cut"></div><h3>Prikbord</h3>${s.orders.map((o) => `<div class="ln">${pr.ready(o) ? `<img class="ic" src="${this.ic.star}">` : '<span class="ck"></span>'}<span>${o.title} (${pr.have(o)}/${o.n})</span><small style="margin-left:auto">${o.who}</small></div>`).join('') || '<p>Morgen hangen er nieuwe briefjes.</p>'}</div>
       <div class="list scroll"><h3>Klusjes van vandaag</h3><div class="row" style="margin:calc(var(--u)*2) 0"><div class="bar"><i style="width:${(done / chores.length) * 100}%"></i><span>${done} / ${chores.length}</span></div>${this.coin(15)}</div>${chores.map((c) => line(c.done, c.label)).join('')}<div class="cut"></div><h3>En verder in huis</h3>${g.rooms.list().map((c) => line(c.done, c.label)).join('')}</div>`;
   }
+  t_secrets() { return this.g.secret.tab(this); }
   // kookboek: alleen kijken; koken kan bij het fornuis
   t_recipes(cook = false) {
     const s = this.s, keys = Object.keys(RECIPES).filter((k) => !RECIPES[k].oven), known = (k) => RECIPES[k].level <= s.level; if (!keys.includes(this.sel)) this.sel = keys.find((k) => known(k) && this.can(k)) || keys[0];
@@ -156,8 +157,8 @@ export class Menus {
 
   // ---------- kleine vraag ----------
   // telefoon: het bericht, jouw antwoord en wat ze terugstuurt
-  phone(q, opts) { const m = Math.floor(this.s.time), at = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; this.chat = (this.chat || []).slice(-2); this.chat.push({ t: q, at }); this.open({ id: 'phone', ask: true, opts, at }); }
-  v_phone({ opts }) { return `<div class="phone"><div class="top"><img src="${portrait('Patricia')}"><div>Patricia<small>${opts ? 'online' : 'is aan het typen...'}</small></div></div><div class="talkbox">${this.chat.map((c) => `<p class="${c.me ? 'me' : ''}">${c.t}<i>${c.at}</i></p>`).join('')}</div><div class="ans">${(opts || []).map((o, i) => this.btn(o.label, `tel:${i}`, { go: !i })).join('')}</div></div>`; }
+  phone(q, opts, who = 'Patricia') { const m = Math.floor(this.s.time), at = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; const all = this.chats ||= {}; this.chat = all[who] = (all[who] || []).slice(-2); this.chat.push({ t: q, at }); this.open({ id: 'phone', ask: true, opts, at, who }); }
+  v_phone({ opts, who }) { return `<div class="phone${who === 'Patricia' ? '' : ' r'}"><div class="top"><img src="${portrait(who)}"><div>${who}<small>${opts ? 'online' : 'is aan het typen...'}</small></div></div><div class="talkbox">${this.chat.map((c) => `<p class="${c.me ? 'me' : ''}">${c.t}<i>${c.at}</i></p>`).join('')}</div><div class="ans${opts && opts.length > 2 ? ' many' : ''}">${(opts || []).map((o, i) => this.btn(o.label, `tel:${i}`, { go: !i })).join('')}</div></div>`; }
   answer(o) {
     const v = this.view; if (o.end) { this.close(); o.fn && o.fn(); return; } this.chat.push({ t: o.label, at: v.at, me: true }); v.opts = null; this.draw(); if (this.g.sound) this.g.sound.sfx('pop');
     setTimeout(() => { if (this.view !== v) return; this.chat.push({ t: o.reply, at: v.at }); v.opts = [{ label: 'Telefoon weg', end: true, fn: o.fn }]; if (this.g.sound) this.g.sound.sfx('app'); this.draw(); }, 1300);
@@ -168,6 +169,8 @@ export class Menus {
     if (img) return `<div class="win wood small talk"><div class="body"><img src="${img}"><div><p>${text}</p><div class="${opts.length > 3 ? 'duo' : ''}">${btns}</div></div></div></div>`;
     return `<div class="win wood small"><div class="body">${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${btns}</div></div></div>`;
   }
+
+  v_ending({ img, title, nr, text, after, opts }) { return `<div class="win wood small talk end"><div class="body"><img src="${img}"><div><small>${nr}</small><h3>${title}</h3><p>${text}</p>${after ? `<p class="good">${after}</p>` : ''}${opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: true })).join('')}</div></div></div>`; }
 
   act(a, v) {
     const g = this.g, s = this.s, view = this.view; this.click();
@@ -183,6 +186,7 @@ export class Menus {
     if (a === 'sell' || a === 'back') { g.moveCrate(v, a === 'sell' ? 1 : -1); return this.draw(); }
     if (a === 'sellall') { for (const k of Object.keys(s.bag)) g.moveCrate(k, s.bag[k]); return this.draw(); }
     if (a === 'give') { this.close(); return g.prog.give(s.orders[+v]); }
+    if (a === 'confess') { this.close(); return g.secret.confess(); }
     if (a === 'mute') { g.setMuted(!g.muted); return this.draw(); }
     if (a === 'music') { g.music.on = !g.music.on; g.setMuted(g.muted); return this.draw(); }
     if (a === 'quit') { g._save(); location.reload(); }

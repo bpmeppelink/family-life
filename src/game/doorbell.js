@@ -22,7 +22,6 @@ const VISITS = [
 const NO = ['Patricia: Wat braaf, Frans. Regina boft met jou. Maar mijn achterdeur blijft open!', 'Patricia: Jammer. Dan ga ik maar weer alleen in bad.', 'Patricia: Ik tel tot drie, hoor. Een... twee... Nou, tot morgen dan maar.', 'Patricia: Trouw is zo uit de mode, Frans. Maar het staat je wel.', 'Patricia: Nee? Geeft niks, ik hou wel van mannen die moeilijk doen.'];
 const EXCUSE = ['Frans: Ik ben allergisch voor... deuren!\nPatricia: Dan laten we de mijne gewoon openstaan.', 'Frans: Ik moet mijn sokken strijken!\nPatricia: Trek ze maar uit, dan help ik je.', 'Frans: Ik eh... moet de kippen voorlezen!\nPatricia: Ik wacht wel, haantje.', 'Frans: Er staat iets op het vuur!\nPatricia: Bij mij ook, schat. Al jaren.', 'Frans: Ik heb last van mijn rug!\nPatricia: Dan ga jij toch gewoon liggen?', 'Frans: Regina kan elk moment bellen!\nPatricia: Dan neem je toch gewoon niet op?'];
 const PROOF = ['Tien minuten! En toch kun je geen pap meer zeggen. Je haar staat alle kanten op, je overhemd zit scheef dicht en je gereedschapskist is niet eens open geweest.', 'Je hebt de sokken van haar man aan en er zit lippenstift tot achter je oren. Van klussen is weinig gekomen.', 'Je overhemd zit scheef dicht, er zit een kus op je wang en je ruikt naar rozen. Frans, Frans, Frans... je bent vreemdgegaan.'];
-const ASKS = ['Regina appt: Je nam net niet op! Zwaar klusje bij Patricia?\nFrans: Eh... heel hardnekkig, ja.\nRegina: Wat ben je toch een lieve buurman.', 'Regina belt: Waarom hijg je zo, schat?\nFrans: Ik eh... heb de trap gestofzuigd!\nRegina: Zonder dat ik het vroeg? Wat lief!', 'Regina appt: Stuur eens een foto van jezelf, lieverd!\nFrans: Eh... mijn camera is stuk.\nRegina: Alweer? Arme jij.'];
 const MORNING = ['Regina belt: Je viel gisteren in slaap aan de telefoon, schat. Wie is die lekkende wasbak?\nFrans: Eh... niemand!', 'Regina appt: Patricia schreef me dat je gouden handen hebt. Wat lief van haar!\nFrans verslikt zich in zijn koffie.', 'Regina belt: Goedemorgen! Lekker geslapen, zo alleen?\nFrans: Ja! Alleen! Helemaal alleen!'];
 
 const SK = '#f0aa78', SKD = '#d08858', H = '#e8b858', HL = '#fff0a0', HD = '#a87030', LIP = '#e0184c', GOLD = '#ffd840', DR = '#f4e0a8', DRD = '#c89850', DRL = '#fff8dc';
@@ -41,29 +40,28 @@ const open = () => makeSprite(16, 37, (p) => {
 export const bellHours = (day) => { const r = rng(day * 7717 + 3); for (let i = 0; i < 5; i++) r(); const early = 10.8 + r() * 2.2, late = 15.5 + r() * 3; return [day % 2 ? early : late]; };
 
 export class Doorbell {
-  constructor(game) { this.g = game; this.ring = 0; this.again = 0; this.ask = 0; this.img = null; }
+  constructor(game) { this.g = game; this.ring = 0; this.again = 0; this.img = null; }
   build(floor) { this.prop = floor.add(open(), DOOR[0], 3.5, { base: 3.55, group: 'in' }); this.prop.alpha = 0; }
   get waiting() { return this.ring > 0; }
   update(dt) {
     const g = this.g, s = g.state, h = s.time / 60, n = s.today.bell || 0, at = this.extra ? 0 : bellHours(s.day)[n];
     if (this.away) return;
     if (this.prop.alpha && !g._switching && !g.hud.menus.view && !g.hud._queue.length && !/^(Patricia|Frans)/.test(g.hud.msgOpen() ? g.hud.$('#l2msg').textContent : '')) this.prop.alpha = 0; // de deur gaat pas dicht als ze is uitgepraat
-    if (s.today.slip && this.ask > 0 && g.regina._calm()) { this.ask -= dt; if (this.ask <= 0) g.hud.say(pick(ASKS)); }
     if (this.ring > 0) {
       this.ring -= dt; this.again -= dt; if (this.again <= 0 && !g.hud.mini.game) { this.again = 14; g.sound.sfx('bel'); }
       if (this.ring <= 0 && !g.hud.mini.game) g.hud.say('Patricia: Niemand thuis? Dan kom ik een andere keer wel... klaar staan.');
       return;
     }
-    this.gap = Math.max(0, (this.gap || 0) - dt); if (at === undefined || h < at || h > 21 || this.gap || g.floorIdx === 3 || !g.regina._calm() || g.regina.offer || g.pat.offer) return;
+    this.gap = Math.max(0, (this.gap || 0) - dt); if (at === undefined || h < at || h > 21 || this.gap || g.floorIdx === 3 || !g.regina._calm() || g.regina.offer || g.pat.offer || g.secret.busy || g.secret.quiet) return;
     if (this.extra) this.extra = false; else s.today.bell = n + 1; this.gap = 60; this.ring = 80; this.again = 14; g.sound.sfx('bel'); g.hud.say('Ding dong! Er staat iemand voor de deur. Loop naar de voordeur, achter in de gang.');
   }
   // na een klusje komt ze soms zelf even bedanken, hooguit een keer per dag
-  thanks() { const s = this.g.state; if (s.today.thanked || this.waiting || s.time > 20 * 60 || this.g.floorIdx === 3) return false; s.today.thanked = true; this.extra = true; this.gap = 4; return true; }
+  thanks() { const s = this.g.state; if (this.g.secret.quiet || s.today.thanked || this.waiting || s.time > 20 * 60 || this.g.floorIdx === 3) return false; s.today.thanked = true; this.extra = true; this.gap = 4; return true; }
   open() {
     const g = this.g, s = g.state, v = VISITS[(s.visits || 0) % VISITS.length]; s.visits = (s.visits || 0) + 1; this.ring = 0; this.prop.alpha = 1; g.sound.sfx('pop');
     g._switching = true; g.player.x = DOOR[0] * PPM; g.player.y = 5 * PPM; g.player.dir = 'up'; g.hud.msg('Patricia: Joehoe, buurman!', 3); // eerst zie je haar in de deuropening staan
-    setTimeout(() => { g.hud.hideMsg(); g._switching = false; g.hud.menus.ask(`Patricia: ${v.text}`, [
-      { label: 'Nee, dank je', fn: () => { s.happy = Math.min(100, s.happy + 4); g._hearts(g.player.x, g.player.y - 34); g.hud.say(pick(NO)); } },
+    setTimeout(() => { g.hud.hideMsg(); g._switching = false; if (g.secret.ultimatum) { g.secret.choose(); return; } g.hud.menus.ask(`Patricia: ${v.text}`, [
+      { label: 'Nee, dank je', fn: () => { s.happy = Math.min(100, s.happy + 4); g._hearts(g.player.x, g.player.y - 34); g.hud.say(pick(NO)); g.secret.no(); } },
       { label: 'Smoesje', fn: () => g.hud.say(pick(EXCUSE)) },
       { label: v.yes, fn: () => this.go(v) },
     ], portrait('Patricia')); }, 2300);
@@ -76,8 +74,8 @@ export class Doorbell {
       setTimeout(() => { this.away = false; g._switching = false; g.hud.say(v.after); this.proof(); }, 500);
     }, 3200);
   }
-  cheat() { const s = this.g.state; s.time += 10; s.energy = Math.min(s.energy, 6); s.today.slip = true; s.slips = (s.slips || 0) + 1; this.ask = 14; }
+  cheat() { const s = this.g.state; s.time += 10; s.energy = Math.min(s.energy, 6); s.today.slip = true; s.slips = (s.slips || 0) + 1; this.g.secret.slip(); }
   proof() { const h = this.g.hud; h.say(pick(PROOF)); h.say('Frans: Dit mag Regina nooit weten! Ik kan niet meer op mijn benen staan. Snel in bad, voor ze gaat videobellen.'); }
-  washed() { const s = this.g.state; if (!s.today.slip) return false; s.today.slip = false; this.ask = 0; return true; }
+  washed() { const s = this.g.state; if (!s.today.slip) return false; s.today.slip = false; return true; }
   morning(slip) { if (slip) this.g.hud.say(pick(MORNING)); }
 }

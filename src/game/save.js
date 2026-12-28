@@ -30,7 +30,7 @@ export class Saver {
     this.t = EVERY; if (!this.ok) return false; const g = this.g, s = g.state, p = g.player;
     if (g.phase === 'play' && !p.sit && !g._switching) s.pos = { floor: g.floorIdx, x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, tool: g.tool, seed: g.seedKind };
     const R = g.regina, P = g.pat, id = (t) => (t ? t.id : null);
-    s.live = { regina: { offer: id(R.offer), again: id(R.again), last: R.last || null, wait: R.wait }, pat: { offer: P.offer ? (P.offer.kind ? P.offer : { id: P.offer.id }) : null, done: P.done, wait: P.wait }, bell: { ask: g.bell.ask, gap: g.bell.gap || 0, extra: !!g.bell.extra } };
+    s.live = { regina: { offer: id(R.offer), again: id(R.again), last: R.last || null, wait: R.wait }, pat: { offer: P.offer ? (P.offer.kind ? P.offer : { id: P.offer.id }) : null, done: P.done, wait: P.wait }, bell: { gap: g.bell.gap || 0, extra: !!g.bell.extra } };
     return this.write();
   }
   write() {
