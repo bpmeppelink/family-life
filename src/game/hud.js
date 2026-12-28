@@ -2,7 +2,8 @@
 // donkerblauwe vensters met een gouden sierrand en tekst die letter voor letter verschijnt. Alles eigen tekenwerk.
 import { speaker, portrait } from './portraits.js';
 import { clock } from './regina.js';
-import { phoneIcon, floppy } from './icons.js';
+import { seasonNr } from './kalender.js';
+import { phoneIcon, floppy, seasonIcon } from './icons.js';
 import '@fontsource/jersey-15/latin-400.css';
 import { makeSprite } from './pix.js';
 import { ITEMS, itemIcon } from './items.js';
@@ -47,7 +48,7 @@ const css = () => `
 /* rechts boven: zonnewijzer, dag, geluk, tijd en geld */
 #l2clock { position: absolute; right: 1.6vw; top: 1.5vh; display: grid; grid-template-columns: auto auto; color: #5a2410; font-size: calc(var(--u) * 12); line-height: 1; }
 #l2sky { width: calc(var(--u) * 13); height: calc(var(--u) * 11); image-rendering: pixelated; vertical-align: middle; margin: calc(var(--u) * -2) calc(var(--u) * 2) 0 0; }
-#l2clock .wood { border-width: calc(var(--u) * 4); border-image-width: calc(var(--u) * 4); box-shadow: none; }
+#l2clock .szn { height: calc(var(--u) * 10); margin-right: calc(var(--u) * 3); vertical-align: -10%; } #l2clock .wood { border-width: calc(var(--u) * 4); border-image-width: calc(var(--u) * 4); box-shadow: none; }
 #l2dial { width: calc(var(--u) * 26); height: calc(var(--u) * 48); image-rendering: pixelated; margin-right: calc(var(--u) * -2); }
 #l2clock .box { width: calc(var(--u) * 58); height: calc(var(--u) * 48); box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; text-align: center; padding: calc(var(--u) * 1); }
 #l2hearts { display: flex; justify-content: center; gap: calc(var(--u) * 0.7); } #l2hearts img { width: calc(var(--u) * 8.5); }
@@ -113,7 +114,7 @@ export class Hud {
         <button id="l2quest"></button><button id="l2reg"></button><button id="l2patl"></button>
         <div class="lvl"><span class="lv"></span><span class="xp"><i></i></span></div>
       </div></div>
-      <div id="l2clock"><canvas id="l2dial" width="26" height="48"></canvas><div class="box wood"><div class="d"></div><div id="l2hearts">${'<img alt="">'.repeat(5)}</div><div class="t"><canvas id="l2sky" width="13" height="11"></canvas><span></span></div></div>
+      <div id="l2clock"><canvas id="l2dial" width="26" height="48"></canvas><div class="box wood"><div class="d"><img class="szn" alt=""><span></span></div><div id="l2hearts">${'<img alt="">'.repeat(5)}</div><div class="t"><canvas id="l2sky" width="13" height="11"></canvas><span></span></div></div>
         <div id="l2money" class="wood"><img class="coin" alt=""><span class="coins"></span></div></div>
       <div id="l2tube" class="wood"><b>E</b><span><i id="l2en"></i></span></div>
       <div id="l2room" class="wood"></div><div id="l2saved"><img src="${floppy()}" alt="">Opgeslagen</div>
@@ -203,13 +204,13 @@ export class Hud {
     else if (kind === 'maan') { const q = '#4a5aa8'; R(3, 1, 7, 9, q); R(2, 2, 9, 7, q); R(4, 0, 5, 11, q); R(4, 2, 4, 7, '#fff0b0'); R(3, 3, 5, 5, '#fff0b0'); R(6, 3, 3, 4, q); R(7, 7, 2, 1, '#fff0b0'); R(9, 3, 1, 1, '#ffffff'); }
     else if (kind === 'wind') for (const [x, y, w] of [[1, 2, 8], [3, 5, 9], [1, 8, 7]]) { R(x, y, w, 1, '#4888b8'); R(x + w - 1, y - 1, 1, 1, '#4888b8'); }
     else if (kind === 'mist') for (const [x, y, w] of [[2, 1, 8], [1, 4, 11], [3, 7, 9], [1, 10, 7]]) R(x, y, w, 1, '#8c98a8');
-    else { cloud(kind === 'wolk' ? 3 : 0, kind === 'wolk' ? '#c0ccd8' : '#8898b0', '#60708c'); if (kind === 'regen') for (const x of [2, 5, 8, 11]) R(x, 7 + (x % 2), 1, 3, '#3080d8'); if (kind === 'onweer') { R(6, 6, 2, 2, '#f8b010'); R(5, 8, 3, 1, '#f8b010'); R(5, 9, 1, 2, '#f8b010'); R(2, 7, 1, 3, '#3080d8'); R(10, 7, 1, 3, '#3080d8'); } }
+    else { cloud(kind === 'wolk' ? 3 : 0, kind === 'wolk' ? '#c0ccd8' : '#8898b0', '#60708c'); if (kind === 'sneeuw') for (const [x, y] of [[2, 7], [6, 7], [10, 7], [4, 9], [8, 9]]) { R(x, y, 2, 2, '#4898e0'); R(x, y, 1, 1, '#ffffff'); } if (kind === 'regen') for (const x of [2, 5, 8, 11]) R(x, 7 + (x % 2), 1, 3, '#3080d8'); if (kind === 'onweer') { R(6, 6, 2, 2, '#f8b010'); R(5, 8, 3, 1, '#f8b010'); R(5, 9, 1, 2, '#f8b010'); R(2, 7, 1, 3, '#3080d8'); R(10, 7, 1, 3, '#3080d8'); } }
   }
   update() {
     const g = this.g, s = g.state, sky = g.weather.icon(); if (sky !== this._skyK) { this._skyK = sky; this._sky(sky); }
     const h = Math.floor(s.time / 60) % 24, m = Math.floor(s.time % 60 / 10) * 10;
-    const txt = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, day = `Dag ${s.day}`;
-    if (day + txt !== this._t) { this._t = day + txt; this.$('#l2clock .d').textContent = day; this.$('#l2clock .t span').textContent = txt; this._dial((s.time / 60 - 6) / 18); }
+    const txt = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, day = `Dag ${s.day}`, nr = seasonNr(); if (nr !== this._nr) { this._nr = nr; this.$('#l2clock .szn').src = seasonIcon(nr).toDataURL(); }
+    if (day + txt !== this._t) { this._t = day + txt; this.$('#l2clock .d span').textContent = day; this.$('#l2clock .t span').textContent = txt; this._dial((s.time / 60 - 6) / 18); }
     this.$('#l2money .coins').textContent = s.coins;
     this.$('#l2top .lv').textContent = `Niveau ${s.level}`; this.$('#l2top .xp i').style.width = `${Math.round(g.prog.xpPart() * 100)}%`;
     const q = g.prog.quest, qt = q && g.phase === 'play' ? `► ${q.title}${q.n > 1 ? ` ${Math.min(s.quest.n, q.n)}/${q.n}` : ''}` : '';

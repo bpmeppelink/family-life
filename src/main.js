@@ -2,6 +2,7 @@ import { Input } from './input.js';
 import { Game } from './game/index.js';
 import { Title } from './game/title.js';
 import { Music } from './game/music.js';
+import { setCalendar } from './game/kalender.js';
 import { lastSave } from './game/save.js';
 import { homeHeart } from './game/icons.js';
 
@@ -70,4 +71,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // Handig om te testen
-window.__game = game;
+window.__game = game; window.__cal = setCalendar;

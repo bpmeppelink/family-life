@@ -95,6 +95,7 @@ export class Projects {
   }
   get s() { return this.g.state; }
   has(k) { return !!(this.s.plan && this.s.plan[k]); }
+  glass(t) { return this.has('kas') && inGlass(t.tx, t.ty); } // in de kas is het altijd het goede seizoen
   visuals() {
     for (const [k, l] of Object.entries(this.e)) for (const e of l) e.alpha = this.has(k) ? 1 : 0;
     for (const q of this.kitchen) q.e.img = this.has('keuken') ? (q.nieuw ||= paint(q.old, q.look)) : q.old;

@@ -3,6 +3,7 @@
 import { PPM, canvas, hash, makeSprite, rng, vnoise } from './pix.js';
 import { HX, HY, HD } from './garden.js';
 import { DECOR } from './items.js';
+import { sunHour, seasonNr } from './kalender.js';
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const dith = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
@@ -12,7 +13,7 @@ const TUIN = 0, ZOLDER = 1, HUIS = 2;
 
 // kleur van het licht per uur; de tekening wordt hiermee vermenigvuldigd
 const LIGHT = [[0, 74, 92, 156], [5, 74, 92, 156], [6, 150, 128, 172], [7, 246, 208, 186], [8.5, 255, 250, 238], [16.5, 255, 252, 238], [18, 255, 222, 172], [19.3, 244, 166, 128], [20.3, 146, 108, 160], [21.4, 84, 98, 164], [24, 74, 92, 156]];
-export function lightAt(h) { h = ((h % 24) + 24) % 24; let i = 1; while (LIGHT[i][0] < h) i++; const a = LIGHT[i - 1], b = LIGHT[i], k = (h - a[0]) / (b[0] - a[0]); return [1, 2, 3].map((j) => lerp(a[j], b[j], k)); }
+export function lightAt(h) { h = ((sunHour(h) % 24) + 24) % 24; let i = 1; while (LIGHT[i][0] < h) i++; const a = LIGHT[i - 1], b = LIGHT[i], k = (h - a[0]) / (b[0] - a[0]); return [1, 2, 3].map((j) => lerp(a[j], b[j], k)); }
 
 // rond schijnsel in een paar heldere stappen, met een raster ertussen
 const glows = new Map();
@@ -68,7 +69,7 @@ export class Sky {
   }
   // hoe laag staat de zon: scheefte en lengte van de schaduw, en hoe fel
   sun() {
-    const w = this.g.weather, h = this.g.state.time / 60, day = h > 6.5 && h < 20.2;
+    const w = this.g.weather, h = sunHour(this.g.state.time / 60), day = h > 6.5 && h < 20.2;
     if (!day) return { sx: -0.45, sq: 0.38, a: 0.13 };
     const u = Math.max(-1, Math.min(1, (h - 13) / 6.4)); return { sx: Math.round(u * 1.25 * 20) / 20, sq: Math.round((0.3 + 0.3 * u * u) * 20) / 20, a: 0.42 * Math.min(1, (h - 6.5) * 1.2, (20.2 - h) * 1.1) * (1 - 0.8 * w.over) };
   }
@@ -118,7 +119,7 @@ export class Sky {
     x.globalCompositeOperation = 'source-over'; x.fillStyle = `rgb(${c.map((v) => Math.round(v)).join()})`; x.fillRect(0, 0, W + 2, H + 2);
     const need = Math.max(dark, out ? Math.max(0, w.k - 0.5) * 0.7 : w.k * 0.6); const L = [];
     if (need > 0.05) {
-      if (out) { L.push(...OUT); if (g.state.decor.lampionnen) for (const [dx, dy, col] of [[-1.05, -0.95, [255, 120, 100]], [-0.15, -0.55, [255, 206, 100]], [0.7, -1.05, [120, 204, 255]]]) L.push([(DECOR.lampionnen.at[0] + dx) * PPM, (DECOR.lampionnen.at[1] + dy) * PPM, 34, col]); L.push([g.player.x, g.player.y - 12, 44, MOON]); }
+      if (out) { L.push(...OUT); if (g.state.decor.lampionnen) for (const [dx, dy, col] of [[-1.05, -0.95, [255, 120, 100]], [-0.15, -0.55, [255, 206, 100]], [0.7, -1.05, [120, 204, 255]]]) L.push([(DECOR.lampionnen.at[0] + dx) * PPM, (DECOR.lampionnen.at[1] + dy) * PPM, 34, col]); L.push(...g.season.lamps()); L.push([g.player.x, g.player.y - 12, 44, MOON]); }
       else if (g.floorIdx === HUIS) { for (const [a, b, r, q] of IN_HOUSE) L.push([a * PPM, b * PPM, r, q]); if (g.state.stove) L.push([16.7 * PPM, 29.4 * PPM, 62 + Math.round(Math.sin(g.t * 9) * 2 + Math.sin(g.t * 23)) * 2, AMBER]); }
       else if (g.floorIdx === ZOLDER) for (const [a, b, r, q] of IN_LOFT) L.push([a * PPM, b * PPM, r, q]);
       if (!out && g.floorIdx !== 3) L.push([g.player.x, g.player.y - 16, 110, ROOM]); // de kamer waar je bent is altijd goed te zien
@@ -127,7 +128,7 @@ export class Sky {
     const dip = w.flash > 0.3 && !out ? 0.35 : 1; x.globalCompositeOperation = 'lighter'; const see = L.filter(([a, b, r]) => a - r < cx + W && a + r > cx && b - r < cy + H && b + r > cy);
     for (const [a, b, r, q] of see) { const im = glow(r, q, !out); x.globalAlpha = Math.min(1, need * 1.25) * dip * (out ? 1 : 0.4); x.drawImage(im, Math.round(a - cx - r), Math.round(b - cy - im.height / 2)); } x.globalAlpha = 1;
     ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(lm, 0, 0); ctx.globalCompositeOperation = 'screen'; if (!this.low) for (const [a, b, r, q] of see) if (q !== MOON && q !== ROOM) { const im = glow(r, q, !out); ctx.globalAlpha = 0.13 * need * dip; ctx.drawImage(im, Math.round(a - cx - r), Math.round(b - cy - im.height / 2)); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    if (out && dark > 0.55 && w.k < 0.3) for (const f of this.flies) { // vuurvliegjes
+    if (out && dark > 0.55 && w.k < 0.3 && seasonNr() < 2) for (const f of this.flies) { // vuurvliegjes
       const t = g.t * 0.6 + f.o, on = Math.sin(t * 2.6); if (on < 0) continue; const a = Math.round(f.x + Math.sin(t) * 16 - cx), b = Math.round(f.y + Math.cos(t * 0.8) * 9 - cy); ctx.fillStyle = on > 0.5 ? 'rgba(220,255,110,0.35)' : 'rgba(220,255,110,0.18)'; ctx.fillRect(a - 1, b, 3, 1); ctx.fillRect(a, b - 1, 1, 3); ctx.fillStyle = on > 0.5 ? '#f8ffb0' : '#b8dc50'; ctx.fillRect(a, b, 1, 1);
     }
     if (w.mist > 0.02 && out) this._mist(ctx, cx, cy, W, H);
@@ -135,11 +136,12 @@ export class Sky {
   _mist(ctx, cx, cy, W, H) { const m = this.g.weather.mist, t = this.g.t; for (const [v, a, o] of [[7, 0.8, 0], [-4, 0.6, 61]]) { ctx.globalAlpha = a * m; const ox = (((Math.round(t * v) - cx) % 256) + 256) % 256, oy = (((o - cy) % 128) + 128) % 128; for (let x = ox - 256; x < W; x += 256) for (let y = oy - 128; y < H; y += 128) ctx.drawImage(this.mist, x, y); } ctx.globalAlpha = 1; }
   // blaadjes in de wind, en pluisjes die in de zon zweven
   _air(ctx, cx, cy, W, H, h, dark) {
-    const g = this.g, w = g.weather, t = g.t, n = w.wind > 0.45 ? Math.round((w.wind - 0.35) * 40) : 0;
+    const g = this.g, w = g.weather, t = g.t, nr = seasonNr(), n = nr === 3 ? 0 : Math.max(nr === 2 ? 9 : nr === 0 ? 4 : 0, w.wind > 0.45 ? Math.round((w.wind - 0.35) * 40) : 0); // in de herfst dwarrelt er altijd wel wat, in de lente zijn het bloesemblaadjes
+    const col = [['#ffd0e0', '#ffffff', '#f8a8c8', '#78a838'], ['#78a838', '#c8b040', '#d88838', '#5c8c34'], ['#e07828', '#d8a828', '#b84820', '#a86c28'], []][nr];
     this.motes.forEach((m, i) => {
-      const leaf = i < n; if (!leaf && (dark > 0.4 || w.k > 0.2 || i % 3)) return;
+      const leaf = i < n; if (!leaf && (dark > 0.4 || w.k > 0.2 || i % 3 || nr === 3)) return;
       const vx = leaf ? 60 + w.wind * 90 * m.z : 5 * m.z, vy = leaf ? 24 * m.z : -2.5 * m.z, x = Math.round((((m.x * W + t * vx - cx) % (W + 20)) + W + 20) % (W + 20) - 10), y = Math.round((((m.y * H + t * vy + Math.sin(t * 2 * m.z + m.o) * (leaf ? 9 : 4) - cy) % (H + 20)) + H + 20) % (H + 20) - 10);
-      if (leaf) { const f = Math.floor(t * 9 * m.z + m.o) % 4; ctx.fillStyle = ['#78a838', '#c8b040', '#d88838', '#5c8c34'][m.c]; if (f === 0) ctx.fillRect(x, y, 3, 1); else if (f === 1) { ctx.fillRect(x, y, 2, 1); ctx.fillRect(x + 1, y + 1, 2, 1); } else if (f === 2) ctx.fillRect(x + 1, y - 1, 1, 3); else { ctx.fillRect(x + 1, y, 2, 1); ctx.fillRect(x, y + 1, 2, 1); } } else { ctx.fillStyle = Math.sin(t * 3 + m.o) > 0.2 ? 'rgba(255,252,214,0.85)' : 'rgba(255,252,214,0.4)'; ctx.fillRect(x, y, 1, 1); }
+      if (leaf) { const f = Math.floor(t * 9 * m.z + m.o) % 4; ctx.fillStyle = col[m.c]; if (f === 0) ctx.fillRect(x, y, 3, 1); else if (f === 1) { ctx.fillRect(x, y, 2, 1); ctx.fillRect(x + 1, y + 1, 2, 1); } else if (f === 2) ctx.fillRect(x + 1, y - 1, 1, 3); else { ctx.fillRect(x + 1, y, 2, 1); ctx.fillRect(x, y + 1, 2, 1); } } else { ctx.fillStyle = Math.sin(t * 3 + m.o) > 0.2 ? 'rgba(255,252,214,0.85)' : 'rgba(255,252,214,0.4)'; ctx.fillRect(x, y, 1, 1); }
     });
   }
 }

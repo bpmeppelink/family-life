@@ -25,18 +25,23 @@ export const RECIPES = {
   aardbeientaart: { desc: 'Daar komt de hele straat op af.', name: 'Aardbeientaart', plural: 'aardbeientaarten', price: 36, need: { aardbei: 3, ei: 1 }, energy: 50, happy: 15, level: 4 },
   spacecake: { desc: 'Eén stukje is genoeg. Echt, Frans. Eén stukje.', name: 'Spacecake', plural: 'stukken spacecake', price: 46, need: { ei: 1, aardbei: 2, wiet: 1 }, energy: 25, happy: 22, level: 3, high: 3 },
   pompoensoep: { desc: 'Dik, romig en oranje.', name: 'Pompoensoep', plural: 'kommen pompoensoep', price: 42, need: { pompoen: 1, wortel: 1 }, energy: 80, happy: 10, level: 5 },
+  // een gerecht bij elk seizoen
+  lentesalade: { desc: 'Fris en een beetje pittig.', name: 'Lentesalade', plural: 'lentesalades', price: 20, need: { radijs: 2, sla: 1 }, energy: 30, happy: 7, level: 1 },
+  maiskolf: { desc: 'De boter loopt langs je kin.', name: 'Geroosterde mais', plural: 'geroosterde maiskolven', price: 27, need: { mais: 1 }, energy: 40, happy: 8, level: 2 },
+  bietensalade: { desc: 'Pas op voor je overhemd!', name: 'Bietensalade', plural: 'bietensalades', price: 26, need: { biet: 1, ei: 1 }, energy: 45, happy: 7, level: 2 },
+  stamppot: { desc: 'Met een kuiltje jus, zoals het hoort.', name: 'Stamppot', plural: 'stamppotten', price: 28, need: { boerenkool: 1, wortel: 1 }, energy: 75, happy: 9, level: 2 },
   pizza: { desc: 'Krokante bodem, eigen tomaten, eitje erop.', name: 'Pizza', plural: 'pizza\'s', price: 32, need: { tomaat: 2, ei: 1 }, energy: 90, happy: 20, level: 0, oven: true }, // alleen in de pizzaoven
 };
-const cropPlural = { wortel: 'wortels', sla: 'kroppen sla', tomaat: 'tomaten', aardbei: 'aardbeien', pompoen: 'pompoenen' };
+const cropPlural = { wortel: 'wortels', sla: 'kroppen sla', tomaat: 'tomaten', aardbei: 'aardbeien', pompoen: 'pompoenen', radijs: 'radijzen', mais: 'maiskolven', biet: 'bieten', boerenkool: 'stronken boerenkool', spruitjes: 'zakjes spruitjes' };
 
-const cropDesc = { wortel: 'Zoet, stevig en vers uit de grond.', sla: 'Een volle krop met knapperige blaadjes.', tomaat: 'Door de zon gerijpt. Er groeien steeds nieuwe aan de plant.', aardbei: 'Een zomerkoninkje. Er groeien steeds nieuwe aan de plant.', pompoen: 'Een joekel! Je moet er lang op wachten, maar hij levert veel op.' };
+const cropDesc = { wortel: 'Zoet, stevig en vers uit de grond.', sla: 'Een volle krop met knapperige blaadjes.', tomaat: 'Door de zon gerijpt. Er groeien steeds nieuwe aan de plant.', aardbei: 'Een zomerkoninkje. Er groeien steeds nieuwe aan de plant.', pompoen: 'Een joekel! Je moet er lang op wachten, maar hij levert veel op.', radijs: 'Klein, roze en verrassend scherp.', mais: 'Een kolf vol zomerzon.', biet: 'Je vingers blijven er drie dagen roze van.', boerenkool: 'Wordt pas echt lekker als het koud is. Er groeien steeds nieuwe bladeren aan.', spruitjes: 'Regina is er dol op. Frans doet alsof.' };
 export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS[k], plural: cropPlural[k], desc: cropDesc[k] }])), ...other, ...RECIPES };
 // de verkoopkist: de eerste drie van elke soort voor de volle prijs, daarna de helft
 export const FULL = 3;
 export const crateValue = (k, n) => Math.round(ITEMS[k].price * (Math.min(n, FULL) + Math.max(0, n - FULL) / 2));
 export const itemIcon = (k) => drawIcon(k);
 // aantal in gewone taal: een kom wortelsoep, drie tomaten
-const ONE = { wiet: 'zakje wiet', sla: 'krop sla', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', spacecake: 'stuk spacecake' };
+const ONE = { wiet: 'zakje wiet', sla: 'krop sla', mais: 'maiskolf', boerenkool: 'stronk boerenkool', spruitjes: 'zakje spruitjes', maiskolf: 'geroosterde maiskolf', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', spacecake: 'stuk spacecake' };
 export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowerCase()}` : `${['', '', 'twee', 'drie', 'vier', 'vijf', 'zes'][n] || n} ${ITEMS[k].plural}`);
 
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----

@@ -1,6 +1,7 @@
 // Moestuin: schoffelen, zaaien, water geven, groeien per dag, oogsten. Tegels van 1 m (16 px).
 import { makeSprite, shade, PPM } from './pix.js';
 import { C } from './world.js';
+import { inSeason } from './kalender.js';
 
 export const CROPS = {
   wortel: { name: 'Wortel', seeds: 'wortelzaadjes', sow: 'Wortels', days: 3, price: 8, seed: 4, regrow: 0 },
@@ -8,6 +9,12 @@ export const CROPS = {
   tomaat: { name: 'Tomaat', seeds: 'tomatenzaadjes', sow: 'Tomaten', days: 5, price: 9, seed: 12, regrow: 2 },
   aardbei: { name: 'Aardbei', seeds: 'aardbeienzaadjes', sow: 'Aardbeien', days: 4, price: 11, seed: 18, regrow: 3 },
   pompoen: { name: 'Pompoen', seeds: 'pompoenzaadjes', sow: 'Pompoenen', days: 6, price: 32, seed: 14, regrow: 0 },
+  // groente die bij een seizoen hoort (kalender.js bepaalt welk)
+  radijs: { name: 'Radijs', seeds: 'radijszaadjes', sow: 'Radijzen', days: 2, price: 5, seed: 3, regrow: 0 },
+  mais: { name: 'Mais', seeds: 'maiskorrels', sow: 'Mais', days: 5, price: 20, seed: 9, regrow: 0 },
+  biet: { name: 'Biet', seeds: 'bietenzaadjes', sow: 'Bieten', days: 4, price: 14, seed: 6, regrow: 0 },
+  boerenkool: { name: 'Boerenkool', seeds: 'boerenkoolzaadjes', sow: 'Boerenkool', days: 4, price: 9, seed: 12, regrow: 2 },
+  spruitjes: { name: 'Spruitjes', seeds: 'spruitjeszaadjes', sow: 'Spruitjes', days: 5, price: 20, seed: 9, regrow: 0 },
 };
 // wiet groeit van water (een bui of de gieter) en is daarna pas te plukken als de zon er een paar uur op heeft geschenen
 export function growWeed(t, rain = false) {
@@ -44,6 +51,21 @@ function cropSprite(kind, st) {
     } else if (kind === 'pompoen') {
       p.line(1, y - 1, 18, y - 3, gd); for (const [a, b, q] of [[4, 20, 3], [15, 18, 3], [16, 23, 2]]) { p.ellipse(a, b, q, q - 1, gd); p.ellipse(a, b - 1, q - 1, 1, g); }
       if (st > 2) { const q = st === 3 ? 4 : 7, c = st === 3 ? ['#6a8828', '#a8c848', '#d8f088'] : ['#b84c08', '#f08820', '#ffc060']; p.ellipse(x, y - q + 1, q, q - 2, c[0]); p.ellipse(x - 1, y - q, q - 1, q - 2, c[1]); for (const d of [-3, 0, 3]) if (Math.abs(d) < q - 1) p.rect(x + d, y - q * 2 + 4, 1, q * 2 - 5, c[0]); p.rect(x - q + 2, y - q - 1, 2, 3, c[2]); p.rect(x, y - q * 2, 2, 3, '#5a7a2a'); }
+    } else if (kind === 'radijs') { // roze bolletjes die half boven de grond staan
+      for (const [a, b] of [[5, y - 3], [14, y - 1]]) { const h = st === 2 ? 5 : 8, r = st === 4 ? 3 : st === 3 ? 2 : 0; for (const d of [-3, 0, 3]) { p.line(a, b - r, a + d, b - r - h + Math.abs(d), gd); p.ellipse(a + d, b - r - h + Math.abs(d), 1, 2, g); p.px(a + d, b - r - h + Math.abs(d) - 1, gl); } if (r) { p.ellipse(a, b - r + 1, r, r, '#b01850'); p.ellipse(a, b - r, r - 1, r - 1, '#f04880'); p.px(a - 1, b - r - 1, '#ffc0d8'); p.rect(a - 1, b + 1, 2, 1, '#ffffff'); } }
+    } else if (kind === 'mais') { // hoge stengel met lange bladeren en gele kolven
+      const h = st === 2 ? 11 : st === 3 ? 19 : 24; p.rect(x - 1, y - h, 2, h + 1, gd); p.rect(x - 1, y - h, 1, h, g);
+      for (let i = 0; i < (st === 2 ? 2 : 4); i++) { const b = y - 3 - i * (h / 5), d = i % 2 ? 1 : -1; p.line(x, b, x + d * 5, b - 4, g); p.line(x + d * 5, b - 4, x + d * 8, b, g); p.line(x, b + 1, x + d * 5, b - 3, gd); p.px(x + d * 5, b - 5, gl); }
+      if (st > 2) { for (const d of [-2, 0, 2]) p.line(x, y - h, x + d, y - h - 2, '#e8d080'); for (const [a, b] of [[x + 2, y - 13], [x - 5, y - 9]]) { const c = st === 4 ? ['#c08010', '#f8d030', '#fff4a0'] : ['#4a8a30', '#8ac850', '#c8f088']; p.rect(a, b, 4, 7, c[0]); p.rect(a, b, 3, 6, c[1]); p.rect(a, b + 1, 1, 3, c[2]); p.rect(a + 1, b - 1, 2, 1, c[1]); if (st === 4) for (const [m, n] of [[1, 1], [2, 3], [1, 5]]) p.px(a + m, b + n, c[0]); p.rect(a, b + 5, 4, 2, g); } }
+    } else if (kind === 'biet') { // donkerrode knol, blad met rode nerven
+      for (const [a, b] of [[5, y - 3], [14, y]]) { const h = st === 2 ? 6 : 10, r = st === 4 ? 4 : st === 3 ? 2 : 0; for (const d of [-3, 0, 3]) { const T = b - r - h + Math.abs(d); p.line(a, b - r, a + d, T + 2, '#c02858'); p.ellipse(a + d, T + 2, 1, 3, d ? gd : g); p.rect(a + d, T + 1, 1, 3, '#e04870'); } if (r) { p.ellipse(a, b - r + 2, r, r - 1, '#5c1038'); p.ellipse(a, b - r + 1, r - 1, r - 2, '#9c2058'); p.rect(a - 2, b - r, 2, 1, '#e070a0'); } }
+    } else if (kind === 'boerenkool') { // krullend blauwgroen blad op een stronk
+      const K = ['#1c4a40', '#2f7458', '#58a47c', '#a4dcb0'], h = st === 2 ? 6 : st === 3 ? 11 : 15, w = st === 2 ? 4 : st === 3 ? 6 : 8; p.rect(x - 1, y - h + 2, 3, h - 1, '#a8b878');
+      for (let r = 0; r < (st === 2 ? 2 : 4); r++) for (const d of [-1, 1, 0]) { const a = x + d * (w - 3) * (1 - r * 0.12), b = y - 3 - r * (h / 4) - (d ? 0 : 1); p.ellipse(a, b, 3, 2, K[0]); p.ellipse(a, b - 1, 2, 1, K[1]); for (const o of [-3, -1, 1, 3]) p.px(a + o, b - 2 + (Math.abs(o) >> 1), K[st === 4 ? 3 : 2]); p.px(a, b - 1, K[2]); }
+    } else if (kind === 'spruitjes') { // stam vol spruitjes met een kruin van blad
+      const h = st === 2 ? 9 : st === 3 ? 16 : 20; p.rect(x - 1, y - h, 3, h + 1, '#7c9a58');
+      if (st > 2) for (let b = 0; b < h - 4; b += 4) for (const d of [-3, 3, 0]) { const r = st === 4 ? 2 : 1, X = x + d, Y = y - 2 - b - (d ? 0 : 2); p.ellipse(X, Y, r, r, gd); p.ellipse(X, Y - 1, Math.max(1, r - 1), Math.max(1, r - 1), st === 4 ? '#8cd050' : g); if (st === 4) p.px(X - 1, Y - 1, '#dcf8a0'); }
+      for (const d of [-6, -3, 0, 3, 6]) { p.ellipse(x + d, y - h + Math.abs(d) / 3, 3, 2, gd); p.ellipse(x + d, y - h - 1 + Math.abs(d) / 3, 2, 1, g); p.px(x + d - 1, y - h - 2 + Math.abs(d) / 3, gl); }
     }
   });
 }
@@ -91,19 +113,22 @@ export class Farm {
     for (const [i, kind, ages] of [[0, 'wortel', [3, 3, 1, 2]], [1, 'tomaat', [5, 2, 4, 5]]]) for (let j = 0; j < 4; j++) { const tx = beds[i][0] + (j % 2), ty = beds[i][1] + (j >> 1), t = this.get(tx, ty); if (!t || !t.crop) this.tiles.set(this.key(tx, ty), { tx, ty, watered: false, crop: kind, age: ages[j], dry: 0 }); }
   }
   water(tx, ty) { const t = this.get(tx, ty); if (!t || t.watered) return false; t.watered = true; if (t.crop === 'wiet') growWeed(t); return true; }
-  plant(tx, ty, kind) { const t = this.get(tx, ty); if (!t || t.crop) return false; t.crop = kind; t.age = 0; return true; }
+  plant(tx, ty, kind) { const t = this.get(tx, ty); if (!t || t.crop) return false; t.crop = kind; t.age = 0; t.free = t.rest = false; return true; }
+  // hoeveel nachtjes nog? Buiten zijn seizoen groeit een plant maar om de nacht, behalve in de kas.
+  slow(t) { return !!t.crop && t.crop !== 'wiet' && !t.free && !inSeason(t.crop) && !(this.sheltered && this.sheltered(t)); }
+  nights(t) { const n = CROPS[t.crop].days - t.age; return this.slow(t) ? n * 2 - (t.rest ? 1 : 0) : n; }
   stage(t) { const c = CROPS[t.crop]; return t.age >= c.days ? 4 : t.age === 0 ? 0 : Math.min(3, 1 + Math.floor((t.age / c.days) * 3)); }
   ready(tx, ty) { const t = this.get(tx, ty); return !!(t && t.crop && this.stage(t) === 4); }
   harvest(tx, ty) {
     const t = this.get(tx, ty);
     if (!t || !t.crop || this.stage(t) !== 4) return null;
     const kind = t.crop, c = CROPS[kind];
-    t.big = false; if (c.regrow) t.age = c.days - c.regrow; else { t.crop = null; t.age = 0; }
+    t.big = false; if (c.regrow) t.age = c.days - c.regrow; else { t.crop = null; t.age = 0; t.free = false; }
     return kind;
   }
   newDay() {
     for (const [k, t] of this.tiles) {
-      const wet = t.watered || t.wet; t.grew = !!(t.crop && wet && t.crop !== 'wiet'); if (t.grew) t.age++; t.wet = false;
+      const wet = t.watered || t.wet; t.grew = !!(t.crop && wet && t.crop !== 'wiet'); if (t.grew && this.slow(t)) { t.rest = !t.rest; t.grew = !t.rest; } if (t.grew) t.age++; t.wet = false;
       if (!t.crop && !wet) { t.dry++; if (t.dry > 2) { this.tiles.delete(k); continue; } } else t.dry = 0;
       t.watered = false;
     }
