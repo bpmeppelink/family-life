@@ -3,6 +3,7 @@
 import { MiniGames } from './minigames.js';
 import { canvas, Pen, hash } from './pix.js';
 import { WALK_FRAMES } from './sprites.js';
+import { thief } from './inbreker.js';
 import { mate } from './band.js';
 import { farmer as henkMan } from './henk.js';
 
@@ -41,16 +42,15 @@ Object.assign(MiniGames.prototype, {
         if (hop > 0) { hop -= dt; G.x = G.from + (G.to - G.from) * Math.min(1, 1 - hop / 0.45); walk = true; } else if (this.down && this.time > 0.4) { walk = true; const old = G.x; G.x += 30 * dt; for (const q of planks) if (old < q - 5 && G.x >= q - 5) { G.noise += 0.55; G.kraak = 1; this.sfx('hoe'); } }
         if (walk) { G.step += dt * 1.6; if (look) G.noise += dt * 1.5; } else G.noise = Math.max(0, G.noise - dt * 0.07);
         const q = !!stepOver() && !hop; if (q !== near) { near = q; this.cap.textContent = q ? 'Losse plank! Laat los en tik: dan stap je eroverheen.' : G.text; }
-        if (G.noise >= 1) { this.sfx('bad'); this.finish(0, 'Hij hoorde je en rende weg!', 0); } else if (G.x >= END) { G.bonk = 1; this.sfx('hoe'); this.finish(1, 'BONK! Midden op zijn muts.', 0); }
+        if (G.noise >= 1) { this.sfx('bad'); this.finish(0, 'Hij hoorde je en rende weg!', 0); } else if (G.x >= END) { G.bonk = 1; this.sfx('hoe'); this.finish(1, 'BONK! Midden op zijn capuchon.', 0); }
       }
-      // de inbreker: zwarte muts, zak met spullen
-      const run = this.over && !G.bonk ? (2 - this.over) * 90 : 0, bx = 218 + run, bob = G.st === 'rommelt' && go ? Math.floor(this.time * 9) % 2 : 0, down = G.bonk ? 10 : 0;
-      P.ellipse(bx + 2, fy + 1, 17, 3, '#4c2c1c'); P.ellipse(bx + 18, fy - 12, 12, 13, '#a88850'); P.ellipse(bx + 15, fy - 15, 8, 8, '#c8a868'); P.rect(bx + 14, fy - 28, 7, 4, '#7c6030'); const by = fy - 52 + bob + down;
-      P.rect(bx - 7, by + 38 - down, 6, 14, '#1c1c28'); P.rect(bx + 2, by + 38 - down, 6, 14, '#14141c'); P.rect(bx - 9, by + 16, 19, 23, '#30303c'); P.rect(bx - 9, by + 16, 4, 23, '#484858'); P.rect(bx - 8, by, 17, 17, '#20202c'); P.rect(bx - 8, by, 5, 17, '#383848');
-      const dir = look || G.st === 'stopt' || G.bonk ? -1 : 1; P.rect(bx + (dir < 0 ? -7 : 1), by + 6, 7, 4, '#f0c098'); P.rect(bx + (dir < 0 ? -6 : 5), by + 7, 2, 2, '#201828'); P.rect(bx + dir * 9 - 2, by + 22, 5, 5, '#20202c');
+      // de inbreker: grijze capuchon, leren jas en een blauwe koevoet. Hij rommelt met zijn rug naar je toe, luistert, en draait zich dan om
+      const run = this.over && !G.bonk ? (2 - this.over) * 90 : 0, bx = 222 + run, bob = G.st === 'rommelt' && go ? Math.floor(this.time * 9) % 2 : 0, by = fy - 76 + bob, pose = G.bonk ? 'uithaal' : !go ? 'zij' : look ? 'voor' : G.st === 'stopt' ? 'achter' : 'schuin';
+      P.ellipse(bx, fy + 2, 21, 3, '#4c2c1c');
       const cx = Math.round(G.x), idle = !walk, im = this.over && G.bonk ? sheet.rightUse : idle ? sheet.rightIdle : sheet.right[Math.floor((G.step % 1) * WALK_FRAMES)]; x.save(); x.translate(cx, fy + 3 - (hop > 0 ? Math.sin((1 - hop / 0.45) * Math.PI) * 9 : 0)); x.scale(1.8, 1.8); x.drawImage(im, -9, -32); x.restore();
+      thief(x, pose, bx, fy + 4 + bob - (run ? Math.abs(Math.sin(this.time * 14)) * 3 : 0));
       const px = cx + 13, py = G.bonk ? fy - 62 : fy - 34 + (walk ? Math.floor(G.step * 8) % 2 : 0); P.rect(px, py + 3, 9, 3, '#5c3418'); P.ellipse(px + 15, py + 4, 8, 4, '#20242c'); P.ellipse(px + 14, py + 3, 6, 2, '#606878');
-      const s = [{ x: cx, y: fy - 26, r: 34 }]; s.push(look && go ? { tri: [[bx - 8, by + 24], [10, fy - 78], [10, fy + 24]] } : { x: bx + 12, y: fy - 22, r: 30 }); dark(x, G.bonk ? [{ x: 210, y: 110, r: 110 }] : s, 0.8);
+      const s = [{ x: cx, y: fy - 26, r: 34 }]; if (look && go) s.push({ x: bx, y: fy - 40, r: 44 }); s.push(look && go ? { tri: [[bx - 8, by + 14], [10, fy - 78], [10, fy + 24]] } : { x: bx, y: fy - 38, r: 46 }); dark(x, G.bonk ? [{ x: 210, y: 110, r: 110 }] : s, 0.8);
       if (go && G.st === 'stopt') word(x, '?', bx, by - 6, 26, '#ffe860'); if (go && look) word(x, '!', bx, by - 6, 30, '#ff7060'); if (go && G.st === 'rommelt') word(x, 'rommel rommel', bx, by - 7 + bob, 13, '#d8d0e8');
       if (G.kraak > 0) { G.kraak -= dt; word(x, 'KRAAK!', cx, fy - 66, 22, '#ff9060'); } if (G.bonk) word(x, 'BONK!', 196, 70, 36, '#ffe860');
       word(x, 'Lawaai', 8, 170, 14, '#ffffff', 'left'); P.rect(44, 161, 84, 11, '#100c18'); P.rect(45, 162, 82, 9, '#38304c'); P.rect(45, 162, Math.round(82 * Math.min(1, G.noise)), 9, G.noise > 0.6 ? '#f05040' : '#f0b040');

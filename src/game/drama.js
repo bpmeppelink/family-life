@@ -1,6 +1,7 @@
 // Grote, onverwachte gebeurtenissen: ongeveer een keer per week gebeurt er iets heftigs dat je niet zag aankomen.
 // Je moet meteen kiezen of handelen, en wat je doet werkt dagen later nog door. Je kunt veel verliezen, maar het spel loopt nooit vast.
 // Wat dorpsgenoten van je onthouden, staat per persoon in state.mem en is dus niet aan de oprit gebonden.
+import { thiefCard } from './inbreker.js';
 import { churchNow } from './kerk.js';
 import { PPM } from './pix.js';
 import { SPOTS } from './garden.js';
@@ -191,15 +192,15 @@ export class Drama {
   burglar(done) {
     const g = this.g, s = g.state; this.begin('inbraak'); this.ring('klok'); const go = () => { this.end('inbraak'); g._sleeping = false; done(); };
     const loot = (part) => { const n = Math.min(200, Math.round(s.coins * 0.4 * part)); this.pay(-n); s.inbraak = { n, day: s.day }; return n; }, guitar = () => { if (!(s.kwijt || {}).gitaar && !(s.kapot || {}).gitaar) { (s.kwijt ||= {}).gitaar = 1; this.later(4, 'gitaar'); this.visuals(); return true; } return false; };
-    const lost = (part, text) => { const n = loot(part), git = part === 1 && guitar(); this.happy(-12); this.ask(null, `${text}<br>Je bent ${n} munten kwijt${git ? ' en je rode gitaar is weg' : ''}.`, [{ label: 'Terug naar bed', fn: go }]); };
-    this.scene([[null, 'Drie uur ’s nachts. In de kamer breekt glas.<br>Er is iemand in huis.'], [null, 'Je hoort laatjes opengaan. Onder het bed ligt je koekenpan. Waarom eigenlijk?']], [
+    const lost = (part, text, pose = 'zij') => { const n = loot(part), git = part === 1 && guitar(); this.happy(-12); this.ask(thiefCard(pose), `${text}<br>Je bent ${n} munten kwijt${git ? ' en je rode gitaar is weg' : ''}.`, [{ label: 'Terug naar bed', fn: go }]); };
+    this.scene([[thiefCard('schuin'), 'Drie uur ’s nachts. In de kamer breekt glas.<br>Er is iemand in huis.'], [thiefCard('achter'), 'Je hoort laatjes opengaan. Onder het bed ligt je koekenpan. Waarom eigenlijk?']], [
       { label: 'Erop af met de pan', fn: () => g.hud.mini.play('sluip', (r) => {
         if (!r) return lost(0.5, 'Hij springt door het raam en laat de helft vallen.');
-        this.ask(null, 'De muts zakt af. Eronder zit een jongen van een jaar of twintig, van heel ergens anders. Hij huilt. "Ik heb twee dagen niks gegeten, meneer."', [
+        this.scene([[thiefCard('uithaal'), 'De koevoet klettert op de vloer. Hij grijpt naar zijn hoofd. Dan trekt hij langzaam zijn capuchon af.'], [null, 'Er zit een jongen onder van een jaar of twintig, van heel ergens anders. Hij huilt. "Ik heb twee dagen niks gegeten, meneer."']], [
           { label: 'Ga zitten, ik maak soep', fn: () => { this.happy(8); this.fact('inbreker', 'soep'); this.later(5, 'pakje'); this.ask(null, 'Hij eet drie borden. Daarna veegt hij het glas op en zet hij alles terug. Zelfs rechter dan het stond.', [{ label: 'Welterusten', fn: go }]); } },
           { label: 'Ik bel de politie', fn: () => { this.pay(75); this.fact('inbreker', 'politie'); this.ask(COPPER, s.feit.inval ? 'Meneer Hans! Nu heeft ú eens iemand gepakt. Goed werk. Hier is een beloning van 75 munten.' : 'Met een koekenpan? Goed werk, meneer. Hier is een beloning van 75 munten.', [{ label: 'Graag gedaan', fn: go }]); } }]);
       }) },
-      { label: 'Doen alsof je slaapt', fn: () => lost(1, 'Je knijpt je ogen dicht en snurkt zo echt mogelijk. Een half uur later is het stil.') },
+      { label: 'Doen alsof je slaapt', fn: () => lost(1, 'Je knijpt je ogen dicht en snurkt zo echt mogelijk. Een half uur later is het stil.', 'voor') },
       { label: 'De politie bellen', fn: () => (this.knows('inval') === 'betrapt' ? lost(1, '"O, ú weer," zegt agent Wiersma. "Van die tomaten." Als hij eindelijk komt, is de inbreker al lang weg.') : lost(0.4, 'De politie is er na twintig minuten. De inbreker was er na negentien weg.')) }]);
   }
 
@@ -295,7 +296,7 @@ const LATER = {
   kuilen: (d) => { const c = d.g.state.chores; c.pears = false; d.happy(-10); d.say('Rond de perenboom zitten zes diepe kuilen. Alle peren liggen op de grond en er steekt een roze breinaald uit de modder.'); d.say('Toon: Hans! Er zat een schop in ons plafond! Wie doet zoiets? We hebben de hele nacht gefluisterd.'); },
   gitaar: (d) => {
     const g = d.g, s = g.state; if (!(s.kwijt || {}).gitaar) return; const back = () => { delete s.kwijt.gitaar; d.visuals(); g.saver.soon(); }, inBand = !!(s.band && s.band.n > 1);
-    d.scene([['Sem', 'Hans! Buurman Manny zit in zijn tuin te spelen op een rode gitaar. Er staat HANS achterop. Hoort dat zo?'], ['Manny', 'Hé man. Mooi ding, hè? Gekocht op de markt in Winsum. Zestig munten. Van een jongen met een zwarte muts.']], [
+    d.scene([['Sem', 'Hans! Buurman Manny zit in zijn tuin te spelen op een rode gitaar. Er staat HANS achterop. Hoort dat zo?'], ['Manny', 'Hé man. Mooi ding, hè? Gekocht op de markt in Winsum. Zestig munten. Van een jongen met een grijze capuchon.']], [
       { label: 'Ik koop hem terug (60)', fn: () => { if (s.coins < 60) { d.say('Manny: Je hebt het niet, zie ik. Neem hem maar mee, man. Betaal me in loempia\'s.'); } else d.pay(-60); d.weet('Manny', 'Je kocht je eigen gitaar van hem terug.'); back(); d.say('Je rode gitaar staat weer in de studio.'); } },
       { label: 'Hij is van mij, Manny', fn: () => { back(); if (inBand) { d.happy(8); d.weet('Manny', 'Hij gaf je gitaar terug, van bandmaat tot bandmaat.'); d.say('Manny: O man. Van jou? Dan heb ik hem voor je teruggevonden. Bandmaten, toch?'); } else { d.weet('Manny', 'Hij gaf je gitaar terug en was 60 munten armer.'); d.say('Manny: Oké, man. Dan was ik zestig munten lang gitarist. Mooie tijd.'); } } },
       { label: 'Dief!', fn: () => { back(); stayAway(s, 'manny', 6); d.happy(-6); d.weet('Manny', 'Je noemde hem een dief.'); d.say('Manny: Wow. Dat komt binnen, man. Hier is je gitaar. Zoek voorlopig maar een andere drummer.'); } }]);
