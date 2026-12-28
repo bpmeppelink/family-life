@@ -28,6 +28,7 @@ import { Secrets, newSecret } from './secrets.js';
 import { Party, GATE as PARTY_GATE } from './party.js';
 import { weedPlant, fillWeedBed } from './weed.js';
 import { buildGround, buildAttic, IN, GROUND, LOFT } from './house.js';
+import { Outfits } from './outfit.js';
 import { umbrella, vacuumLayers, VAC, rowFrames, ROW_FRAMES, ROW_TOP } from './sprites.js';
 import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
 import { Sound } from './sound.js';
@@ -309,7 +310,7 @@ export class Game {
       const lines = [passedOut ? 'Je viel om van de slaap…' : 'Goedemorgen!', `Dag ${s.day}.`];
       if (couch) lines.push('Sabine was nog boos en nam niet op. Je hebt de halve nacht liggen piekeren.');
       if (low) lines.push('Je bent somber en moe wakker geworden. Vandaag iets leuks doen?');
-      if (late) { lines.push('Je hoofd bonkt nog na van het feest.'); if (!slip) this.hud.say('Sabine belt: Waar was je gisteravond? Je nam niet op.\nHans: Ik heb Patricia nog geholpen met opruimen.\nSabine: Wat attent van je!'); }
+      if (late) { lines.push('Je hoofd bonkt nog na van het feest.'); if (!slip) this.hud.say(`Sabine belt: Waar was je gisteravond? Je nam niet op.\nHans: Ik heb Patricia nog geholpen met opruimen.\nSabine: ${s.secret.arg >= 35 || s.secret.sorry > 0 ? 'Tot half vier. Met een bezem zeker? We hebben het er nog over.' : 'Wat attent van je!'}`); }
       lines.push(...secret);
       if (earned) { lines.push(`De verkoopkist bracht ${earned} munten op.`); setTimeout(() => this.sound.sfx('coin'), 500); }
       if (s.eggs) lines.push(s.eggs === 1 ? 'Er ligt een ei in het kippenhok.' : 'De kippen hebben eieren gelegd.');
@@ -818,7 +819,7 @@ export class Game {
         else actors.push({ base: cr.y, drawFn: (g) => g.drawImage(cr.frames[cr.flee > 0 ? 1 + (Math.floor(cr.t * 14) % 2) : 0], Math.round(cr.x - cx - 3), Math.round(cr.y - cy - 5 - (cr.hop > 0 ? 1 : 0))) });
       }
     }
-    actors.push(...this.gnome.actors(), ...this.henk.actors(), ...this.politicus.actors(), ...this.pastoor.actors(), ...this.activist.actors(), ...this.kwame.actors(), ...this.wong.actors(), ...this.pub.actors());
+    const outfits = this.outfits ||= new Outfits(this); outfits.start(); actors.push(...this.gnome.actors(), ...this.pub.actors()); for (const k of ['henk', 'politicus', 'pastoor', 'activist', 'kwame', 'wong']) actors.push(...outfits.wear(k, this[k].actors()));
     f.draw(ctx, cx, cy, this.vw, this.vh, actors);
     if (f.glow) { ctx.globalCompositeOperation = 'screen'; ctx.drawImage(f.glow, -cx, -cy); ctx.globalCompositeOperation = 'source-over'; }
     this.projects.light(ctx, cx, cy); this.pub.light(ctx, cx, cy); if (!garden) this._zones(ctx, cx, cy);
@@ -874,13 +875,14 @@ export class Game {
     if (this.bell.waiting) { const d = this._where(/^Opendoen/); if (d) arrow(d[0], d[1] - 2, '#ff3c7c'); }
     if (this.high.on && this.gnome.owned && !this.gnome.hide && !this.state.high.gnome) { const d = this._where(/^Praten met (Bertus|de kabouter)/); if (d) arrow(d[0], d[1] - 1.5, '#c888ff'); }
     { const d = this._where(/^Graven$|^Naar de kabouterkroeg/); if (d && !this.state.gnome.pub) arrow(d[0], d[1] - 1.2, '#c888ff'); }
-    if (this.henk.here && !(this.henk.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(/^Praten met boer Henk/); if (d) arrow(d[0], d[1] - 2.1, '#e0c078'); }
-    if (this.politicus.here && !(this.politicus.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(/wakker maken$/); if (d) arrow(d[0], d[1] - 2.3, '#5c88e0'); }
+    const brolly = this.weather.k > 0.3 && !this.weather.snowing ? 0.5 : 0; // boven de paraplu
+    if (this.henk.here && !(this.henk.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(/^Praten met boer Henk/); if (d) arrow(d[0], d[1] - 2.1 - brolly, '#e0c078'); }
+    if (this.politicus.here && !(this.politicus.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(/wakker maken$/); if (d) arrow(d[0], d[1] - 2.3 - brolly, '#5c88e0'); }
     if (this.band.arrow) arrow(this.band.arrow[0], this.band.arrow[1] - 2.2, '#68c8ff');
-    if (this.wong.here && !(this.wong.wordT > 0)) { const d = this._where(/^(Praten met meneer Wong|Eten aannemen)/); if (d) arrow(d[0], d[1] - 2.1, '#ff6048'); }
-    if (this.pastoor.here && !(this.pastoor.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(this.pastoor.find); if (d) arrow(d[0], d[1] - 2.5, '#ff5468'); }
-    if (this.activist.here && !(this.activist.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(this.activist.find); if (d) arrow(d[0], d[1] - 2.1, '#74c850'); }
-    if (this.kwame.here && !(this.kwame.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(/Kwame/); if (d) arrow(d[0], d[1] - 2.3, '#f0c050'); }
+    if (this.wong.here && !(this.wong.wordT > 0)) { const d = this._where(/^(Praten met meneer Wong|Eten aannemen)/); if (d) arrow(d[0], d[1] - 2.1 - brolly, '#ff6048'); }
+    if (this.pastoor.here && !(this.pastoor.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(this.pastoor.find); if (d) arrow(d[0], d[1] - 2.5 - brolly, '#ff5468'); }
+    if (this.activist.here && !(this.activist.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(this.activist.find); if (d) arrow(d[0], d[1] - 2.1 - brolly, '#74c850'); }
+    if (this.kwame.here && !(this.kwame.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(/Kwame/); if (d) arrow(d[0], d[1] - 2.3 - brolly, '#f0c050'); }
     if (at) arrow(at[0], at[1] - 1.7, '#ffd840');
     if (this.weather.cosy && !(q && /Kachel/.test(q.find))) { const d = this._where(this.state.wood ? /^Kachel aansteken/ : /^Hout pakken/); if (d) arrow(d[0], d[1] - 1.9, '#ff7838'); }
     ready = this.floorIdx === TUIN && this.state.orders.some((o) => this.prog.ready(o));

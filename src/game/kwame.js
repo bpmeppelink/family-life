@@ -5,11 +5,12 @@
 import { PPM } from './pix.js';
 import { portrait, PASTOOR, ACTIVIST } from './portraits.js';
 import { henkHour } from './henk.js';
+import { comes, next } from './bezoek.js';
 import { SHORT as POL } from './politicusart.js';
 import { FULL, SHORT, kwameMan } from './kwameart.js';
 
-const SPOT = [10.05, 44.25], FROM = 46.7, SPEED = 1.7; // waar hij staat, waar hij vandaan komt (m) en hoe snel hij loopt (m per seconde)
-const FIRST_DAY = 3, AFTER = 15, STAY = 240, LAST = 20 * 60; // de oneven dagen, een kwartier na Henk; hij blijft vier uur op de klok, maar nooit na acht uur
+const SPOT = [9.75, 44.9], FROM = 46.7, SPEED = 1.7; // waar hij staat, waar hij vandaan komt (m) en hoe snel hij loopt (m per seconde)
+const FIRST_DAY = 3, AFTER = 15, STAY = 240, LAST = 20 * 60; // een kwartier na Henk; hij blijft vier uur op de klok, maar nooit na acht uur
 const LOGS = 3;
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
@@ -78,7 +79,7 @@ const FIGHTS = [
   { met: 'activist', lines: [[H, 'Ezinge zit vol! Er kan niemand meer bij.'], [R, 'Schande! Kwame is hier heel verdrietig over! Dat zeg ik namens Kwame!'], [K, 'Ik stond eigenlijk aan mijn lunch te denken.']], opts: [
     ['Laat Kwame zelf eens praten', [[R, 'Precies! Laat Kwame praten! Wat Kwame namelijk wil zeggen...'], [K, 'Robin.'], [R, 'Sorry. Ik luister. Ik luister nu heel hard.'], [K, 'Dank je. Wie wil er een broodje?'], [H, 'Met kaas?']]],
     ['Er staan drie huizen leeg', [[H, 'Ja, en die zitten vol met... leegte!'], [K, 'Dan heb ik er alvast een voor je leeggemaakt, Henk. Ik woon er nu in.'], [R, 'Daar maak ik een spandoek van!']]]] },
-  { lines: [[H, 'Ik heb een lijst met handtekeningen tegen jouw werkplaats. Het hele dorp staat achter me!'], [K, 'Mag ik eens kijken? Henk, H. Boer, Hendrik en... Henny.'], [H, 'Henny woont hier ook!']], opts: [
+  { kip: true, lines: [[H, 'Ik heb een lijst met handtekeningen tegen jouw werkplaats. Het hele dorp staat achter me!'], [K, 'Mag ik eens kijken? Henk, H. Boer, Hendrik en... Henny.'], [H, 'Henny woont hier ook!']], opts: [
     ['Henny is mijn kip!', [[H, 'Ze heeft zelf gekrabbeld! Dat is haar goed recht.'], [K, 'Dan vraag ik Kakel om voor mij te krabbelen. En volgens mij is Kakel sneller.']]],
     ['Geef mij die pen eens', [[H, 'Zie je, Hans tekent ook! Wat staat daar? "Werkplaats? Ja, graag!" Dat is de verkeerde kolom! Er ís helemaal geen kolom voor!'], [K, 'Nu wel. Ik had een liniaal bij me.']]]] },
   { lines: [[H, 'Niet lachen. Mijn schuurdeur is eruit gewaaid. En nu zoek ik iemand die, eh... verstand heeft van deuren.'], [K, 'Zeg het maar, Henk. Het is maar één woordje.'], [H, 'Al... alsj... Het zit vast.']], opts: [
@@ -101,7 +102,7 @@ export class Kwame {
   // met = kennisgemaakt, n = volgende gesprek, ruzie = welke ruzies met Henk er al geweest zijn
   get s() { return (this.g.state.kwame ||= {}); }
   get here() { return this.mode === 'staat'; }
-  get due() { const s = this.g.state, at = henkHour(s.day) * 60 + AFTER; return s.day >= FIRST_DAY && s.day % 2 === 1 && !s.today.kwame && s.time >= at && s.time < Math.min(at + STAY, LAST); }
+  get due() { const s = this.g.state, at = henkHour(s.day) * 60 + AFTER; return s.day >= FIRST_DAY && !!comes(s, 'kwame') && !s.today.kwame && s.time >= at && s.time < Math.min(at + STAY, LAST); }
   get fighting() { return !!this.s.met && this.g.henk.here && !!this.g.state.henk.met; } // eerst moet Hans ze allebei kennen
   say(t, sec = 2.6) { this.word = t; this.wordT = sec; }
   actions(add) { if (this.here && !this.g.state.today.kwame) add(0, SPOT, 1.4, this.fighting ? 'Naar Kwame en Henk luisteren' : 'Praten met Kwame', () => this.talk(), 'hand', true); }
@@ -129,14 +130,14 @@ export class Kwame {
     this.wordT = 0; this.reply = null; this.g.henk.wordT = 0; if (this.fighting) { this.fight(); return; }
     const g = this.g, m = this.s, n = m.n || 0, [text, answers, after] = m.met ? TALKS[n % TALKS.length] : HELLO;
     this.ask(text, answers.map(([label, back, gift]) => ({ label, fn: () => this.ask(back, [{ label: 'Tot ziens, Kwame', fn: () => {
-      if (m.met) m.n = (n + 1) % TALKS.length; if (gift) this.wood(); this.done(after); this.say(pick(BYE), 3);
+      if (m.met) next(m, n, TALKS.length, [9]); if (gift) this.wood(); this.done(after); this.say(pick(BYE), 3);
     } }]) })));
   }
   wood() { const g = this.g; g.state.wood = Math.max(g.state.wood, LOGS); g.sound.sfx('hoe'); g.hud.say('Je krijgt drie mooie blokken hout voor de kachel.'); }
 
   // de volgende ruzie die Hans nog niet zag, en waarvan hij iedereen al kent; daarna begint het gewoon opnieuw
   fight() {
-    const s = this.g.state, m = this.s, can = FIGHTS.map((_, i) => i).filter((i) => !FIGHTS[i].met || (s[FIGHTS[i].met] || {}).met); let l = m.ruzie || [];
+    const s = this.g.state, m = this.s, can = FIGHTS.map((_, i) => i).filter((i) => !FIGHTS[i].met || (s[FIGHTS[i].met] || {}).met).filter((i) => !FIGHTS[i].kip || s.chickens[0]); let l = m.ruzie || [];
     if (can.every((i) => l.includes(i))) l = []; const i = can.find((q) => !l.includes(q)), f = FIGHTS[i];
     this.play(f.lines, 0, f.opts.map(([label, lines]) => ({ label, fn: () => this.play(lines, 0, [{ label: 'Tot ziens, mannen', fn: () => { m.ruzie = [...l, i]; this.done(f.after); this.say(END[K], 3); this.g.henk.say(END[H], 3); } }]) })));
   }

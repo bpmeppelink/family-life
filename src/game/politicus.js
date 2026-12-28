@@ -3,10 +3,11 @@
 // Alles is verzonnen: geen echte politici, geen echte standpunten. De grap gaat altijd over hemzelf.
 // Hij komt om de dag in de ochtend de oprit op, dommelt staand in en wacht tot Hans hem wakker maakt. Hem laten slapen kost niks.
 import { PPM, rng } from './pix.js';
+import { agenda, away, next } from './bezoek.js';
 import { portrait, PASTOOR } from './portraits.js';
 import { FULL, SHORT, TITLE, PARTY, politician, sign } from './politicusart.js';
 
-const SPOT = [9.75, 44.5], FROM = 46.8, SPEED = 0.9, SIGN = [8.2, 45.2]; // waar hij staat, waar hij vandaan komt (m), en hoe langzaam hij loopt (m per seconde)
+const SPOT = [9.75, 44.9], FROM = 46.8, SPEED = 0.9, SIGN = [8.2, 45.2]; // waar hij staat, waar hij vandaan komt (m), en hoe langzaam hij loopt (m per seconde)
 const STAY = 180;                                                       // drie uur op de klok
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 export const WAKE_UP = `${SHORT} wakker maken`;
@@ -64,8 +65,8 @@ const TALKS = [
 const SNORE = ['Zzz...', 'Zzz... rondvraag...', 'Zzz... bezwaar...', 'Zzz... nog koffie...', 'Zzz... zevende punt...', 'Zzz... amen...'];
 const BYE = ['Ik ga eens rustig vertrekken.', 'Ik neem het mee naar de commissie.', 'Zo. Dat was weer een drukke dag.'];
 
-// hij komt op de even dagen, ergens tussen half negen en tien
-export const politicianHour = (day) => { if (day % 2) return null; const r = rng(day * 4391 + 29); for (let i = 0; i < 5; i++) r(); return 8.5 + r() * 1.5; };
+// hij komt als hij op de agenda staat (bezoek.js), ergens tussen half negen en tien
+export const politicianHour = (day) => { if (!agenda(day).politicus) return null; const r = rng(day * 4391 + 29); for (let i = 0; i < 5; i++) r(); return 8.5 + r() * 1.5; };
 
 export class Politicus {
   constructor(game) {
@@ -75,7 +76,7 @@ export class Politicus {
   // met = kennisgemaakt, n = volgende gesprek
   get s() { return (this.g.state.politicus ||= {}); }
   get here() { return this.mode === 'staat'; }
-  get due() { const s = this.g.state, h = politicianHour(s.day); return h !== null && !s.today.politicus && s.time >= h * 60 && s.time < h * 60 + STAY; }
+  get due() { const s = this.g.state, h = politicianHour(s.day); return h !== null && !away(s, 'politicus') && !s.today.politicus && s.time >= h * 60 && s.time < h * 60 + STAY; }
   say(t, sec = 2.6) { this.word = t; this.wordT = sec; }
   actions(add) { if (this.here && this.due) add(0, SPOT, 1.5, WAKE_UP, () => this.talk(), 'hand', true); }
 
@@ -94,8 +95,8 @@ export class Politicus {
 
   talk() {
     const g = this.g, m = this.s, n = m.n || 0, [text, answers, after] = m.met ? TALKS[n % TALKS.length] : HELLO; this.wordT = 0; this.awake = true;
-    this.ask(text, answers.map(([label, back, result]) => ({ label, fn: () => this.ask(back, [{ label: `Dag, ${SHORT}`, fn: () => {
-      const s = g.state; if (m.met) m.n = (n + 1) % TALKS.length; m.met = true; s.today.politicus = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon();
+    this.ask(text, answers.filter(([l]) => !/Henny/.test(l) || g.state.chickens[0]).map(([label, back, result]) => ({ label, fn: () => this.ask(back, [{ label: `Dag, ${SHORT}`, fn: () => {
+      const s = g.state; if (m.met) next(m, n, TALKS.length, [TALKS.length - 1]); m.met = true; s.today.politicus = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon();
       this.say(s.today.pastoor ? 'Eerst nog even langs de pastoor.' : pick(BYE), 3); for (const t of [result, after]) if (t) g.hud.say(t);
     } }]) })));
   }

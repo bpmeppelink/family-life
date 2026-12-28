@@ -3,11 +3,12 @@
 // Toon: warm en gevat, hij maakt zelf de grappen. Geen grappen over accent of afkomst.
 // Balans: een bestelling per dag, duurder dan zelf koken, en je kunt het eten niet verkopen of aan de buren geven.
 import { makeSprite, PPM } from './pix.js';
+import { next } from './bezoek.js';
 import { portrait } from './portraits.js';
 import { TAKEOUT } from './items.js';
 
 const HUIS = 2, FRIDGE = [6.2, 28.75], FACE = () => portrait('Wong');
-const SPOT = [12.55, 44.95], BIKE = [13.05, 44.1], FROM = 47.4, SPEED = 2.4; // waar hij staat, waar zijn scooter staat, waar hij vandaan komt (m)
+const SPOT = [12.75, 45.9], BIKE = [11.0, 46.3], FROM = 47.4, SPEED = 2.4; // waar hij staat, waar zijn scooter staat, waar hij vandaan komt (m)
 const OPEN = 12 * 60, CLOSE = 21 * 60, RIDE = 45;                            // keuken open van 12 tot 21 uur; onderweg: 45 minuten op de klok
 const FULL_CARD = 5;                                                         // elke vijfde bestelling: een extra portie
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
@@ -20,7 +21,7 @@ const TALKS = [
     ['Waarom lacht hij dan?', 'Vooruit dan. Het had een boze draak moeten worden. Maar de schilder had die dag zo\'n goed humeur.'],
     ['Ik hoef het niet te weten', 'Verstandig. De schilder heeft het er ook liever niet over.']]],
   ['Namen vergeet ik, nummers nooit. Anita is nummer 24. Manny is nummer 12, keer acht.', [
-    ['En welk nummer ben ik?', 'Dat moet je verdienen, Hans. Je staat nu nog met potlood in mijn boekje.'],
+    ['En welk nummer ben ik?', 'Dat moet je verdienen, zoals iedereen. Je naam weet ik alleen omdat hij op de brievenbus staat. Je staat nu nog met potlood in mijn boekje.'],
     ['En Patricia?', 'Die belt en zegt: verras me maar. Dan stuur ik mijn vrouw.']]],
   ['Weet je wat het moeilijkste is van dit vak? Een zak kroepoek heel over de klinkers van Ezinge krijgen.', [
     ['Hoe doe je dat?', 'Heel langzaam rijden. Vorige week werd ik ingehaald door een schaap. Het keek nog om ook.'],
@@ -173,7 +174,7 @@ export class Wong {
   }
   hand(n) {
     const g = this.g, m = this.s, s = g.state, first = !m.met, k = first ? 'loempia' : m.due.k, more = first ? [] : this._stamp();
-    this._give(k); if (first) m.met = true; else { m.n = (n + 1) % TALKS.length; m.due = null; }
+    this._give(k); if (first) m.met = true; else { next(m, n, TALKS.length, [1, 8, 10]); m.due = null; }
     s.happy = Math.min(100, s.happy + 2); g.sound.sfx('done'); g._gain(3); g.saver.soon(); this.say(pick(BYE), 3); this.wait = 1.5;
     if (first) more.push('De menukaart van De Lachende Draak hangt nu op je koelkast. Daar kun je elke dag eten bestellen, van 12 tot 9 uur.');
     else more.push(`In je gelukskoekje zit een briefje:\n"${LUCK[(m.count - 1) % LUCK.length]}"`);

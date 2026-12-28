@@ -154,7 +154,7 @@ const JOBS = [
   { ev: 'window', n: 1, title: 'Ramen lappen', text: 'Ik kan niet meer bij je naar binnen kijken. Lap eens een raam!', coins: 12 },
   { ev: 'dust', n: 6, title: 'Stofzuigen', text: 'Ik moet niezen als ik bij jou op bezoek kom. Zuig jij zes stofwolkjes op?', coins: 15 },
   { ev: 'pear', n: 1, title: 'Peren plukken', text: 'De perenboom hangt vol. Pluk hem leeg voordat de vogels het doen!', coins: 12 },
-  { ev: 'water', n: 6, title: 'Planten water geven', text: 'Het wordt warm vandaag. Geef zes plantjes in je moestuin water.', coins: 15 },
+  { ev: 'water', n: 6, title: 'Planten water geven', text: 'De grond is droog. Geef zes plantjes in je moestuin water.', coins: 15 },
   { ev: 'cook', n: 1, title: 'Iets lekkers koken', text: 'Ik ruik bij jou nooit eens iets lekkers. Ga eens koken!', coins: 15 },
   { ev: 'bath', n: 1, title: 'In bad gaan', text: 'Je hebt zo hard gewerkt. Neem eens een warm bad.', coins: 10 },
 ];
@@ -229,10 +229,11 @@ export class Progress {
     this.s.orders = this.s.orders.filter((o, i, l) => l.findIndex((q) => topic(q) === topic(o)) === i); this.fillBoard(rng(this.s.day * 313 + 11)); }
   fillBoard(r) {
     const s = this.s;
-    s.orders = s.orders.filter((o) => s.day - o.day < 5 || (o.ev && o.have >= o.n)); // oude briefjes verdwijnen, een verdiende beloning niet
+    const stil = s.secret && s.day < s.secret.quiet; // Patricia hangt even niks op als ze zich gedeisd houdt
+    s.orders = s.orders.filter((o) => (!stil || o.who !== PAT) && (s.day - o.day < 5 || (o.ev && o.have >= o.n))); // oude briefjes verdwijnen, een verdiende beloning niet
     for (let tries = 0; s.orders.length < 3 && tries < 40; tries++) {
-      const has = (w) => s.orders.some((o) => o.who === w), who = !has(PAT) ? PAT : !has(MAN) ? MAN : !has(ANI) && r() < 0.6 ? ANI : WHO[Math.floor(r() * WHO.length)]; // Patricia en Manny hebben altijd wel iets nodig
-      if (s.orders.some((o) => o.who === who)) continue;
+      const has = (w) => s.orders.some((o) => o.who === w), who = !stil && !has(PAT) ? PAT : !has(MAN) ? MAN : !has(ANI) && r() < 0.6 ? ANI : WHO[Math.floor(r() * WHO.length)]; // Patricia en Manny hebben altijd wel iets nodig
+      if (s.orders.some((o) => o.who === who) || (stil && who === PAT)) continue;
       let o;
       if (who === MAN) { const n = 1 + Math.floor(r() * 2), dish = Object.keys(RECIPES).filter((k) => RECIPES[k].high && RECIPES[k].level <= s.level); o = dish.length && r() < 0.35 ? this._mannyDish(dish[Math.floor(r() * dish.length)]) : r() < 0.6 ? { item: 'wiet', n, title: cap(amount(n, 'wiet')), coins: 25 * n } : { ev: 'water:wiet', n: 4, title: 'Wietplanten water geven', coins: 15, have: 0 }; }
       else if (r() < 0.4) { const jobs = JOBS.filter((q) => !isWinter() || (q.ev !== 'pear' && q.ev !== 'water')), j = jobs[Math.floor(r() * jobs.length)]; o = { ...j, have: 0 }; }

@@ -8,7 +8,7 @@ import { portrait } from './portraits.js';
 import { season, seasonNr, weekDay, year, feast } from './kalender.js';
 
 const TUIN = 0, HUIS = 2, pick = (l) => l[Math.floor(Math.random() * l.length)];
-const RUG = [16.3, 30.6], TREE = [16.9, 30.9], KIDS = [11.9, 43.9], FIRE = [17.4, 40.75], BOTTLE = [15.3, 30.6], SHOE = [15.9, 29.5];
+const RUG = [16.3, 30.6], TREE = [16.9, 30.9], KIDS = [12.9, 46], FIRE = [17.4, 40.75], BOTTLE = [15.3, 30.6], SHOE = [15.9, 29.5];
 
 // ---------- verkleuren ----------
 const lum = (r, g, b) => (r * 0.3 + g * 0.59 + b * 0.11) / 255, green = (r, g, b) => g > r * 1.04 && g > b * 1.12 && g > 40;
@@ -147,7 +147,7 @@ export class Season {
   // ---------- een nieuwe dag ----------
   morning() {
     const g = this.g, s = this.s; if (weekDay() === 1) g.hud.say(season().hello);
-    if (s.schoen) { s.schoen = 0; s.coins += 20; s.seeds.boerenkool = (s.seeds.boerenkool || 0) + 2; s.seeds.spruitjes = (s.seeds.spruitjes || 0) + 1; s.happy = Math.min(100, s.happy + 12); g.hud.say('Er zit iets in je schoen! Een chocoladeletter F, 20 munten en zaadjes voor de winter. De wortel is weg. Er ligt wel een hoop stro op het kleed.'); }
+    if (s.schoen) { s.schoen = 0; s.coins += 20; s.seeds.boerenkool = (s.seeds.boerenkool || 0) + 2; s.seeds.spruitjes = (s.seeds.spruitjes || 0) + 1; s.happy = Math.min(100, s.happy + 12); g.hud.say('Er zit iets in je schoen! Een chocoladeletter H, 20 munten en zaadjes voor de winter. De wortel is weg. Er ligt wel een hoop stro op het kleed.'); }
     this.hello(); const f = feast(s.day + 1); if (f && !this.id) g.hud.say(`Morgen is het ${f.name}.`);
   }
   hello() { const s = this.s; if (this.id && s.feestje !== s.day) { s.feestje = s.day; this.g.hud.say(OPEN[this.id]); } }
@@ -160,7 +160,7 @@ export class Season {
     if (id === 'pasen') for (const [i, q] of this.eggs().entries()) if (!(t.eieren || []).includes(i)) add(TUIN, [q[0] / PPM, q[1] / PPM - 0.2], 0.7, 'Paasei pakken', () => this._egg(i));
     if (id === 'midzomer' && !t.vuur) add(TUIN, FIRE, 1.4, 'Vuurkorf aansteken', () => {
       if (h < 18) { this._later(18); return; } if (!s.wood) { g.sound.sfx('bad'); g.hud.msg('Je hebt geen hout. Haal het uit het houthok bij de containers.', 3); return; }
-      g._work(1.2, 'dust', 'hand', () => { s.wood--; t.vuur = 1; this._joy(15, 10); g.hud.say('Het vuur brandt! Anita komt met haar gitaar, Manny met een zak marshmallows. Patricia schuift wel heel dicht tegen je aan.'); });
+      g._work(1.2, 'dust', 'hand', () => { s.wood--; t.vuur = 1; this._joy(15, 10); g.hud.say(`Het vuur brandt! Jij pakt je gitaar, Anita zingt en Manny heeft een zak marshmallows bij zich. ${g.secret.quiet ? 'Patricia zwaait van een afstandje.' : 'Patricia schuift wel heel dicht tegen je aan.'}`); });
     });
     if (id === 'midzomer' && t.vuur && (t.mars || 0) < 3) add(TUIN, FIRE, 1.4, 'Marshmallow roosteren', () => g._work(1.6, 'sizzle', 'hand', () => { t.mars = (t.mars || 0) + 1; s.energy = Math.min(100, s.energy + 8); g.sound.sfx('eat'); this._joy(4, 3); g.hud.msg(['Goudbruin! Hans kan dit gewoon.', 'Die viel bijna in het vuur. Bijna.', 'Pikzwart van buiten, vloeibaar van binnen. Perfect.'][t.mars - 1], 3); }));
     if (id === 'maarten' && this.kids()) add(TUIN, KIDS, 1.6, 'Naar het liedje luisteren', () => this._song());

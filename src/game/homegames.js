@@ -36,7 +36,7 @@ const MAIL = [
   { van: 'De baas', k: 'baas', t: ['Kan dit vandaag nog af?', 'Het is best belangrijk.'], ja: 'Je schrijft: "Komt goed!" Morgen dus.', weg: 'Oei, die was van de baas!' },
   { van: 'De baas', k: 'baas', t: ['Morgen vergaderen we over', 'hoe we minder vergaderen.'], ja: 'Je schrijft: "Zin in!" Dat is gelogen.', weg: 'Oei, nu mis je de vergadering!' },
   { van: 'De baas', k: 'baas', t: ['Waar blijft je verslag?', 'Ik wacht al sinds dinsdag.'], ja: 'Je schrijft: "Bijna klaar!" Je moet nog beginnen.', weg: 'Oei, hij wacht nu nog steeds!' },
-  { van: 'De baas', k: 'baas', t: ['Hoor ik nou kippen', 'als jij aan het bellen bent?'], ja: 'Je schrijft: "Nee hoor." Tok, zegt Henny.', weg: 'Oei, dat maakt je verdacht!' },
+  { van: 'De baas', k: 'baas', t: ['Hoor ik nou kippen', 'als jij aan het bellen bent?'], ja: 'Je schrijft: "Nee hoor." Tok, klinkt het buiten.', weg: 'Oei, dat maakt je verdacht!' },
   { van: 'Collega Henk', k: 'henk', t: ['Wie heeft mijn boterham', 'uit de koelkast gepakt?'], ja: 'Je schrijft: "Ik werk thuis, Henk."', weg: 'Oei, nu denkt Henk dat jij het was!' },
   { van: 'Collega Ans', k: 'ans', t: ['Er is taart op kantoor!', 'Kom je ook een stukje eten?'], ja: 'Je schrijft: "Bewaar een punt voor me!"', weg: 'Oei, daar gaat je stuk taart!' },
   { van: 'Een rijke prins', k: 'spam', t: ['U krijgt een miljoen van mij!', 'Stuur eerst even 50 euro.'], weg: 'Goed zo! Weg met die nepprins.', ja: 'Oei, daar gaat je 50 euro!' },

@@ -4,14 +4,14 @@
 // Hun tegenstanders zijn de pastoor en de politicus. De naam staat op één plek: ACTIVIST in portraits.js.
 import { PPM } from './pix.js';
 import { portrait, ACTIVIST, PASTOOR } from './portraits.js';
-import { politicianHour } from './politicus.js';
+import { comes, agenda, next } from './bezoek.js';
 import { SHORT } from './politicusart.js';
 import { activistSprite, beeSign } from './activistart.js';
 
 const P = ACTIVIST.split(' ')[0];
 // drie plekken: 's middags op het gras bij het prikbord, en soms 's ochtends tegenover de pastoor in de tuin of tegenover de politicus op de oprit
 const ROUTE = { gras: [[12.8, 36.6], [12.8, 31.6], [15.9, 29.9]], raad: [[13.3, 47], [13.3, 43.6]], tuin: [[12.8, 36.6], [12.8, 33.8], [14.6, 32.3], [14.6, 31]] };
-const HOURS = { gras: [12 * 60 + 30, 17 * 60], raad: [9 * 60, 11 * 60 + 40], tuin: [8 * 60 + 20, 11 * 60] };
+const HOURS = { gras: [12 * 60 + 30, 17 * 60], raad: [9 * 60, 11 * 60 + 40], tuin: [8 * 60 + 20, 10 * 60 + 40] };
 const FIRST_DAY = 2, SPEED = 1.9, REST = 3, JOIN = 3, MARCH = 45, COINS = 2; // SPEED in m per seconde; dagen tussen twee demonstraties; na hoeveel keer de demonstrant je vraagt; minuten per demonstratie; munten per goed antwoord
 const SIGN = [12.25, 28.9];
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
@@ -125,9 +125,12 @@ export class Activist {
     return r[r.length - 1];
   }
   get len() { const r = ROUTE[this.plek]; return r.slice(1).reduce((n, b, i) => n + Math.hypot(b[0] - r[i][0], b[1] - r[i][1]), 0); }
-  // elke derde dag 's ochtends tegenover de pastoor, op de andere even dagen tegenover de politicus (als je ze kent), en verder 's middags op het gras
-  get today() { const s = this.g.state; return s.day % 3 === 0 && this.s.met && s.pastoor && s.pastoor.met ? 'tuin' : politicianHour(s.day) !== null && s.day % 3 && this.s.met && s.politicus && s.politicus.met ? 'raad' : 'gras'; }
-  get due() { const s = this.g.state, [a, b] = HOURS[this.today]; return s.day >= FIRST_DAY && !s.today.activist && s.time >= a && s.time < b; }
+  // tegenover de pastoor of het raadslid (als je ze allebei kent), en anders 's middags op het gras. Eén keer per dag gekozen, zodat hen niet halverwege omdraait
+  get today() {
+    const s = this.g.state, w = agenda(s.day).activist, met = (k) => this.s.met && s[k] && s[k].met && !(s.weg && s.weg[k] > s.day);
+    return (s.today.robin ||= w === 'tuin' && met('pastoor') ? 'tuin' : w === 'raad' && met('politicus') ? 'raad' : 'gras');
+  }
+  get due() { const s = this.g.state, [a, b] = HOURS[this.today]; return s.day >= FIRST_DAY && !!comes(s, 'activist') && !s.today.activist && s.time >= a && s.time < b; }
   say(t, sec = 2.4) { this.word = t; this.wordT = sec; }
   actions(add) { if (this.here && !this.g.state.today.activist) add(0, ROUTE[this.plek].at(-1), 1.3, `Praten met ${ACTIVIST}`, () => this.talk(), 'hand', true); }
 
@@ -168,7 +171,7 @@ export class Activist {
   talk() {
     if (this.s.met && this.foe) { this.fight(); return; }
     const m = this.s, n = m.n || 0, [text, answers, after] = m.met ? TALKS[n % TALKS.length] : HELLO; this.wordT = 0;
-    this.ask(text, answers.map(([label, back]) => ({ label, fn: () => { if (m.met) m.n = (n + 1) % TALKS.length; m.met = true; this.done(); this.after = after; this.menu(back); } })));
+    this.ask(text, answers.map(([label, back]) => ({ label, fn: () => { if (m.met) next(m, n, TALKS.length); m.met = true; this.done(); this.after = after; this.menu(back); } })));
   }
   fight() {
     const g = this.g, m = this.s, f = this.foe, n = m[f.key] || 0, [a, b, r] = f.list[n % f.list.length]; this.wordT = 0; f.who.wordT = 0; this.reply = null;

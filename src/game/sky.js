@@ -120,7 +120,7 @@ export class Sky {
     x.globalCompositeOperation = 'source-over'; x.fillStyle = `rgb(${c.map((v) => Math.round(v)).join()})`; x.fillRect(0, 0, W + 2, H + 2);
     const need = Math.max(dark, out ? Math.max(0, w.k - 0.5) * 0.7 : w.k * 0.6); const L = [];
     if (need > 0.05) {
-      if (out) { L.push(...OUT); if (g.state.decor.lampionnen) for (const [dx, dy, col] of [[-1.05, -0.95, [255, 120, 100]], [-0.15, -0.55, [255, 206, 100]], [0.7, -1.05, [120, 204, 255]]]) L.push([(DECOR.lampionnen.at[0] + dx) * PPM, (DECOR.lampionnen.at[1] + dy) * PPM, 34, col]); L.push(...g.season.lamps()); L.push([g.player.x, g.player.y - 12, 44, MOON]); }
+      if (out) { L.push(...OUT); if (g.state.decor.lampionnen) for (const [dx, dy, col] of [[-1.05, -0.95, [255, 120, 100]], [-0.15, -0.55, [255, 206, 100]], [0.7, -1.05, [120, 204, 255]]]) L.push([(DECOR.lampionnen.at[0] + dx) * PPM, (DECOR.lampionnen.at[1] + dy) * PPM, 34, col]); L.push(...g.season.lamps()); if (g.outfits) for (const [a, b] of g.outfits.lamps) L.push([a, b, 34, AMBER]); if (g.state.gnome.open) L.push([18.95 * PPM, 28.2 * PPM, 30, AMBER]); L.push([g.player.x, g.player.y - 12, 44, MOON]); }
       else if (g.floorIdx === HUIS) { for (const [a, b, r, q] of IN_HOUSE) L.push([a * PPM, b * PPM, r, q]); if (g.state.stove) L.push([16.7 * PPM, 29.4 * PPM, 62 + Math.round(Math.sin(g.t * 9) * 2 + Math.sin(g.t * 23)) * 2, AMBER]); }
       else if (g.floorIdx === ZOLDER) for (const [a, b, r, q] of IN_LOFT) L.push([a * PPM, b * PPM, r, q]);
       if (!out && g.floorIdx !== 3) L.push([g.player.x, g.player.y - 16, 110, ROOM]); // de kamer waar je bent is altijd goed te zien

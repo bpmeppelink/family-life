@@ -104,7 +104,21 @@ const slate = (n) => makeSprite(20, 16, (p) => { p.rect(0, 0, 20, 16, '#8c5028')
 export const joint = () => makeSprite(10, 5, (p) => { p.rect(0, 2, 7, 2, '#fff8e8'); p.rect(0, 3, 7, 1, '#d0c4a8'); p.rect(7, 2, 2, 2, '#ff7030'); p.px(8, 1, '#ffd060'); });
 const hole = (n) => makeSprite(24, 15, (p) => { p.ellipse(11, 8, 9 + n, 5, '#8a5a34'); p.ellipse(11, 8, 7 + n, 4, '#5a3820'); if (n) { p.ellipse(11, 8, 6 + n, 3, '#3c2414'); for (let i = 0; i < 9; i++) p.rect((i * 7) % 22, i % 2 ? 1 + (i % 3) : 11 + (i % 3), 3, 2, '#a8713f'); } if (n > 1) { p.rect(7, 6, 9, 4, '#a0683a'); p.rect(7, 6, 9, 1, '#d89858'); } }, { outline: false });
 const cross = () => makeSprite(13, 9, (p) => { for (const d of [0, 1]) { p.line(1 + d, 0, 10 + d, 8, '#d82818'); p.line(10 + d, 0, 1 + d, 8, '#d82818'); } }, { outline: false });
-const hatch = () => makeSprite(24, 17, (p) => { p.ellipse(12, 9, 12, 7, '#5a3820'); p.rect(2, 1, 20, 14, '#6a3a1c'); for (let x = 3; x < 21; x += 6) { p.rect(x, 2, 5, 12, '#b0743c'); p.rect(x, 2, 1, 12, '#e0a468'); } p.rect(2, 4, 20, 2, '#808898'); p.rect(2, 10, 20, 2, '#808898'); p.rect(10, 7, 5, 2, '#f8c830'); p.px(10, 7, '#fff4b0'); }, { outline: false });
+const hatch = () => makeSprite(38, 30, (p) => { // open luik met een trapje, warm licht en een bordje met de puntmuts
+  p.ellipse(15, 21, 14, 7, '#5a3820'); p.ellipse(15, 21, 12, 6, '#7a5230'); for (const [x, y] of [[2, 20], [27, 19], [5, 26], [23, 27]]) { p.rect(x, y, 2, 3, '#4c8c38'); p.px(x + 1, y - 1, '#80c050'); }
+  p.rect(5, 15, 20, 12, '#3c2010'); p.rect(6, 16, 18, 10, '#ffb850'); p.rect(6, 16, 18, 2, '#c8702c'); p.rect(8, 18, 14, 3, '#ffe08c'); for (const [y, c] of [[18, '#8c5028'], [21, '#a8683a'], [24, '#c88850']]) { p.rect(9, y, 12, 2, c); p.rect(9, y, 12, 1, '#ffe8a8'); }
+  p.rect(4, 3, 22, 12, '#6a3a1c'); for (let x = 5; x < 25; x += 5) { p.rect(x, 4, 4, 10, '#b0743c'); p.rect(x, 4, 1, 10, '#e0a468'); } p.rect(4, 6, 22, 1, '#a0a8b8'); p.rect(4, 11, 22, 1, '#a0a8b8'); p.rect(13, 8, 4, 2, '#f8c830');
+  p.rect(32, 13, 2, 14, '#7a4824'); p.rect(28, 5, 10, 9, '#3c1c0c'); p.rect(29, 6, 8, 7, '#20503c'); p.poly([[33, 6], [35, 11], [30, 11]], '#f8c830'); p.rect(30, 11, 6, 1, '#fff0a0');
+}, { outline: false });
+
+// slingers, een houtmand, een egel bij de haard, een mol in de vloer en een vat als tafel
+const bunting = () => makeSprite(100, 12, (p) => { for (let x = 0; x < 100; x++) { const y = Math.round(Math.sin((x % 25) / 25 * Math.PI) * 4); p.px(x, y, '#30170c'); if (x % 7 === 2) { const c = ['#d83028', '#f8c830', '#2c8c48', '#3a68b8', '#e85898'][(x / 7 | 0) % 5]; p.poly([[x, y + 1], [x + 4, y + 1], [x + 2, y + 6]], c); } } }, { outline: false });
+const basket = () => makeSprite(18, 15, (p) => { for (const [x, y] of [[2, 3], [8, 1], [12, 3], [5, 0]]) { p.rect(x, y, 4, 8, '#8c5830'); p.ellipse(x + 2, y + 1, 2, 2, '#e8b878'); p.px(x + 2, y + 1, '#a86c3c'); } p.rect(0, 6, 17, 8, '#a8743c'); for (let y = 6; y < 14; y += 2) for (let x = (y >> 1) % 2 * 2; x < 17; x += 4) p.rect(x, y, 2, 2, '#d8a058'); p.rect(0, 6, 17, 1, '#f0c880'); p.rect(0, 13, 17, 1, '#5c3818'); });
+const hedgehog = () => makeSprite(17, 10, (p) => { p.ellipse(8, 6, 8, 4, '#c8a078'); p.ellipse(7, 5, 7, 5, '#6c4c34'); for (let i = 0; i < 13; i++) p.rect(1 + i, 1 + (i * 5) % 6, 1, 2, i % 2 ? '#a88460' : '#3c281c'); p.rect(14, 6, 2, 2, '#e0b890'); p.px(16, 7, '#201418'); p.rect(12, 6, 2, 1, '#4a2c1c'); });
+const mole = () => makeSprite(20, 13, (p) => { p.ellipse(10, 9, 10, 4, '#2c140a'); p.ellipse(10, 9, 8, 3, '#140805'); p.ellipse(10, 6, 5, 5, '#4c4454'); p.rect(6, 3, 2, 5, '#6c6478'); p.rect(7, 5, 2, 1, '#181018'); p.rect(12, 5, 2, 1, '#181018'); p.rect(9, 6, 3, 2, '#f088a0'); p.px(9, 6, '#ffc0d0'); p.rect(3, 9, 4, 2, '#f0a0b0'); p.rect(14, 9, 4, 2, '#f0a0b0'); p.rect(5, 11, 11, 1, '#8c5028'); }, { outline: false });
+const cask = () => makeSprite(22, 22, (p) => { p.rect(2, 5, 18, 16, '#9c6030'); for (const x of [6, 11, 16]) p.rect(x, 5, 1, 16, '#6a3a1c'); p.rect(2, 5, 2, 16, '#c88850'); p.rect(18, 5, 2, 16, '#6a3a1c'); p.rect(1, 9, 20, 2, '#808898'); p.rect(1, 16, 20, 2, '#808898'); p.ellipse(11, 4, 10, 4, '#7a4824'); p.ellipse(11, 3, 10, 3, '#c88850'); p.rect(4, 2, 3, 3, '#ffffff'); p.px(5, 3, '#d83028'); p.rect(8, 4, 3, 2, '#ffffff'); p.rect(14, 1, 3, 4, '#f0a828'); p.rect(14, 0, 3, 2, '#fffdf4'); p.rect(10, -3, 2, 5, '#fff4d8'); p.rect(10, -5, 2, 2, '#ffb030'); });
+const seat = (c) => { const im = gnome({ c }), s = stool(); return makeSprite(12, 23, (p, w, h, x) => { x.drawImage(s, 1, 13); x.drawImage(im, 0, 0); }, { outline: false }); };
+const TWINS = [{ hat: '#3a68b8', hi: '#88b0f0', beard: '#8c5030', coat: '#a83830' }, { hat: '#a83830', hi: '#f08070', beard: '#8c5030', coat: '#3a68b8' }];
 
 // stamgasten: plek (m), sorteerlijn, hoogte in pixels, en hoever je mag staan om te praten
 const GUESTS = { Toon: { at: [2.5, 5.0], base: 5.3, up: -7, talk: [2.5, 6.3], r: 1.0 }, Bertus: { at: [5.7, 6.75], up: -6, r: 0.95 }, Knor: { at: [12.15, 5.05], base: 5.2, up: -5, r: 1.15 }, Sjaan: { at: [15.4, 5.0], base: 5.3, up: -7, talk: [15.0, 5.7], r: 1.0 }, Kees: { at: [15.95, 8.35], up: 0, r: 0.95 } };
@@ -119,8 +133,10 @@ export function buildPub(f) {
   put(table(balls), 6.6, 8.4, 2.0, 0.7); put(stool(), 5.1, 8.3, 0.5, 0.25); put(table((p) => { p.rect(10, 1, 12, 7, '#e8c888'); for (let i = 0; i < 15; i++) if (i % 2) p.rect(11 + (i % 5) * 2, 2 + Math.floor(i / 5) * 2, 2, 2, '#4a2410'); p.rect(26, -2, 4, 5, '#f0a828'); p.rect(26, -3, 4, 2, '#fffdf4'); }), 14.3, 8.6, 2.0, 0.7);
   for (const [x, y, h, c] of [[1.5, 9.8, 16, '#d83028'], [2.2, 9.95, 11, '#e8a020'], [16.5, 9.9, 15, '#7c5ca8']]) put(shroom(h, c), x, y, 0.5, 0.3);
   props.lei = { e: add(slate(0), 7.0, 2.85, null, { base: 3.6 }), n: 0 }; for (const x of [2.4, 4.8, 11.0, 13.7]) add(lamp(), x, 2.35, null, { base: 3.7 }); decal(mat(26, 10, '#5c4a40'), 8.2, 9.4); put(stairs(), 9, 10.55, null, null, { base: 3 });
+  add(bunting(), 6.9 + 3.6, 2.35, null, { base: 3.65 }); put(basket(), 10.45, 4.0, 1.0, 0.5); decal(hedgehog(), 9.75, 4.6); put(mole(), 12.7, 9.55, 0.9, 0.3);
+  put(cask(), 10.95, 8.1, 1.2, 0.6); put(seat(TWINS[0]), 9.95, 8.15, 0.5, 0.3); put(seat(TWINS[1]), 11.95, 8.15, 0.5, 0.3);
   // warm licht: haard, lampen en podium
-  const c = f.glow = canvas(f.w, f.h), x = c.getContext('2d'); for (const [gx, gy, rad, col, a] of [[8.7, 4.4, 4, '255,140,50', 0.34], [3.4, 5.2, 3.6, '255,190,90', 0.26], [13.7, 5, 3, '255,180,90', 0.24], [15.4, 4.4, 2.6, '255,120,130', 0.16], [6.6, 8.2, 2.4, '255,180,90', 0.14], [14.3, 8.4, 2.4, '255,180,90', 0.14]]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
+  const c = f.glow = canvas(f.w, f.h), x = c.getContext('2d'); for (const [gx, gy, rad, col, a] of [[8.7, 4.4, 4, '255,140,50', 0.34], [3.4, 5.2, 3.6, '255,190,90', 0.26], [13.7, 5, 3, '255,180,90', 0.24], [15.4, 4.4, 2.6, '255,120,130', 0.16], [6.6, 8.2, 2.4, '255,180,90', 0.14], [14.3, 8.4, 2.4, '255,180,90', 0.14], [10.95, 7.5, 2.2, '255,190,90', 0.2]]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
 }
 
 export class Pub {
@@ -197,7 +213,7 @@ export class Pub {
   // ---------- tekenen ----------
   actors() {
     const g = this.g, m = this.s, t = g.t;
-    if (g.floorIdx === TUIN) { if (!m.open && (m.map || 0) < 5) return []; const im = m.open ? this.ground.hatch : this.ground.holes[m.dig || 0], x = Math.round(HATCH[0] * PPM - im.width / 2), y = Math.round(HATCH[1] * PPM - im.height / 2); return [{ base: (HATCH[1] - 1.3) * PPM, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }]; }
+    if (g.floorIdx === TUIN) { if (!m.open && (m.map || 0) < 5) return []; const im = m.open ? this.ground.hatch : this.ground.holes[m.dig || 0], x = Math.round(HATCH[0] * PPM - im.width / 2), y = Math.round(HATCH[1] * PPM - im.height / 2) - (m.open ? 6 : 0); return [{ base: (HATCH[1] - 1.3) * PPM, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }]; }
     if (!this.in) return [];
     return [...this.henk.actors(this.wordT > 0 && this.who === 'Henk', this.dance > 0), ...Object.entries(GUESTS).map(([n, q], i) => {
       const I = this.img[n], on = this.wordT > 0 && this.who === n, im = on && Math.floor(t * 7) % 2 ? I.talk : this.dance > 0 && Math.floor(t * 5 + i) % 2 ? I.wave : (t + i * 0.7) % 3.3 < 0.14 ? I.blink : I.idle, hop = this.dance > 0 ? Math.floor(Math.abs(Math.sin(t * 8 + i)) * 4) : Math.floor(t * 1.6 + i * 0.4) % 2;

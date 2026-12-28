@@ -3,10 +3,11 @@
 // en Hans, de buren of de feiten prikken er doorheen. Partij en dokter zijn verzonnen.
 // Hij komt een keer per dag de oprit op. Hem laten staan kost niks.
 import { makeSprite, PPM, rng } from './pix.js';
+import { comes, next } from './bezoek.js';
 import { portrait } from './portraits.js';
 import { DROOM } from './kroeghenk.js';
 
-const SPOT = [11.4, 44.2], FROM = 46.6, SPEED = 1.5; // waar hij staat, waar hij vandaan komt (m) en hoe snel hij loopt (m per seconde)
+const SPOT = [11.75, 43.9], FROM = 46.6, SPEED = 1.5; // waar hij staat, waar hij vandaan komt (m) en hoe snel hij loopt (m per seconde)
 const STAY = 240, LAST = 20 * 60;                    // hij blijft vier uur op de klok staan, maar nooit na acht uur
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
@@ -64,10 +65,26 @@ const TALKS = [
     ['Heb je ze bedankt?', 'Ik heb geknikt. Twee keer. In Groningen is dat bijna een omhelzing.']],
   'Boer Henk: Jij mag voorlopig blijven, Hans. Op proef. Over veertig jaar kijken we verder.'],
 ];
+// na zijn avond in de kabouterkroeg is hij boven nog steeds een brompot, maar een zachte
+const NA = [
+  ['Mijn partij heet nu Eigen Erf Voor Iedereen. Niet verder vertellen. De folders zijn al gedrukt.', [
+    ['Dan weet toch iedereen het?', 'Ja. Dat was de drukker ook al opgevallen.'],
+    ['Mag ik ook lid worden?', 'Dat ben je al. Ik heb je zelf ingeschreven. Met potlood, voor als het tegenvalt.']]],
+  ['Er zat vannacht weer een linkersok te weinig in mijn la. Ik heb er maar een rechter bij gelegd. Voor het gemak.', [
+    ['Voor wie?', 'Voor niemand. En als je het verder vertelt, dan ken ik jou niet.'],
+    ['Wat aardig, Henk', 'Ssst. Ik heb een naam op te houden.']]],
+  ['Ik zit in de put, Hans. Ik wilde gisteren mopperen, en er kwam alleen een deuntje uit.', [
+    ['Welk deuntje?', 'Dat zeg ik niet. Het is Zweeds. Meer kan ik er niet over kwijt.'],
+    ['Lekker toch?', 'Dat is het ergste. Het was heerlijk.']]],
+  ['Ik heb mijn vrouw een kaart gestuurd. Met een peer erop. Ik heb geschreven dat ik nu weleens lach.', [
+    ['Schreef ze terug?', 'Ja. Ze vroeg of het goed met me ging. Ik geloof het eigenlijk wel.'],
+    ['Goed gedaan, Henk', 'Hm. Het was een postzegel van niks. Maar ik ben er wel blij om.']]],
+];
+const SHOUT_NA = ['Eigen erf voor iedereen!', 'Hé! Beste... eh, import!', 'Kijk uit voor het luik! Eh... niks.', 'Ik zie alles, Hans. Gezellig.'];
 const SHOUT = ['Hé! Import!', 'Vroeger was alles beter!', 'Ik zie alles, Hans!', 'Hm. Vreemd volk.', 'Eigen erf eerst!'];
 const BYE = ['Ik hou je in de gaten.', 'Ik moet door. Mijn folders vouwen zichzelf niet.', 'Hm. Je praat veel, voor import.'];
 
-// hij komt elke dag op een ander moment, tussen elf en vier
+// hij komt telkens op een ander moment, tussen elf en vier
 export const henkHour = (day) => { const r = rng(day * 5231 + 17); for (let i = 0; i < 5; i++) r(); return 11 + r() * 5; };
 
 // ---------- tekenen ----------
@@ -102,7 +119,7 @@ export class Henk {
   get s() { return (this.g.state.henk ||= {}); }
   get here() { return this.mode === 'staat'; }
   // hoort hij er nu te zijn? Hij gaat weg als Hans met hem gepraat heeft
-  get due() { const s = this.g.state, at = henkHour(s.day) * 60; return !s.today.henk && s.time >= at && s.time < Math.min(at + STAY, LAST); }
+  get due() { const s = this.g.state, at = henkHour(s.day) * 60; return comes(s, 'henk') && !s.today.henk && s.time >= at && s.time < Math.min(at + STAY, LAST); }
   say(t, sec = 2.4) { this.word = t; this.wordT = sec; }
   actions(add) { if (this.here && !this.g.state.today.henk) add(0, SPOT, 1.5, 'Praten met boer Henk', () => this.talk(), 'hand', true); }
 
@@ -114,15 +131,15 @@ export class Henk {
       if (this.mode !== 'staat') { this.y = Math.max(SPOT[1], this.y - SPEED * dt); this.mode = this.y > SPOT[1] ? 'komt' : 'staat'; }
     } else if (this.mode !== 'weg') { this.y += SPEED * dt; this.mode = this.y >= FROM || !garden ? 'weg' : 'gaat'; }
     if (!this.here || !garden || !g.regina._calm()) return;
-    this.shout -= dt; if (this.shout <= 0) { this.shout = 8 + Math.random() * 4; this.say(this.s.met ? pick(SHOUT) : SHOUT[0]); }
+    this.shout -= dt; if (this.shout <= 0) { this.shout = 8 + Math.random() * 4; this.say(this.s.met ? pick(this.s.kroeg && this.s.kroeg.klaar ? SHOUT_NA : SHOUT) : SHOUT[0]); }
   }
   night() { this.mode = 'weg'; this.y = FROM; this.wordT = 0; }
 
   // elke dag het volgende gesprek, zodat je alles een keer hoort
   talk() {
-    const g = this.g, m = this.s, n = m.n || 0, droom = m.met && m.kroeg && m.kroeg.droom && g.state.day >= m.kroeg.droom, [text, answers, after] = droom ? DROOM : m.met ? TALKS[n % TALKS.length] : HELLO; this.wordT = 0;
+    const g = this.g, m = this.s, n = m.n || 0, droom = m.met && m.kroeg && m.kroeg.droom && g.state.day >= m.kroeg.droom, zacht = m.met && m.kroeg && m.kroeg.klaar, list = zacht && ((m.na || 0) < NA.length || g.state.day % 2) ? NA : TALKS, [text, answers, after] = droom ? DROOM : !m.met ? HELLO : list === NA ? NA[(m.na || 0) % NA.length] : TALKS[n % TALKS.length]; this.wordT = 0;
     this.ask(text, answers.map(([label, back]) => ({ label, fn: () => this.ask(back, [{ label: 'Dag, Henk', fn: () => {
-      const s = g.state; if (droom) m.kroeg.droom = 0; else if (m.met) m.n = (n + 1) % TALKS.length; m.met = true; s.today.henk = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon();
+      const s = g.state; if (droom) m.kroeg.droom = 0; else if (list === NA) m.na = (m.na || 0) + 1; else if (m.met) next(m, n, TALKS.length, [TALKS.length - 1]); m.met = true; s.today.henk = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon();
       this.say(pick(BYE), 3); if (after) g.hud.say(after);
     } }]) })));
   }
