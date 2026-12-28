@@ -1,9 +1,11 @@
 // Af en toe gaat de deurbel en staat buurvrouw Patricia voor de deur. Jij kiest: nee zeggen, een smoesje of toch meegaan.
 // Alles blijft bij toespelingen: gaat Frans mee, dan wordt het beeld zwart en zie je alleen hoe hij terugkomt.
 import { makeSprite, PPM, rng } from './pix.js';
-import { portrait } from './portraits.js';
+import { portrait, PASTOOR } from './portraits.js';
+import { churchBell, priestAtDoor } from './pastoor.js';
 
 export const DOOR = [10, 3.95];
+const APART = 120; // minuten op de klok tussen twee keer de bel: Patricia en de pastoor staan nooit tegelijk of vlak na elkaar op de stoep
 const HUIS = 2, pick = (l) => l[Math.floor(Math.random() * l.length)];
 const VISITS = [
   { text: 'Hoi Frans. Ik hoorde dat je alleen thuis bent. Zo\'n groot huis, zo\'n groot bed... Laat je me even binnen?', yes: 'Kom binnen', after: 'Patricia: Dag buurman. Ik weet nu precies waar alles zit.' },
@@ -40,24 +42,28 @@ const open = () => makeSprite(16, 37, (p) => {
 export const bellHours = (day) => { const r = rng(day * 7717 + 3); for (let i = 0; i < 5; i++) r(); const early = 10.8 + r() * 2.2, late = 15.5 + r() * 3; return [day % 2 ? early : late]; };
 
 export class Doorbell {
-  constructor(game) { this.g = game; this.ring = 0; this.again = 0; this.img = null; }
-  build(floor) { this.prop = floor.add(open(), DOOR[0], 3.5, { base: 3.55, group: 'in' }); this.prop.alpha = 0; }
+  constructor(game) { this.g = game; this.ring = 0; this.again = 0; this.img = null; this.who = 'patricia'; }
+  build(floor) { this.imgs = { patricia: open(), pastoor: priestAtDoor() }; this.prop = floor.add(this.imgs.patricia, DOOR[0], 3.5, { base: 3.55, group: 'in' }); this.prop.alpha = 0; }
   get waiting() { return this.ring > 0; }
   update(dt) {
     const g = this.g, s = g.state, h = s.time / 60, n = s.today.bell || 0, at = this.extra ? 0 : bellHours(s.day)[n];
     if (this.away) return;
-    if (this.prop.alpha && !g._switching && !g.hud.menus.view && !g.hud._queue.length && !/^(Patricia|Frans)/.test(g.hud.msgOpen() ? g.hud.$('#l2msg').textContent : '')) this.prop.alpha = 0; // de deur gaat pas dicht als ze is uitgepraat
+    if (this.prop.alpha && !g._switching && !g.hud.menus.view && !g.hud._queue.length && !(g.hud.msgOpen() && ['Patricia', 'Frans', PASTOOR].some((n) => g.hud.$('#l2msg').textContent.startsWith(n)))) this.prop.alpha = 0; // de deur gaat pas dicht als ze is uitgepraat
     if (this.ring > 0) {
       this.ring -= dt; this.again -= dt; if (this.again <= 0 && !g.hud.mini.game) { this.again = 14; g.sound.sfx('bel'); }
-      if (this.ring <= 0 && !g.hud.mini.game) g.hud.say('Patricia: Niemand thuis? Dan kom ik een andere keer wel... klaar staan.');
+      if (this.ring <= 0 && !g.hud.mini.game) g.hud.say(this.who === 'pastoor' ? `${PASTOOR}: Niemand thuis? Dan schuif ik een foldertje door de brievenbus. Of twaalf.` : 'Patricia: Niemand thuis? Dan kom ik een andere keer wel... klaar staan.');
       return;
     }
-    this.gap = Math.max(0, (this.gap || 0) - dt); if (at === undefined || h < at || h > 21 || this.gap || g.floorIdx === 3 || !g.regina._calm() || g.regina.offer || g.pat.offer || g.secret.busy || g.secret.quiet) return;
-    if (this.extra) this.extra = false; else s.today.bell = n + 1; this.gap = 60; this.ring = 80; this.again = 14; g.sound.sfx('bel'); g.hud.say('Ding dong! Er staat iemand voor de deur. Loop naar de voordeur, achter in de gang.');
+    this.gap = Math.max(0, (this.gap || 0) - dt); if (s.time - (s.today.bellAt ?? -999) < APART) return;
+    const c = churchBell(s.day); if (c && h >= c && h < 20 && !this.extra && !s.today.kerkbel && g.state.pastoor && g.state.pastoor.met && g.floorIdx !== 3 && !this.gap && g.regina._calm() && !g.regina.offer && !g.pat.offer && !g.secret.busy && !g.party.in) { s.today.kerkbel = 1; this.chime('pastoor'); return; }
+    if (at === undefined || h < at || h > 21 || this.gap || g.floorIdx === 3 || !g.regina._calm() || g.regina.offer || g.pat.offer || g.secret.busy || g.secret.quiet) return;
+    if (this.extra) this.extra = false; else s.today.bell = n + 1; this.chime('patricia');
   }
+  chime(who) { const g = this.g; this.who = who; this.prop.img = this.imgs[who]; g.state.today.bellAt = g.state.time; this.gap = 60; this.ring = 80; this.again = 14; g.sound.sfx('bel'); g.hud.say('Ding dong! Er staat iemand voor de deur. Loop naar de voordeur, achter in de gang.'); }
   // na een klusje komt ze soms zelf even bedanken, hooguit een keer per dag
   thanks() { const s = this.g.state; if (this.g.secret.quiet || s.today.thanked || this.waiting || s.time > 20 * 60 || this.g.floorIdx === 3) return false; s.today.thanked = true; this.extra = true; this.gap = 4; return true; }
   open() {
+    if (this.who === 'pastoor') { this.church(); return; }
     const g = this.g, s = g.state, v = VISITS[(s.visits || 0) % VISITS.length]; s.visits = (s.visits || 0) + 1; this.ring = 0; this.prop.alpha = 1; g.sound.sfx('pop');
     g._switching = true; g.player.x = DOOR[0] * PPM; g.player.y = 5 * PPM; g.player.dir = 'up'; g.hud.msg('Patricia: Joehoe, buurman!', 3); // eerst zie je haar in de deuropening staan
     setTimeout(() => { g.hud.hideMsg(); g._switching = false; if (g.secret.ultimatum) { g.secret.choose(); return; } g.hud.menus.ask(`Patricia: ${v.text}`, [
@@ -65,6 +71,10 @@ export class Doorbell {
       { label: 'Smoesje', fn: () => g.hud.say(pick(EXCUSE)) },
       { label: v.yes, fn: () => this.go(v) },
     ], portrait('Patricia')); }, 2300);
+  }
+  church() {
+    const g = this.g; this.ring = 0; this.prop.alpha = 1; g.sound.sfx('pop'); g._switching = true; g.player.x = DOOR[0] * PPM; g.player.y = 5 * PPM; g.player.dir = 'up'; g.hud.msg(g.pastoor.greet(), 3);
+    setTimeout(() => { g.hud.hideMsg(); g._switching = false; g.pastoor.door(); }, 2300);
   }
   go(v) { // het beeld wordt zwart; tien minuten later staat Frans weer in de gang, bekaf en verfomfaaid
     const g = this.g, s = g.state; this.away = true; g._switching = true; g.hud.fade(true, 'Tien minuten later...'); g.sound.sfx('sleep');

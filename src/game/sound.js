@@ -114,6 +114,7 @@ Sound.prototype.sfx = function (kind) {
   else if (kind === 'sizzle') { noise(1.4, 5200, 0.8, 0.22, 'highpass'); }
   else if (kind === 'eat') { for (let i = 0; i < 3; i++) noise(0.07, 900, 1.5, 0.6, 'bandpass', i * 0.16); }
   else if (kind === 'bel') { tone(659, 655, 0.7, 'sine', 0.2); tone(1318, 1310, 0.4, 'sine', 0.05); tone(523, 520, 1.0, 'sine', 0.2, 0.42); tone(1046, 1040, 0.5, 'sine', 0.05, 0.42); }
+  else if (kind === 'klok') { for (const q of [0, 1.1, 2.2]) for (const [f, v, l] of [[196, 0.16, 2], [392, 0.07, 1.4], [466, 0.06, 1.1], [588, 0.04, 0.8], [784, 0.03, 0.5]]) tone(f, f * 0.995, l, 'sine', v, q); } // de kerkklok in de verte
   else if (kind === 'app') { for (const q of [0, 0.16]) { tone(92, 90, 0.11, 'square', 0.035, q); } tone(1175, 1170, 0.12, 'sine', 0.07, 0.3); tone(1568, 1560, 0.22, 'sine', 0.07, 0.4); }
   else if (kind === 'burp') { tone(150, 70, 0.4, 'sawtooth', 0.07); tone(96, 60, 0.35, 'square', 0.04, 0.05); }
   else if (kind === 'wash') { noise(0.6, 400, 0.5, 0.4, 'lowpass'); }
