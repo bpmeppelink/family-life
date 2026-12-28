@@ -97,7 +97,7 @@ export function buildStudio(f) {
   // band rechts
   decal(persian(5.2, 3.0, '#a04848', '#54202c', '#e8c8a0', 4), 11.75, 4.75);
   put(piano(), 11.75, 4.3, 2.4, 0.8); put(amp(), 13.75, 4.3, 1.2, 0.8); put(amp('#4c3024'), 15.7, 4.3, 1.2, 0.8);
-  put(drums(), 14.4, 6.4, 2.8, 1.5); put(stand('#c82c2c', '#ff7860', {}), 16.4, 6.6, 0.6, 0.35); put(stand('#d89848', '#ffd890', { acoustic: true }), 16.4, 8.3, 0.6, 0.35); put(mic(), 13.1, 7.5, 0.4, 0.25);
+  props.drums = put(drums(), 14.4, 6.4, 2.8, 1.5); props.gitaar = put(stand('#c82c2c', '#ff7860', {}), 16.4, 6.6, 0.6, 0.35); put(stand('#d89848', '#ffd890', { acoustic: true }), 16.4, 8.3, 0.6, 0.35); put(mic(), 13.1, 7.5, 0.4, 0.25);
   put(houseplant('tall', 41, 1.0), 1.7, 9.8, 0.6, 0.35); decal(mat(26, 10, '#5c4a40'), 8.2, 9.4);
   // warm licht van de bar en roze gloed van het neon op de vloer
   const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; f.glow = c; const x = c.getContext('2d');

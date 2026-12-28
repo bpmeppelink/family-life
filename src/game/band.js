@@ -1,6 +1,7 @@
 // Het bandje: Hans op gitaar, buurman Manny op drums en buurvrouw Anita op de piano. Elke middag oefenen ze in de studio.
 // Met genoeg sterren zijn ze klaar voor een optreden op het feest van Patricia. Loopt dat goed, dan hangt er een gouden plaat.
 import { PPM, makeSprite } from './pix.js';
+import { away } from './bezoek.js';
 import { LOOKS, person } from './partyart.js';
 import { portrait } from './portraits.js';
 import { ITEMS, RECIPES } from './items.js';
@@ -80,7 +81,7 @@ export class Band {
   update(dt) {
     const g = this.g, s = this.s, b = this.b, t = s.time; if (g.phase !== 'play') return;
     if (this.playing && !g.hud.mini.game) { this.playing = false; g.party.ask('Nu al van het podium? Je bent nog niet eens bezweet.', 'Dansen!'); } // weggetikt voordat het begon
-    const here = !!b && t >= HOURS[0] && t < HOURS[1]; if (here !== this.here) { this.here = here; for (const e of Object.values(this.men)) e.alpha = here ? 1 : 0; }
+    const here = !!b && !away(s, 'manny') && !away(s, 'anita') && t >= HOURS[0] && t < HOURS[1]; if (here !== this.here) { this.here = here; for (const e of Object.values(this.men)) e.alpha = here ? 1 : 0; }
     if (here && g.floorIdx === STUDIO) for (const [i, k] of ['manny', 'anita'].entries()) this.men[k].img = mate(k, 'gewoon')[Math.floor(g.t * 1.2 + i * 2) % 6 === 0 ? 1 + i : 0];
     if (!g.regina._calm() || g.regina.offer || g.pat.offer || g.bell.waiting || g.bell.away || g.party.in || g.pub.in || g.secret.busy) return;
     if (!b) {

@@ -33,12 +33,12 @@ export class MiniGames {
     let last = performance.now(); cancelAnimationFrame(this.raf);
     const run = (now) => { this.raf = requestAnimationFrame(run); this.frame(Math.min(0.05, (now - last) / 1000)); last = now; }; this.raf = requestAnimationFrame(run);
   }
-  stop(result) { const par = this.game && this.game.par; if (par) this.carry[this.key] = result === null ? this.used : 0; if (result !== null) this.g.score.award(this.key, this.stars, this.pts, this.low);
+  stop(result) { const par = this.game && this.game.par; if (par) this.carry[this.key] = result === null ? this.used : 0; if (result !== null && !this.game.vrij) this.g.score.award(this.key, this.stars, this.pts, this.low);
     cancelAnimationFrame(this.raf); this.el.classList.remove('show'); this.game = null; this.hud._dlgOpen = false; this.g.input.enabled = true; if (result !== null) this.cb(result); }
   // par = [seconden voor drie sterren, voor twee]; elke medaille maakt de tijd wat krapper
   parStars() { const [a, b] = this.game.par, k = 1 - this.lvl * 0.12; return this.used <= a * k ? 3 : this.used <= b * k ? 2 : 1; }
   finish(result, text, stars, pts = null) { if (this.over) return; if (this.game.par) { stars = this.parStars(); pts = Math.round(this.used * 10) / 10; this.low = true; }
-    this.pts = pts; this.win = this.g.score.look(this.key, stars, pts, this.low); this.over = 2; this.top = 2; this.result = result; this.cap.textContent = text; this.stars = stars; this.sfx(stars ? 'quest' : 'bad'); for (let i = 0; i < 30; i++) this.fx.push({ x: W / 2, y: 70, vx: (Math.random() - 0.5) * 190, vy: -60 - Math.random() * 110, g: 210, t: 1.6, c: ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff'][i % 5], s: 3 }); }
+    this.pts = pts; this.win = this.game.vrij ? {} : this.g.score.look(this.key, stars, pts, this.low); this.over = 2; this.top = 2; this.result = result; this.cap.textContent = text; this.stars = stars; this.sfx(stars || (this.game.vrij && result) ? 'quest' : 'bad'); for (let i = 0; i < 30; i++) this.fx.push({ x: W / 2, y: 70, vx: (Math.random() - 0.5) * 190, vy: -60 - Math.random() * 110, g: 210, t: 1.6, c: ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff'][i % 5], s: 3 }); }
   puff(x, y, c, n = 6, sp = 40, g = 0, s = 2, t = 0.7) { for (let i = 0; i < n; i++) this.fx.push({ x, y, vx: (Math.random() - 0.5) * sp, vy: (Math.random() - 0.7) * sp, g, t: t * (0.6 + Math.random() * 0.6), c: Array.isArray(c) ? c[i % c.length] : c, s }); }
   frame(dt) {
     const x = this.ctx; x.imageSmoothingEnabled = false; x.globalAlpha = 1; this.time += dt; if (this.game.par && this.began && !this.over) this.used += dt; this.game.draw(x, dt);
@@ -47,7 +47,7 @@ export class MiniGames {
     x.globalAlpha = 1; this.fx = this.fx.filter((q) => q.t > 0);
     if (this.over) {
       this.over -= dt; const t = this.top - this.over;
-      for (let i = 0; i < 3; i++) { const k = Math.min(1, Math.max(0, (t - 0.12 - i * 0.18) * 6)), z = k < 1 ? 5 - 2 * k : 3, im = i < this.stars ? STAR : STAR0; if (k > 0) x.drawImage(im, Math.round(W / 2 + (i - 1) * 54 - (im.width * z) / 2), Math.round(76 - (i === 1 ? 10 : 0) - (im.height * z) / 2), im.width * z, im.height * z); }
+      if (!this.game.vrij) for (let i = 0; i < 3; i++) { const k = Math.min(1, Math.max(0, (t - 0.12 - i * 0.18) * 6)), z = k < 1 ? 5 - 2 * k : 3, im = i < this.stars ? STAR : STAR0; if (k > 0) x.drawImage(im, Math.round(W / 2 + (i - 1) * 54 - (im.width * z) / 2), Math.round(76 - (i === 1 ? 10 : 0) - (im.height * z) / 2), im.width * z, im.height * z); }
       if (t > 0.7) {
         const w = this.win, l = [w.record ? 'Nieuw record!' : '', this.low ? secs(this.pts) : '', w.coins ? `+${w.coins} munten` : ''].filter(Boolean).join('   '); x.font = '19px "Jersey 15"'; x.textAlign = 'center';
         x.fillStyle = '#2a1410'; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 2]]) x.fillText(l, W / 2 + a, 122 + b); x.fillStyle = w.record ? '#ffe858' : '#ffffff'; x.fillText(l, W / 2, 122);

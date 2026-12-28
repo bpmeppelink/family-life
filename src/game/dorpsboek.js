@@ -55,7 +55,7 @@ export const FOLK = [
 ];
 
 // ---------- gezichten van dorpsgenoten zonder eigen plaatje, in dezelfde maat als de kabouters ----------
-const face = ({ sky, wall, hair, hairL, shirt, shirtL, skin = '#f4c09a', skinD = '#d08860', extra = () => {}, back = () => {} }) => makeSprite(61, 72, (p) => {
+export const face = ({ sky, wall, hair, hairL, shirt, shirtL, skin = '#f4c09a', skinD = '#d08860', extra = () => {}, back = () => {} }) => makeSprite(61, 72, (p) => {
   p.rect(0, 0, 61, 72, sky); p.rect(0, 44, 61, 28, wall); back(p);
   p.ellipse(30, 73, 24, 14, shirt); p.ellipse(27, 72, 18, 11, shirtL); p.rect(24, 52, 13, 11, skinD); p.ellipse(30, 61, 7, 4, skin);
   p.ellipse(30, 26, 19, 18, hair); p.ellipse(28, 23, 14, 12, hairL);
@@ -82,9 +82,10 @@ const hens = () => makeSprite(61, 72, (p, w, h, x) => {
 addPortrait('Sem', sem()); addPortrait('Joost', joost()); addPortrait('Marloes', marloes()); addPortrait('Kippen', hens());
 
 // ---------- tabblad: links de gezichten, rechts het paspoort of het levensverhaal ----------
+const mem = (s, f) => { const l = (s.mem || {})[f.id]; return l && `Dag ${l[l.length - 1][0]}: ${l[l.length - 1][1]}`; }; // wat diegene het laatst van Hans onthield
 export function folkTab(m) {
   const cur = FOLK.find((f) => f.id === m.sel) || FOLK[0], img = (f) => (f.id === 'Hans' ? (m._hans ||= m.portrait()) : portrait(f.id)), story = !!m.view.story, line = (l, t) => `<p><b>${l}</b>${t}</p>`;
-  const page = story ? `<p>${(cur.later && cur.later(m.s)) || cur.bio}</p>` : line('Komt uit', cur.uit) + line('In Ezinge', typeof cur.sinds === 'function' ? cur.sinds(m.s) : cur.sinds) + line('Staat voor', cur.voor) + line('Hobby\'s', cur.hobby) + line('Geheimpje', cur.geheim);
+  const page = story ? `<p>${(cur.later && cur.later(m.s)) || cur.bio}</p>` : line('Komt uit', cur.uit) + line('In Ezinge', typeof cur.sinds === 'function' ? cur.sinds(m.s) : cur.sinds) + line('Staat voor', cur.voor) + line('Hobby\'s', cur.hobby) + (mem(m.s, cur) ? line('Weet nog', mem(m.s, cur)) : line('Geheimpje', cur.geheim));
   return `<div class="folk scroll">${FOLK.map((f) => `<button class="sl ${f === cur ? 'on' : ''}" data-a="pick:${f.id}" aria-label="${f.name}"><img src="${img(f)}"></button>`).join('')}</div>
     <div class="pas"><div class="wie"><img src="${img(cur)}"><div><h3>${cur.name}</h3><small>${cur.rol}</small>${m.btn(story ? 'Paspoort' : 'Levensverhaal', 'story', { go: true })}</div></div><div class="cut"></div><div class="txt scroll">${page}</div></div>`;
 }

@@ -62,7 +62,7 @@ export class Sabine {
     else if (r.late && r.nag && s.time >= r.nag) { r.nag = 0; g.sound.sfx('app'); g.hud.msg(`Sabine appt: ${this._other(STILL)}`, 3.5); }
   }
   // rustig moment: geen menu, tekstvenster, minigame of klusje bezig
-  _calm() { const g = this.g, h = g.hud; return g.phase === 'play' && !h._dlgOpen && !h.mini.game && !h._queue.length && !h.msgOpen() && g.busy <= 0 && !g._sleeping && !g._switching; }
+  _calm() { const g = this.g, h = g.hud; return g.phase === 'play' && !h._dlgOpen && !h.mini.game && !h._queue.length && !h.msgOpen() && g.busy <= 0 && !g._sleeping && !g._switching && !g.drama.hot; }
   update(dt) {
     const g = this.g, calm = this._calm(); g.hud.regina(this.offer && calm ? this.offer : null, this.cur);
     this._deadline(calm); if (!calm) return;
