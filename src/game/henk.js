@@ -54,6 +54,10 @@ const TALKS = [
   ['Wij waren hier het eerst. Dit is onze grond, al sinds het begin der tijden. Dat staat vast.', [
     ['De eersten kwamen ook van elders', 'Ja, dat zei de juf ook al. Dan zijn we dus allemaal import. Daar heb ik slecht van geslapen.'],
     ['Waar staat dat dan?', 'Op internet. Op mijn eigen pagina. Ik heb het er zelf op gezet.']]],
+  ['Chinees eten, midden in Ezinge! Dat hoort hier niet. Ik eet gewoon Hollandse pot, elke dag van de week.', [
+    ['Wat zit er in dat tasje?', 'Babi pangang. Dat is Hollands, Frans! Dat eet ik al veertig jaar, elke vrijdag.'],
+    ['Heb je het weleens geprobeerd?', 'Alleen de nummers 1 tot en met 80. Je moet weten waar je tegen bent. Nummer 39 heb ik wat vaker onderzocht.']],
+  'Meneer Wong: Henk zit elke vrijdag achter de grote plant, dan ziet niemand hem. We zwaaien allemaal even.'],
   ['Mijn trekker lag vannacht in de sloot. Iedereen kwam helpen. Manny, Anita, dokter Yilmaz, zelfs Patricia in haar badjas. Ik snap er niks van.', [
     ['Dat heet buren, Henk', 'Buren. Hm. Dat staat niet in mijn folder. Ik zal er vanavond iets in doorstrepen. Met potlood.'],
     ['Heb je ze bedankt?', 'Ik heb geknikt. Twee keer. In Groningen is dat bijna een omhelzing.']],

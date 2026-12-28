@@ -32,10 +32,18 @@ export const RECIPES = {
   stamppot: { desc: 'Met een kuiltje jus, zoals het hoort.', name: 'Stamppot', plural: 'stamppotten', price: 28, need: { boerenkool: 1, wortel: 1 }, energy: 75, happy: 9, level: 2 },
   pizza: { desc: 'Krokante bodem, eigen tomaten, eitje erop.', name: 'Pizza', plural: 'pizza\'s', price: 32, need: { tomaat: 2, ei: 1 }, energy: 90, happy: 20, level: 0, oven: true }, // alleen in de pizzaoven
 };
+// eten van De Lachende Draak (wong.js): cost = wat Frans betaalt. Prijs 0: het gaat niet in de verkoopkist en de buren vragen er niet om
+export const TAKEOUT = {
+  loempia: { nr: 12, cost: 30, desc: 'Krokant, goed gevuld en zo lang als je onderarm.', name: 'Loempia', plural: 'loempia\'s', price: 0, energy: 35, happy: 4 },
+  nasi: { nr: 24, cost: 50, desc: 'Met ham, ei en satésaus. Anita neemt altijd deze.', name: 'Nasi speciaal', plural: 'porties nasi speciaal', price: 0, energy: 60, happy: 7 },
+  foeyonghai: { nr: 31, cost: 60, desc: 'Een omelet die zwemt in de tomatensaus.', name: 'Foe yong hai', plural: 'porties foe yong hai', price: 0, energy: 70, happy: 9 },
+  babipangang: { nr: 39, cost: 75, desc: 'De beroemde nummer 39. Vooral de saus.', name: 'Babi pangang', plural: 'porties babi pangang', price: 0, energy: 85, happy: 12 },
+  rijsttafel: { nr: 80, cost: 150, desc: 'Voor twee personen. Of voor één Frans.', name: 'Rijsttafel', plural: 'rijsttafels', price: 0, energy: 100, happy: 25 },
+};
 const cropPlural = { wortel: 'wortels', sla: 'kroppen sla', tomaat: 'tomaten', aardbei: 'aardbeien', pompoen: 'pompoenen', radijs: 'radijzen', mais: 'maiskolven', biet: 'bieten', boerenkool: 'stronken boerenkool', spruitjes: 'zakjes spruitjes' };
 
 const cropDesc = { wortel: 'Zoet, stevig en vers uit de grond.', sla: 'Een volle krop met knapperige blaadjes.', tomaat: 'Door de zon gerijpt. Er groeien steeds nieuwe aan de plant.', aardbei: 'Een zomerkoninkje. Er groeien steeds nieuwe aan de plant.', pompoen: 'Een joekel! Je moet er lang op wachten, maar hij levert veel op.', radijs: 'Klein, roze en verrassend scherp.', mais: 'Een kolf vol zomerzon.', biet: 'Je vingers blijven er drie dagen roze van.', boerenkool: 'Wordt pas echt lekker als het koud is. Er groeien steeds nieuwe bladeren aan.', spruitjes: 'Regina is er dol op. Frans doet alsof.' };
-export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS[k], plural: cropPlural[k], desc: cropDesc[k] }])), ...other, ...RECIPES };
+export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS[k], plural: cropPlural[k], desc: cropDesc[k] }])), ...other, ...RECIPES, ...TAKEOUT };
 // de verkoopkist: de eerste drie van elke soort voor de volle prijs, daarna de helft
 export const FULL = 3;
 export const crateValue = (k, n) => Math.round(ITEMS[k].price * (Math.min(n, FULL) + Math.max(0, n - FULL) / 2));

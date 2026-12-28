@@ -97,6 +97,7 @@ Sound.prototype.sfx = function (kind) {
     const g = c.createGain(); g.gain.setValueAtTime(vol, t + delay); g.gain.exponentialRampToValueAtTime(0.001, t + delay + len);
     n.connect(f).connect(g).connect(this.master); n.start(t + delay, Math.random()); n.stop(t + delay + len + 0.02);
   };
+  if (kind === 'toet') { for (const d of [0, 0.2]) { tone(440, 436, 0.13, 'square', 0.05, d); tone(554, 550, 0.13, 'square', 0.04, d); } }
   if (kind === 'hoe') { noise(0.12, 300, 1, 1.4); tone(140, 70, 0.1, 'triangle', 0.12); }
   else if (kind === 'water') { for (let i = 0; i < 5; i++) noise(0.08, 1800 + Math.random() * 1500, 2, 0.5, 'bandpass', i * 0.05); }
   else if (kind === 'plant') { tone(520, 780, 0.08, 'square', 0.04); }

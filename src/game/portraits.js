@@ -11,4 +11,4 @@ if (typeof Image !== 'undefined') for (const src of Object.values(FACES)) new Im
 export const portrait = (who) => FACES[who];
 export const faceOf = (who) => FACES[String(who).split(' ').pop()] || null; // 'Buurvrouw Anita' geeft het plaatje van Anita
 // wie praat er? "Regina appt: ..." telt ook; "Patricia: ..." krijgt haar gezicht naast de tekst
-export const speaker = (text) => FACES[(/^(?:Buur(?:vrouw|man) |Boer )?([A-Z][a-z]+)(?: appt| belt)?:/.exec(text) || [])[1]] || null;
+export const speaker = (text) => FACES[(/^(?:Buur(?:vrouw|man) |Boer |Meneer )?([A-Z][a-z]+)(?: appt| belt)?:/.exec(text) || [])[1]] || null;
