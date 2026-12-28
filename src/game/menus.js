@@ -4,6 +4,7 @@ import { ITEMS, RECIPES, DECOR, decorImg, crateValue } from './items.js';
 import { CROPS, CROP_KEYS } from './farm.js';
 import * as I from './icons.js';
 import { portrait, faceOf } from './portraits.js';
+import { goldHat } from './gnomeart.js';
 import { CROSS } from './ui.js';
 import { GAMES, MEDALS, secs } from './score.js';
 import { PLANS, PLAN_KEYS, planImg } from './projects.js';
@@ -48,7 +49,8 @@ export class Menus {
   // wat zit er in de rugzak: [soort, sleutel, plaatje, aantal]
   bagList() {
     const s = this.s;
-    return [...Object.keys(ITEMS).filter((k) => s.bag[k] > 0).map((k) => ['i', k, this.item[k], s.bag[k]]), ...CROP_KEYS.filter((k) => s.seeds[k] > 0).map((k) => ['z', k, this.seed[k], s.seeds[k]]), ...(s.wood ? [['w', 'hout', this.ic.hout, s.wood]] : [])];
+    return [...Object.keys(ITEMS).filter((k) => s.bag[k] > 0).map((k) => ['i', k, this.item[k], s.bag[k]]), ...CROP_KEYS.filter((k) => s.seeds[k] > 0).map((k) => ['z', k, this.seed[k], s.seeds[k]]), ...(s.wood ? [['w', 'hout', this.ic.hout, s.wood]] : []),
+      ...(s.gnome.muts ? [['m', 'muts', this.ic.muts ||= url(goldHat()), 1]] : []), ...(s.gnome.map && !s.gnome.open ? [['m', 'kaart', this.ic.kaart ||= I.mapIcon(), s.gnome.map]] : [])];
   }
 
   // ---------- boek met tabbladen ----------
@@ -59,11 +61,11 @@ export class Menus {
     let side = '<h3>Je rugzak is leeg</h3><p>Oogst groente, raap eieren of pluk peren. Alles wat je vindt, komt hier terecht.</p>';
     if (cur) {
       const [t, k, im, n] = cur, it = ITEMS[k], food = RECIPES[k]; this.sel = t + k;
-      const name = t === 'z' ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : t === 'w' ? 'Brandhout' : it.name;
-      const desc = t === 'z' ? `Zaai ze in losse aarde. Als je ze ${CROPS[k].days} dagen water geeft, kun je oogsten. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : it.desc;
+      const name = t === 'z' ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : t === 'w' ? 'Brandhout' : t === 'm' ? (k === 'muts' ? 'Gouden puntmuts' : 'Schatkaart') : it.name;
+      const desc = t === 'z' ? `Zaai ze in losse aarde. Als je ze ${CROPS[k].days} dagen water geeft, kun je oogsten. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : t === 'm' ? (k === 'muts' ? 'Draag je hem, dan versta je Bertus ook als je nuchter bent.' : 'Van Bertus. Elke keer dat je stoned bent, vertelt hij je er een stukje bij.') : it.desc;
       side = `<div class="sl pic"><img src="${im}"></div><h3>${name}</h3><small>${n === 1 ? '1 stuk' : `${n} stuks`}</small><p class="grow">${desc}</p>`
         + (food ? `<div class="row good">+${food.energy} energie <img class="ic" src="${this.ic.heart}">+${food.happy}</div>` : '') + (t === 'i' ? `<div class="row">Waarde ${this.coin(it.price)}</div>` : '')
-        + (food ? this.btn('Opeten', `eat:${k}`, { go: true }) : t === 'z' ? this.btn('Zaaien', `seed:${k}`, { go: true }) : '');
+        + (food ? this.btn('Opeten', `eat:${k}`, { go: true }) : t === 'z' ? this.btn('Zaaien', `seed:${k}`, { go: true }) : t === 'm' ? this.btn(k === 'kaart' ? 'Bekijken' : s.gnome.op ? 'Afzetten' : 'Opzetten', `gnome:${k}`, { go: true }) : '');
     }
     return `<div class="grid" style="--n:9">${list.map(([t, k, im, n]) => this.slot(`pick:${t + k}`, im, n, t + k === this.sel ? 'on' : '')).join('')}${this.empty(45 - list.length)}</div><div class="side">${side}</div>`;
   }
@@ -190,6 +192,7 @@ export class Menus {
     if (a === 'tel') return this.answer(view.opts[+v]);
     if (a === 'opt') { const o = view.opts[+v]; this.close(); if (o.fn) o.fn(); return undefined; }
     if (a === 'eat') { g._eat(v); return this.draw(); }
+    if (a === 'gnome') { if (v === 'kaart') return g.gnome.showMap(); s.gnome.op = !s.gnome.op; return this.draw(); }
     if (a === 'seed') { g.seedKind = v; g.tool = 'seeds'; return this.close(); }
     if (a === 'buy') { if (view.tab === 'plans') g.projects.buy(v); else if (view.tab === 'seeds') g.buySeed(v); else g.buyDecor(v); return this.view && this.draw(); }
     if (a === 'cook') { this.close(); return g._cook(v); }

@@ -22,7 +22,7 @@ export class Party {
     const g = this.g, s = g.state, p = g.player, on = this.on && g.phase === 'play'; this.k += Math.max(-dt * 0.5, Math.min(dt * 0.5, (on ? 1 : 0) - this.k));
     if (this.dancing && !g.hud.mini.game) { this.dancing = false; this.leave(`Patricia: ${pick(BYE)}`); } // op het kruisje getikt
     const far = Math.hypot(p.x / PPM - 4, p.y / PPM - 23); // hoe dichterbij, hoe harder; binnen hoor je alleen de bas
-    g.sound.party(this.in ? 0 : this.k * (g.floorIdx === 0 ? Math.max(0.22, 1 - far / 22) : g.floorIdx === 3 ? 0 : 0.16), g.floorIdx !== 0);
+    g.sound.party(this.in ? 0 : this.k * (g.floorIdx === 0 ? Math.max(0.22, 1 - far / 22) : g.floorIdx >= 3 ? 0 : 0.16), g.floorIdx !== 0);
     if (on && !s.today.asked && s.time > FROM * 60 + 6 && !this.in) { if (g.pat.send({ kind: 'party', q: pick(INVITE), yes: 'Ik kom eraan!', no: 'Ik blijf thuis', ok: 'Mooi. Naast de regenton zit een plank los in de schutting, bij het lampionnetje. Glip er maar door!', nope: pick(BYE) })) s.today.asked = true; }
   }
   enter() {

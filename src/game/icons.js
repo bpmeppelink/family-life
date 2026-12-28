@@ -99,6 +99,7 @@ export const homeHeart = () => makeSprite(30, 27, (p) => {
   R.forEach(([a, b], y) => { p.rect(a, y, b - a, 1, y < 3 ? '#ff7890' : '#e83858'); p.rect(30 - b, y, b - a, 1, y > 11 ? '#b82448' : '#d83054'); }); p.rect(4, 3, 4, 2, '#ffd0d8'); p.rect(3, 5, 2, 4, '#ffd0d8');
   for (let y = 0; y < 6; y++) p.rect(14 - y, 5 + y, 2 + y * 2, 1, '#f0a048'); p.rect(10, 11, 10, 7, '#fff0c8'); p.rect(14, 13, 3, 5, '#8c4824'); p.rect(11, 13, 2, 2, '#68b8dc');
 }).toDataURL();
+export const mapIcon = () => makeSprite(14, 13, (p) => { p.rect(1, 1, 12, 11, '#e8cc90'); p.rect(0, 0, 14, 2, '#c89858'); p.rect(0, 11, 14, 2, '#c89858'); for (const [x, y] of [[3, 8], [5, 7], [6, 5]]) p.px(x, y, '#7a4420'); p.line(8, 4, 11, 7, '#d82818'); p.line(11, 4, 8, 7, '#d82818'); }).toDataURL();
 export const floppy = () => makeSprite(11, 11, (p) => { p.rect(0, 0, 11, 11, '#3c68c8'); p.rect(0, 0, 11, 1, '#7ca4f4'); p.rect(3, 0, 6, 4, '#d8dce8'); p.rect(6, 1, 2, 2, '#3c4468'); p.rect(2, 6, 7, 5, '#fff8e8'); p.rect(3, 7, 5, 1, '#c89868'); p.rect(3, 9, 5, 1, '#c89868'); }).toDataURL();
 // seizoensplaatjes van 9 x 9: bloem, zon, blad en sneeuwvlok; en een kalenderblaadje
 export const seasonIcon = (nr) => makeSprite(9, 9, (p) => {

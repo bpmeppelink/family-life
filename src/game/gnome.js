@@ -2,7 +2,7 @@
 // Kletsen, raadsels, verstoppertje en een stuk spacecake. De ochtend erna is hij weer van steen, maar staat hij wel ergens anders.
 import { PPM } from './pix.js';
 import { DECOR } from './items.js';
-import { gnome } from './gnomeart.js';
+import { gnome, treasureMap } from './gnomeart.js';
 import { portrait } from './portraits.js';
 
 const TUIN = 0, HUIS = 2, STUDIO = 3;
@@ -38,6 +38,13 @@ const RIDDLE = [ // het eerste antwoord is goed
   ['Ik heb rivieren zonder water en steden zonder huizen. Wat ben ik?', ['Een landkaart', 'Een droom', 'Groningen']],
   ['Hoeveel kabouters passen er in een lege kist?', ['Eén', 'Drie', 'Zeven'], 'Eén! Daarna is hij niet meer leeg.'],
 ];
+const MAP = [
+  'Onder jouw tuin zit een luik. Dat weet niemand, behalve wij en de mollen.',
+  'Begin bij het huis en loop de tuin in. Niet te ver, want dan ben je er voorbij.',
+  'Zoek de boom met de peren. Hij doet alsof hij van niks weet.',
+  'Links onder die boom groeit klimop. Daar loop jij elke dag langs.',
+  'Zet je schoffel in de grond waar het kruis staat. En graaf niet te zuinig.',
+];
 const WRONG = ['Hahaha! Zelfs de kippen wisten dit.', 'Hihihi! Nee, Frans. Maar je keek er heel slim bij.', 'Haha, fout! Ik val bijna van mijn paddenstoel. En ik heb niet eens een paddenstoel.', 'Hihi! Ik ga dit aan de egel vertellen.'];
 const RIGHT = ['Goed! Er zit dus toch iemand in dat hoofd.', 'Goed! Je hersens doen het nog. Een beetje.', 'Verdorie, goed. Wie heeft het je verteld? De egel?'];
 
@@ -62,7 +69,8 @@ export class Gnome {
   }
   get s() { const s = this.g.state; return (s.gnome ||= {}); }
   get owned() { return !!this.g.state.decor.kabouter; }
-  get awake() { return this.owned && this.g.high.on; }
+  // met de gouden puntmuts op verstaat Frans hem ook als hij nuchter is
+  get awake() { return this.owned && (this.g.high.on || !!(this.s.muts && this.s.op)); }
   get spot() { // waar hij nu staat
     if (this.hide) { const [x, y, base = y, up = 0] = HIDE[this.hide.at]; return { floor: TUIN, at: [x, y], base, up }; }
     return PLACES[this.s.place] || { floor: TUIN, at: DECOR.kabouter.at };
@@ -81,13 +89,14 @@ export class Gnome {
 
   // ---------- praten ----------
   talk() {
-    const g = this.g, s = g.state, m = this.s, h = s.high; m.met = s.day; g.sound.giggle();
+    const g = this.g, s = g.state, m = this.s, h = s.high; if (h) m.met = s.day; g.sound.giggle();
     if (h && !h.gnome) { h.gnome = true; h.t = Math.min(90, h.t + 20); } // van een goed gesprek blijf je wat langer weg
     if (!m.hello) { m.hello = true; this.reply(HELLO); return; }
     this.menu(pick(['Daar ben je weer. Of ben ik daar weer?', 'Zeg het eens, grote vriend.', 'Kom erbij staan. Zitten kan ik niet.', 'Ik dacht net aan je. Toen was je er.']));
   }
   menu(text) {
     const g = this.g, s = g.state, o = [{ label: 'Even kletsen', fn: () => this.chat() }, { label: 'Een raadsel', fn: () => this.riddle() }];
+    if (this.canTell) o.unshift({ label: 'Het geheim', fn: () => this.secret() });
     if (this.s.place) o.push({ label: 'Naar de tuin jij', fn: () => { this.home(); g.hud.msg('Bertus: Ik loop zelf wel. Niet kijken!', 3); } }); else o.push({ label: 'Verstoppertje', fn: () => this.start() });
     o.push(s.bag.spacecake ? { label: 'Spacecake geven', fn: () => this.cake() } : { label: 'Heb je trek?', fn: () => this.hungry() }, { label: 'Dag, Bertus' }); this.ask(text, o);
   }
@@ -106,6 +115,13 @@ export class Gnome {
     } })); for (let k = opts.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [opts[k], opts[j]] = [opts[j], opts[k]]; }
     this.ask(q, opts);
   }
+  // ---------- het geheim: elke keer dat Frans stoned is een stukje van de schatkaart ----------
+  get canTell() { const h = this.g.state.high; return !!h && !h.map && (this.s.map || 0) < MAP.length && !this.s.open; }
+  secret() {
+    const g = this.g, m = this.s; m.map = (m.map || 0) + 1; g.state.high.map = true; g.sound.sfx('quest'); g._gain(5); g.saver.soon(); const all = m.map >= MAP.length;
+    g.hud.menus.ask(`${MAP[m.map - 1]}\n${all ? 'De schatkaart is compleet!' : `Je hebt ${m.map} van de ${MAP.length} stukken van de schatkaart.`}`, [{ label: all ? 'Ik pak mijn schep!' : 'Bijzonder...', fn: () => this.more(all ? 'Klop drie keer. En zeg dat je van mij komt.' : 'De rest weet ik even niet meer. Vraag het de volgende keer dat je zo wazig kijkt.') }], treasureMap(m.map));
+  }
+  showMap() { const n = this.s.map || 0; this.g.hud.menus.ask(MAP.slice(0, n).map((q) => q.split('. ')[0].replace(/\.$/, '')).slice(-3).join('.\n') + '.', [{ label: 'Oprollen' }], treasureMap(n)); }
   hungry() { this.more(this.g.state.today.cake ? 'Nee joh, ik zit nog vol. Mijn muts staat strak.' : 'Altijd! Maar alleen in spacecake. Neem een stuk voor me mee, dan doe ik vannacht iets terug.'); }
   cake() {
     const g = this.g, s = g.state; if (s.today.cake) { this.hungry(); return; }
@@ -140,7 +156,7 @@ export class Gnome {
       return;
     }
     if (g.high.wordT > 0) return; // eerst Frans, dan Bertus
-    this.psst -= dt; if (this.psst <= 0) { this.psst = 6 + Math.random() * 3; if (d < 12) { this.say(g.state.high.gnome ? pick(['Hihi.', 'Mooi weertje.', 'La la la...', 'Hé, een mier.']) : 'Psst! Frans!', 2.4); if (!g.state.high.gnome) g.sound.giggle(0.5); } }
+    const h2 = g.state.high, call = !!h2 && !h2.gnome; this.psst -= dt; if (this.psst <= 0) { this.psst = (g.high.on ? 6 : 16) + Math.random() * 3; if (d < 12) { this.say(!call ? pick(['Hihi.', 'Mooi weertje.', 'La la la...', 'Hé, een mier.']) : 'Psst! Frans!', 2.4); if (call) g.sound.giggle(0.5); } }
   }
   // de ochtend erna: de moestuin is nat als hij iets lekkers kreeg, en hij staat ergens waar hij niet hoort
   night(day) { // day = de dag die net voorbij is

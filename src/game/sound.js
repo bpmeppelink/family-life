@@ -129,6 +129,16 @@ Sound.prototype.vacuum = function (on) {
   }
   this._vac.gain.setTargetAtTime(on ? 0.05 : 0, c.currentTime, 0.08);
 };
+// kroegmuziek: een eigen walsje op de trekzak, met een hoempabas eronder
+Sound.prototype.pub = function (k) {
+  const c = this.ctx; if (!this._pub) { if (k <= 0) return; const g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2100; g.gain.value = 0; f.connect(g).connect(this.master); this._pub = { g, f, at: 0, i: 0 }; }
+  const p = this._pub, t = c.currentTime; p.g.gain.setTargetAtTime(k, t, 0.25); if (k <= 0) return; if (p.at < t) p.at = t + 0.05;
+  const N = (n) => 261.63 * 2 ** (n / 12), CH = [0, 0, 7, 7, 7, 7, 0, 0, 0, 0, 5, 5, 0, 7, 0, 0], MEL = [[4, 7, 12], [12, null, 7], [11, 9, 7], [5, null, null], [2, 5, 11], [11, null, 9], [7, 5, 2], [4, null, null], [4, 7, 12], [16, null, 12], [14, 12, 9], [9, null, null], [7, 12, 16], [14, 11, 7], [12, null, null], [12, 7, null]];
+  while (p.at < t + 0.25) { const e = 60 / 156, bar = Math.floor(p.i / 3) % 16, q = p.i % 3, at = p.at, tone = (type, f, len, v) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, at); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(v, at + 0.03); g.gain.setValueAtTime(v, at + len * 0.7); g.gain.linearRampToValueAtTime(0.0001, at + len); o.connect(g).connect(p.f); o.start(at); o.stop(at + len + 0.02); };
+    const root = CH[bar]; if (!q) tone('triangle', N(root - 24 + (bar % 2 ? 7 : 0)), e * 0.9, 0.5); else for (const n of root === 7 ? [-5, -1, 2] : root === 5 ? [-7, -3, 0] : [-5, 0, 4]) tone('triangle', N(n), e * 0.4, 0.09);
+    const m = MEL[bar][q]; if (m !== null) { const l = MEL[bar][q + 1] === null ? 2 : 1; tone('sawtooth', N(m), e * l * 0.95, 0.075); tone('sawtooth', N(m) * 1.006, e * l * 0.95, 0.06); }
+    p.i++; p.at += e; }
+};
 // hoog gegiechel van de kabouter
 Sound.prototype.giggle = function (vol = 1) {
   if (this.sample('giechel', vol)) return;
