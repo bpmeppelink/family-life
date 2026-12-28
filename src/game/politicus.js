@@ -83,7 +83,7 @@ export class Politicus {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     if (g.hud._dlgOpen || g.hud.mini.game) return;
     if (this.due) {
-      if (this.mode === 'weg') { this.y = garden ? FROM : SPOT[1]; this.mode = 'komt'; this.awake = false; if (garden && g.regina._calm()) g.hud.msg(this.s.met ? `${TITLE} sjokt de oprit op.` : 'Er sjokt een man in een blauw pak de oprit op.', 2.5); }
+      if (this.mode === 'weg') { this.y = garden ? FROM : SPOT[1]; this.mode = 'komt'; this.awake = false; if (garden && g.regina._calm()) g.hud.msg(this.s.met ? `${TITLE} sjokt de oprit op.` : 'Er sjokt een man in een grijs pak de oprit op.', 2.5); }
       if (this.mode !== 'staat') { this.y = Math.max(SPOT[1], this.y - SPEED * dt); this.mode = this.y > SPOT[1] ? 'komt' : 'staat'; }
     } else if (this.mode !== 'weg') { this.y += SPEED * dt; this.mode = this.y >= FROM || !garden ? 'weg' : 'gaat'; }
     if (!this.here || !garden || !g.regina._calm()) return;
