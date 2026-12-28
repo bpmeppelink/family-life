@@ -5,6 +5,7 @@ import { CROPS, CROP_KEYS } from './farm.js';
 import * as I from './icons.js';
 import { portrait, faceOf, hansFace } from './portraits.js';
 import { goldHat } from './gnomeart.js';
+import { chatPhone, videoPhone, callPhone } from './telefoon.js';
 import { CROSS } from './ui.js';
 import { GAMES, MEDALS, secs } from './score.js';
 import { PLANS, PLAN_KEYS, planImg } from './projects.js';
@@ -169,17 +170,19 @@ export class Menus {
   }
 
   // ---------- kleine vraag ----------
+  clock() { const m = Math.floor(this.s.time); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
   // telefoon: het bericht, jouw antwoord en wat ze terugstuurt
-  phone(q, opts, who = 'Patricia') { const m = Math.floor(this.s.time), at = `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; const all = this.chats ||= {}; this.chat = all[who] = (all[who] || []).slice(-2); this.chat.push({ t: q, at }); this.open({ id: 'phone', ask: true, opts, at, who }); }
-  v_phone({ opts, who }) { return `<div class="phone${who === 'Patricia' ? '' : ' r'}"><div class="top"><img src="${portrait(who)}"><div>${who}<small>${opts ? 'online' : 'is aan het typen...'}</small></div></div><div class="talkbox">${this.chat.map((c) => `<p class="${c.me ? 'me' : ''}">${c.t}<i>${c.at}</i></p>`).join('')}</div><div class="ans${opts && opts.length > 2 ? ' many' : ''}">${(opts || []).map((o, i) => this.btn(o.label, `tel:${i}`, { go: !i })).join('')}</div></div>`; }
+  phone(q, opts, who = 'Patricia', video = false) { const at = this.clock(), all = this.chats ||= {}; this.chat = video ? [] : all[who] = (all[who] || []).slice(-2); this.chat.push({ t: q, at }); this.open({ id: 'phone', ask: true, opts, at, who, video }); }
+  v_phone({ opts, who, at, video }) { const btn = this.btn.bind(this); return video ? videoPhone(who, this.chat, opts, at, this.g.state.today.slip, btn) : chatPhone(who, this.chat, opts, at, btn); }
   answer(o) {
-    const v = this.view; if (o.end) { this.close(); o.fn && o.fn(); return; } this.chat.push({ t: o.label, at: v.at, me: true }); v.opts = null; this.draw(); if (this.g.sound) this.g.sound.sfx('pop');
+    const v = this.view; if (o.end) { this.close(); o.fn && o.fn(); return; } this.chat.push({ t: o.label, at: v.at, me: true, label: v.opts.indexOf(o) && v.video ? 'nee' : '' }); v.opts = null; this.draw(); if (this.g.sound) this.g.sound.sfx('pop');
     setTimeout(() => { if (this.view !== v) return; this.chat.push({ t: o.reply, at: v.at }); v.opts = [{ label: 'Telefoon weg', end: true, fn: o.fn }]; if (this.g.sound) this.g.sound.sfx('app'); this.draw(); }, 1300);
   }
   ask(text, opts, img = null, cls = '') { this.open({ id: 'ask', ask: true, text, opts, img, cls }); } // cls 'brief' = groot liggend plaatje
   v_ask({ text, opts, img, cls = '' }) { // met portret: groot gezicht links, tekst en keuzes rechts
     const btns = opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: !i })).join('');
-    if (img) return `<div class="win wood small talk ${cls}"><div class="body"><img src="${img}"><div><p>${text}</p><div class="${opts.length > 3 ? 'duo' : ''}">${btns}</div></div></div></div>`;
+    const bel = /^(\w+) belt:/.exec(text); // belt er iemand, dan zie je de telefoon
+    if (img) return `<div class="win wood small talk ${cls}"><div class="body">${bel ? callPhone(bel[1], this.clock()) : `<img src="${img}">`}<div><p>${bel ? text.slice(bel[0].length) : text}</p><div class="${opts.length > 3 ? 'duo' : ''}">${btns}</div></div></div></div>`;
     return `<div class="win wood small"><div class="body">${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${btns}</div></div></div>`;
   }
 

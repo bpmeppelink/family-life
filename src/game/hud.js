@@ -1,9 +1,10 @@
 // Schermknoppen, balken en tekstvensters in de stijl van klassieke 16-bit avonturenspellen:
 // donkerblauwe vensters met een gouden sierrand en tekst die letter voor letter verschijnt. Alles eigen tekenwerk.
 import { speaker, portrait } from './portraits.js';
+import { callPhone, appBadge } from './telefoon.js';
 import { clock } from './regina.js';
 import { seasonNr } from './kalender.js';
-import { phoneIcon, floppy, seasonIcon } from './icons.js';
+import { floppy, seasonIcon } from './icons.js';
 import '@fontsource/jersey-15/latin-400.css';
 import { makeSprite } from './pix.js';
 import { ITEMS, itemIcon } from './items.js';
@@ -84,11 +85,11 @@ const css = () => `
 #l2tasksBtn { flex: none; pointer-events: auto; width: calc(var(--u) * 27); height: calc(var(--u) * 27); padding: 0; } #l2tasksBtn img { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
 #l2reg { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffb0d4 !important; font-size: 1em; line-height: 1.05; } #l2reg { white-space: pre; } #l2reg:empty { display: none; } #l2reg.late { color: #ff7060 !important; } #l2reg.soon { color: #ffd848 !important; animation: soon 1s steps(2, jump-none) infinite; } @keyframes soon { from { opacity: 1; } to { opacity: 0.55; } }
 #l2patl { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffc068 !important; font-size: 1em; line-height: 1.05; } #l2patl:empty { display: none; }
-#l2pat { width: calc(var(--u) * 152) !important; display: flex; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 4) !important; background: #fffaf4; border: var(--u) solid #2a2038; border-radius: calc(var(--u) * 7); box-shadow: 0 var(--u) 0 #0006; color: #2a2038 !important; } #l2pat .tel img { display: block; height: calc(var(--u) * 26); image-rendering: pixelated; } #l2pat.show .tel { animation: tril 1.6s linear infinite; } @keyframes tril { 0%, 30%, 100% { transform: none; } 4%, 12%, 20% { transform: rotate(-12deg); } 8%, 16%, 24% { transform: rotate(12deg); } } #l2pat .wie { width: calc(var(--u) * 24); height: calc(var(--u) * 24); object-fit: cover; object-position: 50% 30%; border-radius: 50%; flex: none; } #l2pat .tx { min-width: 0; flex: 1; } #l2pat b { font-weight: normal; color: #d02868; } #l2pat p { margin: 0; font-size: calc(var(--u) * 10); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#l2pat { width: calc(var(--u) * 152) !important; display: flex; align-items: center; gap: calc(var(--u) * 5); }
 /* appje van Sabine: schuift links in beeld, het midden blijft vrij */
 #l2saved { position: absolute; right: 1.6vw; top: calc(1.5vh + var(--u) * 78); display: flex; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 11); color: #fff8dc; opacity: 0; transition: opacity 0.3s; } #l2saved.show { opacity: 1; } #l2saved img { height: calc(var(--u) * 13); image-rendering: pixelated; }
 #l2pop, #l2pat { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 44); width: calc(var(--u) * 122); box-sizing: border-box; padding: calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 4); color: #5a2410; font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
-#l2pop { width: calc(var(--u) * 132) !important; display: flex; flex-direction: column; background: #f2fffa; border: var(--u) solid #2a2038; border-radius: calc(var(--u) * 7); box-shadow: 0 var(--u) 0 #0006; color: #2a2038 !important; } #l2pop b { order: -1; font-weight: normal; color: #fff; background: #2c9488; margin: calc(var(--u) * -3) calc(var(--u) * -5) calc(var(--u) * 3); padding: calc(var(--u) * 1.5) calc(var(--u) * 5); border-radius: calc(var(--u) * 5) calc(var(--u) * 5) 0 0; display: flex; align-items: center; gap: calc(var(--u) * 4); } #l2pop b img { height: calc(var(--u) * 15); image-rendering: pixelated; } #l2pop.show b img { animation: tril 1.6s linear infinite; }
+#l2pop { width: calc(var(--u) * 142) !important; display: flex; flex-direction: column; } #l2pop b { order: -1; display: flex; align-items: center; gap: calc(var(--u) * 5); margin-bottom: calc(var(--u) * 2); } #l2pop b span { flex: 1; }
 #l2pop.show, #l2pat.show { transform: none; visibility: visible; pointer-events: auto; } #l2pop p { margin: 0 0 calc(var(--u) * 2); } #l2pop div { display: flex; gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 4); } #l2pop .wbtn { flex: 1; flex-direction: column; font-size: calc(var(--u) * 11); padding: calc(var(--u) * 1.5) 0; line-height: 1; white-space: nowrap; } #l2pop .wbtn i { display: block; font-style: normal; font-size: calc(var(--u) * 9); color: #b01830; }
 #l2hearts.ouch { animation: ouch 0.12s linear 6; } @keyframes ouch { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 #l2quest { display: block; background: none; border: 0; padding: 2px 0; text-align: left; text-shadow: inherit; pointer-events: auto; max-width: 25vw; color: #ffe890; font-size: 1em; line-height: 1.05; }
@@ -119,9 +120,9 @@ export class Hud {
         <div id="l2money" class="wood"><img class="coin" alt=""><span class="coins"></span></div></div>
       <div id="l2tube" class="wood"><b>E</b><span><i id="l2en"></i></span></div>
       <div id="l2room" class="wood"></div><div id="l2saved"><img src="${floppy()}" alt="">Opgeslagen</div>
-      <div id="l2pop"><p></p><b><img src="${phoneIcon()}" alt="">Sabine ♥</b><div><button class="wbtn go">Doe ik!</button><button class="wbtn">Straks<i>-0,5 ♥</i></button><button class="wbtn">Nee<i>-1 ♥</i></button></div></div>
-      <div id="l2pat"><div class="tel"><img src="${phoneIcon()}" alt=""></div><img class="wie" src="${portrait('Patricia')}" alt=""><div class="tx"><b>Patricia</b><p></p></div></div>
-      <img id="l2face" class="wood" alt=""><div id="l2msg" class="panel"></div>
+      <div id="l2pop"><p></p><b>${appBadge('Sabine')}<span>Sabine ♥</span><small>nu</small></b><div><button class="wbtn go">Doe ik!</button><button class="wbtn">Straks<i>-0,5 ♥</i></button><button class="wbtn">Nee<i>-1 ♥</i></button></div></div>
+      <div id="l2pat">${appBadge('Patricia')}<div class="tx"><b>Patricia<small>nu</small></b><p></p></div></div>
+      <img id="l2face" class="wood" alt=""><div id="l2call" class="fl"></div><div id="l2msg" class="panel"></div>
       <div id="l2hot" class="wood"></div>
       <div id="l2act" class="off"><button class="btn">A</button><div class="lbl wood"></div></div>
       <div id="l2fade"></div>`;
@@ -243,7 +244,7 @@ export class Hud {
     this.hideMsg();
     el.className = `panel show${tip ? ' tip' : ''}`;
     if (tip) { el.textContent = text; this._msgT = setTimeout(() => this.hideMsg(), sec * 1000); return; }
-    const face = speaker(text), pic = this.$('#l2face'); if (face) { pic.src = face === portrait('Hans') ? this.menus.portrait() : face; pic.classList.add('show'); }
+    const face = speaker(text), bel = /^(\w+) belt:/.exec(text), pic = this.$('#l2face'); if (face && bel) { const c = this.$('#l2call'); c.innerHTML = callPhone(bel[1], this.menus.clock()); c.classList.add('show'); } else if (face) { pic.src = face === portrait('Hans') ? this.menus.portrait() : face; pic.classList.add('show'); }
     const a = document.createElement('span'), b = document.createElement('span'); b.className = 'rest'; el.replaceChildren(a, b);
     let n = 0; this._skip = false; this._step = () => { this._skip = true; step(); };
     const step = () => {
@@ -257,7 +258,7 @@ export class Hud {
   }
   // true als er nog letters kwamen; die staan er dan in een keer
   finishTyping() { if (!this._step) return false; this._step(); return true; }
-  hideMsg() { this._step = null; clearTimeout(this._msgT); clearInterval(this._typeT); this.$('#l2msg').className = 'panel'; this.$('#l2face').classList.remove('show'); }
+  hideMsg() { this._step = null; clearTimeout(this._msgT); clearInterval(this._typeT); this.$('#l2msg').className = 'panel'; this.$('#l2face').classList.remove('show'); this.$('#l2call').classList.remove('show'); }
   room(name) {
     const el = this.$('#l2room');
     if (!name) { el.classList.remove('show'); return; }

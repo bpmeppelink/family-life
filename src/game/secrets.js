@@ -1,5 +1,6 @@
 // Geheimen met gevolgen. Sabine krijgt argwaan over Patricia: elk bezoekje, elke smoes en elk antwoord telt mee.
 // Sabine onthoudt je smoezen en vraagt er later naar. Zo loopt het verhaal af op een van de zeven eindes; daarna begint een nieuw hoofdstuk.
+import { appBadge } from './telefoon.js';
 import { portrait } from './portraits.js';
 
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
@@ -46,17 +47,13 @@ const LEVELS = [[1, 'Sabine vermoedt niks.'], [35, 'Sabine begint zich dingen af
 export const newSecret = () => ({ arg: 0, slips: 0, no: 0, ask: 0, q: null, told: null, seen: {}, next: null, sorry: 0, quiet: 0, ends: {}, nr: 0 });
 
 const css = `
-#l2rq { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 44); width: calc(var(--u) * 152); box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 4); background: #f2fffa; border: var(--u) solid #2a2038; border-radius: calc(var(--u) * 7); box-shadow: 0 var(--u) 0 #0006; color: #2a2038; font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
+#l2rq { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 44); width: calc(var(--u) * 152); box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
 #l2rq.show { transform: none; visibility: visible; pointer-events: auto; }
-#l2rq img { width: calc(var(--u) * 24); height: calc(var(--u) * 24); object-fit: cover; object-position: 50% 30%; border-radius: 50%; flex: none; }
-#l2rq div { min-width: 0; flex: 1; } #l2rq b { font-weight: normal; color: #1c7c70; } #l2rq p { margin: 0; font-size: calc(var(--u) * 10); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #fmenu .sec { flex: 1; display: flex; gap: calc(var(--u) * 8); min-width: 0; } #fmenu .sec > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 3); }
 #fmenu .sec .bar i.arg { background: linear-gradient(#e878b8, #b02878); }
 #fmenu .sec .en { display: flex; align-items: baseline; gap: calc(var(--u) * 4); line-height: 1.05; } #fmenu .sec .en.no { opacity: 0.6; } #fmenu .sec .en b { font-weight: normal; flex: none; width: calc(var(--u) * 8); }
 #fmenu .sec .bar { flex: none; }
 #fmenu .win.talk.end { max-width: calc(var(--u) * 340); } #fmenu .talk.end img { height: min(52vh, calc(var(--u) * 105)); } #fmenu .talk.end p { margin: 0 0 calc(var(--u) * 4); line-height: 1.05; } #fmenu .talk.end .wbtn { margin: 0; }
-#fmenu .phone .ans.many { flex-direction: column; gap: calc(var(--u) * 2); } #fmenu .phone .ans.many .wbtn { flex: none; padding-top: calc(var(--u) * 1); padding-bottom: calc(var(--u) * 1); }
-#fmenu .phone.r { background: #eefaf6; } #fmenu .phone.r .top { background: #2c9488; } #fmenu .phone.r .me { background: #bfeadc; }
 `;
 
 export class Secrets {
@@ -68,7 +65,7 @@ export class Secrets {
   get ultimatum() { return this.s.slips >= TOO_FAR && !this.s.next; }
   mount(ui) {
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
-    const el = this.el = document.createElement('div'); el.id = 'l2rq'; el.innerHTML = '<img alt=""><div><b></b><p></p></div>'; ui.append(el);
+    const el = this.el = document.createElement('div'); el.id = 'l2rq'; el.innerHTML = '<div class="wieapp"></div><div class="tx"><b><span></span><small>nu</small></b><p></p></div>'; ui.append(el);
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.read(); });
   }
 
@@ -94,7 +91,7 @@ export class Secrets {
   }
   read() {
     const q = this.s.q; if (!q || !this.g.regina._calm()) return; const m = this.message(q), list = q.kind === 'video' ? m.a : shuffle(m.a);
-    this.g.hud.menus.phone(m.q, list.map(([label, reply, n, k]) => ({ label, reply, fn: () => this.answered(q, n, k) })), m.who);
+    this.g.hud.menus.phone(m.q, list.map(([label, reply, n, k]) => ({ label, reply, fn: () => this.answered(q, n, k) })), m.who, q.kind === 'video');
   }
   answered(q, n, k) {
     const s = this.s, g = this.g; s.q = null; if (q.kind === 'check') s.told = null;
@@ -103,7 +100,7 @@ export class Secrets {
   }
   update(dt) {
     const g = this.g, s = this.s, st = g.state, calm = g.regina._calm() && !g.pub.in && !g.bell.away && !g.party.in && !g.regina.offer && !g.pat.offer; // nooit twee berichten tegelijk
-    const m = s.q && calm ? s.q : null; if (m !== this._shown) { this._shown = m; if (m) { const { who, q } = this.message(m); this.el.querySelector('img').src = portrait(who); this.el.querySelector('b').textContent = who; this.el.querySelector('p').textContent = q; } this.el.classList.toggle('show', !!m); }
+    const m = s.q && calm ? s.q : null; if (m !== this._shown) { this._shown = m; if (m) { const { who, q } = this.message(m); this.el.querySelector('.wieapp').innerHTML = appBadge(who); this.el.querySelector('b span').textContent = who; this.el.querySelector('p').textContent = q; } this.el.classList.toggle('show', !!m); }
     if (!calm) return;
     if (s.next) { this.end(s.next); return; }
     if (s.arg >= 100) { this.caught(); return; }
