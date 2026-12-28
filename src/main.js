@@ -4,7 +4,9 @@ import { Title } from './game/title.js';
 import { Music } from './game/music.js';
 import { setCalendar } from './game/kalender.js';
 import { lastSave } from './game/save.js';
-import { homeHeart } from './game/icons.js';
+import { homeHeart, seedIcon } from './game/icons.js';
+
+const sprout = () => seedIcon('wortel').toDataURL();
 
 let starting = false, running = false;
 const container = document.getElementById('game');
@@ -20,9 +22,9 @@ const hasSave = Game.hasSave(), cv = document.createElement('canvas');
 Object.assign(cv.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', imageRendering: 'pixelated' });
 const title = new Title(cv), btns = document.createElement('div'); btns.className = 'btns';
 startEl.append(cv, btns);
-const size = () => { const d = Math.min(window.devicePixelRatio || 1, 3), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d); cv.width = W; cv.height = H; title.resize(W, H, Math.max(1, Math.round(H / 270))); };
+const size = () => { const d = Math.min(window.devicePixelRatio || 1, 3), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d); cv.width = W; cv.height = H; title.resize(W, H); };
 size(); window.addEventListener('resize', () => { if (!running) size(); });
-const button = (label, go, fn, sub = '') => { const b = document.createElement('button'); b.className = `wbtn ${go ? 'go' : ''}`; b.textContent = label; if (sub) { const i = document.createElement('small'); i.textContent = sub; b.append(i); } b.addEventListener('click', fn); btns.append(b); };
+const button = (label, go, fn, sub = '') => { const b = document.createElement('button'); b.className = `wbtn ${go ? 'go' : ''}`; const im = new Image(), tx = document.createElement('span'); im.src = go && hasSave ? homeHeart() : sprout(); tx.textContent = label; if (sub) { const i = document.createElement('small'); i.textContent = sub; tx.append(i); } b.append(im, tx); b.addEventListener('click', fn); btns.append(b); };
 if (hasSave) button('Verder spelen', true, () => begin(false), lastSave());
 button('Nieuw spel', !hasSave, () => (hasSave ? game.hud.menus.ask('Opnieuw beginnen? Je huidige spel wordt dan gewist.', [{ label: 'Verder spelen', fn: () => begin(false) }, { label: 'Ja, opnieuw', fn: () => begin(true) }, { label: 'Terug' }]) : begin(true)));
 

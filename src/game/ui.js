@@ -1,4 +1,7 @@
 // Bouwstenen voor de menu's: houten lijsten, vakjes en knoppen als pixel-art, plus de opmaak.
+import bordVerder from '../images/start/verder.webp';
+import bordNieuw from '../images/start/nieuw.webp';
+import bordMuziek from '../images/start/muziek.webp';
 import { canvas } from './pix.js';
 import { folkCss } from './dorpsboek.js';
 
@@ -76,12 +79,15 @@ ${folkCss}
 #fmenu .note .pn { position: absolute; top: calc(var(--u) * -4); left: 50%; width: calc(var(--u) * 10); margin-left: calc(var(--u) * -5); } #fmenu .note h3 { font-size: calc(var(--u) * 12.5); color: #a83018; }
 
 #fstart { position: fixed; inset: 0; z-index: 13; transition: opacity 0.7s; } #fstart.hidden { opacity: 0; pointer-events: none; }
-#fstart .btns { position: absolute; left: 34%; bottom: 13.5vh; transform: translateX(-50%); display: flex; gap: calc(var(--u) * 8); animation: fbtn 0.5s 0.9s both; } @keyframes fbtn { from { opacity: 0; transform: translate(-50%, 30px); } }
+#fstart .btns { position: absolute; left: 1.8vw; bottom: calc(var(--u) * 5); display: flex; gap: calc(var(--u) * 3); animation: fbtn 0.5s 0.9s both; } @keyframes fbtn { from { opacity: 0; transform: translateY(40px); } }
 #fstart.wait .btns, #fstart.wait .musicbtn { visibility: hidden; }
 #fstart .cover { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 12); background: #241630; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.5s, visibility 0.5s; } #fstart.wait .cover { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
 #fstart .cover img { height: calc(var(--u) * 60); image-rendering: pixelated; } #fstart .cover p { margin: 0; font-size: calc(var(--u) * 20); color: #fff0c8; } #fstart .cover.tik img { animation: klop 1.1s steps(3) infinite; } @keyframes klop { 50% { transform: scale(1.14); } }
-#fstart .wbtn { min-height: calc(var(--u) * 30); padding: 0 calc(var(--u) * 13); font-size: calc(var(--u) * 16) !important; text-shadow: 0 1px 0 #ffe8bc; } #fstart .btns .wbtn { flex-direction: column; line-height: 1; } #fstart .btns small { display: block; font-size: 0.65em; opacity: 0.8; margin-top: calc(var(--u) * 1.5); }
-#fstart .musicbtn { position: absolute; right: 1.6vw; top: 1.5vh; min-height: calc(var(--u) * 20); padding: 0 calc(var(--u) * 6); font-size: calc(var(--u) * 11) !important; }
+#fstart .btns .wbtn { box-sizing: border-box; width: calc(var(--u) * 77); height: calc(var(--u) * 36); padding: 0 calc(var(--u) * 5) calc(var(--u) * 2); font-size: calc(var(--u) * 12) !important; color: #fff2d0; text-shadow: 0 calc(var(--u) * 1) 0 #3c1410, 1px 0 0 #3c1410, -1px 0 0 #3c1410; border: 0; background: url(${bordNieuw}) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; justify-content: center; gap: calc(var(--u) * 3); text-align: left; line-height: 0.95; white-space: nowrap; }
+#fstart .btns .wbtn.go { width: calc(var(--u) * 111); font-size: calc(var(--u) * 14.5) !important; color: #4a1c10; text-shadow: 0 1px 0 #fff4b8; background-image: url(${bordVerder}); } #fstart .btns .wbtn img { height: calc(var(--u) * 17); flex: none; } #fstart .btns .wbtn:not(.go) img { margin: 0 calc(var(--u) * -4) 0 calc(var(--u) * -3); } #fstart .btns .wbtn:active { transform: translateY(var(--u)); filter: brightness(0.92); }
+@media (max-aspect-ratio: 19/10) { #fstart .btns { flex-direction: column; } #fstart .btns .wbtn:not(.go) { width: calc(var(--u) * 111); } } /* smal scherm: onder elkaar, zodat Hans en Sabine vrij blijven */
+#fstart .btns small { display: block; font-size: 0.62em; opacity: 0.85; margin-top: calc(var(--u) * 1.5); }
+#fstart .musicbtn { box-sizing: border-box; width: calc(var(--u) * 66); height: calc(var(--u) * 20.3); min-height: 0; color: #fff2d0; text-shadow: 0 1px 0 #3c1410; border: 0; background: url(${bordMuziek}) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; position: absolute; right: 1.6vw; top: 1.5vh; padding: 0 0 calc(var(--u) * 2); justify-content: center; font-size: calc(var(--u) * 9.5) !important; }
 
 #fmini { position: fixed; inset: 0; z-index: 15; display: none; align-items: center; justify-content: center; background: rgba(18, 8, 28, 0.7); pointer-events: auto; touch-action: none; }
 #fmini.show { display: flex; animation: fpop 0.16s ease-out; } #fmini .win { position: relative; padding: 0; line-height: 0; background: #2a1810; } #fmini canvas { display: block; height: calc(var(--u) * 176); image-rendering: pixelated; touch-action: none; }
