@@ -64,7 +64,7 @@ export class Menus {
     if (cur) {
       const [t, k, im, n] = cur, it = ITEMS[k], food = RECIPES[k] || TAKEOUT[k]; this.sel = t + k;
       const name = t === 'z' ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : t === 'w' ? 'Brandhout' : t === 'm' ? (k === 'muts' ? 'Gouden puntmuts' : 'Schatkaart') : it.name;
-      const desc = t === 'z' ? `Na ${CROPS[k].days} dagen water oogsten. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : t === 'm' ? (k === 'muts' ? 'Draag je hem, dan versta je Bertus ook als je nuchter bent.' : 'Van Bertus. Elke keer dat je stoned bent, vertelt hij je er een stukje bij.') : it.desc;
+      const desc = t === 'z' ? `Oogst na ${CROPS[k].days} dagen water. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : t === 'm' ? (k === 'muts' ? 'Draag je hem, dan versta je Bertus ook als je nuchter bent.' : 'Van Bertus. Elke keer dat je stoned bent, vertelt hij je er een stukje bij.') : it.desc;
       side = `<div class="sl pic"><img src="${im}"></div><h3>${name}</h3><small>${n === 1 ? '1 stuk' : `${n} stuks`}</small><p class="grow">${desc}</p>`
         + (food ? `<div class="row good">+${food.energy} energie <img class="ic" src="${this.ic.heart}">+${food.happy}</div>` : '') + (t === 'i' && it.price ? `<div class="row">Waarde ${this.coin(it.price)}</div>` : '')
         + (food ? this.btn('Opeten', `eat:${k}`, { go: true }) : t === 'z' ? this.btn('Zaaien', `seed:${k}`, { go: true }) : t === 'm' ? this.btn(k === 'kaart' ? 'Bekijken' : s.gnome.op ? 'Afzetten' : 'Opzetten', `gnome:${k}`, { go: true }) : '');
@@ -97,7 +97,7 @@ export class Menus {
   t_folk() { return folkTab(this); }
   t_secrets() { return this.g.secret.tab(this); }
   // in welk seizoen groeit het goed?
-  when(k) { const l = seasonsOf(k); return l.length === 4 ? 'Groeit het hele jaar.' : `Voor ${l.join(' en ')}.`; }
+  when(k) { const l = seasonsOf(k); return l.length === 4 ? 'Groeit het hele jaar.' : `Groeit in de ${l.join(' en ')}.`; }
   // kalender: vier seizoenen van een week, met de feestdagen erin
   t_days() {
     const nr = seasonNr(), wd = weekDay(), cur = FEASTS.find((f) => f.id === this.sel), k = SEASONS[this.sel && !cur ? +this.sel : nr];
@@ -140,7 +140,7 @@ export class Menus {
     const s = this.s, seeds = tab === 'seeds', keys = seeds ? season().crops : Object.keys(DECOR); if (!keys.includes(this.sel)) this.sel = keys[0];
     const k = this.sel, cost = (q) => this.g.score.price(seeds ? CROPS[q].seed : DECOR[q].price), price = cost(k), own = !seeds && s.decor[k], im = seeds ? this.seed : this.decor;
     const cards = keys.map((q) => `<button class="sl ${q === k ? 'on' : ''}" style="width:calc(var(--u)*50);height:calc(var(--u)*50);flex-direction:column;justify-content:space-evenly" data-a="pick:${q}"><img style="width:calc(var(--u)*34);height:calc(var(--u)*34)" src="${im[q]}">${!seeds && s.decor[q] ? '<span class="good">In je tuin</span>' : this.coin(cost(q))}${seeds && s.seeds[q] ? `<i style="top:0;bottom:auto">${s.seeds[q]}</i>` : ''}</button>`).join('');
-    const side = `<div class="sl pic"><img src="${im[k]}"></div><h3>${seeds ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : DECOR[k].name}</h3><p class="grow">${seeds ? `Na ${CROPS[k].days} dagen water oogsten. Brengt ${CROPS[k].price} munten op.${CROPS[k].regrow ? ' Blijft groeien.' : ''} ${this.when(k)}` : `Hier word je elke ochtend een beetje gelukkiger van.${DECOR[k].extra || ''}`}</p>${own ? '<p class="good">Staat al in je tuin</p>' : this.btn(`Kopen ${this.coin(price)}`, `buy:${k}`, { go: true, off: s.coins < price })}<div class="row">Je hebt ${this.coin(s.coins)}</div>${this.g.score.price(100) < 100 ? '<small class="good">20% korting, want je bent blij</small>' : ''}`;
+    const side = `<div class="sl pic"><img src="${im[k]}"></div><h3>${seeds ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : DECOR[k].name}</h3><p class="grow">${seeds ? `Oogst na ${CROPS[k].days} dagen water. Brengt ${CROPS[k].price} munten op.${CROPS[k].regrow ? ' Blijft groeien.' : ''} ${this.when(k)}` : `Hier word je elke ochtend een beetje gelukkiger van.${DECOR[k].extra || ''}`}</p>${own ? '<p class="good">Staat al in je tuin</p>' : this.btn(`Kopen ${this.coin(price)}`, `buy:${k}`, { go: true, off: s.coins < price })}<div class="row">Je hebt ${this.coin(s.coins)}</div>${this.g.score.price(100) < 100 ? '<small class="good">20% korting, want je bent blij</small>' : ''}`;
     return this.frame(`<div class="body"><div class="grid" style="grid-template-columns:repeat(4, calc(var(--u)*50));gap:calc(var(--u)*4)">${cards}</div><div class="side">${side}</div></div>`, { tabs: this.shopTabs(), on: tab });
   }
   shopTabs() { return [['seeds', 'Zaadjes', this.seed.wortel], ['decor', 'Voor de tuin', this.decor.kabouter], ['plans', 'Grote plannen', this.plans().hottub]]; }
