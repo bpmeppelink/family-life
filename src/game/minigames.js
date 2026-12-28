@@ -1,4 +1,4 @@
-// Minigames in een eigen houten lijst: koken, afwassen, ramen lappen en peren vangen. Tekening van 264 x 176 pixels.
+// Minigames in een eigen houten lijst: afwassen, ramen lappen en peren vangen. Koken staat in koken.js. Tekening van 264 x 176 pixels.
 import { canvas, makeSprite, Pen, hash, rng, mix, hex, rgb } from './pix.js';
 import { drawIcon, orb, star, TOOL_DRAW } from './icons.js';
 import { RECIPES } from './items.js';
@@ -18,7 +18,7 @@ export class MiniGames {
     this.el.innerHTML = `<div class="win wood"><canvas width="${W}" height="${H}"></canvas><div class="cap wood"></div><button class="wbtn x" aria-label="Stoppen" style="padding:0;width:calc(var(--u)*24);height:calc(var(--u)*24)"><span style="width:calc(var(--u)*14);display:block">${CROSS}</span></button></div>`;
     this.cv = this.el.querySelector('canvas'); this.ctx = this.cv.getContext('2d'); this.cap = this.el.querySelector('.cap');
     const at = (e) => { const r = this.cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
-    this.el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (e.target.closest('.x')) { this.leave(); return; } const [x, y] = at(e); this.ptr = [x, y]; this.down = true; this.began = true; if (this.game && this.time > 0.35 && !this.over) this.game.tap && this.game.tap(x, y, e.timeStamp); });
+    this.el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (e.target.closest('.x')) { this.leave(); return; } const [x, y] = at(e); this.ptr = [x, y]; this.down = true; this.began = true; if (this.game && this.time > 0.35 && (!this.over || this.game.slot)) this.game.tap && this.game.tap(x, y, e.timeStamp); });
     this.el.addEventListener('pointermove', (e) => { const [x, y] = at(e); if (this.down && this.game && this.game.drag && !this.over) this.game.drag(x, y, this.ptr); this.ptr = [x, y]; });
     for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, () => { this.down = false; });
   }
@@ -45,7 +45,8 @@ export class MiniGames {
     if (this.game.par && !this.over) for (let i = 0, n = this.parStars(); i < 3; i++) x.drawImage(i < n ? STAR : STAR0, 5 + i * 16, H - 18); // zo zie je hoeveel sterren je nog kunt halen
     for (const q of this.fx) { q.t -= dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; x.globalAlpha = Math.min(1, q.t * 3); if (q.spark) { x.fillStyle = q.c; const s = q.t > 0.3 ? 2 : 1; x.fillRect(Math.round(q.x) - s, Math.round(q.y), s * 2 + 1, 1); x.fillRect(Math.round(q.x), Math.round(q.y) - s, 1, s * 2 + 1); } else { x.fillStyle = q.c; x.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s); } }
     x.globalAlpha = 1; this.fx = this.fx.filter((q) => q.t > 0);
-    if (this.over) {
+    if (this.over && this.game.slot) { this.over -= dt; this.game.slot(x, this.top - this.over); if (this.over <= 0) this.stop(this.result); } // eigen eindscherm (koken.js)
+    else if (this.over) {
       this.over -= dt; const t = this.top - this.over;
       if (!this.game.vrij) for (let i = 0; i < 3; i++) { const k = Math.min(1, Math.max(0, (t - 0.12 - i * 0.18) * 6)), z = k < 1 ? 5 - 2 * k : 3, im = i < this.stars ? STAR : STAR0; if (k > 0) x.drawImage(im, Math.round(W / 2 + (i - 1) * 54 - (im.width * z) / 2), Math.round(76 - (i === 1 ? 10 : 0) - (im.height * z) / 2), im.width * z, im.height * z); }
       if (t > 0.7) {
@@ -54,62 +55,6 @@ export class MiniGames {
       }
       if (this.over <= 0) this.stop(this.result);
     }
-  }
-
-  // ---------- koken: drie keer op tijd tikken ----------
-  koken({ recipe, skill = 0 }) {
-    const q = RECIPES[recipe], soup = /soep|stoof/.test(recipe), bake = /taart|cake/.test(recipe), ings = Object.entries(q.need).flatMap(([k, n]) => Array(n).fill(k)).slice(0, 4).map(drawIcon), dish = drawIcon(recipe);
-    const col = { gebakkenei: '#fff8e8', salade: '#6cc048', wortelsoep: '#f0982c', tomatensoep: '#e8442c', omelet: '#f8d048', perentaart: '#e4dc58', stoofpot: '#8c4a24', aardbeientaart: '#f04a5c', pompoensoep: '#f0a028', wietomelet: '#d8d048', wietsoep: '#68b040', spacecake: '#7a4424', lentesalade: '#f07898', maiskolf: '#f8d038', bietensalade: '#a83468', stamppot: '#b4c458' }[recipe];
-    const bg = layer((p) => {
-      for (let y = 0; y < 104; y++) for (let x = 0; x < W; x++) { const e = x % 16 === 15 || y % 16 === 15, l = x % 16 === 0 || y % 16 === 0, k = hash(x >> 4, y >> 4, 3); p.px(x, y, e ? '#c0b494' : l ? '#fffcec' : k > 0.92 ? '#a8d0c8' : k > 0.84 ? '#f0c8a0' : k > 0.5 ? '#f4ecd4' : '#efe4c8'); }
-      p.rect(0, 20, 78, 5, '#a86830'); p.rect(0, 20, 78, 1, '#e8b070'); p.rect(0, 25, 78, 2, '#5a3018'); p.rect(186, 20, 78, 5, '#a86830'); p.rect(186, 20, 78, 1, '#e8b070'); p.rect(186, 25, 78, 2, '#5a3018');
-      [[6, '#e84838'], [22, '#f0b030'], [38, '#58a848'], [54, '#8c5cb0'], [194, '#f08838'], [210, '#e8dcb8'], [226, '#a83c28'], [242, '#58a8d8']].forEach(([x, c]) => { p.rect(x, 6, 12, 14, '#4a2c20'); p.rect(x + 1, 7, 10, 12, '#d8f0f4'); p.rect(x + 1, 10, 10, 9, c); p.rect(x + 2, 8, 2, 10, '#ffffff'); p.rect(x, 4, 12, 3, '#c88848'); p.rect(x, 4, 12, 1, '#f8c888'); });
-      for (const [x, w] of [[20, 3], [32, 5], [46, 4]]) { p.rect(x + 1, 27, 1, 12, '#50586c'); p.rect(x, 38, w, 14, '#8c96ac'); p.rect(x, 38, 1, 14, '#e8ecf4'); p.rect(x, 51, w, 1, '#50586c'); }
-      for (const [x, s] of [[206, 9], [226, 7], [244, 8]]) { p.rect(x, 27, 1, 9, '#50586c'); p.ellipse(x, 36 + s, s, s, '#3a3e4a'); p.ellipse(x - 1, 35 + s, s - 2, s - 2, '#6c7488'); p.ellipse(x - 2, 34 + s, s - 5, s - 5, '#a8b0c4'); }
-      p.rect(0, 100, W, 6, '#6a3c20'); p.rect(0, 100, W, 2, '#d8a060'); for (let y = 106; y < H; y++) for (let x = 0; x < W; x++) p.px(x, y, hash(x >> 3, y, 5) > 0.7 ? '#a86c38' : (y - 106) % 14 === 0 ? '#74441f' : '#b87c44');
-      p.rect(68, 96, 128, 80, '#1c1e26'); p.rect(70, 98, 124, 44, '#30343e'); p.rect(70, 98, 124, 2, '#707888'); p.rect(70, 142, 124, 34, '#3a3f4a'); p.rect(70, 142, 124, 2, '#8890a0'); for (const x of [82, 100, 158, 176]) { p.ellipse(x + 2, 153, 5, 5, '#14161c'); p.ellipse(x + 2, 152, 4, 4, '#a8b0c0'); p.rect(x + 2, 148, 1, 4, '#e83828'); } p.rect(112, 150, 40, 22, '#14161c'); p.rect(114, 152, 36, 20, '#28201c');
-      for (let i = 0; i < 14; i++) p.rect(90 + i * 6, 134, 3, 5, '#14161c');
-      p.rect(8, 118, 50, 34, '#7a4420'); p.rect(8, 116, 50, 33, '#e4b070'); p.rect(8, 116, 50, 2, '#ffe0a8'); for (let y = 122; y < 148; y += 6) p.rect(12, y, 42, 1, '#c89050');
-      p.ellipse(232, 138, 24, 9, '#8c5c34'); p.ellipse(232, 134, 24, 9, '#c8ccd8'); p.ellipse(232, 133, 22, 7, '#ffffff'); p.ellipse(232, 133, 15, 4, '#e4e8f0');
-    });
-    const steps = [bake ? 'Tik als de oven heet is!' : 'Tik om alles in de pan te doen!', bake ? 'Nu bakken tot het goudbruin is!' : 'Roer op het juiste moment!', 'Haal het op tijd van het vuur!'];
-    const G = { text: steps[0], step: 0, score: 0, hold: 0, fill: 0, stir: 0, mark: [], fly: [], drop: 0 };
-    const zone = () => { G.mid = 0.3 + Math.random() * 0.5; G.w = (0.13 + skill * 0.008) * (1 - this.lvl * 0.1); G.speed = (0.75 + G.step * 0.17) * (1 + this.lvl * 0.12); G.t0 = this.time + Math.random() * 0.4; }; zone();
-    const pos = () => { const t = ((this.time - G.t0) * G.speed + 2) % 2; return t < 1 ? t : 2 - t; };
-    G.pos = pos; G.quit = () => { if (!G.mark.length) return false; this.finish(0, 'Weggelopen! Nu is het aangebrand', 0); return true; };
-    G.tap = () => {
-      if (G.hold > 0 || G.step > 2) return; const d = Math.abs(pos() - G.mid), s = d < 0.045 ? 2 : d < G.w ? 1 : 0; G.score += s; G.mark.push(s); G.at = pos(); G.hold = 0.75;
-      G.word = ['Oei!', 'Goed!', 'Perfect!'][s]; this.sfx(s ? (G.step === 0 ? 'sizzle' : 'pop') : 'bad'); this.puff(132, 88, s ? ['#ffffff', '#fff0a0', col] : ['#504848', '#302828'], 14, 90, 60, 3);
-      if (G.step === 0) { G.fly = ings.map((im, i) => ({ im, i, t: -i * 0.1 })); G.fill = 0.01; } if (G.step === 1) G.stir = 1.2; if (G.step === 2) G.drop = 0.01;
-    };
-    G.auto = () => { G.t0 = this.time - G.mid / G.speed; G.tap(); };
-    G.draw = (x, dt) => {
-      const t = this.time; x.drawImage(bg, 0, 0); const P = new Pen(x);
-      if (G.hold > 0 && !(this.over && G.step < 2)) { G.hold -= dt; if (G.hold <= 0) { G.step++; if (G.step < 3) { zone(); this.cap.textContent = steps[G.step]; } else { const st = G.score >= 5 ? 3 : G.score >= 3 ? 2 : G.score >= 1 ? 1 : 0; this.finish(st === 3 ? 2 : st ? 1 : 0, ['Een beetje aangebrand', 'Net gelukt!', 'Dat ruikt heerlijk!', 'Perfect gekookt!'][st], st); } } }
-      if (G.fill && G.fill < 1) G.fill = Math.min(1, G.fill + dt * 1.6); G.stir = Math.max(0, G.stir - dt);
-      for (let i = 0; i < 11; i++) { const h = 7 + Math.sin(t * 13 + i * 2.1) * 3 + (G.step === 1 ? 4 : 0), fx = 97 + i * 6.6; P.rect(fx, 134 - h, 4, h, '#e8501c'); P.rect(fx + 1, 134 - h * 0.7, 2, h * 0.7, '#f8a828'); P.rect(fx + 1, 134 - h * 0.35, 2, h * 0.35, '#fff4a0'); }
-      if (G.drop) G.drop = Math.min(1, G.drop + dt * 2);
-      // pan (hoog voor soep, plat voor bakken), schudt een beetje mee
-      const jx = 132 + (G.stir > 0 ? Math.round(Math.sin(t * 26) * 1.5) : 0), top = soup ? 88 : 108, bot = 124;
-      P.rect(jx + 44, top + 5, 44, 6, '#2a1a14'); P.rect(jx + 44, top + 6, 42, 3, '#a86838'); P.rect(jx + 44, top + 6, 42, 1, '#e8a868');
-      P.ellipse(jx, bot, 42, 6, '#101218'); P.rect(jx - 47, top, 95, bot - top, '#101218'); P.rect(jx - 45, top, 91, bot - top, soup ? '#b83028' : '#484e5c'); P.rect(jx - 45, top, 16, bot - top, soup ? '#e85c48' : '#788094'); P.rect(jx + 32, top, 14, bot - top, soup ? '#801c1c' : '#2c303c'); P.ellipse(jx, bot, 40, 4, soup ? '#801c1c' : '#2c303c');
-      P.ellipse(jx, top, 48, 10, '#101218'); P.ellipse(jx, top, 46, 8, soup ? '#ff8c70' : '#98a0b4'); P.ellipse(jx, top + 1, 43, 7, '#1c1a20');
-      if (G.fill) {
-        const burn = G.mark.filter((m) => !m).length * 0.18, c = mix(hex(col), [50, 26, 14], burn), r = 41 * G.fill; P.ellipse(jx, top + 1, r, 6.2 * G.fill, rgb(mix(c, [60, 20, 10], 0.3))); P.ellipse(jx, top, r - 2, 5 * G.fill, rgb(c)); P.ellipse(jx - 10, top - 2, r * 0.4, 1, rgb(mix(c, [255, 255, 240], 0.5)));
-        for (let i = 0; i < 9; i++) { const a = i * 2.4 + (G.stir > 0 ? t * 7 : t * 0.5), rr = (0.3 + (i % 4) * 0.19) * r; const bx = jx + Math.cos(a) * rr, by = top + Math.sin(a) * rr * 0.13; if (recipe === 'gebakkenei' ? i === 0 : true) { if (recipe === 'gebakkenei') orb(P, jx, top - 1, 10, 4, ['#d87c10', '#f8a818', '#ffcc40', '#fff0a0']); else P.rect(bx, by, 4, 2, ['#f0f8d0', '#58a038', '#e84830'][i % 3]); } }
-        if (Math.random() < dt * 12) this.fx.push({ x: jx - 30 + Math.random() * 60, y: top - 4, vx: (Math.random() - 0.5) * 6, vy: -16 - Math.random() * 12, g: 0, t: 1.3, c: 'rgba(255,255,255,0.6)', s: 3 + (Math.random() * 3 | 0) });
-      }
-      if (G.step === 1 || G.stir > 0) { const a = G.stir > 0 ? t * 7 : Math.sin(t) * 0.4, sx = jx + Math.cos(a) * 24, sy = top + Math.sin(a) * 4; for (let i = 0; i < 40; i++) { P.rect(sx + i * 0.45, sy - i, 4, 1, '#5a3018'); P.rect(sx + i * 0.45 + 1, sy - i, 2, 1, i % 7 ? '#d89c58' : '#c08444'); } }
-      ings.forEach((im, i) => { const f = G.fly[i]; if (!f) { x.drawImage(im, 10 + (i % 2) * 23, 114 + (i >> 1) * 18); return; } f.t += dt * 1.8; if (f.t >= 1) return; const k = Math.max(0, f.t); x.drawImage(im, Math.round(10 + (i % 2) * 23 + (112 - (i % 2) * 23) * k), Math.round(114 + (i >> 1) * 18 + (top - 118) * k - Math.sin(k * Math.PI) * 52)); });
-      if (G.drop) x.drawImage(dish, 214, Math.round(100 - 40 * (1 - G.drop) * (1 - G.drop)), 36, 36);
-      // meter in een houten lijst
-      const mx = 34, my = 60, mw = 196, X = (k) => mx + 3 + Math.round((mw - 6) * k); P.rect(mx - 3, my - 3, mw + 6, 22, '#4a1c10'); P.rect(mx - 2, my - 2, mw + 4, 20, '#e88c34'); P.rect(mx - 2, my - 2, mw + 4, 1, '#ffd090'); P.rect(mx, my, mw, 16, '#4a1c10');
-      for (let i = X(0); i < X(1); i++) { const k = (i - mx - 3) / (mw - 6); let c = mix([88, 152, 224], [232, 72, 40], k); if (G.step < 3 && Math.abs(k - G.mid) < G.w) c = [92, 200, 64]; if (G.step < 3 && Math.abs(k - G.mid) < 0.045) c = [255, 224, 72]; P.rect(i, my + 2, 1, 12, c); P.rect(i, my + 2, 1, 3, mix(c, [255, 255, 255], 0.45)); P.rect(i, my + 12, 1, 2, mix(c, [40, 10, 30], 0.35)); }
-      const m = X(G.hold > 0 || G.step > 2 ? G.at : pos()); P.poly([[m - 6, my - 8], [m + 7, my - 8], [m + 0.5, my + 3]], '#2a1410'); P.poly([[m - 4, my - 7], [m + 5, my - 7], [m + 0.5, my + 1]], '#ffffff'); P.rect(m - 1, my, 3, 17, '#2a1410'); P.rect(m, my, 1, 16, '#ffffff');
-      for (let i = 0; i < 3; i++) { const v = G.mark[i]; orb(P, 116 + i * 16, 36, 6, 6, v === 2 ? ['#c07008', '#f8b820', '#ffe058', '#ffffff'] : v === 1 ? ['#1f6a28', '#38a038', '#78d850', '#e0ffc0'] : v === 0 ? ['#301818', '#5c3030', '#804444', '#b08080'] : ['#a89878', '#c8b898', '#dcd0b0', '#fff8e0']); }
-      if (G.hold > 0 && G.word && !this.over) { x.font = '20px "Jersey 15"'; x.textAlign = 'center'; const y = 100 - (0.75 - G.hold) * 26; x.fillStyle = '#2a1410'; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 2]]) x.fillText(G.word, 132 + a, y + b); x.fillStyle = ['#ff9880', '#c8ff98', '#ffe858'][G.mark[G.mark.length - 1]]; x.fillText(G.word, 132, y); }
-    };
-    return G;
   }
 
   // buitenspelletjes krijgen het weer van dit moment mee: kleur van het licht, regen en wegwaaiende blaadjes
