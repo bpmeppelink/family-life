@@ -1,6 +1,7 @@
 // De pastoor van het dorp. Hij komt vaak 's ochtends langs met een wijze les en wil Hans dolgraag in de kerk hebben.
 // Drinkt Hans bier of doet hij iets met wiet, dan weet hij dat meteen: dat is van de duivel.
 // Toon: warm. De grap gaat over zijn aandringen, nooit over het geloof zelf. Zijn naam staat op één plek: PASTOOR in portraits.js.
+import { churchNow } from './kerk.js';
 import { canvas, makeSprite, PPM, rng } from './pix.js';
 import { comes, next } from './bezoek.js';
 import { addPortrait, portrait, PASTOOR } from './portraits.js';
@@ -198,7 +199,7 @@ export class Pastoor {
     this.menu(n ? `Hopla, een flinke scheut wijwater! ${n === 1 ? 'Eén plantje heeft' : `${n} plantjes hebben`} nu geen dorst meer. En ze zijn nog gezegend ook.` : `Je plantjes zijn al nat. Dan krijg jij het wijwater! ${pick(MORE)}`);
   }
   church() {
-    const g = this.g, s = g.state, m = this.s, n = m.diensten || 0; m.diensten = n + 1; m.kerk = s.day; g._switching = true; g.hud.fade(true, 'Een heel lange preek later...'); g.sound.sfx('klok');
+    const g = this.g, s = g.state, m = this.s, n = m.diensten || 0; m.diensten = n + 1; m.kerk = s.day; g._switching = true; g.hud.fade(true, 'Een heel lange preek later...', churchNow(s, true)); g.sound.sfx('klok');
     setTimeout(() => {
       s.time += SERMON; if (s.regina && s.regina.by) s.regina.by += SERMON; // Sabine rekent de kerk niet mee
       s.happy = Math.min(100, s.happy + 8); s.energy = Math.min(100, s.energy + 10); g._gain(8); g._snapCam(); g.hud.fade(false); g._switching = false; g.saver.soon();

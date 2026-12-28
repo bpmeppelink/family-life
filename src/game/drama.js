@@ -1,6 +1,7 @@
 // Grote, onverwachte gebeurtenissen: ongeveer een keer per week gebeurt er iets heftigs dat je niet zag aankomen.
 // Je moet meteen kiezen of handelen, en wat je doet werkt dagen later nog door. Je kunt veel verliezen, maar het spel loopt nooit vast.
 // Wat dorpsgenoten van je onthouden, staat per persoon in state.mem en is dus niet aan de oprit gebonden.
+import { churchNow } from './kerk.js';
 import { PPM } from './pix.js';
 import { SPOTS } from './garden.js';
 import { HATCH } from './pub.js';
@@ -44,7 +45,7 @@ export class Drama {
   mount(ui) { const st = document.createElement('style'); st.textContent = css; document.head.append(st); this.el = document.createElement('div'); this.el.id = 'l2dr'; this.el.innerHTML = '<span></span><div class="tb"><i></i></div>'; ui.append(this.el); }
 
   // ---------- gereedschap voor de gebeurtenissen ----------
-  ask(who, text, opts) { this.g.hud.menus.ask(text, opts, who && (who.startsWith('data:') ? who : who === 'Hans' ? this.g.hud.menus.portrait() : portrait(who))); }
+  ask(who, text, opts) { this.g.hud.menus.ask(text, opts, who && (/[:/]/.test(who) ? who : who === 'Hans' ? this.g.hud.menus.portrait() : portrait(who))); }
   scene(lines, opts, i = 0) { const [who, text] = lines[i]; this.ask(who, text, i < lines.length - 1 ? [{ label: 'Verder', fn: () => this.scene(lines, opts, i + 1) }] : opts); }
   say(text) { this.g.hud.say(text); }
   pay(n) { const s = this.g.state, d = n < 0 ? -Math.min(s.coins, -n) : n; s.coins += d; this.g.sound.sfx(d < 0 ? 'bad' : 'coin'); return Math.abs(d); }
@@ -247,7 +248,7 @@ export class Drama {
       this.fact('henk', 'vriend'); this.weet('Henk', 'Jij haalde hem uit de sloot, midden in de nacht.'); this.happy(15); g._gain(25); this.later(2, 'henkHout');
       this.scene([['Henk', 'Import! Jij! Drie uur lig ik hier al! Ik wilde een zwaan redden, en toen redde die zwaan zichzelf.'], ['Hans', 'Geef me je hand, Henk. Kun je staan?'], ['Henk', 'Ik heb niet gehuild. Dat was slootwater. En als jij ooit iets nodig hebt, Hans... dan sta ik er. Zeg het tegen niemand.']], [{ label: 'Kom, naar huis', fn: () => { g.sound.sfx('quest'); this.end('henk'); } }]);
     }, { sec });
-    const where = () => this.ask(null, 'Het waait hard en het is pikdonker. De motor van de trekker loopt nog. In de klei staan sporen van één laars. Waar zoek je?', [{ label: 'Langs de sloot', fn: () => search(50) }, { label: 'Bij de kerk', fn: () => this.ask(null, 'De kerk is leeg. Dat kost je kostbare tijd. Dan drijft er iets door de sloot: zijn hoed!', [{ label: 'Terug naar de sloot!', fn: () => search(36) }]) }, { label: 'Bij hem thuis', fn: () => this.ask(null, 'Alleen de kat is thuis. Die kijkt naar de sloot. Al die tijd al.', [{ label: 'De sloot!', fn: () => search(36) }]) }]);
+    const where = () => this.ask(null, 'Het waait hard en het is pikdonker. De motor van de trekker loopt nog. In de klei staan sporen van één laars. Waar zoek je?', [{ label: 'Langs de sloot', fn: () => search(50) }, { label: 'Bij de kerk', fn: () => this.ask(churchNow(this.g.state), 'De kerk is leeg. Dat kost je kostbare tijd. Dan drijft er iets door de sloot: zijn hoed!', [{ label: 'Terug naar de sloot!', fn: () => search(36) }]) }, { label: 'Bij hem thuis', fn: () => this.ask(null, 'Alleen de kat is thuis. Die kijkt naar de sloot. Al die tijd al.', [{ label: 'De sloot!', fn: () => search(36) }]) }]);
     this.scene([['Anita', `Hans, ${ally ? 'lieverd, ik bel jou als eerste. De' : 'de'} trekker van Henk ligt in de sloot. De motor loopt nog. Maar Henk zit er niet in!`], ['Anita', 'Jij hebt hem het laatst gesproken, zegt iedereen. Straks wordt het min twee.']], [{ label: 'Ik ga zoeken!', fn: where }, { label: 'Hij duikt wel weer op', fn: () => fail('Ze hebben hem gevonden, Hans. Om vijf uur vanmorgen, met zijn hoofd net boven water. Hij ligt in het ziekenhuis.') }]);
   }
 }

@@ -68,7 +68,10 @@ function mill(f) { // molen; de wieken draaien in acht standen
     for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2 + (f / 8) * (Math.PI / 2), c = Math.cos(a), s = Math.sin(a); for (let t = 3; t < 20; t++) { p.px(22 + c * t, 22 + s * t, '#4a2c24'); if (t > 5) for (let q = 1; q < 4; q++) p.px(22 + c * t - s * q, 22 + s * t + c * q, (t + q) % 2 ? '#f4ecd4' : '#c8b490'); } }
   });
 }
-const church = () => makeSprite(26, 40, (p) => { p.rect(2, 26, 20, 13, '#8c6470'); p.poly([[0, 27], [6, 18], [20, 18], [24, 27]], '#5c5878'); p.rect(16, 12, 8, 27, '#9c7078'); p.rect(21, 12, 3, 27, '#7c5868'); p.poly([[15, 13], [20, 0], [25, 13]], '#4c5478'); p.rect(19, 16, 2, 4, '#f8e8a8'); for (const x of [4, 8, 12]) p.rect(x, 30, 2, 5, '#f8e8a8'); });
+const church = () => makeSprite(34, 40, (p) => { // de kerk van Ezinge: stompe toren met een zadeldak, windvaan en een oranje pannendak
+  p.rect(12, 28, 21, 11, '#b45448'); p.poly([[11, 28], [15, 19], [31, 17], [33, 28]], '#e07030'); for (let y = 20; y < 28; y += 2) p.rect(15, y, 17, 1, '#c05428'); for (const x of [15, 21, 27]) p.rect(x, 31, 2, 4, '#f8e8a8');
+  p.rect(2, 16, 11, 23, '#cc6450'); p.rect(9, 16, 4, 23, '#a84c44'); p.poly([[1, 17], [4, 9], [10, 9], [13, 17]], '#a85430'); p.rect(3, 7, 2, 3, '#cc6450'); p.rect(10, 7, 2, 10, '#a84c44'); p.rect(5, 20, 2, 3, '#3c3040'); p.rect(4, 34, 3, 5, '#f8e8a8'); p.rect(7, 2, 1, 7, '#584858'); p.rect(6, 1, 3, 1, '#f0c040');
+});
 
 export class Title {
   constructor(cv) {

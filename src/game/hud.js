@@ -70,6 +70,7 @@ const css = () => `
 #l2msg.tip::after { display: none; }
 @keyframes l2next { 50% { transform: translateY(4px); } }
 #l2fade { position: absolute; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; color: #ffe8b0; font-size: calc(var(--u) * 14); opacity: 0; transition: opacity 0.4s; }
+#l2fade.pic { background: #58a040 50% 55% / cover; image-rendering: pixelated; align-items: flex-end; } #l2fade.pic span { margin-bottom: 7vh; padding: calc(var(--u) * 3) calc(var(--u) * 10); background: #1c1420e0; border-radius: calc(var(--u) * 5); }
 /* midden boven: gereedschap in een smalle balk */
 #l2hot { position: absolute; left: 50%; top: 1.5vh; transform: translateX(-50%); display: flex; pointer-events: auto; border-width: calc(var(--u) * 4) !important; border-image-width: calc(var(--u) * 4) !important; box-shadow: none !important; }
 #l2hot .sl { width: calc(var(--u) * 20); height: calc(var(--u) * 20); } #l2hot .sl img { width: calc(var(--u) * 16); height: calc(var(--u) * 16); } #l2hot .sl i { font-size: calc(var(--u) * 9); }
@@ -263,5 +264,7 @@ export class Hud {
     el.textContent = name; el.classList.add('show');
     clearTimeout(this._roomT); this._roomT = setTimeout(() => el.classList.remove('show'), 2200);
   }
-  fade(on, text = '') { const el = this.$('#l2fade'); if (on) el.textContent = text; el.style.opacity = on ? '1' : '0'; }
+  fade(on, text = '', img = '') { // met plaatje: beeldvullend, met de tekst onderin
+    const el = this.$('#l2fade'); if (on) { el.innerHTML = '<span></span>'; el.firstChild.textContent = text; el.classList.toggle('pic', !!img); el.style.backgroundImage = img ? `url(${img})` : ''; } el.style.opacity = on ? '1' : '0';
+  }
 }

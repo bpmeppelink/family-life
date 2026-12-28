@@ -7,10 +7,11 @@ import { stayAway, away } from './bezoek.js';
 import { SHORT as POL } from './politicusart.js';
 import { SHORT as KWAME } from './kwameart.js';
 import { ACTIVIST, PASTOOR } from './portraits.js';
-import { box, church, cock } from './dramaart.js';
+import { box, cock } from './dramaart.js';
+import { churchPic, churchNow } from './kerk.js';
 
 const TUIN = 0, BUS = [15.75, 28.55], FORGE = [9.75, 44.9], COCK = [9.95, 38.9];
-export const PARTS = [{ name: 'de balken', goal: 400, meer: 1 }, { name: 'de leien', goal: 600, meer: 1 }, { name: 'het lood', goal: 800 }, { name: 'de klok', goal: 1000 }, { name: 'de torenspits', goal: 1200 }];
+export const PARTS = [{ name: 'de balken', goal: 400, meer: 1 }, { name: 'de dakpannen', goal: 600, meer: 1 }, { name: 'het lood', goal: 800 }, { name: 'de klok', goal: 1000 }, { name: 'het torendak', goal: 1200 }];
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 
 export class Dak {
@@ -20,7 +21,7 @@ export class Dak {
   get part() { return PARTS[this.s.i]; }
   get left() { return Math.max(0, this.part.goal - this.s.fund); }
   get open() { return !!this.s && !this.s.klaar && !this.s.vol; }
-  pic(n = this.s ? this.s.i : 0) { return church(n); }
+  pic() { return churchNow(this.g.state); }
   add(n) { const s = this.s; s.fund = Math.min(this.part.goal, s.fund + n); if (!this.left) { s.vol = this.g.state.day; this.g.sound.sfx('quest'); } }
   night() { // het dorp spaart elke nacht een beetje mee
     const s = this.s; if (!this.open) { if (s && s.klaar) this.d.happy(4); return; } const k = this.d.knows.bind(this.d); this.add(12 + (k('anita') === 'vriend' ? 12 : 0) + (k('henk') === 'vriend' ? 12 : 0) + (s.keus.dak === 'zon' ? 15 : 0));
@@ -94,14 +95,14 @@ const SCENES = [
     ...(d.knows('gunst') ? [{ label: 'Hij is mij nog iets schuldig', fn: () => { k.s.keus.papier = 'gunst'; d.say(`${POL}: De koffer, ja. Ik teken. Alles. Geeft u maar hier. Zo. En nu is het voor mij weer nacht.`); k.next(100); } }] : []),
     { label: 'Zijn hand sturen', fn: () => { k.s.keus.papier = 'vals'; d.later(5, 'handtekening'); d.happy(6); d.say('Je zet de pen in zijn hand en beweegt zijn arm. Het wordt een prachtige handtekening. Met een sliertje kwijl.\nKwame: Ik heb niks gezien. Ik was naar de lucht aan het kijken.'); k.next(); } },
     { label: 'Wakker maken en betalen (100)', fn: () => { d.pay(-100); k.s.keus.papier = 'netjes'; d.say(`${POL}: Een dak dat hetzelfde wordt als het was? Eindelijk een plan waar ik achter sta! Honderd munten leges, alstublieft.`); k.next(); } }]),
-  (k, d) => d.scene([[ACTIVIST, 'STOP! Geen leien! Op dat dak moeten zonnepanelen! De zon is van iedereen!'], [PASTOOR, 'Dit dak ligt er al zevenhonderd jaar, mijn kind. God ziet het liever in het blauw.'], ['Henk', 'Straks brandt het licht nog gratis! Waar gaan we dan heen?']], [
+  (k, d) => d.scene([[ACTIVIST, 'STOP! Geen dakpannen! Op dat dak moeten zonnepanelen! De zon is van iedereen!'], [PASTOOR, 'Dit dak ligt er al zevenhonderd jaar, mijn kind. God ziet het liever in het oranje.'], ['Henk', 'Straks brandt het licht nog gratis! Waar gaan we dan heen?']], [
     { label: 'Zonnepanelen', fn: () => { k.s.keus.dak = 'zon'; stayAway(d.g.state, 'pastoor', 3); d.weet(ACTIVIST, 'Dankzij jou liggen er panelen op de kerk.'); d.weet(PASTOOR, 'Jij koos voor panelen. Hij bidt nu voor bewolking.'); d.say('Robin huilt van geluk op je schouder. De stroom levert elke dag iets op voor het dak.\nVader Wijwater: Ik zeg niks. Ik ga drie dagen niks zeggen.'); k.next(); } },
-    { label: 'Leien, zoals het hoort', fn: () => { k.s.keus.dak = 'lei'; stayAway(d.g.state, 'activist', 3); d.weet(PASTOOR, 'Jij koos voor de oude leien.'); d.weet(ACTIVIST, 'Jij koos voor leien. Hen heeft er een lied over.'); d.happy(5); d.pay(50); d.say('Vader Wijwater: Kom hier, mijn zoon. Dit is voor jou, uit het potje voor kaarsen. 50 munten.\nRobin maakt een spandoek met jouw naam erop. Niet de aardige soort.'); k.next(); } },
-    { label: 'Allebei, ik betaal bij (200)', fn: () => { const g = d.g; if (g.state.coins < 200) { d.say('Dat kun je niet betalen. Dan worden het toch leien. Iedereen moppert, en dat verbindt.'); k.s.keus.dak = 'lei'; k.next(); return; } d.pay(-200); k.s.keus.dak = 'allebei'; d.happy(12); d.weet(PASTOOR, 'Jij hield de vrede, en het dak.'); d.weet(ACTIVIST, 'Jij regelde panelen én leien.'); d.say('Aan de voorkant leien, aan de achterkant panelen. Vader Wijwater en Robin geven elkaar een hand. Ze knijpen allebei iets te hard.'); k.next(); } }]),
+    { label: 'Dakpannen, zoals het hoort', fn: () => { k.s.keus.dak = 'lei'; stayAway(d.g.state, 'activist', 3); d.weet(PASTOOR, 'Jij koos voor oranje dakpannen.'); d.weet(ACTIVIST, 'Jij koos voor dakpannen. Hen heeft er een lied over.'); d.happy(5); d.pay(50); d.say('Vader Wijwater: Kom hier, mijn zoon. Dit is voor jou, uit het potje voor kaarsen. 50 munten.\nRobin maakt een spandoek met jouw naam erop. Niet de aardige soort.'); k.next(); } },
+    { label: 'Allebei, ik betaal bij (200)', fn: () => { const g = d.g; if (g.state.coins < 200) { d.say('Dat kun je niet betalen. Dan worden het toch dakpannen. Iedereen moppert, en dat verbindt.'); k.s.keus.dak = 'lei'; k.next(); return; } d.pay(-200); k.s.keus.dak = 'allebei'; d.happy(12); d.weet(PASTOOR, 'Jij hield de vrede, en het dak.'); d.weet(ACTIVIST, 'Jij regelde panelen én dakpannen.'); d.say('Aan de voorkant dakpannen, aan de achterkant panelen. Vader Wijwater en Robin geven elkaar een hand. Ze knijpen allebei iets te hard.'); k.next(); } }]),
   (k, d) => d.scene([[PASTOOR, 'Een ramp, Hans! Het lood is gestolen! Achthonderd munten aan lood, vannacht, uit de kerk!'], ['Henk', 'Ik wist het! Wie heeft er de sleutel? HIJ! Wie komt er niet van hier? OOK hij!'], [KWAME, '...'], [KWAME, 'Ik heb elke steen van die kerk in mijn handen gehad. En jij denkt dat ik steel. Zeg jij eens iets, Hans.']], [
     { label: 'Kwame steelt niet', fn: () => { k.s.keus.lood = 'trouw'; d.weet(KWAME, 'Jij geloofde hem, toen niemand iets zei.'); d.happy(6); d.say('Het blijft stil op de oprit. Dan legt Kwame zijn hand op je schouder. Hij zegt niks. Dat is ook niet nodig.'); k.s.wacht = 1; d.later(1, 'lood'); } },
     { label: 'Ik weet het niet, Kwame', fn: () => { k.s.keus.lood = 'twijfel'; stayAway(d.g.state, 'kwame', 3); d.weet(KWAME, 'Jij twijfelde aan hem. Dat hoorde hij.'); d.happy(-10); d.say('Kwame knikt langzaam. Hij legt de sleutel van de kerk op je tuinhek en loopt weg. Zonder om te kijken.'); k.s.wacht = 1; d.later(1, 'lood'); } }]),
-  (k, d) => d.scene([[KWAME, 'Hans! Er komt storm! Het zeil op de toren zit los, en de klok hangt eronder aan één touw. Ik red het niet alleen!'], [null, 'Buiten slaat een deur. Je hoort de klok vanzelf luiden, veertig meter hoog.']], [
+  (k, d) => d.scene([[KWAME, 'Hans! Er komt storm! Het zeil op de toren zit los, en de klok hangt eronder aan één touw. Ik red het niet alleen!'], [null, 'Buiten slaat een deur. Je hoort de klok vanzelf luiden, twintig meter hoog.']], [
     { label: 'Ik kom naar boven!', fn: () => d.g.hud.mini.play('zeil', (r) => { const s = d.g.state; s.time = Math.min(25 * 60, s.time + 90); s.energy = Math.max(5, s.energy - 25); k.s.keus.klok = r ? 'gered' : 'gevallen'; if (r) { d.g._gain(30); d.happy(12); d.weet(KWAME, 'Jullie hielden samen het zeil vast, in de storm.'); d.say('Kwame: We staan nog! Kijk eens, Hans. Alle lichtjes. Dat is ons dorp.\nJullie zeggen een hele tijd niks. Boven je tikt de klok weer.'); k.next(); } else { d.weet(KWAME, 'Het zeil ging, maar jij stond er wel.'); d.say('Het zeil vliegt weg en de klok valt dwars door de vloer. Hij landt in het doopvont. Rechtop.\nKwame: Er is niemand gewond. De rest kan ik maken. Het kost wel 300 munten extra.'); k.next(-300); } }) },
     { label: 'Daar ga ik niet op!', fn: () => { k.s.keus.klok = 'bang'; d.happy(-8); d.weet(KWAME, 'Jij bleef beneden tijdens de storm.'); d.say('Je kijkt vanuit het raam. Om elf uur klinkt er een klap, en dan niks meer. De klok is gevallen. Dat kost 300 munten extra.\nKwame: Ik snap het, Hans. Het was ook hoog.'); k.next(-300); } }]),
   (k, d) => feast(k, d),
@@ -109,17 +110,17 @@ const SCENES = [
 
 // ---------- het feest: wie er naast je staat, hangt af van wat je deed ----------
 function feast(k, d) {
-  const g = d.g, s = g.state, q = k.s.keus, friend = d.knows('henk') === 'vriend', stays = d.knows('kwame') === 'blijft' || q.lood === 'trouw'; g._switching = true; g.hud.fade(true, 'Het hele dorp loopt naar de kerk...'); d.ring('klok');
+  const g = d.g, s = g.state, q = k.s.keus, friend = d.knows('henk') === 'vriend', stays = d.knows('kwame') === 'blijft' || q.lood === 'trouw'; g._switching = true; g.hud.fade(true, 'Het hele dorp loopt naar de kerk...', churchPic(5, q.dak === 'zon', true)); d.ring('klok');
   setTimeout(() => {
     g._switching = false; g.hud.fade(false); s.time = Math.min(22 * 60, Math.max(s.time, 17 * 60)); const last = [];
-    last.push([church(5), `Het dak is klaar. ${q.dak === 'zon' ? 'De panelen glimmen in de avondzon.' : q.dak === 'allebei' ? 'Van voren is het oud, van achteren gloednieuw.' : 'Elke lei ligt recht. Kwame heeft het nagemeten.'} ${q.klok === 'gered' ? 'De oude klok luidt, voor het eerst in twaalf jaar.' : 'De klok heeft een deuk en klinkt nu als een pan. Iedereen vindt hem mooier.'}`]);
+    last.push([churchPic(5, q.dak === 'zon'), `Het dak is klaar. ${q.dak === 'zon' ? 'De panelen glimmen in de avondzon.' : q.dak === 'allebei' ? 'Van voren is het oud, van achteren gloednieuw.' : 'Elke dakpan ligt recht. Kwame heeft het nagemeten.'} ${q.klok === 'gered' ? 'De oude klok luidt, voor het eerst in twaalf jaar.' : 'De klok heeft een deuk en klinkt nu als een pan. Iedereen vindt hem mooier.'}`]);
     last.push([PASTOOR, 'Vierduizend munten. Van een dorp met honderd deurbellen. En de grootste gever staat daar, met kippenveren aan zijn trui. Kom naar voren, Hans.']);
     last.push(['Henk', friend ? 'Ik ga iets zeggen en dan nooit meer. Van buiten komt soms ook wat goeds. Zo. Waar is het bier?' : 'Het is... recht. Dat zeg ik. Recht. En nu heb ik iets in mijn oog. Stof. Van buiten.']);
     if (d.knows('anita') === 'vriend' || d.knows('anita') === 'geheim') last.push(['Anita', 'En ik zeg alleen dit, lieverd: sommige brieven zijn het waard om te schrijven.']);
     last.push([KWAME, stays ? 'Ik heb een kaartje voor de bus gekocht, Hans. Drie weken geleden al. Ik heb er een boekenlegger van gemaakt. Ik blijf.' : 'Volgende week begin ik in Leeuwarden, dacht ik. Maar er moet hier nog een pomp gemaakt worden. En een deur. En jij kunt niet zagen.']);
-    last.push([KWAME, 'Dit is voor jou. De oude haan van de toren. Hij keek zevenhonderd jaar uit over Ezinge. Nu kijkt hij uit over jou.']);
-    d.scene(last, [{ label: 'Op Ezinge!', fn: () => { k.next(); d.happy(40); d.pay(200); g._gain(80); g._confetti(); g.sound.sfx('quest'); d.weet(KWAME, stays ? 'Hij blijft in Ezinge. Ook een beetje om jou.' : 'Hij gaf je de gouden haan van de toren.'); d.weet(PASTOOR, 'Dankzij jou is het droog in de kerk.'); d.say('De gouden haan staat op je schuur! Daar word je elke dag een beetje gelukkiger van. En in de kerk staat jouw naam, onder een balk waar niemand kijkt.'); d.say('Sabine belt: Ik hoorde de klok door de telefoon, Hans. Heb jij dat gedaan? Mijn Hans, die nog geen plankje kan ophangen?'); g.saver.soon(); } }]);
-  }, 1600);
+    last.push([KWAME, 'Er staat een nieuwe windvaan op de toren. Dus deze is voor jou: de oude haan. Hij keek honderden jaren uit over Ezinge. Nu kijkt hij uit over jou.']);
+    d.scene(last, [{ label: 'Op Ezinge!', fn: () => { k.next(); d.happy(40); d.pay(200); g._gain(80); g._confetti(); g.sound.sfx('quest'); d.weet(KWAME, stays ? 'Hij blijft in Ezinge. Ook een beetje om jou.' : 'Hij gaf je de oude haan van de toren.'); d.weet(PASTOOR, 'Dankzij jou is het droog in de kerk.'); d.say('De gouden haan staat op je schuur! Daar word je elke dag een beetje gelukkiger van. En in de kerk staat jouw naam, onder een balk waar niemand kijkt.'); d.say('Sabine belt: Ik hoorde de klok door de telefoon, Hans. Heb jij dat gedaan? Mijn Hans, die nog geen plankje kan ophangen?'); g.saver.soon(); } }]);
+  }, 2600);
 }
 
 export const ROOF_LATER = {
