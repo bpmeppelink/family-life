@@ -2,7 +2,7 @@
 // Satire: de grap gaat altijd over Henk zelf. Zijn praatjes kloppen niet, hij spreekt zichzelf tegen,
 // en Frans, de buren of de feiten prikken er doorheen. Partij en dokter zijn verzonnen.
 // Hij komt een keer per dag de oprit op. Hem laten staan kost niks.
-import { canvas, makeSprite, PPM, rng } from './pix.js';
+import { makeSprite, PPM, rng } from './pix.js';
 import { portrait } from './portraits.js';
 
 const SPOT = [11.4, 44.2], FROM = 46.6, SPEED = 1.5; // waar hij staat, waar hij vandaan komt (m) en hoe snel hij loopt (m per seconde)
@@ -77,15 +77,12 @@ const farmer = ({ back = false, step = 0, talk = false, blink = false } = {}) =>
   R(3, 5, 10, 7, SK); R(11, 5, 2, 7, SKD); R(2, 7, 1, 2, SK); R(13, 7, 1, 2, SKD);
   if (back) R(3, 9, 10, 1, SKD);
   else {
-    if (blink) { R(5, 7, 2, 1, SKD); R(9, 7, 2, 1, SKD); } else { R(5, 7, 2, 2, '#2a2030'); R(9, 7, 2, 2, '#2a2030'); R(5, 7, 1, 1, '#ffffff'); R(9, 7, 1, 1, '#ffffff'); } R(4, 6, 3, 1, '#a8684c'); R(9, 6, 3, 1, '#a8684c'); // strenge blik
-    R(7, 8, 2, 1, SKD); if (talk) R(6, 9, 4, 2, '#702830'); else R(6, 10, 4, 1, '#8c4438'); R(5, 11, 6, 1, SKD);
+    if (blink) { R(5, 7, 2, 1, SKD); R(9, 7, 2, 1, SKD); } else { R(5, 7, 2, 2, '#2a2030'); R(9, 7, 2, 2, '#2a2030'); R(5, 7, 1, 1, '#ffffff'); R(9, 7, 1, 1, '#ffffff'); } R(4, 6, 3, 1, '#c8c4bc'); R(9, 6, 3, 1, '#c8c4bc'); // borstelige wenkbrauwen
+    R(7, 8, 2, 1, '#d87060'); if (talk) R(6, 10, 4, 2, '#702830'); else R(7, 11, 2, 1, '#8c4438'); R(4, 9, 8, 1, '#d8d4cc'); R(4, 10, 2, 1, '#b0aca4'); R(10, 10, 2, 1, '#b0aca4');
   }
   R(4, 0, 8, 4, HAT); R(4, 0, 6, 1, HATL); R(4, 2, 8, 2, BAND); R(0, 4, 16, 1, HATL); R(0, 5, 16, 1, HATD); // strohoed
   R(16, 9, 2, 21, '#a87440'); R(16, 9, 1, 21, '#d0a060'); R(14, 3, 6, 6, '#98a0b0'); R(15, 1, 4, 2, '#98a0b0'); R(15, 3, 2, 5, '#d0d8e4'); R(18, 3, 2, 6, '#687088'); R(15, 16, 4, 2, SK); // schop
 });
-
-// zolang er geen portret in src/images staat: het hoofd van ons eigen poppetje, groot
-const face = (im) => { const c = canvas(61, 72), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#a0d8f4'; x.fillRect(0, 0, 61, 72); x.fillStyle = '#68b844'; x.fillRect(0, 50, 61, 22); x.drawImage(im, 0, 0, 20, 20, 0, 6, 66, 66); return c.toDataURL(); };
 
 export class Henk {
   constructor(game) {
@@ -119,7 +116,7 @@ export class Henk {
       this.say(pick(BYE), 3); if (after) g.hud.say(after);
     } }]) })));
   }
-  ask(text, opts) { this.g.hud.menus.ask(text, opts, portrait('Henk') || (this.face ||= face(this.img.sta))); }
+  ask(text, opts) { this.g.hud.menus.ask(text, opts, portrait('Henk')); }
 
   actors() {
     if (this.mode === 'weg' || this.g.floorIdx !== 0) return [];
