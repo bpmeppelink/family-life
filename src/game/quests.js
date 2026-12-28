@@ -42,7 +42,7 @@ const PERKS = { 3: 'Je krijgt een grotere gieter. Daar past twee keer zoveel wat
 export const levelTitle = (l) => TITLES[Math.min(TITLES.length, l) - 1];
 
 const PAT = 'Buurvrouw Patricia';
-const WHO = ['Buurvrouw Anita', 'Buurman Manny', 'Buurjongen Sem', 'Bakker Joost', 'Juf Marloes', PAT];
+const WHO = ['Buurvrouw Anita', 'Buurman Manny', 'Buurjongen Sem', 'Bakker Joost', 'Juf Marloes', 'Boer Henk', PAT];
 const OLD_WHO = { 'Buurvrouw Ans': 'Buurvrouw Anita', 'Opa Geert': 'Buurman Manny', 'Postbode Fien': PAT }; // namen uit oudere saves
 // Patricia flirt met alles en iedereen, en vooral met Frans
 // Patricia is getrouwd, verveelt zich en heeft haar oog op Frans laten vallen. Ze windt er geen doekjes om.
@@ -95,12 +95,21 @@ const MAN_ASK = [
 const MAN_EAT = [(w) => `Frans, man! Anita zegt dat ik beter moet eten. Maak jij ${w} voor me? Telt ook als groente.`, (w) => `Ik heb ineens zo'n trek in ${w}. Jij hebt toch een keuken?`];
 const MAN_JOB = 'Onze wietplanten hebben dorst, man. Geef ze alle vier water en praat er zachtjes tegen.';
 const MAN_THX = ['Topspul, man. Ik voel mijn rug nu al niet meer.', 'Jij hebt groene vingers, Frans. Echt groen.', 'Relaxed, buurman. Wat kwam ik ook alweer doen?', 'Kom vanavond langs, dan kijken we naar de vissenkom.'];
+// Henk is tegen alles van buiten, maar hij heeft wel steeds iets nodig (zie henk.js)
+const HEN = 'Boer Henk';
+const HEN_ASK = [
+  (w) => `Ik koop niks van import. Maar ik heb ${w} nodig en de winkel is dicht. Dit blijft onder ons.`,
+  (w) => `Breng me ${w}. Ik wil proeven of het wel echt Hollands is. Dat kan even duren.`,
+  (w) => `Voor de vergadering van mijn partij heb ik ${w} nodig. We zijn met z'n enen.`,
+];
+const HEN_THX = ['Hm. Niet slecht, voor import. Niet verder vertellen.', 'Ik had erop gerekend dat het zou tegenvallen. Nu weet ik niet wat ik moet zeggen.', 'Goed gedaan. Maar ik blijf je in de gaten houden. Morgen weer?'];
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 // de tekst volgt altijd uit de opdracht, zodat oude saves ook de nieuwe teksten krijgen
 const noteText = (o) => {
   if (o.who === MAN && RECIPES[o.item]) return MAN_EAT[o.day % 2](amount(1, o.item));
   if (o.who === MAN) return o.item ? MAN_ASK[(o.day + o.n) % 4](amount(o.n, o.item)) : MAN_JOB;
   if (o.who === ANI && o.item) return ANI_ASK[(o.day + o.n) % 4](amount(o.n, o.item));
+  if (o.who === HEN) return o.item ? HEN_ASK[(o.day + o.n) % 3](amount(o.n, o.item)) : `Ik hou je in de gaten, import. ${(JOBS.find((j) => j.ev === o.ev) || o).text}`;
   if (o.item) return ((o.who === PAT && PAT_ITEM[o.item]) || (o.who === PAT ? PAT_ASK[(o.day * 3 + o.n) % 5] : ASK[(o.day + o.n) % 4]))(amount(o.n, o.item));
   return (o.who === PAT && PAT_JOB[o.ev]) || (JOBS.find((j) => j.ev === o.ev) || o).text;
 };
@@ -217,7 +226,7 @@ export class Progress {
     const coins = Math.round(o.coins * (1 + 0.03 * this.skill('buurt')) * this.g.score.pay);
     s.orders = s.orders.filter((q) => q !== o); s.coins += coins; s.happy = Math.min(100, s.happy + 4);
     this.g.sound.sfx('coin'); this.g._confetti();
-    this.g.hud.say(`${o.who}: ${o.who === PAT ? PAT_THX[(s.day + o.n + o.coins) % PAT_THX.length] : o.who === MAN ? MAN_THX[(s.day + o.n) % 4] : o.who === ANI ? ANI_THX[(s.day + o.n) % 4] : 'Dank je wel, wat fijn!'}\nJe krijgt ${coins} munten.`);
+    this.g.hud.say(`${o.who}: ${o.who === PAT ? PAT_THX[(s.day + o.n + o.coins) % PAT_THX.length] : o.who === MAN ? MAN_THX[(s.day + o.n) % 4] : o.who === ANI ? ANI_THX[(s.day + o.n) % 4] : o.who === HEN ? HEN_THX[(s.day + o.n) % 3] : 'Dank je wel, wat fijn!'}\nJe krijgt ${coins} munten.`);
     if (o.who === PAT && Math.random() < 0.5) this.g.secret.rumour();
     this.xp(15); this.ev('order');
   }
