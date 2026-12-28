@@ -23,12 +23,12 @@ export class Party {
     if (this.dancing && !g.hud.mini.game) { this.dancing = false; this.leave(`Patricia: ${pick(BYE)}`); } // op het kruisje getikt
     const far = Math.hypot(p.x / PPM - 4, p.y / PPM - 23); // hoe dichterbij, hoe harder; binnen hoor je alleen de bas
     g.sound.party(this.in ? 0 : this.k * (g.floorIdx === 0 ? Math.max(0.22, 1 - far / 22) : g.floorIdx >= 3 ? 0 : 0.16), g.floorIdx !== 0);
-    if (on && !s.today.asked && s.time > FROM * 60 + 6 && !this.in) { if (g.pat.send({ kind: 'party', q: pick(INVITE), yes: 'Ik kom eraan!', no: 'Ik blijf thuis', ok: 'Mooi. Naast de regenton zit een plank los in de schutting, bij het lampionnetje. Glip er maar door!', nope: pick(BYE) })) s.today.asked = true; }
+    if (on && !s.today.asked && s.time > FROM * 60 + 6 && !this.in) { if (g.pat.send({ kind: 'party', q: g.band.invite || pick(INVITE), yes: 'Ik kom eraan!', no: 'Ik blijf thuis', ok: 'Mooi. Naast de regenton zit een plank los in de schutting, bij het lampionnetje. Glip er maar door!', nope: pick(BYE) })) s.today.asked = true; }
   }
   enter() {
     const g = this.g; this.in = true; this.round = 0; g._switching = true; g.hud.fade(true); g.sound.sfx('pop'); setTimeout(() => { this.show = true; g.hud.fade(false); }, 500); setTimeout(() => this.ask(pick(HELLO), 'Dansen!'), 2300);
   }
-  ask(q, yes) { this.g.hud.menus.ask(`Patricia: ${q}`, [{ label: yes, fn: () => this.dance() }, { label: 'Naar huis', fn: () => this.leave(`Patricia: ${pick(BYE)}`) }], portrait('Patricia')); }
+  ask(q, yes) { this.g.hud.menus.ask(`Patricia: ${q}`, [...this.g.band.option(), { label: yes, fn: () => this.dance() }, { label: 'Naar huis', fn: () => this.leave(`Patricia: ${pick(BYE)}`) }], portrait('Patricia')); }
   dance() {
     const g = this.g, s = g.state; this.dancing = true; g.hud.mini.play('dans', (st) => {
       this.dancing = false; this.round++; s.energy = Math.max(4, s.energy - 12); s.happy = Math.min(100, s.happy + 2 + st * 2); s.time += 40; g.prog.xp(3 + st * 2);
@@ -66,5 +66,5 @@ export class Party {
     if (k > 0.1) { this._lights(new Pen(ctx), X, Y, Math.floor(t / 1.3), true); ctx.drawImage(A.lamp[1], X(131), Y(353)); }
   }
   // binnen: de feestkamer, met Frans en Patricia op de dansvloer
-  inside(ctx, vw, vh) { const S = this.g.sheet; (this.room ||= new PartyRoom()).draw(ctx, vw, vh, this.g.t, (b) => S[['left', 'down', 'right', 'down'][(b >> 1) % 4] + (b % 2 ? 'Use' : 'Idle')]); }
+  inside(ctx, vw, vh) { const S = this.g.sheet; (this.room ||= new PartyRoom()).draw(ctx, vw, vh, this.g.t, (b) => S[['left', 'down', 'right', 'down'][(b >> 1) % 4] + (b % 2 ? 'Use' : 'Idle')], (c) => this.g.band.onStage(c)); }
 }
