@@ -1,5 +1,6 @@
 // Bouwstenen voor de menu's: houten lijsten, vakjes en knoppen als pixel-art, plus de opmaak.
 import { canvas } from './pix.js';
+import { folkCss } from './dorpsboek.js';
 
 const K = 4; // elk pixeltje vier keer vergroot, zodat de browser scherp schaalt
 function nine(n, draw) { const c = canvas(n * K, n * K), g = c.getContext('2d'); draw((x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x * K, y * K, w * K, h * K); }, n); return c.toDataURL(); }
@@ -61,6 +62,7 @@ export const uiCss = () => {
 #fmenu .bar { position: relative; flex: 1; height: calc(var(--u) * 11); background: #b87840; border: var(--u) solid #8c4c20; box-sizing: border-box; min-width: calc(var(--u) * 60); } #fmenu .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#a8e060 35%, #58b030 35%); } #fmenu .bar span { position: absolute; inset: 0; text-align: center; font-size: calc(var(--u) * 9.5); line-height: calc(var(--u) * 9); color: #fff; text-shadow: 1px 1px 0 #3a1410, -1px 0 0 #3a1410, 0 -1px 0 #3a1410; }
 
 #fmenu .cal { display: grid; grid-template-columns: calc(var(--u) * 62) repeat(7, calc(var(--u) * 22)); gap: calc(var(--u) * 2); } #fmenu .cs, #fmenu .cd { height: calc(var(--u) * 26); padding: 0; border: var(--u) solid #c48450; background: #ecb878; text-shadow: inherit; display: flex; align-items: center; justify-content: center; } #fmenu .cs { justify-content: flex-start; gap: calc(var(--u) * 4); padding-left: calc(var(--u) * 4); } #fmenu .cs img { height: calc(var(--u) * 15); } #fmenu .cd { opacity: 1; color: #a06838; } #fmenu .cd img { height: calc(var(--u) * 15); } #fmenu .cd.f { background: #ffe8b0; } #fmenu .cs.on, #fmenu .cd.on { border-color: #c82c1c; background: #ffe0a0; } #fmenu .cd.now { background: #58b030; color: #fff; text-shadow: 1px 1px 0 #1c4010; }
+${folkCss}
 #fmenu .quest { flex: 1.25; min-width: 0; } #fmenu .list { flex: 1; min-width: 0; }
 #fmenu .ln { display: flex; gap: calc(var(--u) * 3); align-items: center; min-height: calc(var(--u) * 13.5); } #fmenu .ck { width: calc(var(--u) * 9); height: calc(var(--u) * 9); flex: none; box-sizing: border-box; border: var(--u) solid #8c4c20; background: #ffe8bc; } #fmenu .ck.v { background: #58b030; box-shadow: inset 0 0 0 var(--u) #b8f080; } #fmenu .ln.v { color: #8a5c34; }
 #fmenu .note .kop { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 6); text-align: left; line-height: 1; } #fmenu .note .kop h3 { margin: 0; }

@@ -1,0 +1,92 @@
+// Het dorpsboek: van iedereen in Ezinge een paspoort en een levensverhaal, te lezen via een tabblad in de rugzak.
+// Alles is verzonnen, maar moet kloppen met wat de personages zelf zeggen (henk.js, wong.js, pastoor.js, politicus.js, band.js, ...).
+// Iemand toevoegen: een regel in FOLK met id = de naam van het portret in portraits.js. De rest gaat vanzelf.
+import { makeSprite } from './pix.js';
+import { hen } from './chickens.js';
+import { addPortrait, portrait, ACTIVIST, PASTOOR } from './portraits.js';
+import { FULL, SHORT } from './politicusart.js';
+
+const days = (s) => (s.day === 1 ? 'Sinds vandaag' : `${s.day} dagen, en hij telt ze`);
+// uit = komt uit, sinds = hoelang in Ezinge (tekst of functie van de stand), voor = staat voor, hobby, geheim, en het levensverhaal
+export const FOLK = [
+  { id: 'Frans', name: 'Frans', rol: 'Dat ben jij', uit: 'Een flat in Zwolle', sinds: days, voor: 'Rust, frisse lucht en een koud biertje', hobby: 'Moestuin, gitaar en praten met de kippen', geheim: 'Hij gaf in Zwolle jarenlang een plastic plant water.',
+    bio: 'Frans woonde jarenlang in een flat zonder tuin. Toen zag hij een huis in Ezinge dat al acht maanden te koop stond. Hij kwam kijken, zag de zwarte schuur en dacht meteen aan een biertap. Voor zijn werk mailt hij af en toe met zijn baas. De rest van de dag leert hij hoe je een man van het platteland wordt.' },
+  { id: 'Regina', name: 'Regina', rol: 'De vriendin van Frans', uit: 'Hoogeveen', sinds: 'Op de brievenbus staat ze al', voor: 'Eerlijkheid en afmaken wat je begint', hobby: 'Detectives lezen, truien breien en appen', geheim: 'Ze geeft de smoesjes van Frans een cijfer.',
+    bio: 'Regina leerde Frans kennen in de bouwmarkt. Hij zocht een plankje voor in de gang. Ze hielp hem kiezen en is nooit meer weggegaan. Het plankje hangt er nog steeds niet. Ze leest zoveel detectives dat ze altijd als eerste weet wie het gedaan heeft. Thuis is dat meestal Frans.' },
+  { id: 'Patricia', name: 'Patricia', rol: 'De buurvrouw', uit: 'Zandvoort, vlak bij het strand', sinds: 'Negen jaar', voor: 'Genieten, en een achterdeur die altijd openstaat', hobby: 'Dansen, yoga en uit het raam kijken', geheim: 'Ze huilt bij elke film over een hond.',
+    bio: 'Patricia had in Zandvoort een dansschool met een discobal. Haar man wilde naar het noorden, voor de rust en de vis. Hij vond de rust op de bank. Zij vond een verrekijker op de rommelmarkt. De discobal hangt nu in haar woonkamer. Om de paar avonden gaat hij aan, en dan weet het hele dorp dat ze er is.' },
+  { id: 'Anita', name: 'Anita', rol: 'De buurvrouw die alles ziet', uit: 'Ezinge, geboren naast de kerk', sinds: 'Haar hele leven', voor: 'Zorgen voor iedereen, ook voor wie moppert', hobby: 'Breien, bakken, piano en het kerkkoor', geheim: 'Er liggen al sokken klaar voor de volgende nieuwe buur.',
+    bio: 'Anita zong vijftig jaar in het kerkkoor en trouwde twee keer. Allebei haar mannen leerde ze kennen op de dansvloer, bij de disco. Nu heeft ze kleinkinderen, een oven die nooit koud wordt en een stoel bij het raam. Ze breit elke winter sokken voor boer Henk. Hij bedankt haar nooit, maar ze ziet dat hij ze draagt.' },
+  { id: 'Manny', name: 'Manny', rol: 'De buurman op de bank', uit: 'Den Haag, denkt hij', sinds: 'Elf jaar. Hij kwam voor een weekend', voor: 'Vrede, rust en nog een loempia', hobby: 'Drummen, naar de vissenkom kijken en liggen', geheim: 'Hij heeft een wekker, maar hij weet niet waar die voor is.',
+    bio: 'Manny was drummer in een band. Welke band, dat is hij kwijt. Na een optreden in Groningen stapte hij in de verkeerde bus en werd hij wakker in Ezinge. Het was er zo lekker stil dat hij bleef. Sindsdien heeft hij last van zijn rug, en daar helpt maar één plantje tegen. Ruzie heeft hij nooit. Daar moet je voor opstaan.' },
+  { id: 'Henk', name: 'Boer Henk', rol: 'Boer en partijleider', uit: 'Ezinge, zegt hij. Het was het ziekenhuis in Groningen', sinds: 'Al vier generaties', voor: 'Alles zoals vroeger, behalve de verwarming', hobby: 'Mopperen en folders vouwen', geheim: 'Op de trekker zingt hij mee met ABBA.',
+    bio: 'De overgrootvader van Henk kwam op de fiets uit Duitsland. Daar praat Henk liever niet over. Hij heeft een boerderij, een kat en een eigen partij met één lid. Zijn vrouw vertrok naar Spanje en sindsdien is het erg stil aan tafel. Daarom loopt hij elke dag boos door het dorp. Dan praat er tenminste iemand met hem.' },
+  { id: PASTOOR, name: PASTOOR, rol: 'De pastoor', uit: 'Oirschot, in Brabant', sinds: 'Eenendertig jaar', voor: 'Naastenliefde, geduld en koffie na de dienst', hobby: 'Zingen, aanbellen en ladders beklimmen', geheim: 'Hij neemt twee koekjes en zegt dat het er één was.',
+    bio: 'Als jongeman ging hij alleen naar de kerk voor de koek. Op een dag luisterde hij per ongeluk ook naar de preek, en toen was het gebeurd. Hij werd naar Ezinge gestuurd voor een half jaar. Maar het dak lekte, het koor zong vals en Henk moest nog leren wat naastenliefde is. Hij is dus nog lang niet klaar.' },
+  { id: 'Wong', name: 'Meneer Wong', rol: 'Eigenaar van De Lachende Draak', uit: 'Rotterdam', sinds: 'Eenenveertig jaar', voor: 'Goed eten, een goede grap en hete saus', hobby: 'Spreuken schrijven en zijn aquarium', geheim: 'Thuis eet hij het liefst een boterham met pindakaas.',
+    bio: 'Op een zondag reed hij met zijn vriendin door Groningen en kregen ze trek. In heel Ezinge was niets open. Een jaar later waren ze getrouwd en hing er een lachende draak aan de gevel. Zij telt de kassa, hij roert de saus. Hij vergeet elke naam, maar van het hele dorp weet hij het nummer.' },
+  { id: SHORT, name: FULL, rol: 'Raadslid, Partij voor VERANDERING', uit: 'Garnwerd, het dorp hiernaast', sinds: 'Twintig jaar. Hij moet nog wennen', voor: 'Dat alles precies zo blijft', hobby: 'Vergaderen, dutten en heggen opmeten', geheim: 'In zijn thermoskan zit geen koffie.',
+    bio: 'Toen Douwe van Garnwerd naar Ezinge verhuisde, vond hij dat zo\'n grote stap dat hij er nooit meer een heeft gezet. Hij ging de politiek in om de rust te bewaken. In twaalf jaar kreeg hij één bankje voor elkaar, met de rug naar het uitzicht. Hij is er trots op. Hij heeft er al heel wat uurtjes op geslapen.' },
+  { id: ACTIVIST, name: ACTIVIST, rol: 'De demonstrant van het dorp', uit: 'Nijmegen', sinds: 'Vijf jaar', voor: 'Het klimaat, de bijen en de bus', hobby: 'Borden schilderen, vergaderen en afval keuren', geheim: 'Hen vindt de kerkklokken eigenlijk best mooi.', // hen en hun
+    bio: `${ACTIVIST.split(' ')[0]} liep als kind al met een bord door de woonkamer, voor meer toetjes. Hen kwam naar Ezinge om één boom te redden en bleef voor de rest. Nu woont hen met huisgenoten in een oud huis waar ze alles samen beslissen, dus er gebeurt weinig. Maar het bushokje staat er nog, en dat is hun werk. Zelfs Henk vindt dat stiekem knap.` },
+  { id: 'Bertus', name: 'Bertus', rol: 'De tuinkabouter', uit: 'Onder een paddenstoel, zegt hij', sinds: 'Langer dan de kerk er staat', voor: 'Stilstaan en goed om je heen kijken', hobby: 'Raadsels, verstoppertje en praten met de maan', geheim: 'Hij heeft Frans uitgekozen, en niet andersom.',
+    bio: 'Overdag is Bertus van steen, want dan hoeft hij niks. Hij stond al in heel wat tuinen en heeft veel mensen zien komen en gaan. Bij het kraampje op de oprit wachtte hij op iemand die eruitzag alsof hij kon luisteren. Dat bleek Frans te zijn, al moest die er wel eerst iets voor eten.' },
+  { id: 'Sem', name: 'Sem', rol: 'De buurjongen, tien jaar', uit: 'Ezinge', sinds: 'Tien jaar, dus altijd', voor: 'Eerlijk delen en nog vijf minuten buiten', hobby: 'Voetballen, bomen klimmen en katten redden', geheim: 'Hij laat Henk op doel weleens een bal tegenhouden.',
+    bio: 'Sem kent elke boom in het dorp, en vooral de weg naar beneden. Met zijn beste vriend Samir haalde hij de kat van boer Henk uit de boom. Sindsdien staat Henk op doel, onder protest. Later wil Sem profvoetballer worden, of kabouter. Hij vindt dat er in elke tuin iets grappigs moet staan.' },
+  { id: 'Joost', name: 'Bakker Joost', rol: 'De bakker', uit: 'Bedum, uit een familie van bakkers', sinds: 'Vijftien jaar', voor: 'Vers brood en iets nieuws proberen', hobby: 'Vroeg opstaan en broodjes tellen', geheim: 'Hij valt elke zondag in de kerk bijna in slaap.',
+    bio: 'Joost staat om drie uur \'s nachts op en is om acht uur \'s avonds nergens meer. Hij koopt graag eten uit de tuin van Frans. De moeder van Samir leerde hem baklava maken. Eerst durfde niemand het te kopen. Toen stond boer Henk ineens zes keer in de winkel, voor onderzoek. Nu is het elke zaterdag uitverkocht.' },
+  { id: 'Marloes', name: 'Juf Marloes', rol: 'De juf van de dorpsschool', uit: 'Leeuwarden', sinds: 'Zes jaar', voor: 'Nieuwsgierig zijn en vragen blijven stellen', hobby: 'Zingen, geschiedenis en knutselen met eierdozen', geheim: 'Ze heeft de folder van Henk nagekeken. Hij kreeg een vier.',
+    bio: 'Juf Marloes heeft een kleine klas en een heel harde stem. Ze leert de kinderen dat de eerste mensen in Ezinge ook ergens anders vandaan kwamen. Dat vertelde ze ook aan boer Henk, en daar sliep hij slecht van. Op vrijdag zingt ze met de klas in het Engels. Henk staat dan bij het hek en neuriet mee.' },
+  { id: 'Kippen', name: 'Henny en Kakel', rol: 'De kippen van Frans', uit: 'Een boerderij in Feerwerd', sinds: 'Langer dan Frans. Dat laten ze merken', voor: 'Eten op tijd', hobby: 'Scharrelen, tokken en een plan maken', geheim: 'Het plan begint met tok.',
+    bio: 'Henny is de baas en Kakel is het daar niet mee eens. Ze woonden al in de tuin toen Frans kwam, dus eigenlijk woont hij bij hen. Ze leggen alleen een ei als er eerst voer komt. Henny werd bij de verkiezingen genoemd als kandidaat. Kakel wil nu hertellen, maar ze komt niet verder dan twee.' },
+  { id: 'Toon', name: 'Toon', rol: 'Kabouter en kroegbaas', uit: 'Van onder de grond, een gangetje verderop', sinds: 'Sinds 1723', voor: 'Een vol glas en een losse riem', hobby: 'Tappen, knikken en luisteren', geheim: 'Hij weet niet meer waar hij de rekeningen heeft gelaten. In 1723.',
+    bio: 'Toon kwam driehonderd jaar geleden één biertje drinken en is nooit meer weggegaan. Toen de vorige baas naar huis ging, stond hij toevallig achter de bar. Zijn bier brouwt hij van dauw en goede bedoelingen. Hij heeft de overgrootvader van Henk nog zien aankomen, op zijn fiets.' },
+  { id: 'Knor', name: 'Knor', rol: 'Kabouter met een pijp', uit: 'De schaduwkant van een paddenstoel', sinds: 'Dat zoekt hij nog op', voor: 'Geen haast', hobby: 'Zitten, roken en nadenken', geheim: 'Hij is het begin van zijn zin al jaren kwijt.',
+    bio: 'In 1954 begon Knor aan een zin. Het wordt een mooie, zegt hij, maar je moet er de tijd voor nemen. Tot die tijd zit hij in zijn stoel en geeft hij rechtsom door. Hij heeft één keer gerend. Hij was er toen als eerste, en er was nog niemand. Dat vond hij zo ongezellig dat hij het nooit meer heeft gedaan.' },
+  { id: 'Sjaan', name: 'Sjaan', rol: 'Kabouter met een accordeon', uit: 'Een konijnenhol bij het Reitdiep', sinds: 'Tweehonderd jaar en één liedje', voor: 'Meezingen, ook als je de woorden niet kent', hobby: 'Accordeon spelen', geheim: 'Ze kent een tweede liedje, maar dat is droevig.',
+    bio: 'Sjaan vond haar accordeon in een sloot en leerde zichzelf in één winter een liedje. Het liep zo goed dat ze het erbij heeft gelaten. Ze kan precies horen hoe vals iemand zingt, en ze zegt het ook. Maar wie met zijn hele lijf meezingt, krijgt van haar altijd nog een rondje muziek.' },
+  { id: 'Kees', name: 'Kees', rol: 'Kabouter op blote voeten', uit: 'Achter de wasmachine', sinds: 'Hij telde tot honderd en stopte toen', voor: 'Dat iedereen gewoon zichzelf mag zijn', hobby: 'Dammen tegen zichzelf en sokken verzamelen', geheim: 'Al die sokken, en hij draagt er nooit een.',
+    bio: 'Kees is de enige kabouter die vaak boven komt. Elke dinsdag kijkt hij bij de mensen naar de was, want dat vindt hij mooier dan televisie. De linkersokken neemt hij mee. Hij is damkampioen van onder de grond, al is de finale steeds tegen hemzelf. De damstenen waren van drop. Daar is het misgegaan.' },
+];
+
+// ---------- gezichten van dorpsgenoten zonder eigen plaatje, in dezelfde maat als de kabouters ----------
+const face = ({ sky, wall, hair, hairL, shirt, shirtL, skin = '#f4c09a', skinD = '#d08860', extra = () => {}, back = () => {} }) => makeSprite(61, 72, (p) => {
+  p.rect(0, 0, 61, 72, sky); p.rect(0, 44, 61, 28, wall); back(p);
+  p.ellipse(30, 73, 24, 14, shirt); p.ellipse(27, 72, 18, 11, shirtL); p.rect(24, 52, 13, 11, skinD); p.ellipse(30, 61, 7, 4, skin);
+  p.ellipse(30, 26, 19, 18, hair); p.ellipse(28, 23, 14, 12, hairL);
+  for (const x of [13, 47]) { p.ellipse(x, 38, 4, 5, skinD); p.ellipse(x, 38, 2, 3, skin); }
+  p.ellipse(30, 38, 17, 19, skinD); p.ellipse(29, 37, 16, 18, skin);
+  for (const x of [22, 38]) { p.ellipse(x, 37, 4, 3, '#ffffff'); p.rect(x - 1, 35, 3, 5, '#2c2030'); p.px(x - 1, 35, '#ffffff'); p.rect(x - 4, 30, 8, 2, hair); }
+  p.ellipse(18, 45, 3, 2, '#f09c84'); p.ellipse(42, 45, 3, 2, '#f09c84'); p.ellipse(30, 43, 3, 3, skinD); p.ellipse(29, 42, 2, 2, '#ffd8b8');
+  p.rect(23, 49, 15, 1, '#8c3038'); p.rect(24, 50, 13, 2, '#ffffff'); p.rect(26, 52, 9, 1, '#8c3038'); extra(p);
+}, { outline: false }).toDataURL();
+
+const sem = () => face({ sky: '#8cd0f0', wall: '#58a848', hair: '#a85c24', hairL: '#d08438', shirt: '#c83028', shirtL: '#e85040',
+  back: (p) => { p.ellipse(8, 14, 9, 8, '#3c8c40'); p.ellipse(6, 12, 6, 5, '#60b054'); p.rect(6, 21, 4, 25, '#7c5028'); },
+  extra: (p) => { p.poly([[12, 28], [20, 17], [44, 18], [48, 29], [40, 23], [34, 28], [28, 22], [21, 28]], '#a85c24'); p.line(20, 20, 26, 14, '#e8a050'); p.rect(33, 6, 3, 6, '#a85c24'); p.rect(37, 8, 2, 5, '#a85c24'); for (const [x, y] of [[17, 42], [20, 43], [40, 42], [43, 43], [25, 44], [35, 44]]) p.px(x, y, '#b86838'); p.rect(30, 50, 1, 2, '#b8a8a0'); p.ellipse(50, 63, 8, 8, '#ffffff'); p.ellipse(50, 63, 2, 2, '#282838'); for (const [x, y] of [[44, 60], [55, 59], [46, 68], [55, 68]]) p.rect(x, y, 2, 2, '#282838'); } });
+const joost = () => face({ sky: '#f0d8a8', wall: '#c89058', hair: '#5c3c28', hairL: '#7c5438', shirt: '#d8d4cc', shirtL: '#ffffff', skin: '#f0b48c', skinD: '#c87c58',
+  back: (p) => { for (const y of [22, 44]) { p.rect(0, y, 61, 2, '#8c5830'); for (const x of [1, 50]) { p.ellipse(x + 4, y - 4, 5, 4, '#a86028'); p.ellipse(x + 3, y - 5, 4, 2, '#e8a858'); } } },
+  extra: (p) => { p.rect(14, 15, 33, 8, '#d8d4cc'); p.rect(14, 15, 26, 7, '#ffffff'); for (const x of [16, 30, 44]) { p.ellipse(x, 9, 9, 8, '#d8d4cc'); p.ellipse(x - 1, 8, 8, 7, '#ffffff'); } p.rect(20, 46, 21, 3, '#5c3c28'); p.rect(18, 48, 4, 2, '#5c3c28'); p.rect(39, 48, 4, 2, '#5c3c28'); p.rect(12, 41, 5, 2, '#ffffff'); p.rect(43, 51, 3, 2, '#ffffff'); p.rect(29, 64, 2, 2, '#8c8890'); } });
+const marloes = () => face({ sky: '#2c5c4c', wall: '#2c5c4c', hair: '#7c2c1c', hairL: '#b84c2c', shirt: '#c89020', shirtL: '#f0bc40',
+  back: (p) => { p.rect(0, 0, 61, 2, '#a87040'); for (const [x, y, w] of [[3, 7, 8], [3, 12, 5], [50, 8, 7], [51, 13, 5]]) p.rect(x, y, w, 1, '#d8ece0'); p.ellipse(30, 40, 22, 25, '#7c2c1c'); p.ellipse(27, 38, 18, 22, '#b84c2c'); },
+  extra: (p) => { p.poly([[13, 30], [18, 16], [42, 16], [47, 31], [36, 23], [24, 26]], '#b84c2c'); p.line(20, 20, 32, 18, '#e88050'); for (const x of [22, 38]) { p.rect(x - 6, 32, 12, 1, '#2c4c8c'); p.rect(x - 6, 41, 12, 1, '#2c4c8c'); p.rect(x - 6, 32, 1, 10, '#2c4c8c'); p.rect(x + 5, 32, 1, 10, '#2c4c8c'); } p.rect(28, 36, 4, 1, '#2c4c8c'); for (const x of [12, 48]) p.rect(x, 45, 2, 3, '#58c8c0'); } });
+const hens = () => makeSprite(61, 72, (p, w, h, x) => {
+  p.rect(0, 0, 61, 72, '#8cd0f0'); p.rect(0, 34, 61, 38, '#68b044'); for (let i = 0; i < 22; i++) p.rect((i * 23) % 60, 37 + (i * 11) % 33, 2, 1, i % 2 ? '#90d85c' : '#48903c'); for (let i = 2; i < 61; i += 9) { p.rect(i, 22, 3, 16, '#a87848'); p.rect(i, 22, 1, 16, '#d8a870'); } p.rect(0, 26, 61, 2, '#c08c58');
+  x.imageSmoothingEnabled = false; const a = hen(0, '#b8682c'), b = hen(0, '#f4f0e6'); x.save(); x.translate(60, 13); x.scale(-1, 1); x.drawImage(a, 0, 0, a.width * 3, a.height * 3); x.restore(); x.drawImage(b, 3, 32, b.width * 3, b.height * 3);
+}, { outline: false }).toDataURL();
+addPortrait('Sem', sem()); addPortrait('Joost', joost()); addPortrait('Marloes', marloes()); addPortrait('Kippen', hens());
+
+// ---------- tabblad: links de gezichten, rechts het paspoort of het levensverhaal ----------
+export function folkTab(m) {
+  const cur = FOLK.find((f) => f.id === m.sel) || FOLK[0], img = (f) => (f.id === 'Frans' ? (m._frans ||= m.portrait()) : portrait(f.id)), story = !!m.view.story, line = (l, t) => `<p><b>${l}</b>${t}</p>`;
+  const page = story ? `<p>${cur.bio}</p>` : line('Komt uit', cur.uit) + line('In Ezinge', typeof cur.sinds === 'function' ? cur.sinds(m.s) : cur.sinds) + line('Staat voor', cur.voor) + line('Hobby\'s', cur.hobby) + line('Geheimpje', cur.geheim);
+  return `<div class="folk scroll">${FOLK.map((f) => `<button class="sl ${f === cur ? 'on' : ''}" data-a="pick:${f.id}" aria-label="${f.name}"><img src="${img(f)}"></button>`).join('')}</div>
+    <div class="pas"><div class="wie"><img src="${img(cur)}"><div><h3>${cur.name}</h3><small>${cur.rol}</small>${m.btn(story ? 'Paspoort' : 'Levensverhaal', 'story', { go: true })}</div></div><div class="cut"></div><div class="txt scroll">${page}</div></div>`;
+}
+export const folkCss = `
+#fmenu .folk { flex: none; display: grid; grid-template-columns: repeat(5, calc(var(--u) * 27)); grid-auto-rows: calc(var(--u) * 34); gap: calc(var(--u) * 2); align-content: start; }
+#fmenu .folk .sl { width: auto; height: auto; padding: 0; } #fmenu .folk .sl img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+#fmenu .pas { flex: 1; min-width: 0; display: flex; flex-direction: column; } #fmenu .pas .wie { display: flex; gap: calc(var(--u) * 6); align-items: center; padding-right: calc(var(--u) * 12); }
+#fmenu .pas .wie img { width: calc(var(--u) * 40); height: calc(var(--u) * 43); object-fit: cover; object-position: 50% 25%; border: calc(var(--u) * 1.5) solid #6a3a1c; flex: none; } #fmenu .pas .wie .wbtn { margin-top: calc(var(--u) * 2); }
+#fmenu .pas .cut { margin: calc(var(--u) * 2) 0 calc(var(--u) * 1); } #fmenu .pas .txt { flex: 1; min-height: 0; font-size: calc(var(--u) * 10.6); } #fmenu .pas .txt p { margin: 0 0 calc(var(--u) * 1.5); line-height: 1; } #fmenu .pas .txt b { font-weight: 400; color: #a83018; margin-right: calc(var(--u) * 4); }
+`;
