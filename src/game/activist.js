@@ -1,7 +1,7 @@
-// De demonstrant woont ook in het dorp en demonstreert voor alles wat groen, eerlijk of zielig is. Vaak in hun eentje.
-// De demonstrant is non-binair: in alle teksten hen en hun. Dat is nooit de grap.
+// De demonstrant woont ook in het dorp en demonstreert voor alles wat groen, eerlijk of zielig is. Vaak in zijn eentje.
+// Gewoon Robin: gebruik de naam, of hij en zijn. Geen uitleg of grappen over voornaamwoorden.
 // De grap is het fanatisme (lijm, havermelk, afvalcontrole), en de demonstrant heeft ook gewoon weleens gelijk.
-// Hun tegenstanders zijn de pastoor en de politicus. De naam staat op één plek: ACTIVIST in portraits.js.
+// Zijn tegenstanders zijn de pastoor en de politicus. De naam staat op één plek: ACTIVIST in portraits.js.
 import { PPM } from './pix.js';
 import { portrait, ACTIVIST, PASTOOR } from './portraits.js';
 import { comes, agenda, next } from './bezoek.js';
@@ -16,11 +16,11 @@ const FIRST_DAY = 2, SPEED = 1.9, REST = 3, JOIN = 3, MARCH = 45, COINS = 2; // 
 const SIGN = [12.25, 28.9];
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
-// wat de demonstrant zegt, per antwoord van Hans wat hen terugzegt, en soms een reactie van iemand anders
-const HELLO = [`Hoi! Ik ben ${P}, zeg maar hen. Ik kom kijken of jij je afval goed scheidt. En ja, ik heb al in je container gekeken.`, [
+// wat de demonstrant zegt, per antwoord van Hans wat hij terugzegt, en soms een reactie van iemand anders
+const HELLO = [`Hoi! Ik ben ${P}. Ik kom kijken of jij je afval goed scheidt. En ja, ik heb al in je container gekeken.`, [
   ['Aangenaam, ik ben Hans', 'Leuk je te ontmoeten, Hans! Je theedoos zat bij het restafval. Ik heb hem eruit gevist en even getroost.'],
   ['Waar demonstreer je voor?', 'Voor het klimaat, de bijen, de bus, betaalbare huizen en havermelk in het dorpshuis. Op dinsdag ook tegen dinsdagen.']],
-`Sabine appt: Heb je ${P} ontmoet? Leuk mens! Hen heeft vorig jaar in hun eentje het bushokje gered. Zet je wel de bakken goed?`];
+`Sabine appt: Heb je ${P} ontmoet? Leuk mens! Hij heeft vorig jaar in zijn eentje het bushokje gered. Zet je wel de bakken goed?`];
 const TALKS = [
   ['Gisteren had ik een grote demonstratie op het dorpsplein. De opkomst was honderd procent.', [
     ['Met hoeveel waren jullie?', 'Met mij. Maar ik heb heel hard geroepen. En één schaap liep een stukje mee.'],
@@ -34,11 +34,11 @@ const TALKS = [
   ['Weet je hoeveel soorten bijen we in dit dorp hadden? En nu? Overal tegels!', [
     ['Wat kan ik doen?', 'Minder tegels, meer bloemen. Zo simpel is het. Jouw tuin is trouwens nu al de drukste van de straat.'],
     ['Bijen prikken', 'Alleen als je vervelend doet. Dat is precies hoe ik het ook aanpak.']],
-  `Buurvrouw Anita: ${P} heeft gelijk van die bijen, lieverd. Ik heb hun meteen een zakje bloemzaad meegegeven.`],
-  ['Boer Henk vroeg wat hen betekent. Ik zei: zo mag je mij noemen. Hij zei dat hij er al twaalf in de ren had.', [
-    ['Wat zei jij toen?', 'Dat hij even mocht oefenen. Nu zegt hij het elke ochtend voor aan zijn kippen. Foutloos!'],
-    ['Henk leert het nooit', 'Wacht maar. Gisteren zei hij het goed, zomaar, tegen de postbode. Hij schrok er zelf van.']],
-  `Boer Henk: ${P}? Die heeft hun fiets bij mij in de schuur staan. Hun! Zie je wel dat ik het kan? En nou weer mijn erf af.`],
+  `Buurvrouw Anita: ${P} heeft gelijk van die bijen, lieverd. Ik heb meteen een zakje bloemzaad gegeven.`],
+  ['Boer Henk en ik waren het gisteren ergens over eens. De bus moet blijven.', [
+    ['Gefeliciteerd!', 'Dank je. We schrokken er allebei zo van dat we meteen ruzie hebben gemaakt over de kleur van de bus.'],
+    ['Hoe kwam dat zo?', 'Zijn trekker stond in de sloot. Toen moest hij met de bus naar de bakker. Hij zwaaide de hele weg naar iedereen.']],
+  `Boer Henk: ${P}? Die heeft zijn fiets bij mij in de schuur staan. Tijdelijk, zei hij! Dat is nu vier jaar geleden. En nou weer mijn erf af.`],
   ['Ik heb deze trui al elf jaar. Hij was van mijn oma, en daarvoor was hij een gordijn.', [
     ['Hij staat je goed', 'Dank je! Bij harde wind trek ik nog steeds vanzelf dicht.'],
     ['Zit er een gat in?', 'Dat is ventilatie. Helemaal zonder stroom.']]],
@@ -52,7 +52,7 @@ const TALKS = [
   ['Ik zat gisteren vastgeketend aan een boom. Heel spannend! Niemand mocht hem kappen.', [
     ['Wie wilde hem kappen?', 'Niemand. Dat hoorde ik na zes uur. Maar nu weten ze het in elk geval.'],
     ['Hoe kwam je weer los?', 'De sleutel zat in mijn andere broek. Manny heeft me soep gevoerd tot mijn huisgenoot kwam.']],
-  `Buurman Manny: ${P} is een topper, man. Hen zat aan die boom en ik zat ernaast. Voor de solidariteit. En de schaduw.`],
+  `Buurman Manny: ${P} is een topper, man. Robin zat aan die boom en ik zat ernaast. Voor de solidariteit. En de schaduw.`],
   ['Zonder boeren geen eten. Dus ik ben niet tegen boeren. Ik ben tegen gif, en voor een eerlijke prijs.', [
     ['Weet Henk dat?', 'Ik heb het hem verteld. Hij was het met me eens en is toen heel boos weggelopen.'],
     ['Dat klinkt redelijk', 'Sst! Niet zo hard. Ik heb een naam hoog te houden.']]],
@@ -105,7 +105,7 @@ const DEMO = [
   'Het hele dorp liep een stukje mee, want het was op weg naar de bakker. NAAM pinkte een traantje weg.',
 ].map((t) => t.replaceAll('NAAM', P));
 const JOINED = 'Echt waar? Nu zijn we een beweging! Jij wordt penningmeester. In de kas zit een knoop. En ik heb een bord met een bij voor in je tuin!';
-// De demonstrant merkt dingen op; [hoe de tekst begint, wat hen zegt]
+// De demonstrant merkt dingen op; [hoe de tekst begint, wat hij zegt]
 const NOTICE = {
   stove: ['Er plakt een briefje op het raam. De lijm houdt niet.', ['Ik zie rook! Hout stoken is fijnstof, Hans.\nHans: Het is ook fijn.\nDat staat er anders niet voor!', 'Weer die kachel? Trek een trui aan! Ik heb er nog een, hij was vroeger een gordijn.', 'Mag ik heel even bij je kachel komen zitten? Alleen om te controleren. Ik heb koude voeten.']],
   trash: ['Er gaat een deksel van de container open. Er zit een muts onder.', ['Netjes buiten gezet, Hans! Maar er zat een theezakje bij het papier.\nHans: Zit je daar al lang?\nSinds het ontbijt.', 'Ik heb je afval een cijfer gegeven: een acht min. Die min is voor het rietje.', 'Prachtig gescheiden! Ik heb er een foto van gemaakt voor mijn huisgenoten.']],
@@ -125,7 +125,7 @@ export class Activist {
     return r[r.length - 1];
   }
   get len() { const r = ROUTE[this.plek]; return r.slice(1).reduce((n, b, i) => n + Math.hypot(b[0] - r[i][0], b[1] - r[i][1]), 0); }
-  // tegenover de pastoor of het raadslid (als je ze allebei kent), en anders 's middags op het gras. Eén keer per dag gekozen, zodat hen niet halverwege omdraait
+  // tegenover de pastoor of het raadslid (als je ze allebei kent), en anders 's middags op het gras. Eén keer per dag gekozen, zodat hij niet halverwege omdraait
   get today() {
     const s = this.g.state, w = agenda(s.day).activist, met = (k) => this.s.met && s[k] && s[k].met && !(s.weg && s.weg[k] > s.day);
     return (s.today.robin ||= w === 'tuin' && met('pastoor') ? 'tuin' : w === 'raad' && met('politicus') ? 'raad' : 'gras');

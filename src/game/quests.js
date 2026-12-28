@@ -115,7 +115,7 @@ const POL_ASK = [
   (w) => `${PASTOOR} vindt dat ik beter moet eten. Kun je ${w} missen? Het heeft geen haast. Niks heeft haast.`,
 ];
 const POL_THX = ['Dank je. Ik zet het op de agenda voor het avondeten.', 'Keurig. Ik stel een commissie in om het op te eten.', 'Dank je wel. Dit is de grootste verandering van het jaar.'];
-// De demonstrant eet niets van een dier, maar hun huisgenoten wel (zie activist.js)
+// De demonstrant eet niets van een dier, maar zijn huisgenoten wel (zie activist.js)
 const PUC_ASK = [
   (w) => `Mijn huisgenoten hebben na zes uur vergaderen besloten dat ze ${w} willen. Help jij ons?`,
   (w) => `Heb jij ${w} voor me? Eerlijk, uit de buurt en zonder plastic. Ik haal het op met de bakfiets.`,
