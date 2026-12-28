@@ -181,10 +181,10 @@ export class Menus {
     const v = this.view; if (o.end) { this.close(); o.fn && o.fn(); return; } this.chat.push({ t: o.label, at: v.at, me: true }); v.opts = null; this.draw(); if (this.g.sound) this.g.sound.sfx('pop');
     setTimeout(() => { if (this.view !== v) return; this.chat.push({ t: o.reply, at: v.at }); v.opts = [{ label: 'Telefoon weg', end: true, fn: o.fn }]; if (this.g.sound) this.g.sound.sfx('app'); this.draw(); }, 1300);
   }
-  ask(text, opts, img = null) { this.open({ id: 'ask', ask: true, text, opts, img }); }
-  v_ask({ text, opts, img }) { // met portret: groot gezicht links, tekst en keuzes rechts
+  ask(text, opts, img = null, cls = '') { this.open({ id: 'ask', ask: true, text, opts, img, cls }); } // cls 'brief' = groot liggend plaatje
+  v_ask({ text, opts, img, cls = '' }) { // met portret: groot gezicht links, tekst en keuzes rechts
     const btns = opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: !i })).join('');
-    if (img) return `<div class="win wood small talk"><div class="body"><img src="${img}"><div><p>${text}</p><div class="${opts.length > 3 ? 'duo' : ''}">${btns}</div></div></div></div>`;
+    if (img) return `<div class="win wood small talk ${cls}"><div class="body"><img src="${img}"><div><p>${text}</p><div class="${opts.length > 3 ? 'duo' : ''}">${btns}</div></div></div></div>`;
     return `<div class="win wood small"><div class="body">${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${btns}</div></div></div>`;
   }
 

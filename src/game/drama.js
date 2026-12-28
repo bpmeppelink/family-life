@@ -1,6 +1,7 @@
 // Grote, onverwachte gebeurtenissen: ongeveer een keer per week gebeurt er iets heftigs dat je niet zag aankomen.
 // Je moet meteen kiezen of handelen, en wat je doet werkt dagen later nog door. Je kunt veel verliezen, maar het spel loopt nooit vast.
 // Wat dorpsgenoten van je onthouden, staat per persoon in state.mem en is dus niet aan de oprit gebonden.
+import { letterPic, PRIJS } from './brief.js';
 import { thiefCard } from './inbreker.js';
 import { churchNow } from './kerk.js';
 import { PPM } from './pix.js';
@@ -11,7 +12,7 @@ import { stayAway, away } from './bezoek.js';
 import { portrait } from './portraits.js';
 import { SHORT as POL } from './politicusart.js';
 import { SHORT as KWAME } from './kwameart.js';
-import { agent, flame, letterImg } from './dramaart.js';
+import { agent, flame } from './dramaart.js';
 import { SMALL, LATER_SMALL } from './klein.js';
 import { ROOF_LATER } from './dak.js';
 import './dramagames.js';
@@ -161,18 +162,19 @@ export class Drama {
   }
 
   // ================= de afperser =================
-  letter(n, second) {
-    const g = this.g, pat = g.secret.s.slips > 0 || Object.keys(g.secret.s.ends).length > 0; this.s.brief = { n, second, pat: second ? second.pat : pat, day: g.state.day }; const what = this.s.brief.pat ? 'IK WEET VAN PATRICIA' : 'IK WEET WAT ER ONDER JE PERENBOOM ZIT'; this.ring('bel');
-    this.ask(letterImg, second ? `Weer een envelop.<br>"DAT GING MAKKELIJK. NU ${n} MUNTEN. ZELFDE BOOM. VOOR MIDDERNACHT."` : `Er ligt een envelop op de mat, met letters uit de krant.<br>"${what}. ${n} MUNTEN ONDER DE PERENBOOM. VOOR MIDDERNACHT. ANDERS ${this.s.brief.pat ? 'KRIJGT SABINE EEN FOTO' : 'HAAL IK DE SCHOP'}."`, [
+  note(text, opts) { this.g.hud.menus.ask(text, opts, letterPic(this.s.brief), 'brief'); } // de dreigbrief groot in beeld
+  letter(n, second) { // weet de afperser van de kroeg, dan gaat de brief daarover, en anders over Patricia
+    const g = this.g; this.s.brief = { n, second, pat: second ? second.pat : !(g.state.gnome || {}).pub, day: g.state.day }; this.ring('bel');
+    this.note(second ? 'Weer een envelop op de mat.' : 'Er ligt een envelop op de mat. Zonder afzender.', [
       { label: 'O jee', fn: () => { this.say('Je kunt betalen: leg het geld onder de perenboom.\nJe kunt ook na half tien vanavond op de loer gaan liggen. Of je doet niks, en dan zie je wel.'); g.saver.soon(); } }]);
   }
   pear(late) {
     const g = this.g, s = g.state, b = this.s.brief; if (late) { this.ask(null, 'Je kruipt in de struik naast de perenboom. Er ligt een lege envelop klaar als lokaas.', [{ label: 'Wachten...', fn: () => g.hud.mini.play('loer', (r) => (r ? this.unmask() : this.escaped()), { who: 'anita' }) }, { label: 'Toch niet' }]); return; }
     if (s.coins < b.n) { g.sound.sfx('bad'); g.hud.msg(`Je hebt maar ${s.coins} munten. Vanavond op de loer liggen kan ook, vanaf half tien.`, 4); return; }
-    this.ask(letterImg, `Leg je echt ${b.n} munten onder de boom?`, [{ label: 'Betalen', fn: () => { this.pay(-b.n); b.klaar = 1; this.s.kwijt = (this.s.kwijt || 0) + b.n; s.dakpot = (s.dakpot || 0) + b.n; g.hud.msg('Je legt de envelop neer en loopt fluitend weg. Niemand gezien.', 3); if (b.second) this.later(2, 'gulleGever'); else this.later(3, 'brief2', { n: Math.round((b.n * 1.5) / 10) * 10, pat: b.pat }); this.end('chantage'); } }, { label: 'Nog niet' }]);
+    this.note(`Leg je echt ${b.n} munten onder de boom?`, [{ label: 'Betalen', fn: () => { this.pay(-b.n); b.klaar = 1; this.s.kwijt = (this.s.kwijt || 0) + b.n; s.dakpot = (s.dakpot || 0) + b.n; g.hud.msg('Je legt de envelop neer en loopt fluitend weg. Niemand gezien.', 3); if (b.second) this.later(2, 'gulleGever'); else this.later(3, 'brief2', { n: Math.round((b.n * 1.5) / 10) * 10, pat: b.pat }); this.end('chantage'); } }, { label: 'Nog niet' }]);
   }
   escaped() {
-    const b = this.s.brief, g = this.g; if (!b.weg) { b.weg = 1; b.n = Math.round((b.n * 1.25) / 10) * 10; g.state.time = Math.min(25 * 60, g.state.time + 60); this.say(`De dader is weg, maar er hangt een draadje roze wol aan de boom. Morgenavond krijg je nog een kans. De prijs is nu ${b.n} munten.`); b.day = g.state.day + 1; g.saver.soon(); return; }
+    const b = this.s.brief, g = this.g; if (!b.weg) { b.weg = 1; b.n = Math.round((b.n * 1.25) / 10) * 10; g.state.time = Math.min(25 * 60, g.state.time + 60); b.day = g.state.day + 1; g.saver.soon(); this.note('De dader is weg. Aan de boom hangen een draadje roze wol en een nieuwe brief.', [{ label: 'Morgenavond weer', fn: () => this.say(`De prijs is nu ${b.n} munten. Betalen kan, en morgenavond weer op de loer liggen ook.`) }]); return; }
     this.say('Weer mis. Aan de overkant van de heg gaat zachtjes een deur dicht.'); this.letterIgnored();
   }
   letterIgnored() { // niet betaald en niet gepakt
@@ -263,7 +265,7 @@ function burnt(e) { // zwartgeblakerd
 const ORDER = ['inval', 'chantage', 'brand', 'inbraak', 'henk'];
 const EVENTS = {
   inval: { again: 1, can: (g, d) => d.weeds().length > 0, when: (g, h) => h >= 9.5 && h < 17 && g.floorIdx <= 2 && !g.weather.now?.storm, start: (d) => d.raid() },
-  chantage: { can: (g) => g.state.coins >= 80 && (g.secret.s.slips > 0 || Object.keys(g.secret.s.ends).length > 0 || !!(g.state.gnome || {}).pub), when: (g, h) => h >= 7.5 && h < 16, start: (d) => d.letter(Math.max(80, Math.min(300, Math.round((d.g.state.coins * 0.4) / 10) * 10))) },
+  chantage: { can: (g) => g.state.coins >= 150 && (g.secret.s.slips > 0 || Object.keys(g.secret.s.ends).length > 0 || !!(g.state.gnome || {}).pub), when: (g, h) => h >= 7.5 && h < 16, start: (d) => d.letter(PRIJS) },
   brand: { again: 1, can: () => true, when: (g, h) => h >= 18.5 && h < 22 && g.floorIdx <= 2, start: (d) => d.fire() },
   inbraak: { again: 1, can: (g) => g.state.coins >= 40, when: () => false }, // begint vanzelf als Hans gaat slapen
   henk: { can: (g) => !!(g.state.henk || {}).met && !away(g.state, 'henk'), when: (g, h) => h >= 19 && h < 23 && g.floorIdx <= 2, start: (d) => d.missing() },
