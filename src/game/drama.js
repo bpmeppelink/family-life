@@ -69,7 +69,7 @@ export class Drama {
     const g = this.g, s = g.state; if (this._st !== s) { this._st = s; this.live = null; this.undo(); this.visuals(); }
     this.bar(); if (g._sleeping || g._switching) return;
     if (this.live) { if (this.live.update && !g.hud._dlgOpen && !g.hud.mini.game) this.live.update(dt); return; }
-    if (!this.calm || s.quest.i < 1) return; this.wait -= dt; if (this.wait > 0) return; this.wait = 1.5;
+    if (!this.calm || s.quest.i < 1) return; this.wait -= dt; if (this.wait > 0) return; this.wait = 1.5; g.saver.now(); // sluit je af tijdens wat er nu komt, dan begin je hier weer
     const d = this.s, h = s.time / 60, i = d.later.findIndex((q) => q.day <= s.day);
     if (i >= 0 && h >= 7 && h < 22) { const q = d.later.splice(i, 1)[0], f = LATER[q.key]; this.wait = 14; if (f) f(this, q.data); g.saver.soon(); return; }
     if (g.dak.beat()) { this.wait = 14; return; }

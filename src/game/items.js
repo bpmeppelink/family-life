@@ -3,6 +3,7 @@ import { drawGnome } from './gnomeart.js';
 import { makeSprite } from './pix.js';
 import { CROPS, CROP_KEYS } from './farm.js';
 import { drawIcon } from './icons.js';
+import { ding } from './winkelart.js';
 
 
 const other = {
@@ -56,13 +57,13 @@ export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowe
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----
 export const DECOR = {
   kabouter: { name: 'Tuinkabouter', price: 40, extra: ' Kijkt hij je nou aan?', at: [19.15, 31.2], size: [12, 16], draw: (p) => drawGnome(p) },
-  molentje: { name: 'Windmolentje', price: 35, at: [11.75, 33.7], size: [13, 24], draw: (p) => { p.rect(6, 6, 1, 18, '#b89060'); p.poly([[6, 6], [6, 0], [10, 2]], '#e84858'); p.poly([[6, 6], [12, 6], [10, 10]], '#f8c830'); p.poly([[6, 6], [6, 12], [2, 10]], '#48a8e8'); p.poly([[6, 6], [0, 6], [2, 2]], '#58c048'); p.rect(5, 5, 3, 3, '#ffffff'); } },
-  bloembak: { name: 'Bloembak', price: 60, at: [16.75, 28.0], size: [22, 15], draw: (p) => { for (let i = 0; i < 7; i++) { p.ellipse(2 + i * 3, 6 - (i % 2) * 2, 2, 2, i % 2 ? '#3a9038' : '#2c7430'); p.rect(1 + i * 3, 2 + (i % 3), 2, 2, ['#f85878', '#f8d040', '#ffffff', '#b070e0'][i % 4]); } p.rect(0, 8, 22, 7, '#b0703c'); p.rect(0, 8, 22, 1, '#e0a468'); p.rect(0, 11, 22, 1, '#8a5228'); } },
-  vogelbad: { name: 'Vogelbad', price: 80, at: [14.75, 34.3], size: [18, 18], draw: (p) => { p.ellipse(9, 3, 8, 3, '#c8c8c0'); p.ellipse(9, 3, 6, 2, '#58b0e0'); p.rect(6, 2, 4, 1, '#c8f0ff'); p.rect(7, 6, 4, 8, '#b0b0a8'); p.rect(7, 6, 1, 8, '#e0e0d8'); p.rect(4, 14, 10, 3, '#a0a098'); p.rect(12, 0, 3, 2, '#c85838'); p.px(15, 0, '#f0b040'); } },
-  vlaggetjes: { name: 'Vlaggenlijn', price: 100, at: [15.0, 21.6], base: 23.2, size: [84, 14], draw: (p) => { const c = ['#e84858', '#f8d040', '#48a8e8', '#ffffff', '#58c048']; for (let i = 0; i < 12; i++) { const y = Math.round(Math.sin(((i + 0.5) / 12) * Math.PI) * 5); p.rect(i * 7, y, 7, 1, '#f4f0e4'); p.poly([[i * 7 + 1, y + 1], [i * 7 + 6, y + 1], [i * 7 + 3.5, y + 7]], c[i % 5]); } } },
-  lampionnen: { name: 'Lampionnen', price: 140, at: [20.0, 25.6], base: 27.6, size: [44, 26], draw: (p) => { [[4, 6, '#f85868'], [18, 12, '#f8c840'], [32, 4, '#68c8f0']].forEach(([x, y, c]) => { p.rect(x + 4, 0, 1, y, '#3a2a20'); p.ellipse(x + 4, y + 5, 4, 5, c); p.rect(x + 2, y + 2, 2, 6, '#ffffff'); p.rect(x + 2, y, 5, 1, '#3a2a20'); p.rect(x + 2, y + 10, 5, 1, '#3a2a20'); }); } },
+  molentje: { name: 'Windmolentje', price: 35, at: [11.75, 33.7] },
+  bloembak: { name: 'Bloembak', price: 60, at: [16.75, 28.0] },
+  vogelbad: { name: 'Vogelbad', price: 80, at: [14.75, 34.3] },
+  vlaggetjes: { name: 'Vlaggenlijn', price: 100, at: [15.0, 21.6], base: 23.2 },
+  lampionnen: { name: 'Lampionnen', price: 140, at: [20.0, 25.6], base: 27.6 },
 };
-export const decorImg = (k) => makeSprite(...DECOR[k].size, DECOR[k].draw);
+export const decorImg = (k) => (k === 'kabouter' ? makeSprite(...DECOR[k].size, DECOR[k].draw) : ding(k)); // zoals het in de tuin staat
 
 export const boardSprite = () => makeSprite(24, 30, (p) => {
   p.rect(2, 4, 3, 26, '#8a5a30'); p.rect(19, 4, 3, 26, '#8a5a30'); p.rect(2, 4, 1, 26, '#b88050');

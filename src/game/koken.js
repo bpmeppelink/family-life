@@ -1,18 +1,23 @@
 // Koken: drie stappen, en bij elke stap een keer op tijd tikken. De wijzer loopt van te vroeg naar te laat.
 // De eerste keer dat je iets maakt, zie je eerst een voorbeeld. Aan het eind staat per stap hoe het ging, zodat je weet waar je sterren vandaan komen.
 import { MiniGames } from './minigames.js';
-import { canvas, Pen, hash, mix, hex, rgb } from './pix.js';
-import { drawIcon, orb, star } from './icons.js';
+import { canvas, Pen, mix } from './pix.js';
+import { orb, star } from './icons.js';
+import { plaat, klaar, KLEIN, GROOT, DECOR } from './eten.js';
 import { RECIPES } from './items.js';
 
 const W = 264, H = 176;
 const STAR = star(), STAR0 = star(['#5a4038', '#785848', '#907060', '#b09080']);
 export const SOORT = (k) => (k === 'pizza' ? 'pizza' : /salade/.test(k) ? 'kom' : /taart|cake/.test(k) ? 'oven' : /soep|stoof|stamp/.test(k) ? 'soep' : 'pan');
-const STAPPEN = [
-  { kort: 'Alles erin', zin: 'Tik in het groen: alles erin!', vroeg: 'Te vroeg!', laat: 'Te laat!' },
-  { kort: 'Roeren', zin: 'Tik in het groen: roeren!', vroeg: 'Te vroeg!', laat: 'Te laat!' },
-  { kort: 'Klaar', zin: 'Tik in het groen: het is klaar!', vroeg: 'Te vroeg!', laat: 'Te laat!' },
-];
+// per soort drie stappen: korte naam, wat je moet doen, en wat er mis is als je te vroeg of te laat tikt
+const st = (kort, zin, vroeg, laat) => ({ kort, zin, vroeg, laat });
+const PER = {
+  pan: [st('Boter', 'Tik als de boter bruist!', 'Te koud!', 'Te heet!'), st('Bakken', 'Tik als het gaar is!', 'Nog rauw!', 'Aangebrand!'), st('Eruit', 'Haal het op tijd uit de pan!', 'Te vroeg!', 'Te donker!')],
+  soep: [st('Water', 'Tik als het water kookt!', 'Te koud!', 'Overgekookt!'), st('Koken', 'Tik als alles zacht is!', 'Nog hard!', 'Te lang gekookt!'), st('Vuur uit', 'Zet op tijd het vuur uit!', 'Te vroeg!', 'Aangebrand!')],
+  oven: [st('Kloppen', 'Tik als het beslag glad is!', 'Nog klontjes!', 'Te lang geklopt!'), st('Oven', 'Tik als de oven heet is!', 'Te koud!', 'Te heet!'), st('Bakken', 'Haal het eruit als het goudbruin is!', 'Nog rauw!', 'Aangebrand!')],
+  kom: [st('Snijden', 'Tik als alles gesneden is!', 'Te grof!', 'Te fijn!'), st('Husselen', 'Tik als alles gemengd is!', 'Niet gemengd!', 'Geplet!'), st('Dressing', 'Tik als er genoeg dressing op zit!', 'Te droog!', 'Te nat!')],
+  pizza: [st('Deeg', 'Tik als het deeg mooi dun is!', 'Te dik!', 'Te dun!'), st('Vuur', 'Tik als de oven heet is!', 'Te koud!', 'Te heet!'), st('Bakken', 'Haal hem eruit als de kaas bubbelt!', 'Nog rauw!', 'Aangebrand!')],
+};
 const SLOT = ['Dat ging mis', 'Net gelukt!', 'Dat ruikt heerlijk!', 'Perfect gekookt!'];
 const TEMPO = [0.42, 0.48, 0.54], GOED = 0.085, PERFECT = 0.028, PUNTEN = ['mis', 'goed', 'perfect'];
 
@@ -35,15 +40,15 @@ const bolletje = (P, x, y, v, r = 6) => orb(P, x, y, r, r, v === 2 ? ['#c07008',
 
 Object.assign(MiniGames.prototype, {
   koken({ recipe, skill = 0 }) {
-    const q = RECIPES[recipe], gezien = (this.g.state.kooktip ||= {}), decor = kookplaat(recipe, q), dish = drawIcon(recipe);
+    const q = RECIPES[recipe], gezien = (this.g.state.kooktip ||= {}), STAPPEN = PER[SOORT(recipe)], decor = decorVan(recipe, q), dish = plaat(GROOT[recipe]);
     const G = { text: `${q.name} maken`, step: -1, marks: [], fout: [], hold: 0, at: 0, word: '', recipe };
     const zone = () => { const s = G.step; G.mid = 0.6 + Math.random() * 0.2; G.speed = TEMPO[s] * (1 + this.lvl * 0.12); G.w = (GOED + skill * 0.004) * (1 - this.lvl * 0.1); G.p = PERFECT * (1 - this.lvl * 0.06); G.t0 = this.time + 0.45; this.cap.textContent = STAPPEN[s].zin; };
     const begin = () => { G.step = 0; gezien[recipe] = 1; zone(); }; G.uitleg = !gezien[recipe]; if (!G.uitleg) { begin(); G.t0 += 0.4; G.text = STAPPEN[0].zin; }
     const pos = () => Math.max(0, Math.min(1, (this.time - G.t0) * G.speed)); G.pos = pos;
     const tel = () => G.marks.reduce((a, b) => a + b, 0);
     const slaan = () => {
-      const p = pos(), d = Math.abs(p - G.mid), s = d < G.p ? 2 : d < G.w ? 1 : 0, S = STAPPEN[G.step]; G.marks.push(s); G.at = p; G.hold = s ? 0.9 : 1.2; G.fout.push(s ? '' : p < G.mid ? S.vroeg : S.laat); G.word = s === 2 ? 'Perfect!' : s ? 'Goed!' : G.fout.at(-1);
-      this.sfx(s ? (G.step === 0 ? 'sizzle' : 'pop') : 'bad'); this.puff(132, 92, s ? ['#ffffff', '#fff0a0', decor.kleur] : ['#504848', '#302828'], 14, 90, 60, 3); decor.stap(G.step);
+      const p = pos(), d = Math.abs(p - G.mid), s = d < G.p ? 2 : d < G.w ? 1 : 0, S = STAPPEN[G.step]; G.marks.push(s); G.at = p; G.hold = (s ? 0.9 : 1.2) + (G.step === 2 ? 0.9 : 0); G.h0 = G.hold; G.fout.push(s ? '' : p < G.mid ? S.vroeg : S.laat); G.word = s === 2 ? 'Perfect!' : s ? 'Goed!' : G.fout.at(-1);
+      this.sfx(s ? (G.step === 0 && /pan|soep/.test(SOORT(recipe)) ? 'sizzle' : 'pop') : 'bad'); this.puff(132, 92, s ? ['#ffffff', '#fff0a0', decor.kleur] : ['#504848', '#302828'], 14, 90, 60, 3); decor.stap(G.step);
     };
     G.tap = () => {
       if (this.over) { if (this.top - this.over > 0.9) this.stop(this.result); return; }
@@ -59,15 +64,16 @@ Object.assign(MiniGames.prototype, {
       else if (G.step >= 0 && G.step < 3 && !this.over && pos() >= 1) slaan(); // niets gedaan: te laat
       decor.draw(x, P, dt, { t, step: G.step, bezig: G.hold > 0, mis: G.marks.filter((m) => !m).length, pos: pos(), G, m: this });
       if (this.over) return;
+      if (G.hold > 0 && G.step === 2 && G.h0 - G.hold > 0.45) { this.cap.textContent = 'Klaar!'; tekst(x, `${q.name}!`, 132, 58, 26, '#ffe858'); return; }
       if (G.step < 0) { uitleg(x, P, t); return; }
-      meter(x, P, 26, 62, 212, G.mid, G.w, G.p, G.hold > 0 || G.step > 2 ? G.at : pos());
-      for (let i = 0; i < 3; i++) { bolletje(P, 108 + i * 24, 40, G.marks[i]); if (i === G.step && !(G.hold > 0) && t % 0.6 < 0.35) { P.rect(105 + i * 24, 49, 7, 2, '#ffffff'); } }
-      if (G.hold > 0) tekst(x, G.word, 132, 102 - Math.min(0.3, (G.fout.at(-1) ? 1.2 : 0.9) - G.hold) * 30, 22, ['#ff9880', '#c8ff98', '#ffe858'][G.marks.at(-1)]);
+      meter(x, P, 26, 46, 212, G.mid, G.w, G.p, G.hold > 0 || G.step > 2 ? G.at : pos());
+      for (let i = 0; i < 3; i++) { bolletje(P, 108 + i * 24, 24, G.marks[i]); if (i === G.step && !(G.hold > 0) && t % 0.6 < 0.35) { P.rect(105 + i * 24, 32, 7, 2, '#ffffff'); } }
+      if (G.hold > 0) tekst(x, G.word, 132, 90 - Math.min(0.3, G.h0 - G.hold) * 30, 22, ['#ff9880', '#c8ff98', '#ffe858'][G.marks.at(-1)]);
     };
     // het voorbeeld: een wijzer die loopt en een vinger die precies in het geel tikt
     const uitleg = (x, P, t) => {
-      x.fillStyle = 'rgba(30,14,24,0.55)'; x.fillRect(0, 0, W, H); bordje(P, 28, 24, 208, 140); x.drawImage(dish, 34, 28, 36, 36);
-      tekst(x, 'Tik als de wijzer', 76, 42, 16, '#5a2410', 'left', null); tekst(x, 'in het groen staat.', 76, 57, 16, '#5a2410', 'left', null);
+      x.fillStyle = 'rgba(30,14,24,0.55)'; x.fillRect(0, 0, W, H); bordje(P, 28, 24, 208, 140); if (klaar(dish)) x.drawImage(dish, 32, 22, 58, 58);
+      tekst(x, 'Tik als de wijzer', 98, 44, 16, '#5a2410', 'left', null); tekst(x, 'in het groen staat.', 98, 59, 16, '#5a2410', 'left', null);
       const u = (t * 0.5) % 1.5, at = Math.min(0.66, u), raak = u > 0.66 && u < 1.35; meter(x, P, 44, 80, 176, 0.66, 0.11, 0.035, at); const hx = 44 + Math.round(176 * 0.66); handje(P, hx - 1, raak && u < 0.78 ? 98 : 104); if (raak) tekst(x, 'Perfect!', hx + 14, 118, 16, '#ffe858', 'left');
       for (const [i, [v, l]] of [[2, '2 punten'], [1, '1 punt']].entries()) { bolletje(P, 44, 110 + i * 14, v, 5); tekst(x, l, 54, 114 + i * 14, 13, '#5a2410', 'left', null); }
       if (t > 0.6 && t % 1 < 0.7) tekst(x, 'Tik om te beginnen', 132, 156, 16, '#b83018', 'center', null);
@@ -85,40 +91,32 @@ Object.assign(MiniGames.prototype, {
   },
 });
 
-// ---------- het fornuis ----------
-const KLEUR = { gebakkenei: '#fff8e8', salade: '#6cc048', wortelsoep: '#f0982c', tomatensoep: '#e8442c', omelet: '#f8d048', perentaart: '#e4dc58', stoofpot: '#8c4a24', aardbeientaart: '#f04a5c', pompoensoep: '#f0a028', wietomelet: '#d8d048', wietsoep: '#68b040', spacecake: '#7a4424', lentesalade: '#f07898', maiskolf: '#f8d038', bietensalade: '#a83468', stamppot: '#b4c458', pizza: '#f0b040' };
-function kookplaat(recipe, q) {
-  const soup = /soep|stoof/.test(recipe), ings = Object.entries(q.need).flatMap(([k, n]) => Array(n).fill(k)).slice(0, 4).map(drawIcon), dish = drawIcon(recipe), col = KLEUR[recipe] || '#e8b050', G = { fill: 0, stir: 0, fly: [], drop: 0 };
-  const bg = laag((p) => {
-    for (let y = 0; y < 104; y++) for (let x = 0; x < W; x++) { const e = x % 16 === 15 || y % 16 === 15, l = x % 16 === 0 || y % 16 === 0, k = hash(x >> 4, y >> 4, 3); p.px(x, y, e ? '#c0b494' : l ? '#fffcec' : k > 0.92 ? '#a8d0c8' : k > 0.84 ? '#f0c8a0' : k > 0.5 ? '#f4ecd4' : '#efe4c8'); }
-    p.rect(0, 20, 78, 5, '#a86830'); p.rect(0, 20, 78, 1, '#e8b070'); p.rect(0, 25, 78, 2, '#5a3018'); p.rect(186, 20, 78, 5, '#a86830'); p.rect(186, 20, 78, 1, '#e8b070'); p.rect(186, 25, 78, 2, '#5a3018');
-    [[6, '#e84838'], [22, '#f0b030'], [38, '#58a848'], [54, '#8c5cb0'], [194, '#f08838'], [210, '#e8dcb8'], [226, '#a83c28'], [242, '#58a8d8']].forEach(([x, c]) => { p.rect(x, 6, 12, 14, '#4a2c20'); p.rect(x + 1, 7, 10, 12, '#d8f0f4'); p.rect(x + 1, 10, 10, 9, c); p.rect(x + 2, 8, 2, 10, '#ffffff'); p.rect(x, 4, 12, 3, '#c88848'); p.rect(x, 4, 12, 1, '#f8c888'); });
-    for (const [x, w] of [[20, 3], [32, 5], [46, 4]]) { p.rect(x + 1, 27, 1, 12, '#50586c'); p.rect(x, 38, w, 14, '#8c96ac'); p.rect(x, 38, 1, 14, '#e8ecf4'); p.rect(x, 51, w, 1, '#50586c'); }
-    for (const [x, s] of [[206, 9], [226, 7], [244, 8]]) { p.rect(x, 27, 1, 9, '#50586c'); p.ellipse(x, 36 + s, s, s, '#3a3e4a'); p.ellipse(x - 1, 35 + s, s - 2, s - 2, '#6c7488'); p.ellipse(x - 2, 34 + s, s - 5, s - 5, '#a8b0c4'); }
-    p.rect(0, 100, W, 6, '#6a3c20'); p.rect(0, 100, W, 2, '#d8a060'); for (let y = 106; y < H; y++) for (let x = 0; x < W; x++) p.px(x, y, hash(x >> 3, y, 5) > 0.7 ? '#a86c38' : (y - 106) % 14 === 0 ? '#74441f' : '#b87c44');
-    p.rect(68, 96, 128, 80, '#1c1e26'); p.rect(70, 98, 124, 44, '#30343e'); p.rect(70, 98, 124, 2, '#707888'); p.rect(70, 142, 124, 34, '#3a3f4a'); p.rect(70, 142, 124, 2, '#8890a0'); for (const x of [82, 100, 158, 176]) { p.ellipse(x + 2, 153, 5, 5, '#14161c'); p.ellipse(x + 2, 152, 4, 4, '#a8b0c0'); p.rect(x + 2, 148, 1, 4, '#e83828'); } p.rect(112, 150, 40, 22, '#14161c'); p.rect(114, 152, 36, 20, '#28201c');
-    for (let i = 0; i < 14; i++) p.rect(90 + i * 6, 134, 3, 5, '#14161c');
-    p.rect(8, 118, 50, 34, '#7a4420'); p.rect(8, 116, 50, 33, '#e4b070'); p.rect(8, 116, 50, 2, '#ffe0a8'); for (let y = 122; y < 148; y += 6) p.rect(12, y, 42, 1, '#c89050');
-    p.ellipse(232, 138, 24, 9, '#8c5c34'); p.ellipse(232, 134, 24, 9, '#c8ccd8'); p.ellipse(232, 133, 22, 7, '#ffffff'); p.ellipse(232, 133, 15, 4, '#e4e8f0');
-  });
-  return { kleur: col, stap: (n) => { if (n === 0) { G.fly = ings.map((im, i) => ({ im, i, t: -i * 0.1 })); G.fill = 0.01; } if (n === 1) G.stir = 1.2; if (n === 2) G.drop = 0.01; },
+// ---------- het decor: per stap een beeld voor en een beeld erna ----------
+// [decor, nummer]; nummer 0 is het hele beeld, de rest zijn alleen de pixels die anders zijn (scripts/eten/maak.py)
+const RIJ = { gebakkenei: 2, omelet: 4, wietomelet: 6, maiskolf: 8, wortelsoep: 2, tomatensoep: 4, wietsoep: 6, pompoensoep: 8, stoofpot: 10, stamppot: 12, perentaart: 2, aardbeientaart: 4, spacecake: 6, salade: 0, lentesalade: 1, bietensalade: 2 };
+function beelden(k) {
+  const r = RIJ[k], s = SOORT(k); if (s === 'pan' || s === 'soep') { const d = s === 'pan' ? 'pan' : 'pot'; return [[d, 0, 1], [d, r, r + 1], [d, r + 1, r + 1]]; }
+  if (s === 'oven') { const b = k === 'spacecake' ? 2 : 0; return [['beslag', b, b + 1], ['oven', 0, 1], ['oven', r, r + 1]]; }
+  if (s === 'kom') return [['plank', r * 2, r * 2 + 1], ['kom', r * 3, r * 3 + 1], ['kom', r * 3 + 1, r * 3 + 2]];
+  return [['plank', 6, 7], ['buiten', 0, 1], ['buiten', 2, 3]];
+}
+const RASTER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; let maskers;
+const masker = (n) => (maskers ||= [...Array(17)].map((_, m) => { const c = canvas(4, 4), g = c.getContext('2d'); g.fillStyle = '#000'; RASTER.forEach((v, i) => { if (v < m) g.fillRect(i % 4, i >> 2, 1, 1); }); return c; }))[n];
+function decorVan(recipe, q) {
+  const heel = SOORT(recipe), rij = beelden(recipe), im = (d, n) => plaat(DECOR[`${d}-${n}`]), dish = plaat(GROOT[recipe]), ings = Object.entries(q.need).flatMap(([k, n]) => Array(n).fill(k)).slice(0, 4).map((k) => plaat(KLEIN[k]));
+  for (const [d, a, b] of rij) for (const n of [0, a, b]) im(d, n); // vast ophalen, zodat er straks niets hapert
+  const doek = canvas(W, H), g = doek.getContext('2d'), los = canvas(W, H), lg = los.getContext('2d'), F = { fly: 9, klaar: 0, schud: 0 };
+  const beeld = (c, d, n) => { c.clearRect(0, 0, W, H); if (klaar(im(d, 0))) c.drawImage(im(d, 0), 0, 0); if (n && klaar(im(d, n))) c.drawImage(im(d, n), 0, 0); };
+  const warm = (n) => heel === 'pan' || heel === 'soep' || (n > 0 && (heel === 'oven' || heel === 'pizza'));
+  return { kleur: '#ffe8b0', stap: (n) => { if (n === 0 && (heel === 'pan' || heel === 'soep')) F.fly = 0; F.schud = 0.3; if (n === 2) F.klaar = 0.01; },
     draw: (x, P, dt, s) => {
-      const t = s.t; x.drawImage(bg, 0, 0);
-      if (G.fill && G.fill < 1) G.fill = Math.min(1, G.fill + dt * 1.6); G.stir = Math.max(0, G.stir - dt);
-      for (let i = 0; i < 11; i++) { const h = 7 + Math.sin(t * 13 + i * 2.1) * 3 + (s.step === 1 ? 4 : 0), fx = 97 + i * 6.6; P.rect(fx, 134 - h, 4, h, '#e8501c'); P.rect(fx + 1, 134 - h * 0.7, 2, h * 0.7, '#f8a828'); P.rect(fx + 1, 134 - h * 0.35, 2, h * 0.35, '#fff4a0'); }
-      if (G.drop) G.drop = Math.min(1, G.drop + dt * 2);
-      // pan (hoog voor soep, plat voor bakken), schudt een beetje mee
-      const jx = 132 + (G.stir > 0 ? Math.round(Math.sin(t * 26) * 1.5) : 0), top = soup ? 88 : 108, bot = 124;
-      P.rect(jx + 44, top + 5, 44, 6, '#2a1a14'); P.rect(jx + 44, top + 6, 42, 3, '#a86838'); P.rect(jx + 44, top + 6, 42, 1, '#e8a868');
-      P.ellipse(jx, bot, 42, 6, '#101218'); P.rect(jx - 47, top, 95, bot - top, '#101218'); P.rect(jx - 45, top, 91, bot - top, soup ? '#b83028' : '#484e5c'); P.rect(jx - 45, top, 16, bot - top, soup ? '#e85c48' : '#788094'); P.rect(jx + 32, top, 14, bot - top, soup ? '#801c1c' : '#2c303c'); P.ellipse(jx, bot, 40, 4, soup ? '#801c1c' : '#2c303c');
-      P.ellipse(jx, top, 48, 10, '#101218'); P.ellipse(jx, top, 46, 8, soup ? '#ff8c70' : '#98a0b4'); P.ellipse(jx, top + 1, 43, 7, '#1c1a20');
-      if (G.fill) {
-        const burn = s.mis * 0.18, c = mix(hex(col), [50, 26, 14], burn), r = 41 * G.fill; P.ellipse(jx, top + 1, r, 6.2 * G.fill, rgb(mix(c, [60, 20, 10], 0.3))); P.ellipse(jx, top, r - 2, 5 * G.fill, rgb(c)); P.ellipse(jx - 10, top - 2, r * 0.4, 1, rgb(mix(c, [255, 255, 240], 0.5)));
-        for (let i = 0; i < 9; i++) { const a = i * 2.4 + (G.stir > 0 ? t * 7 : t * 0.5), rr = (0.3 + (i % 4) * 0.19) * r; const bx = jx + Math.cos(a) * rr, by = top + Math.sin(a) * rr * 0.13; if (recipe === 'gebakkenei' ? i === 0 : true) { if (recipe === 'gebakkenei') orb(P, jx, top - 1, 10, 4, ['#d87c10', '#f8a818', '#ffcc40', '#fff0a0']); else P.rect(bx, by, 4, 2, ['#f0f8d0', '#58a038', '#e84830'][i % 3]); } }
-        if (Math.random() < dt * 12) s.m.fx.push({ x: jx - 30 + Math.random() * 60, y: top - 4, vx: (Math.random() - 0.5) * 6, vy: -16 - Math.random() * 12, g: 0, t: 1.3, c: 'rgba(255,255,255,0.6)', s: 3 + (Math.random() * 3 | 0) });
-      }
-      if (s.step === 1 || G.stir > 0) { const a = G.stir > 0 ? t * 7 : Math.sin(t) * 0.4, sx = jx + Math.cos(a) * 24, sy = top + Math.sin(a) * 4; for (let i = 0; i < 40; i++) { P.rect(sx + i * 0.45, sy - i, 4, 1, '#5a3018'); P.rect(sx + i * 0.45 + 1, sy - i, 2, 1, i % 7 ? '#d89c58' : '#c08444'); } }
-      ings.forEach((im, i) => { const f = G.fly[i]; if (!f) { x.drawImage(im, 10 + (i % 2) * 23, 114 + (i >> 1) * 18); return; } f.t += dt * 1.8; if (f.t >= 1) return; const k = Math.max(0, f.t); x.drawImage(im, Math.round(10 + (i % 2) * 23 + (112 - (i % 2) * 23) * k), Math.round(114 + (i >> 1) * 18 + (top - 118) * k - Math.sin(k * Math.PI) * 52)); });
-      if (G.drop) x.drawImage(dish, 214, Math.round(100 - 40 * (1 - G.drop) * (1 - G.drop)), 36, 36);
+      const n = Math.max(0, Math.min(2, s.step)), [d, a, b] = rij[n], mid = s.G.mid || 0.7, p = s.step < 0 ? 0 : s.bezig || s.step > 2 ? s.G.at : s.pos, k = Math.max(0, Math.min(16, Math.round((p / mid) * 16)));
+      beeld(g, d, a); if (b !== a && k > 0) { beeld(lg, d, b); if (k < 16) { lg.globalCompositeOperation = 'destination-in'; lg.fillStyle = lg.createPattern(masker(k), 'repeat'); lg.fillRect(0, 0, W, H); lg.globalCompositeOperation = 'source-over'; } g.drawImage(los, 0, 0); }
+      F.schud = Math.max(0, F.schud - dt); x.drawImage(doek, F.schud > 0 ? Math.round(Math.sin(s.t * 50) * F.schud * 5) : 0, 0);
+      const te = Math.max(0, (p - mid - s.G.w) / Math.max(0.05, 1 - mid - s.G.w)); // te laat: op het vuur wordt het donker en gaat het roken
+      if (te > 0 && warm(n) && s.step >= 0) { x.globalCompositeOperation = 'multiply'; x.fillStyle = `rgba(70,34,20,${Math.min(0.7, Math.ceil(te * 5) / 5 * 0.7)})`; const [cx, cy, rx, ry] = heel === 'pan' ? [131, 107, 62, 45] : heel === 'soep' ? [132, 101, 62, 43] : [heel === 'pizza' ? 148 : 132, heel === 'pizza' ? 128 : 112, 68, 40]; for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y / ry) ** 2)); x.fillRect(cx - w, cy + y, w * 2, 1); } x.globalCompositeOperation = 'source-over'; }
+      if (warm(n) && !s.m.over && Math.random() < dt * (te > 0 ? 40 : 6 + 14 * (p / mid))) s.m.fx.push({ x: 96 + Math.random() * 72, y: 96, vx: (Math.random() - 0.5) * 8, vy: -18 - Math.random() * 14, g: 0, t: 1.2, c: te > 0 ? 'rgba(60,48,48,0.6)' : 'rgba(255,255,255,0.5)', s: 3 + (Math.random() * 3 | 0) });
+      if (F.fly < 2) { F.fly += dt * 2.4; ings.forEach((q2, i) => { const u = F.fly - i * 0.16; if (u <= 0 || u >= 1 || !klaar(q2)) return; x.drawImage(q2, Math.round(-30 + 144 * u), Math.round(120 - 20 * u - Math.sin(u * Math.PI) * 50)); }); } // de ingredienten springen in de pan
+      if (F.klaar) { F.klaar = Math.min(1, F.klaar + dt * 2.6); const u = 1 - (1 - F.klaar) ** 3; x.fillStyle = `rgba(30,14,24,${0.45 * u})`; x.fillRect(0, 0, W, H); if (klaar(dish)) { const y = Math.round(178 - 114 * u); if (F.klaar > 0.7) { x.fillStyle = 'rgba(255,236,170,0.28)'; for (let i = 0; i < 10; i++) { const h = i * 0.6283 + s.t * 0.5; x.beginPath(); x.moveTo(132, y + 58); x.lineTo(132 + Math.cos(h) * 170, y + 58 + Math.sin(h) * 170); x.lineTo(132 + Math.cos(h + 0.26) * 170, y + 58 + Math.sin(h + 0.26) * 170); x.fill(); } } x.drawImage(dish, 132 - (dish.width >> 1), y); } }
     } };
 }

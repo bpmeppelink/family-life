@@ -82,7 +82,7 @@ export class RoomWork {
   actions(add) {
     const g = this.g, s = g.state, h = this.s, hud = g.hud; if (!h) return;
     const ok = (text, ev) => { this.visuals(); g._choreDone(text, ev); };
-    for (const [k, b] of Object.entries(BEDS)) if (h.bed[k]) add(b.floor, b.at, b.r, b.label, () => g._work(0.9, 'scrub', 'hand', () => { h.bed[k] = false; ok(b.text, 'bed2'); })); else add(b.floor, b.at, b.r, 'Slapen en opslaan', () => g._askSleep());
+    for (const [k, b] of Object.entries(BEDS)) if (h.bed[k]) add(b.floor, b.at, b.r, b.label, () => g._work(0.9, 'scrub', 'hand', () => { h.bed[k] = false; ok(b.text, 'bed2'); })); else add(b.floor, b.at, b.r, 'Slapen', () => g._askSleep());
     if (h.vouw) add(HUIS, [13.1, 13.9], 1.1, 'Kleren opvouwen', () => hud.mini.play('vouwen', () => { h.vouw = false; ok('De kleren liggen netjes op een stapel.', 'fold'); }));
     if (h.mail) add(HUIS, [14.9, 5.5], 1.2, 'Mailtjes lezen', () => hud.mini.play('mail', (st) => { h.mail = false; s.coins += st * 2; g.sound.sfx('coin'); ok(st ? `Je inbox is leeg! Je verdient ${st * 2} munten.` : 'Je inbox is leeg, maar de baas betaalt niks.', 'mail'); }));
     if (h.spiegel) add(HUIS, [3.7, 19.8], 0.9, 'Spiegel poetsen', () => hud.mini.play('spiegel', () => { h.spiegel = false; ok('De spiegel glimt weer.', 'mirror'); }));
@@ -98,7 +98,7 @@ export class RoomWork {
     });
     // de bedstee: overdag een dutje, en altijd een hele nacht
     const nap = h.dutje !== false && s.time <= 20 * 60;
-    add(ZOLDER, [8.9, 5.3], 1.1, nap ? 'Dutje doen of slapen' : 'Slapen en opslaan', () => g._askSleep(nap ? [{ label: 'Dutje van een uur', fn: () => {
+    add(ZOLDER, [8.9, 5.3], 1.1, nap ? 'Dutje doen of slapen' : 'Slapen', () => g._askSleep(nap ? [{ label: 'Dutje van een uur', fn: () => {
       h.dutje = false; g._switching = true; hud.fade(true, 'Een uurtje later...'); g.sound.sfx('sleep');
       setTimeout(() => { s.time += 60; s.energy = Math.min(100, s.energy + 25); g._switching = false; hud.fade(false); hud.msg('Dat was een heerlijk dutje. Je hebt weer energie.', 2.5); g.prog.ev('nap'); }, 2200);
     } }] : []));

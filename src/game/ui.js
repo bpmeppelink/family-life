@@ -22,7 +22,7 @@ export const uiCss = () => {
   return `
 .fl { --u: clamp(1.6px, 0.485vh, 3.2px); font-family: 'Jersey 15', 'Courier New', monospace; font-weight: 400; color: #5a2410; -webkit-user-select: none; user-select: none; }
 .fl button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
-.fl img { image-rendering: pixelated; }
+.fl img { image-rendering: pixelated; } .fl img[src$="#fijn"] { image-rendering: auto; }
 .wood { border: calc(var(--u) * 6) solid transparent; border-image: url(${f}) ${6 * K} / calc(var(--u) * 6) stretch; background: linear-gradient(#fcd494, #f0bc78 70%, #e8ac68); background-clip: padding-box; color: #5a2410; text-shadow: 0 1px 0 #ffe8bc; box-shadow: 0 calc(var(--u) * 3) 0 rgba(20, 8, 16, 0.35); }
 .wbtn { border: calc(var(--u) * 3) solid transparent; border-image: url(${b}) ${3 * K} fill / calc(var(--u) * 3) stretch; background: none; padding: 0 calc(var(--u) * 6); min-height: calc(var(--u) * 21); font-size: calc(var(--u) * 11.5) !important; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--u) * 3); white-space: nowrap; }
 .wbtn { background: #e09848; background-clip: padding-box; } .wbtn.go { border-image-source: url(${bo}); background-color: #f8c040; }
@@ -49,7 +49,7 @@ export const uiCss = () => {
 #fmenu .grid { display: grid; grid-template-columns: repeat(var(--n, 9), calc(var(--u) * 26)); gap: calc(var(--u) * 1.5); align-content: start; }
 .sl .ic { width: auto !important; }
 #fmenu .side { flex: 1; padding-top: calc(var(--u) * 6); min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: calc(var(--u) * 3); }
-#fmenu .side .pic { width: calc(var(--u) * 36); height: calc(var(--u) * 36); } #fmenu .side .pic img { width: calc(var(--u) * 27); height: calc(var(--u) * 27); }
+#fmenu .side .pic { width: calc(var(--u) * 36); height: calc(var(--u) * 36); } #fmenu .side .pic img { width: calc(var(--u) * 27); height: calc(var(--u) * 27); } #fmenu .side .pic img[src$="#fijn"] { width: calc(var(--u) * 32); height: calc(var(--u) * 32); } #fmenu .side .pic.eten { width: calc(var(--u) * 58); height: calc(var(--u) * 48); flex: none; overflow: hidden; } #fmenu .side .pic.eten img { width: calc(var(--u) * 54); height: calc(var(--u) * 54); }
 #fmenu h3 { margin: 0; font-weight: 400; font-size: calc(var(--u) * 15); line-height: 1; } #fmenu p { margin: 0; } #fmenu small { font-size: calc(var(--u) * 10); color: #8a4c24; display: block; }
 #fmenu .row { display: flex; align-items: center; gap: calc(var(--u) * 3); } #fmenu .ic { height: calc(var(--u) * 12); vertical-align: middle; }
 #fmenu .side .row { flex-wrap: wrap; justify-content: center; } #fmenu .grow { flex: 1; min-height: 0; } #fmenu .scroll { overflow-y: auto; touch-action: pan-y; scrollbar-width: none; }

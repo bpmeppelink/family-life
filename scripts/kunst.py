@@ -33,10 +33,10 @@ class Doek:
         if rand: s.ovaal(cx, cy, rx + 1, ry + 1, rand)
         l = licht - np.hypot((s.xx - cx) / rx - lx, (s.yy - cy) / ry - ly) * .72; s.zet(s.el(cx, cy, rx, ry), s.trap(l, cols, .6))
     def buis(s, x, y, w, h, cols, prof=METAAL, rand=RAND, k=0): # staande buis
-        if rand: s.rect(x - 1, y, w + 2, h, rand)
+        if rand: Doek.rect(s, x - 1, y, w + 2, h, rand)
         m = (s.xx >= x) & (s.xx < x + w) & (s.yy >= y) & (s.yy < y + h); s.zet(m, s.trap(np.interp((s.xx - x + .5) / w, *prof) + k, cols, .5))
     def ligt(s, x, y, w, h, cols, prof=METAAL, rand=RAND):
-        if rand: s.rect(x, y - 1, w, h + 2, rand)
+        if rand: Doek.rect(s, x, y - 1, w, h + 2, rand)
         m = (s.xx >= x) & (s.xx < x + w) & (s.yy >= y) & (s.yy < y + h); s.zet(m, s.trap(np.interp((s.yy - y + .5) / h, *prof), cols, .5))
     def lijn(s, x0, y0, x1, y1, c, w=1):
         n = int(max(abs(x1 - x0), abs(y1 - y0), 1))
@@ -73,3 +73,25 @@ def vel(naam, delen, w): # losse delen onder elkaar in rijen; geeft de plek van 
     v = Doek(w, y + rij)
     for n, (a, b, c, e) in plek.items(): v.a[b:b + e, a:a + c] = delen[n].a.clip(0, 255); v.al[b:b + e, a:a + c] = delen[n].al
     v.bewaar(naam); print(naam, ', '.join(f"{n}: [{', '.join(map(str, p))}]" for n, p in plek.items()))
+def kip(n, WK=('#8c7c84', '#b8acac', '#dcd4cc', '#f8f4ea', '#ffffff')): # kip die naar rechts kijkt: rennen (0-2), springen (3), stilstaan (4), pikken (5)
+    WK = list(WK); q = Doek(34, 34); sp = n == 3; pik = n == 5; po = [((13, 9), (20, 5)), ((15, 5), (18, 8)), ((18, 9), (14, 6)), ((11, 7), (17, 7)), ((13, 8), (18, 8)), ((13, 8), (18, 8))][n]; y0 = [0, -1, 0, -1, 0, 1][n]; hx_, hy_ = (5, 13) if pik else (0, 0)
+    for x0, (dx, dy) in ((14, po[0]), (18, po[1])): x1, y1 = dx + 1, 23 + dy - (3 if sp else 0); q.lijn(x0, 23, x1, y1, '#f0a020', 2); q.rect(x1, y1, 5, 1, '#d87810'); q.rect(x1 + 3, y1 + 1, 1, 1, '#d87810')
+    q.poly([(9, 12 + y0), (0, 4 + y0), (1, 10 + y0), (0, 13 + y0), (3, 17 + y0), (9, 21 + y0)], WK[2]); q.lijn(1, 5 + y0, 8, 13 + y0, WK[4]); q.lijn(1, 11 + y0, 8, 16 + y0, WK[1]); q.bol(14, 17 + y0, 9.5, 7.6, WK, None, 1.05)
+    q.poly([(16, 14 + y0), (19 + hx_, 6 + y0 + hy_), (26 + hx_, 7 + y0 + hy_), (24, 18 + y0), (18, 22 + y0)], WK[3]); q.bol(22 + hx_, 8 + y0 + hy_, 4.6, 4.6, WK, None, 1.1)
+    if sp: q.poly([(8, 14), (3, 3), (10, 2), (18, 13), (13, 17)], WK[1]); q.poly([(9, 13), (5, 4), (10, 3), (17, 13)], WK[4]); [q.lijn(5 + k * 3, 4, 10 + k * 2, 13, WK[1]) for k in range(3)]
+    else: q.ovaal(13, 17 + y0, 6, 4, WK[1]); q.ovaal(12.6, 16 + y0, 5.6, 3.4, WK[4] if WK[4] == '#ffffff' else WK[3]); [q.lijn(8 + k * 3, 18 + y0, 10 + k * 3, 19 + y0, WK[1]) for k in range(3)]
+    x, y = hx_, y0 + hy_; q.rect(19 + x, 1 + y, 3, 4, '#e03030'); q.rect(22 + x, 0 + y, 2, 4, '#e03030'); q.rect(24 + x, 2 + y, 2, 2, '#b01c24'); q.rect(19 + x, 1 + y, 1, 2, '#ff8c78'); q.poly([(26 + x, 7 + y), (31 + x, 9 + y), (26 + x, 11 + y)], '#f8b030'); q.rect(26 + x, 10 + y, 3, 1, '#c87010'); q.rect(25 + x, 11 + y, 2, 4, '#e03030'); oog = '#181018' if WK[3] > '#a' else '#ffe890'; q.rect(23 + x, 7 + y, 2, 2, oog); q.rect(23 + x, 7 + y, 1, 1, '#ffffff'); q.rect(20 + x, 10 + y, 2, 1, '#f8c8b8' if WK[3] > '#d' else WK[2]); return q.rand()
+class Maat(Doek): # hetzelfde ding op ware grootte (1) en groot voor in de winkel: alle maten gaan maal s.m
+    def __init__(s, w, h, m=1, kleur=None): s.m = m; super().__init__(round(w * m), round(h * m), kleur); s.X, s.Y = (s.xx + .5) / m, (s.yy + .5) / m
+    def rect(s, x, y, w, h, c, k=1.): m = s.m; x0, y0 = round(x * m), round(y * m); Doek.rect(s, x0, y0, max(1, round((x + w) * m) - x0), max(1, round((y + h) * m) - y0), c, k)
+    def vlak(s, pts): return Doek.vlak(s, [(x * s.m, y * s.m) for x, y in pts])
+    def el(s, cx, cy, rx, ry): return ((s.X - cx) / rx) ** 2 + ((s.Y - cy) / ry) ** 2 <= 1
+    def bol(s, cx, cy, rx, ry, cols, rand=RAND, licht=.95, lx=-.35, ly=-.42):
+        if rand: s.ovaal(cx, cy, rx + 1 / s.m, ry + 1 / s.m, rand)
+        s.zet(s.el(cx, cy, rx, ry), s.trap(licht - np.hypot((s.X - cx) / rx - lx, (s.Y - cy) / ry - ly) * .72, cols, .6))
+    def buis(s, x, y, w, h, cols, prof=METAAL, rand=RAND, k=0): Doek.buis(s, round(x * s.m), round(y * s.m), max(1, round(w * s.m)), max(1, round(h * s.m)), cols, prof, rand, k)
+    def ligt(s, x, y, w, h, cols, prof=METAAL, rand=RAND): Doek.ligt(s, round(x * s.m), round(y * s.m), max(1, round(w * s.m)), max(1, round(h * s.m)), cols, prof, rand)
+    def lijn(s, x0, y0, x1, y1, c, w=1):
+        m = s.m; r = max(.5, w * m / 2)
+        if r < .9: return Doek.lijn(s, x0 * m, y0 * m, x1 * m, y1 * m, c)
+        dx, dy = x1 - x0, y1 - y0; t = np.clip(((s.X - x0) * dx + (s.Y - y0) * dy) / max(1e-6, dx * dx + dy * dy), 0, 1); s.zet(np.hypot(s.X - x0 - t * dx, s.Y - y0 - t * dy) * m <= r, c)
