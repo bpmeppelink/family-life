@@ -12,7 +12,8 @@ FACES.Regina ||= reginaPhone(); FACES.Henk ||= henkFace(); FACES[SHORT] ||= poli
 if (typeof Image !== 'undefined') for (const src of Object.values(FACES)) new Image().src = src; // alvast laden
 export const PASTOOR = 'Vader Wijwater'; // zijn naam in het hele spel; zijn plaatje heet pastoor.webp
 FACES[PASTOOR] = FACES.Pastoor;
-export const ACTIVIST = 'Robin van der Linden'; // de demonstrant; overal hen en hun. Alleen hier aanpassen
+export const ACTIVIST = 'Robin van der Linden'; // de demonstrant; overal hen en hun. Alleen hier aanpassen; het plaatje heet activist.webp
+for (const n of [ACTIVIST, ACTIVIST.split(' ')[0], ACTIVIST.split(' ').pop()]) FACES[n] = FACES.Activist; // ook de losse voornaam en achternaam
 export const addPortrait = (who, src) => { FACES[who] ||= src; }; // eigen tekening, zolang er geen plaatje in src/images staat
 export const portrait = (who) => FACES[who];
 export const faceOf = (who) => FACES[String(who).split(' ').pop()] || null; // 'Buurvrouw Anita' geeft het plaatje van Anita

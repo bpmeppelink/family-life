@@ -3,10 +3,10 @@
 // De grap is het fanatisme (lijm, havermelk, afvalcontrole), en de demonstrant heeft ook gewoon weleens gelijk.
 // Hun tegenstanders zijn de pastoor en de politicus. De naam staat op één plek: ACTIVIST in portraits.js.
 import { PPM } from './pix.js';
-import { addPortrait, portrait, ACTIVIST, PASTOOR } from './portraits.js';
+import { portrait, ACTIVIST, PASTOOR } from './portraits.js';
 import { politicianHour } from './politicus.js';
 import { SHORT } from './politicusart.js';
-import { activistFace, activistSprite, beeSign } from './activistart.js';
+import { activistSprite, beeSign } from './activistart.js';
 
 const P = ACTIVIST.split(' ')[0];
 // drie plekken: 's middags op het gras bij het prikbord, en soms 's ochtends tegenover de pastoor in de tuin of tegenover de politicus op de oprit
@@ -114,8 +114,7 @@ const NOTICE = {
 export class Activist {
   constructor(game) {
     this.g = game; this.mode = 'weg'; this.plek = 'gras'; this.d = 0; this.word = ''; this.wordT = 0; this.shout = 1.5; this.reply = null; this.seen = null; this.note = null;
-    const f = activistFace(); for (const n of new Set([ACTIVIST, P, ACTIVIST.split(' ').pop()])) addPortrait(n, f);
-    const two = (o) => [0, 1].map((wave) => activistSprite({ ...o, wave })); this.img = { sta: two({}), praat: two({ talk: true }), knip: two({ blink: true }), heen: [1, 2].map((step) => activistSprite({ back: true, step, wave: step - 1 })), terug: [1, 2].map((step) => activistSprite({ step, wave: step - 1 })), bord: beeSign() };
+        const two = (o) => [0, 1].map((wave) => activistSprite({ ...o, wave })); this.img = { sta: two({}), praat: two({ talk: true }), knip: two({ blink: true }), heen: [1, 2].map((step) => activistSprite({ back: true, step, wave: step - 1 })), terug: [1, 2].map((step) => activistSprite({ step, wave: step - 1 })), bord: beeSign() };
   }
   get s() { return (this.g.state.activist ||= {}); }
   get find() { return new RegExp(`^Praten met ${ACTIVIST}`); }
