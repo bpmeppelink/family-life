@@ -30,8 +30,9 @@ export class High {
     const to = this.on ? Math.min(1, 0.45 + h.n * 0.18) * Math.min(1, h.t / 5) : 0; this.k += Math.max(-dt * 0.4, Math.min(dt * 0.25, to - this.k)); this.wordT = Math.max(0, this.wordT - dt);
     if (!h || !calm) return;
     if (h.wait > 0) { h.wait -= dt; if (h.wait <= 0) { this.say(pick(START)); this.next = 7; this.hint = 3.5; g.sound.sfx('app'); } return; }
-    h.t -= dt; this.next -= dt; if (this.hint > 0) { this.hint -= dt; if (this.hint <= 0) g.hud.say('Frans is zo stoned als een garnaal. Hij loopt traag, maar heeft enorme trek. Gewoon eten geeft nu veel meer energie en hartjes.'); }
-    if (this.next <= 0 && h.t > 5) { this.next = 9 + Math.random() * 4; const l = THINK[g.floorIdx === 0 ? 'buiten' : 'binnen'].filter((q) => q !== this.word); this.say(pick(l)); }
+    if (!g.gnome.hide) { h.t -= dt; this.next -= dt; } // tijdens verstoppertje raakt het niet uitgewerkt
+    if (this.hint > 0) { this.hint -= dt; if (this.hint <= 0) g.hud.say('Frans is zo stoned als een garnaal. Hij loopt traag, maar heeft enorme trek. Gewoon eten geeft nu veel meer energie en hartjes.'); if (this.hint <= 0 && g.gnome.owned) g.hud.say('Hoorde je dat? Er fluisterde iemand. Het leek wel... de tuinkabouter?'); }
+    if (this.next <= 0 && h.t > 5 && !(g.gnome.wordT > 0)) { this.next = 9 + Math.random() * 4; const l = THINK[g.floorIdx === 0 ? 'buiten' : 'binnen'].filter((q) => q !== this.word); this.say(pick(l)); }
     if (h.t <= 0) {
       const hungry = !h.food; s.high = null; if (hungry) s.energy = Math.max(5, s.energy - 10);
       g.hud.say(hungry ? 'Het is uitgewerkt. Frans rammelt van de honger en is gaar.' : 'Het is uitgewerkt. Gelukkig heeft Frans goed gegeten!'); if (s.today.high !== s.day) { s.today.high = s.day; g.hud.say(pick(TEXTS)); }
@@ -51,10 +52,13 @@ export class High {
         if (q % 3) { ctx.fillRect(x - 2, y, 2, 2); ctx.fillRect(x + 2, y, 2, 2); ctx.fillRect(x, y - 2, 2, 2); ctx.fillRect(x, y + 2, 2, 2); ctx.fillStyle = '#fff4b0'; ctx.fillRect(x, y, 2, 2); } else { ctx.fillRect(x - 2, y, 5, 1); ctx.fillRect(x, y - 2, 1, 5); }
       }
     }
-    if (this.wordT > 0 && g.phase === 'play') {
-      ctx.font = '10px "Jersey 15", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = 2 * Math.ceil(ctx.measureText(this.word).width / 2) + 12, px = Math.round(g.player.x - g.cam.x), py = Math.round(g.player.y - g.cam.y) - 40, x = Math.max(4 + w / 2, Math.min(W - 4 - w / 2, px + 6)), y = py - 14;
+    if (g.phase !== 'play') return; g.gnome.bubble(ctx); if (this.wordT > 0) this.bubble(ctx, this.word, g.player.x, g.player.y - 40, this.wordT, 6);
+  }
+  // wolkje met tekst boven een punt in de wereld
+  bubble(ctx, text, wx, wy, left, dx = 0) {
+    const g = this.g, W = g.vw;
+      ctx.font = '10px "Jersey 15", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = 2 * Math.ceil(ctx.measureText(text).width / 2) + 12, px = Math.round(wx - g.cam.x), py = Math.round(wy - g.cam.y), x = Math.max(4 + w / 2, Math.min(W - 4 - w / 2, px + dx)), y = py - 14;
       const box = (o, c) => { ctx.fillStyle = c; ctx.fillRect(x - w / 2 - o + 2, y - 8 - o, w - 4 + o * 2, 16 + o * 2); ctx.fillRect(x - w / 2 - o, y - 6 - o, w + o * 2, 12 + o * 2); ctx.fillRect(px + 2 - o, py - 2 - o, 5 + o * 2, 3 + o * 2); ctx.fillRect(px - 1 - o, py + 4 - o, 3 + o * 2, 2 + o * 2); };
-      ctx.globalAlpha = Math.min(1, this.wordT * 3); box(1, '#3c2850'); box(0, '#fffaf0'); ctx.fillStyle = '#3c2850'; ctx.fillText(this.word, x, y + 0.5); ctx.globalAlpha = 1;
-    }
+      ctx.globalAlpha = Math.min(1, left * 3); box(1, '#3c2850'); box(0, '#fffaf0'); ctx.fillStyle = '#3c2850'; ctx.fillText(text, x, y + 0.5); ctx.globalAlpha = 1;
   }
 }

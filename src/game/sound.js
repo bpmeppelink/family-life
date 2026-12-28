@@ -129,6 +129,11 @@ Sound.prototype.vacuum = function (on) {
   }
   this._vac.gain.setTargetAtTime(on ? 0.05 : 0, c.currentTime, 0.08);
 };
+// hoog gegiechel van de kabouter
+Sound.prototype.giggle = function (vol = 1) {
+  if (this.sample('giechel', vol)) return;
+  const c = this.ctx; [1180, 1420, 1250, 1500, 1320].forEach((f, i) => { const t = c.currentTime + i * 0.085, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.72, t + 0.07); g.gain.setValueAtTime(0.09 * vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.075); o.connect(g).connect(this.master); o.start(t); o.stop(t + 0.09); });
+};
 // losse noten voor de band in de studio
 // Eigen opnames: zet een bestand in src/sounds/ en het vervangt vanzelf het opgewekte geluid met die naam.
 // piano.m4a of gitaar.m4a = een C, wordt meegestemd; piano-E.m4a = precies die noot; drums-k/s/h/x.m4a = bas, snare, hihat, bekken;
