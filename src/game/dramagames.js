@@ -3,11 +3,12 @@
 import { MiniGames } from './minigames.js';
 import { canvas, Pen, hash } from './pix.js';
 import { WALK_FRAMES } from './sprites.js';
+import boom from '../images/spel/perenboom.webp';
 import { thief } from './inbreker.js';
 import { mate } from './band.js';
 import { farmer as henkMan } from './henk.js';
 
-const W = 264, H = 176;
+const W = 264, H = 176, BOOM = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: boom }); // de grote boom bij nacht, aangeleverd door de maker van het spel (scripts/perenboom.py)
 const layer = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d')), c.getContext('2d')); return c; };
 const word = (x, t, px, py, size, col, align = 'center') => { x.font = `${size}px "Jersey 15"`; x.textAlign = align; x.fillStyle = '#100c18'; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(t, px + a, py + b); x.fillStyle = col; x.fillText(t, px, py); };
 const free = (m, G) => { G.vrij = true; G.quit = () => { m.finish(0, G.weg || 'Dat ging mis!', 0); return true; }; return G; };
@@ -60,11 +61,7 @@ Object.assign(MiniGames.prototype, {
 
   // ---------- op de loer: pas springen als iemand bukt ----------
   loer({ who = 'anita' } = {}) {
-    const tx = 150, gy = 146, bg = layer((p) => {
-      for (let y = 0; y < 130; y++) p.rect(0, y, W, 1, y < 40 ? '#2c4478' : y < 78 ? '#3c5890' : '#5070a0'); for (let i = 0; i < 26; i++) p.rect(hash(i, 1) * W, hash(i, 2) * 70, 1, 1, '#f8f8e0'); p.ellipse(222, 28, 13, 13, '#f8f4d0'); p.ellipse(218, 25, 3, 3, '#d8d0a8'); p.ellipse(226, 32, 2, 2, '#d8d0a8');
-      p.rect(0, 96, W, 34, '#2c5038'); for (let i = 0; i < 24; i++) p.ellipse(i * 12, 97 + (i % 3) * 2, 9, 7, i % 2 ? '#386848' : '#2c5038'); for (let y = 128; y < H; y++) for (let x = 0; x < W; x++) p.px(x, y, hash(x >> 1, y >> 1, 3) > 0.8 ? '#6ca858' : y % 9 === 0 ? '#4c8848' : '#589850');
-      p.rect(tx - 6, 70, 13, 78, '#5c4030'); p.rect(tx - 6, 70, 4, 78, '#8c6448'); for (const [a, b, r] of [[-28, 50, 22], [24, 48, 24], [0, 34, 28], [-10, 60, 20], [16, 62, 18]]) { p.ellipse(tx + a, b, r, r * 0.8, '#2c5c38'); p.ellipse(tx + a - 4, b - 4, r * 0.75, r * 0.55, '#488850'); } for (const [a, b] of [[-30, 56], [18, 62], [2, 48], [34, 44], [-14, 34]]) { p.rect(tx + a, b, 4, 6, '#d8d060'); p.rect(tx + a, b, 1, 5, '#fff0a0'); }
-    });
+    const tx = 150, gy = 158, NAAST = 31, ENV = 4; // de figuur staat naast de brede stam, de envelop ligt ervoor
     // eerst een paar dieren, dan de dader: lopen, rondkijken, bukken, weg
     const list = [...['kat', 'kip', 'egel'].sort(() => Math.random() - 0.5).slice(0, 2), 'dader']; if (Math.random() < 0.5) list.splice(1, 0, 'schim');
     const G = free(this, { text: 'Sst! Tik pas als iemand bij de boom bukt.', i: 0, x: -20, st: 'loopt', t: 1, fout: 0, weg: 'Weg is de kans!' }), kind = () => list[G.i], shade = who === 'henk' ? henkMan() : mate(who)[0];
@@ -73,10 +70,10 @@ Object.assign(MiniGames.prototype, {
       if (G.wacht > 0) return; if (kind() === 'dader' && G.st === 'bukt') { G.gepakt = 1; this.sfx('quest'); this.finish(1, 'Hebbes!', 0); return; }
       G.fout++; G.wacht = 1; G.ritsel = 0.8; this.sfx('dust'); if (G.fout > 1) { this.finish(0, 'Iemand schrok en rende hard weg.', 0); return; } G.st = kind() === 'dader' ? 'schrikt' : 'vlucht'; G.t = 1.2;
     };
-    G.key = (c) => c === 'Space' && G.tap(); G.auto = () => { G.i = list.length - 1; G.st = 'bukt'; G.t = 1; G.x = tx - 16; G.wacht = 0; G.tap(); };
+    G.key = (c) => c === 'Space' && G.tap(); G.auto = () => { G.i = list.length - 1; G.st = 'bukt'; G.t = 1; G.x = tx - NAAST; G.wacht = 0; G.tap(); };
     G.draw = (x, dt) => {
-      const P = new Pen(x), k = kind(), go = !this.over; x.drawImage(bg, 0, 0); G.wacht = Math.max(0, (G.wacht || 0) - dt); G.ritsel = Math.max(0, (G.ritsel || 0) - dt);
-      const v = speed[k] * side, stop = tx - side * 17; let duck = 0, dir = side;
+      const P = new Pen(x), k = kind(), go = !this.over; x.drawImage(BOOM, 0, 0, W, H); G.wacht = Math.max(0, (G.wacht || 0) - dt); G.ritsel = Math.max(0, (G.ritsel || 0) - dt);
+      const v = speed[k] * side, stop = tx - side * NAAST; let duck = 0, dir = side;
       if (go) {
         G.t -= dt;
         if (G.st === 'loopt') { G.x += v * dt; if (k !== 'schim' && (stop - G.x) * side <= 0) { G.x = stop; G.st = 'kijkt'; G.t = k === 'dader' ? 1 + Math.random() * 1.4 : 0.9; } else if (Math.abs(G.x - W / 2) > 160) G.klaar = true; }
@@ -86,13 +83,19 @@ Object.assign(MiniGames.prototype, {
         else { G.x += v * (G.st === 'vlucht' ? 2.6 : 1) * dt; if (Math.abs(G.x - W / 2) > 160) G.klaar = true; }
         if (G.klaar) { G.klaar = false; G.i++; side = Math.random() < 0.5 ? 1 : -1; G.x = W / 2 - side * 155; G.st = 'loopt'; }
       } else if (G.gepakt) duck = 1; else G.x += side * 130 * dt;
-      P.rect(tx - 16, gy - 1, 9, 5, '#f8f0d8'); P.rect(tx - 16, gy - 1, 9, 1, '#ffffff');
-      const X = Math.round(G.x), hop = Math.floor(this.time * 8) % 2, sil = '#141a30', eye = '#f8f060', F = (a, b, w, h, c) => P.rect(dir > 0 ? X + a : X - a - w, gy + b, w, h, c);
+      if (!(this.over && !G.gepakt)) { const ex = tx - ENV + (G.st === 'bukt' ? -side * 12 : 0); P.rect(ex - 6, gy + 1, 13, 8, '#141a30'); P.rect(ex - 5, gy + 2, 11, 6, '#f8f0d8'); P.rect(ex - 5, gy + 2, 11, 1, '#ffffff'); P.line(ex - 4, gy + 3, ex, gy + 5, '#b8a888'); P.line(ex, gy + 5, ex + 4, gy + 3, '#b8a888'); }
+      const X = Math.round(G.x), hop = Math.floor(this.time * 8) % 2, sil = '#141a30', eye = '#f8f060', F = (a, b, w, h, c) => { const q = dir > 0 ? X + a : X - a - w; P.rect(q, gy + b, w, h, c); if (c === sil && w > 2) P.rect(q, gy + b - 1, w, 1, '#7c9ccc'); }; // maanlicht op de rug
       if (k === 'kat') { F(-9, -9, 15, 6, sil); F(-8, -4, 2, 5 - hop, sil); F(3, -4, 2, 4 + hop, sil); F(5, -14, 7, 7, sil); F(5, -16, 2, 2, sil); F(10, -16, 2, 2, sil); F(-13, -16, 3, 9, sil); F(7, -12, 1, 1, eye); F(10, -12, 1, 1, eye); }
       else if (k === 'kip') { F(-7, -11, 13, 8, sil); F(-9, -14, 4, 5, sil); F(4, -17 + hop, 5, 9, sil); F(9, -14 + hop, 3, 1, '#a86838'); F(5, -19 + hop, 3, 2, '#702838'); F(-2, -3, 1, 4, sil); F(2, -3, 1, 4, sil); F(6, -15 + hop, 1, 1, eye); }
       else if (k === 'egel') { P.ellipse(X, gy - 3, 8, 5, sil); for (let i = -6; i < 7; i += 3) P.rect(X + i, gy - 9 + Math.abs(i) / 3, 1, 2, sil); F(7, -4, 5, 3, '#3c3440'); F(9, -4, 1, 1, eye); }
       else if (k === 'schim') { F(-8, -34, 15, 22, sil); F(-5, -47, 11, 12, sil); F(-9, -48, 17, 2, sil); F(-6, -12, 4, 13 - hop * 2, sil); F(2, -12, 4, 11 + hop * 2, sil); }
-      else { const s = this._sil ||= canvas(24, 40), g = s.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 24, 40); g.drawImage(shade, 2, 40 - shade.height); if (!G.gepakt) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = sil; g.fillRect(0, 0, 24, 40); } x.save(); x.translate(X, gy + 2 - (G.st === 'loopt' && go ? hop : 0)); x.scale(dir * 1.7, duck && !G.gepakt ? 1.15 : 1.7); x.drawImage(s, -11, -40); x.restore(); if (G.st === 'schrikt') word(x, '?', X, gy - 72, 26, '#ffe860'); }
+      else { // de dader: een schim met een randje maanlicht, die zich bij het bukken naar de envelop buigt
+        const s = this._sil ||= canvas(24, 40), g = s.getContext('2d'), low = duck && !G.gepakt, stamp = (col, dx) => {
+          g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 24, 40); g.drawImage(shade, 2, 40 - shade.height); if (col) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = col; g.fillRect(0, 0, 24, 40); }
+          x.save(); x.translate(X + dx, gy + 2 - (G.st === 'loopt' && go ? hop : 0)); x.scale(dir * 1.7, 1.7); if (low) { x.drawImage(s, 0, 25, 24, 15, -11, -15, 24, 15); x.translate(0, -14); x.rotate(1.05); x.drawImage(s, 0, 0, 24, 27, -12, -25, 24, 27); } else x.drawImage(s, -11, -40); x.restore();
+        };
+        if (G.gepakt) stamp(null, 0); else { stamp('#5c78ac', -1); stamp('#a8c8e8', 2); stamp(sil, 0); const ey = gy - (low ? 32 : 36), ex = X + (low ? dir * 17 : dir * 2), hand = tx - ENV - side * 12; if (low) for (let i = 0; i < 4; i++) P.line(X + dir * (17 + i), gy - 28, hand + dir * (i - 2), gy + 1, sil); if (this.time % 2.6 > 0.15) { P.rect(ex - (low ? 1 : 4), ey, 2, 2, '#e8f0ff'); P.rect(ex + (low ? 1 + dir * 2 : 3), ey + (low ? 5 : 0), 2, 2, '#e8f0ff'); } }
+        if (G.st === 'schrikt') word(x, '?', X, gy - 72, 26, '#ffe860'); }
       if (G.gepakt) word(x, '!!!', X, gy - 74, 28, '#ffe860');
       const r = G.ritsel > 0 ? Math.round(Math.sin(this.time * 50) * 2) : 0; for (const [a, b, q] of [[20, 168, 26], [48, 172, 22], [2, 160, 18], [34, 154, 18]]) { P.ellipse(a + r, b, q, q * 0.8, '#183828'); P.ellipse(a + r - 4, b - 4, q * 0.7, q * 0.5, '#2c5840'); }
       if (this.time % 3.4 > 0.15) for (const a of [30, 38]) { P.rect(a + r, 150, 5, 4, '#ffffff'); P.rect(a + r + 2, 151, 2, 2, '#201828'); } if (G.ritsel > 0) word(x, 'Ritsel!', 44, 132, 20, '#c8f0a0');
