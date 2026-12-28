@@ -31,7 +31,7 @@ import { Party, GATE as PARTY_GATE } from './party.js';
 import { weedPlant, fillWeedBed } from './weed.js';
 import { buildGround, buildAttic, IN, GROUND, LOFT } from './house.js';
 import { Outfits } from './outfit.js';
-import { umbrella, vacuumLayers, VAC, rowFrames, ROW_FRAMES, ROW_TOP } from './sprites.js';
+import { umbrella, vacuumLayers, VAC, rowFrames, ROW_FRAMES, ROW_TOP, bathFrames, BATH_FRAMES, BATH_X, BATH_TOP } from './sprites.js';
 import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
 import { Sound } from './sound.js';
 import { Farm, CROPS, CROP_KEYS } from './farm.js';
@@ -385,7 +385,7 @@ export class Game {
       if (!s.wood) { this.sound.sfx('bad'); this.hud.msg('Je hebt geen hout. Haal het uit het houthok bij de containers.', 3); return; }
       this._work(1.0, 'dust', 'hand', () => { s.wood--; s.stove = true; const rain = this.weather.raining; s.happy = Math.min(100, s.happy + (rain ? 15 : 5)); this._applyVisuals(); if (rain) { s.energy = Math.min(100, s.energy + 10); this._hearts(this.player.x, this.player.y - 34); } this.hud.msg(rain ? 'Buiten tikt de regen, binnen knettert het vuur. Heerlijk! Je krijgt er geluk en energie van.' : 'Het vuur knettert. Wat gezellig!', rain ? 3.5 : 2); this._gain(5); this.prog.ev('stove'); });
     });
-    if (c.bath !== false || s.today.slip) add(HUIS, IN.bath, 1.2, 'In bad gaan', () => this._work(2.0, 'water', 'sponge', () => { c.bath = false; s.energy = Math.min(100, s.energy + 30); s.happy = Math.min(100, s.happy + 4); this.sound.sfx('done'); this.hud.msg(this.bell.washed() ? 'Alle sporen zijn weg. Nu nog een goede smoes voor Sabine.' : 'Heerlijk! Je hebt weer energie.', 2); this._gain(3); this.prog.ev('bath'); }));
+    if (c.bath !== false || s.today.slip) add(HUIS, IN.bath, 1.2, 'In bad gaan', () => this._bathe(() => { c.bath = false; s.energy = Math.min(100, s.energy + 30); s.happy = Math.min(100, s.happy + 4); this.sound.sfx('done'); this.hud.msg(this.bell.washed() ? 'Alle sporen zijn weg. Nu nog een goede smoes voor Sabine.' : 'Heerlijk! Je hebt weer energie.', 2); this._gain(3); this.prog.ev('bath'); }));
     if (c.row !== false) add(ZOLDER, IN.rower, 1.4, 'Roeien', () => {
       if (s.energy < 15) { this.sound.sfx('bad'); this.hud.msg('Daar ben je nu te moe voor.', 2); return; }
       this._row(() => { c.row = false; s.energy -= 10; s.happy = Math.min(100, s.happy + 6); this.hud.msg('Lekker gesport!', 2); this._gain(8); this.prog.ev('row'); });
@@ -524,6 +524,11 @@ export class Game {
     this.sound.sfx('pop'); this.busy = 4.5; this.busyTool = null; this._busyDone = () => { this.tvOn = -1; p.sit = false; [p.x, p.y, p.dir] = back; done(); };
   }
   _work(sec, snd, tool, done) { this.state.energy = Math.max(0, this.state.energy - this.weather.toil()); this.busy = sec; this.busyTool = tool; this.sound.sfx(snd); this._busyDone = done; }
+  // in bad: Hans ligt in het water met schuim en damp; daarna staat hij weer naast het bad
+  _bathe(done) {
+    const e = this.floors[HUIS].props.bath, { img, x, y } = e, F = bathFrames(this.sheet, img); this._work(4.5, 'water', null, () => { this.player.row = null; e.img = img; e.x = x; e.y = y; done(); });
+    e.x = x - BATH_X; e.y = y - BATH_TOP; this.player.row = () => { e.img = F[Math.floor((4.5 - this.busy) * 5) % BATH_FRAMES]; }; this.player.row();
+  }
   // op de roeitrainer: Hans zit op het bankje en roeit vier slagen
   _row(done) {
     const e = this.floors[ZOLDER].props.rower.e, idle = e.img, y = e.y, F = rowFrames(this.sheet === this.messy); let was = -1;

@@ -141,7 +141,7 @@ export function buildGround(f) {
 
   // ---------- badkamer: inloopdouche, bad, wastafelmeubel ----------
   add(U.shower(1.5, 1.4), 1.75, 20.9, [1, 19.5, 2.55, 20.9]);
-  put(U.bath(1.9), 4.5, 21.9, 1.0, 2.35);
+  props.bath = put(U.bath(1.9), 4.5, 21.9, 1.0, 2.35);
   put(U.vanity(), 1.95, 24.4, 1.8, 0.75);
   decal(U.persian(1.3, 0.8, '#e0b4a0', '#b05c50', '#f0dcc8', 8), 2.5, 21.9);
 

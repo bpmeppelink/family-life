@@ -1,6 +1,6 @@
 // Alle objecten en het poppetje als 16-bit pixel-art, in code getekend (eigen ontwerp, 16 px = 1 m).
 // makeSprite zet er automatisch een donkere contour omheen.
-import { makeSprite, shade, canvas } from './pix.js';
+import { makeSprite, shade, canvas, Pen } from './pix.js';
 
 export function crate(open = false) {
   return makeSprite(18, 14, (p) => {
@@ -238,6 +238,28 @@ export function rowFrames(messy = false) {
     p.rect(hx - 1, hv - 2, 2, 5, '#3a2a20'); p.rect(hx - 1, hv - 2, 1, 4, '#8c6040');
   }));
   MESSY = false; return frames;
+}
+
+// Hans in bad: hoofd op de rand, een arm over de rand, schuim op het water en zijn tenen erbovenuit. tub = het lege bad;
+// het tekenvak is BATH_X breder aan beide kanten en BATH_TOP hoger, voor het hoofd en de damp.
+export const BATH_FRAMES = 16, BATH_X = 5, BATH_TOP = 20;
+export function bathFrames(sheet, tub) {
+  return Array.from({ length: BATH_FRAMES }, (_, f) => {
+    const c = canvas(tub.width + BATH_X * 2, tub.height + BATH_TOP), x = c.getContext('2d'), p = new Pen(x), bob = f % 8 < 4 ? 0 : 1; x.drawImage(tub, BATH_X, BATH_TOP);
+    x.translate(BATH_X, BATH_TOP); // vanaf hier: maten van het bad, het water loopt van (3, 4) tot (13, 29)
+    p.rect(2, 4, 12, 26, '#8398a4'); p.rect(3, 4, 10, 25, '#78bcd4'); p.rect(3, 4, 1, 25, '#5c9cb8'); for (let i = 0; i < 4; i++) p.rect(4 + ((i * 3 + (f >> 2)) % 7), 21 + i * 2, 2, 1, '#b4e4f0');
+    p.rect(3, 9, 10, 6, SK); p.rect(12, 9, 1, 6, SKD); p.rect(5, 9, 6, 1, SKD); p.rect(7, 12, 2, 1, SKD); // schouders en borst
+    p.rect(0, 9, 4, 8, OUT); p.rect(1, 10, 2, 6, SK); p.rect(1, 14, 2, 2, SKD); // arm over de rand
+    x.drawImage(sheet[f < 11 ? 'downBlink' : 'downIdle'], 0, 0, 18, 13, -1, -4, 18, 13);
+    x.save(); x.beginPath(); x.rect(3, 9, 10, 20); x.clip();
+    for (const [a, b, r] of [[4, 15, 1.6], [7, 16, 2.2], [11, 15, 1.7], [5, 18, 1.6], [9, 19, 2], [12, 18, 1]]) { p.ellipse(a, b + bob, r, r, '#a8cce0'); p.ellipse(a, b + bob - 1, r, r, '#ffffff'); } x.restore();
+    p.rect(3, 23 + bob, 2, 2, '#f4fafc'); p.rect(10, 22 - bob, 3, 2, '#f4fafc');
+    for (const a of [5, 9]) { p.rect(a - 1, 24, 4, 4, '#5c9cb8'); p.rect(a, 24 - (f > 11 && a === 9 ? 1 : 0), 2, 3, SK); p.rect(a, 26, 2, 1, SKD); } // tenen, soms wiebelt er een
+    for (let i = 0; i < 4; i++) { // damp, stijgt op en vervaagt
+      const u = (f / BATH_FRAMES + i / 4) % 1, a = [0, 11, 3, 14][i] + Math.round(Math.sin(u * 6.28 + i) * 1.5), b = Math.round(-5 - u * 14); x.globalAlpha = 0.75 * Math.sin(u * Math.PI); p.rect(a, b, 2, 3, '#ffffff'); p.rect(a + 1, b - 2, 1, 2, '#ffffff');
+    }
+    x.globalAlpha = 1; return c;
+  });
 }
 
 // Rode slee-stofzuiger: Hans houdt de zuigbuis vast, de slee rolt achter hem aan. Twee lagen: achter en voor het poppetje.
