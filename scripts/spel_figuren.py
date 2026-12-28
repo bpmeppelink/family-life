@@ -1,6 +1,7 @@
 # Hans, Patricia en de feestgasten van top tot teen, voor het dansen (dance.js) en het sluipen (dramagames.js).
-# De hoofden van Hans en Patricia komen uit hun eigen portretten. Gebruik: python3 scripts/spel_figuren.py
-from spel_koppen import kop
+# De hoofden zijn getekend (hoofden.py), in dezelfde streek als de rest. Gebruik: python3 scripts/spel_figuren.py
+from multiprocessing import Pool
+import hoofden
 from startdelen import *
 B, HG = 74, 96 # maat van een vakje in pixels en in tekenmaat; voeten op y = 92
 RUIT = lambda X, Y: np.select([(X % 7 < .9) & (Y % 7 < .9), (X % 7 < .9) | (Y % 7 < .9), ((X + 3) % 7 < 1.6) & ((Y + 3) % 7 < 1.6), ((X + 3) % 7 < 1.6) | ((Y + 3) % 7 < 1.6)], [0, 1, 2, 3], 4)
@@ -25,15 +26,16 @@ def hans(p, pan=None):
         if not ach and a is p['aL']: lid(v, [(a[1][0] * .3 + a[2][0] * .7, a[1][1] * .3 + a[2][1] * .7)] * 2, (4.8, 4.8), '#38302c') # horloge
     return v
 def patricia(p):
-    v = Verf(B, HG); s, h = p['s'], p['h']; HP = '#f0b084'; X, Y = v.xx, v.yy
+    v = Verf(B, HG); s, h = p['s'], p['h']; hoofden.patricia(v, s[0], s[1] - 13); HP = '#f0b084'; X, Y = v.xx, v.yy
     for b, z, l in ((p['bR'], p['zR'], -.18), (p['bL'], p['zL'], 0)): lid(v, b, (7.6, 5.8, 4.4), HP, 1.6, l); schoen(v, b[2][0], b[2][1] + 1, z, '#f0c030', True)
     ro = [(h[0] - 6.6, h[1] - 3), (h[0] + 6.6, h[1] - 3), (h[0] + 13 + p.get('zw', 0), h[1] + 17), (h[0] + 5, h[1] + 18.6), (h[0] - 4, h[1] + 17.6), (h[0] - 13 + p.get('zw', 0), h[1] + 18)]; g = np.random.default_rng(4); st = np.broadcast_to(hx('#fff0d0'), v.a.shape).copy(); [st.__setitem__(np.hypot(X - x, Y - y) < 1.25, hx('#e85888')) for x, y in ((a * 4.6 + (j % 2) * 2.3 + g.random(), j * 4.2 + g.random()) for a in range(17) for j in range(24))]
     m = v.m(ro); L = v.bolling(m, 3) + np.sin((X - h[0]) * 1.1) * .16 * np.clip((Y - h[1]) / 12, 0, 1); v.leg(m, st, L)
     m = v.m([(s[0] - 7, s[1] + 3), (s[0] - 2, s[1] + 5), (s[0] + 2, s[1] + 5), (s[0] + 7, s[1] + 3), (s[0] + 7.4, s[1] + 9), (h[0] + 6.4, h[1] - 1), (h[0] - 6.4, h[1] - 1), (s[0] - 7.4, s[1] + 9)]); hals = v.m([(s[0] - 9, s[1] + 1.4), (s[0] - 3, s[1] - 3), (s[0] + 3, s[1] - 3), (s[0] + 9, s[1] + 1.4), (s[0] + 6, s[1] + 8), (s[0] - 6, s[1] + 8)]); v.leg(hals, HP, v.bolling(hals, 2)); v.leg(m, st, v.bolling(m, 2.6)); v.leg(m & (np.abs(Y - h[1] + 2) < 1), '#e85888', v.bolling(m, 2.6)); [v.leg(v.m([(s[0] + q * 5.6, s[1] - .6), (s[0] + q * 6.8, s[1] - .6), (s[0] + q * 6, s[1] + 5), (s[0] + q * 4.8, s[1] + 5)], False), '#fff0d0') for q in (-1, 1)]
     for a in (p['aL'], p['aR']): lid(v, a, (5, 4.3, 3.4), HP, 1.2); lid(v, [a[2], a[2]], (4.2, 4.2), HP, 1)
     return v
-def af(v, hoofd, plek, schaal=1.): # verkleinen en hoofd erop
-    q = v.klein(round(B * schaal), 40, '#1c0c14'); x, y = plek; q.op(hoofd, round(x * schaal - hoofd.w / 2) + 1, round(y * schaal - hoofd.h) + 1); return q
+def af(wie, p, pan=None): # lijf, hals en hoofd, en dan verkleinen
+    v = hans(p, pan) if wie == 'hans' else patricia(p); x, y = p['s']; dx = 2 if p.get('achter') else 0; lid(v, [(x + dx, y - 7), (x, y - 1)], (7.4, 7.6) if wie == 'hans' else (5.8, 5.8), HUID, 1.4, -.3)
+    hoofden.hans(v, x + dx, y - 14) if wie == 'hans' else hoofden.patricia(v, x, y - 13, False); return v.klein(B, 48, '#1c0c14')
 S0, H0 = (37, 36), (37, 58)
 def pose(s=S0, h=H0, aL=((-10, 4), (-14, 15), (-12, 26)), aR=((10, 4), (14, 15), (12, 26)), vL=-6, vR=6, kL=0, kR=0, oL=0, oR=0, zL=-1, zR=1, **k):
     f = lambda a: [(s[0] + x, s[1] + y) for x, y in a]; b = lambda q, vx, kn, o: [(h[0] + q * 4.6, h[1] + 3), ((h[0] + q * 4.6 + 37 + vx) / 2 + kn, 75 - o * .5), (37 + vx, 91 - o)]; return dict(s=s, h=h, aL=f(aL), aR=f(aR), bL=b(-1, vL, kL, oL), bR=b(1, vR, kR, oR), zL=zL, zR=zR, **k)
@@ -50,13 +52,15 @@ def gast(haar, huid, kleed, broek, rok, st, lang): # feestgast op de achtergrond
     m = np.hypot((X - x) / 10.4, (Y - y + 2) / 11.4) < 1; v.leg(m, haar, v.bolling(m, 2.4)); lang and v.leg((np.abs(X - x) < 10.2) & (Y > y - 1) & (Y < y + 13), haar, v.bolling(m, 2.4)); lid(v, [(x, y + 8), (x, y + 13)], (6, 6), huid, 1, -.3); m = np.hypot((X - x) / 7.8, (Y - y - 1) / 9.6) < 1; m &= Y > y - 5 + np.abs(X - x + 3) * .3; v.leg(m, huid, v.bolling(m, 2.4))
     for q in (-3.2, 3.2): v.leg(np.hypot((X - x - q) / 1.3, (Y - y - .5) / 1.6) < 1, '#241418'); v.leg((np.abs(X - x - q) < 2) & (np.abs(Y - y + 2.6) < .5), haar)
     v.leg((np.abs(X - x) < 3) & (np.abs(Y - y - 6.2 + ((X - x) / 3) ** 2 * 1.2) < .8), '#a83c40'); return v
+def maak(t): return gast(*t[1][:5], t[2], t[1][5]).klein(46, 22, '#1c0c14') if t[0] == 'gast' else af(*t)
 if __name__ == '__main__':
-    KH = kop('src/images/hans/los.webp', [(.5, .28, .3, .29)], [], .52, 27, True); KP = kop('src/images/patricia.webp', [(.45, .42, .43, .44)], [(.47, .4, .24, .24), (.35, .15, .22, .1), (.2, .55, .1, .25)], .83, 28); s = {}
-    for i, p in enumerate(DANS): s[f'h{i}'] = af(hans(p), KH, (p['s'][0], p['s'][1] + 5)); q = dict(p, zw=[0, -3, 3, -4, 4, 0][i]); s[f'p{i}'] = af(patricia(q), KP, (p['s'][0], p['s'][1] + 7))
-    for i in range(6): p = loop(i / 6); s[f'l{i}'] = af(hans(p, (p['aR'][2][0] - 1, p['aR'][2][1], -.25)), KH, (p['s'][0] + 2, p['s'][1] + 5))
-    p = pose(s=(33, 40), h=(30, 61), aL=((-9, 4), (-10, 14), (-3, 22)), aR=((9, 4), (12, 14), (20, 16)), vL=-15, vR=0, kL=3, kR=4, zL=1, zR=1, achter=True); s['l6'] = af(hans(p, (52, 56, -.25)), KH, (35, 45))
-    p = pose(s=(33, 37), h=(29, 59), aL=((-9, 4), (-10, 14), (-3, 22)), aR=((9, 3), (17, -3), (22, -10)), vL=-19, vR=2, kL=1, kR=4, zL=1, zR=1, achter=True); s['l7'] = af(hans(p, (54, 28, -.5)), KH, (35, 42))
+    s = {}
+    for i, p in enumerate(DANS): s[f'h{i}'] = ('hans', p); s[f'p{i}'] = ('patricia', dict(p, zw=[0, -3, 3, -4, 4, 0][i]))
+    for i in range(6): p = loop(i / 6); s[f'l{i}'] = ('hans', p, (p['aR'][2][0] - 1, p['aR'][2][1], -.25))
+    H = dict(h=(30, 61), aL=((-9, 4), (-10, 14), (-3, 22)), zL=1, zR=1, achter=True)
+    s['l6'] = ('hans', pose(s=(33, 40), aR=((9, 4), (12, 14), (20, 16)), vL=-15, vR=0, kL=3, kR=4, **H), (52, 56, -.25)); s['l7'] = ('hans', pose(s=(33, 37), aR=((9, 3), (17, -3), (22, -10)), vL=-19, vR=2, kL=1, kR=4, **H), (54, 28, -.5))
     G = [('#241c1c', '#8c5434', '#3c78b8', '#c8b080', False, False), ('#2c1c2c', '#c07c50', '#a048b0', '#000000', True, True), ('#a83c20', '#f0b890', '#c03848', '#30344c', False, True), ('#b8b8c4', '#ecb08c', '#d8a030', '#4c3c30', False, False), ('#d8a040', '#f0b890', '#3c9858', '#2c4888', False, False)]
     for j, g in enumerate(G):
-        for i, st in enumerate((0, 1, 2)): s[f'g{j}{i}'] = gast(*g[:5], st, g[5]).klein(46, 22, '#1c0c14')
+        for i in range(3): s[f'g{j}{i}'] = ('gast', g, i)
+    with Pool(3) as pool: s = dict(zip(s, pool.map(maak, s.values())))
     vel('figuren', s, 608)

@@ -3,7 +3,7 @@
 import sys
 from PIL import ImageFont
 from kunst import *
-import startdelen as los, sabine
+import startdelen as los, startpaar
 W, H = 900, 420; HZ = 236; MOLEN = (140, 183);
 KOEIEN = [(196, 262, 26, 'staat', 2, False), (380, 266, 28, 'graast', 1, True), (120, 296, 44, 'graast', 2, False), (226, 294, 46, 'staat', 1, False), (310, 297, 44, 'ligt', 1, True)] # x, grond, breedte, houding, vlekken, gespiegeld
 ZON = (424, 220); rg = np.random.default_rng(4)
@@ -152,32 +152,23 @@ for x, y, h in [(436, 366, 78), (452, 370, 60), (424, 372, 52)]:
     d.bol(x + .5, y - h + .5, 4.6, 4.4, ['#3c1c18', '#6c3820', '#a86430'], None)
 # hek vooraan, met bloemen
 for x in range(-6, W, 15):
-    if 600 < x < 760: continue
+    if 636 < x < 760: continue
     d.poly([(x - 1, H), (x - 1, H - 38), (x + 4, H - 45), (x + 10, H - 38), (x + 10, H)], '#30182c'); d.poly([(x, H), (x, H - 37), (x + 4, H - 43), (x + 9, H - 37), (x + 9, H)], '#f0d4bc' if x < 560 else '#d8b4b0'); d.rect(x, H - 37, 2, 37, '#fffbe8'); d.rect(x + 7, H - 36, 2, 36, '#b48898')
 for y in (H - 30, H - 11):
-    for a, b in ((0, 604), (755, W)): d.rect(a, y, b - a, 6, '#30182c'); d.rect(a, y, b - a, 4, '#ecccb4'); d.rect(a, y, b - a, 1, '#ffffff')
+    for a, b in ((0, 640), (755, W)): d.rect(a, y, b - a, 6, '#30182c'); d.rect(a, y, b - a, 4, '#ecccb4'); d.rect(a, y, b - a, 1, '#ffffff')
 g = np.random.default_rng(2)
 for i in range(30):
     x = -20 + i * 33 + int(g.integers(-6, 6))
-    if 585 < x < 745: continue
+    if 620 < x < 745: continue
     leg(loof(48, 34, kroon(24, 19, 21, 13, 6, i, .5), i + 40, bloei=[['#f8788c', '#ffc0b8'], ['#ffffff', '#fff0b0'], ['#a88cf0', '#dcc8ff'], ['#ffb040', '#ffe080']][i % 4], bl=.16), x, H - 21 + (i % 3) * 3)
-# Hans leunt op het hek (uit zijn eigen portret), met een kip naast zich
-im = Image.open('src/images/hans/los.webp').convert('RGBA'); hh = 172; im = im.resize((round(im.width * hh / im.height), hh), Image.LANCZOS); a = np.array(im).astype(float); q = Doek(im.width + 2, hh + 2); c = a[..., :3]; X = np.arange(im.width)[None, :, None] / im.width
-c = c * np.array([1.08, .93, .86]) * (1.12 - .32 * X); c = (c // 9) * 9; q.a[1:-1, 1:-1] = c; al = a[..., 3] > 130; q.al[1:-1, 1:-1] = al * 255.; q.a[q.al == 0] = 0
-HANS = q
-im = sabine.figuur(106); a = np.array(im).astype(float); a = np.vstack([a] + [a[-9:-2]] * 6); # trui loopt door achter het hek
-q = Doek(a.shape[1] + 2, a.shape[0] + 2); X = np.arange(im.width)[None, :, None] / im.width; c = a[..., :3] * np.array([1.08, .95, .86]) * (1.12 - .3 * X); q.a[1:-1, 1:-1] = (c // 9) * 9; q.al[1:-1, 1:-1] = (a[..., 3] > 130) * 255.; SABINE = q
-for q in (HANS, SABINE): q.a[q.al == 0] = 0; e = q.al > 0; rim = e & ~np.roll(e, 1, 1); q.a[rim] = hx('#ffd890'); q.rand()
-d.zet(d.el(690, 408, 78, 10), '#4c2838', .5)
 # avondkleur: iets warmer bij de zon, donkerder in de hoeken
 v = np.clip(np.hypot((xx - 480) / 620, (yy - 230) / 330) - .55, 0, 1); d.a *= (1 - np.floor(v * 9 + d.b * .8)[..., None] / 9 * .55); d.gloed(*ZON, 260, '#3c1c08', .55, 7)
-leg(SABINE, 534, H - 143); leg(HANS, 442, H - 152)
-kip = Image.open('src/images/spel/kip-los.webp').convert('RGBA').crop((0, 0, 34, 34)); q = Doek(34, 34); a = np.array(kip).astype(float); q.a, q.al = a[..., :3] * np.array([1.02, .92, .86]), a[..., 3]; leg(q, 706, H - 48)
-for x in range(444, 650, 15): # het hek loopt voor Hans en Sabine langs
-    d.poly([(x - 1, H), (x - 1, H - 38), (x + 4, H - 45), (x + 10, H - 38), (x + 10, H)], '#30182c'); d.poly([(x, H), (x, H - 37), (x + 4, H - 43), (x + 9, H - 37), (x + 9, H)], '#e4c4b4'); d.rect(x, H - 37, 2, 37, '#fffbe8'); d.rect(x + 7, H - 36, 2, 36, '#b48898')
-for y in (H - 30, H - 11): d.rect(440, y, 206, 6, '#30182c'); d.rect(440, y, 206, 4, '#ecccb4'); d.rect(440, y, 206, 1, '#ffffff')
-for i in range(8): leg(loof(48, 34, kroon(24, 19, 21, 13, 6, i + 50, .5), i + 90, bloei=[['#f8788c', '#ffc0b8'], ['#ffffff', '#fff0b0'], ['#a88cf0', '#dcc8ff']][i % 3], bl=.16), 424 + i * 27, H - 20 + (i % 2) * 3)
-d.img().convert('RGB').save('src/images/start/avond.webp', lossless=True)
+# Hans en Sabine, hele figuren op schaal met de deuren (startpaar.py)
+wie = sys.argv[2] if len(sys.argv) > 2 else 'bank'; q = startpaar.PAAR[wie]()
+if wie == 'bank': d.zet(d.el(524, 372, 58, 4), '#0c2420', .5); leg(q, 466, 375 - q.h)
+else: d.zet(d.vlak([(684, 391), (736, 391), (770, 400), (724, 402)]), '#3c1c2c', .5); leg(q, 662, 395 - q.h)
+kip = Image.open('src/images/spel/kip-los.webp').convert('RGBA').crop((0, 0, 34, 34)); q = Doek(34, 34); a = np.array(kip).astype(float); q.a, q.al = a[..., :3] * np.array([1.02, .92, .86]), a[..., 3]; leg(q, 706 if wie == 'bank' else 746, H - 48)
+d.img().convert('RGB').save(sys.argv[3] if len(sys.argv) > 3 else 'src/images/start/avond.webp', lossless=True)
 
 # ---- logo: dikke gouden letters met houtnerf, en een bordje aan touwtjes ----
 def letters(tekst, maat, cols, zaad, rand=4, diep=6, wip=0, nerf=.3):

@@ -50,13 +50,13 @@ for x in range(66, 120, 4): t = (x - 92) / 27; b = (1 - t * t) * 8; streek([(x, 
 # ---- gezicht ----
 kop = [(92, 44), (74, 47), (63, 62), (60, 84), (61, 102), (63.5, 120), (72, 137), (83, 146.5), (92, 149), (101, 146.5), (112, 137), (120.5, 120), (123, 102), (124, 84), (121, 62), (110, 47)]
 verf(masker([(92 + (x - 92) * 1.035, 97 + (y - 97) * 1.022) for x, y in kop]), LIJN); F = masker(kop); verf(F, HU)
-vlek(80, 74, 20, 17, HUL, .85, 6, F); vlek(118, 104, 10, 42, HUD, .75, 5, F); vlek(125, 110, 6, 40, HUS, .55, 3, F); vlek(63, 118, 5, 26, HUD, .4, 4, F); vlek(92, 149, 20, 5, HUD, .75, 3, F); vlek(90, 141, 7, 4, HUL, .7, 2.5, F)
-vlek(75, 113, 9, 6, '#f48470', .8, 4, F); vlek(110, 113, 8, 6, '#e07060', .75, 4, F); vlek(75, 108, 6, 3, HUL, .75, 2.5, F); vlek(107, 107, 5, 3, HUL, .45, 2.5, F); vlek(92, 56, 34, 11, HUS, .6, 4, F); vlek(120, 92, 11, 50, HUS, .4, 5, F); vlek(62, 92, 5, 40, HUS, .45, 3, F)
+vlek(82, 84, 15, 8, HUL, .6, 4, F); vlek(118, 104, 10, 42, HUD, .75, 5, F); vlek(125, 110, 6, 40, HUS, .55, 3, F); vlek(63, 118, 5, 26, HUD, .4, 4, F); vlek(92, 149, 20, 5, HUD, .75, 3, F); vlek(90, 141, 7, 4, HUL, .7, 2.5, F)
+vlek(75, 113, 9, 6, '#ec9070', .55, 4, F); vlek(110, 113, 8, 6, '#d87c60', .5, 4, F); vlek(75, 108, 6, 3, HUL, .75, 2.5, F); vlek(107, 107, 5, 3, HUL, .45, 2.5, F); vlek(92, 66, 34, 12, HUS, .7, 3, F); vlek(120, 92, 11, 50, HUS, .4, 5, F); vlek(62, 92, 5, 40, HUS, .45, 3, F)
 # neus
 streek([(97, 92), (98, 103), (99, 111)], HUD, 3, 4, .55, F, 1.4); streek([(90, 92), (90, 104), (90.5, 111)], HUL, 2.6, 3.6, .8, F, 1.2); vlek(91, 113, 4, 3, '#ffe0c0', .75, 1.2, F); streek([(85, 115), (86, 118), (89, 117.6)], '#b46450', 1.2, .8, .9); streek([(99, 115), (98.4, 118), (95.6, 117.8)], '#a85444', 1.3, .8, .95); streek([(88, 118), (92, 119.4), (96, 118.2)], '#a85444', .8, .8, .75); vlek(92, 121, 7, 1.6, HUD, .6, 1.2, F)
 # ogen
 def oog(x, s, wenk): # s = -1 links, 1 rechts
-    y = 98; w = masker([(x - 8, y + 1 - s * .4), (x - 4.5, y - 3.8), (x + .5, y - 4.9), (x + 5, y - 3.7), (x + 8, y + .4 + s * .4 - .6), (x + 4.4, y + 2.2), (x, y + 2.8), (x - 5, y + 2.2)])
+    y = 97.6; w = masker([(x - 8, y + 1 - s * .4), (x - 4.5, y - 3.8), (x + .5, y - 4.9), (x + 5, y - 3.7), (x + 8, y + .4 + s * .4 - .6), (x + 4.4, y + 2.2), (x, y + 2.8), (x - 5, y + 2.2)])
     vlek(x, y - 6, 9.5, 4, HUD, .6, 1.6, F); vlek(x, y + 6.5, 8, 2.2, HUD, .4, 1.4, F); verf(w, '#fff8ee'); vlek(x, y - 3.6, 9, 2.6, '#b89890', .85, .8, w)
     ix = x + .6; vlek(ix, y - .7, 4.9, 4.9, '#1c3840', 1, .15, w); vlek(ix, y - .5, 4.1, 4.1, '#3c7c80', 1, .2, w); vlek(ix - .3, y + 1.2, 2.3, 1.5, '#84c8b4', .9, .6, w); vlek(ix, y - .7, 1.9, 2, '#101820', 1, .15, w); vlek(ix - 1.7, y - 2.4, 1.15, 1.15, '#ffffff', 1, .1); vlek(ix + 1.8, y + 1.2, .6, .6, '#ffffff', .9, .1)
     streek([(x - 8.4 - (s < 0) * .8, y + 1 - (s < 0) * 1.6), (x - 4.6, y - 4.1), (x + .4, y - 5.3), (x + 5, y - 4), (x + 8.4 + (s > 0) * .8, y + .6 - (s > 0) * 1.6)], '#2c1218', 1.7 if s < 0 else 1.1, 1.1 if s < 0 else 1.7); streek([(x - 7, y - 6), (x, y - 7.8), (x + 7, y - 6)], HUS, .8, .7, .8); streek([(x - 6, y + 2.6), (x, y + 3.5), (x + 6, y + 2.2)], '#b06850', .7, .6, .8)
@@ -64,13 +64,13 @@ def oog(x, s, wenk): # s = -1 links, 1 rechts
     b = y - 12.6 - wenk; streek([(x - s * 7.4, b + 1), (x - s * 2, b - .6), (x + s * 4, b - 1), (x + s * 10, b + 2.8)], '#5c2c1c', 3.4, 1.4); streek([(x - s * 6.4, b + .2), (x - s * 1, b - 1.4), (x + s * 4, b - 1.8)], '#8c5030', .8, .6, .9)
 oog(76.5, -1, 0); oog(107, 1, 1.2)
 # mond: een warme, gesloten glimlach, rechts een beetje hoger
-boven = [(76, 126.6), (84.5, 126.2), (90, 125), (92.6, 126), (95.4, 124.8), (100, 125.8), (109, 125), (100.5, 129.6), (92.6, 131), (84.5, 130.2)]; onder = [(79, 128.4), (85.5, 130.4), (92.6, 131.2), (100, 130), (106.6, 127), (101.6, 133.4), (93.4, 136.4), (85, 134.4)]
-verf(masker(boven), '#b84c4c'); O = masker(onder); verf(O, '#d86c64'); vlek(91, 132, 7, 1.6, '#f8a898', .85, .8, O); streek([(74.8, 125.6), (83, 129.8), (92.6, 131.2), (101, 129.6), (110.4, 123.8)], '#6c2028', 1.1, .9); streek([(73.6, 123.6), (74, 127)], '#b46450', 1, .6, .9); streek([(111.4, 121.8), (111.6, 125.4)], '#a85444', 1.1, .6, .9)
+boven = [(79, 127.6), (85, 126.4), (90, 125), (92.6, 126), (95.4, 124.8), (100, 125.8), (106.4, 126.2), (100, 129.6), (92.6, 131), (84.5, 130.2)]; onder = [(79, 128.4), (85.5, 130.4), (92.6, 131.2), (100, 130), (106.6, 127), (101.6, 133.4), (93.4, 136.4), (85, 134.4)]
+verf(masker(boven), '#b84c4c'); O = masker(onder); verf(O, '#d86c64'); vlek(91, 132, 7, 1.6, '#f8a898', .85, .8, O); streek([(78.4, 127), (84.6, 129.9), (92.6, 131), (100.4, 129.8), (107, 125.8)], '#6c2028', 1.1, .9); streek([(77, 125.2), (77.2, 128.4)], '#b46450', 1, .6, .9); streek([(108.4, 123.8), (108.6, 127.2)], '#a85444', 1.1, .6, .9)
 streek([(73, 119), (72, 125), (74, 130)], HUD, 1, .6, .7, F, .4); streek([(113, 118), (114, 124), (112, 129)], HUS, 1, .6, .55, F, .4); vlek(93, 142, 8, 1.4, HUS, .45, 1, F)
 for x, y in [(70, 108), (74, 111), (79, 109), (84, 111), (72, 115), (100, 111), (104, 109), (109, 112), (113, 109), (106, 115), (88, 107), (95, 108)]: vlek(x, y, .62, .62, '#c88058', .6, .1, F)
 # ---- haar voor: scheiding rechts van het midden, pony opzij gestreken ----
 golf = lambda l: [(x + math.sin(y / 8.5) * (1.8 if y > 84 else 0), y) for x, y in l]
-L = golf([(103, 25), (82, 24), (61, 33), (48, 54), (43, 80), (38, 104), (33, 126), (32, 148), (42, 166), (57, 164), (54, 144), (59, 124), (57, 102), (60, 84), (70, 69), (87, 57), (101, 42)]); Q = golf([(101, 26), (118, 28), (133, 41), (141, 64), (145, 88), (147, 110), (153, 130), (153, 150), (143, 167), (128, 164), (132, 144), (126, 124), (128, 104), (126, 86), (121, 71), (112, 56), (103, 42)])
+L = golf([(103, 25), (82, 24), (61, 33), (48, 54), (43, 80), (38, 104), (33, 126), (32, 148), (42, 166), (57, 164), (54, 144), (59, 124), (57, 102), (60, 84), (68, 76), (83, 66), (100, 52)]); Q = golf([(101, 26), (118, 28), (133, 41), (141, 64), (145, 88), (147, 110), (153, 130), (153, 150), (143, 167), (128, 164), (132, 144), (126, 124), (128, 104), (126, 86), (122, 78), (114, 65), (101, 52)])
 for p, s in ((Q, 1), (L, -1)):
     c = (sum(a for a, _ in p) / len(p), sum(b for _, b in p) / len(p)); verf(masker([(c[0] + (x - c[0]) * 1.045, c[1] + (y - c[1]) * 1.022) for x, y in p]), LIJN); m = masker(p); verf(m, HM); h = len(p) // 2
     buiten, binnen = p[:9], [p[0]] + p[:8:-1]
@@ -78,17 +78,17 @@ for p, s in ((Q, 1), (L, -1)):
         u = R.random(); q = [(a[0] * (1 - u) + b[0] * u + (R.random() - .5) * 1.2, a[1] * (1 - u) + b[1] * u) for a, b in zip(buiten, binnen)]; a, b = sorted(R.random(2) * 7.4); a, b = int(a), min(8, int(b) + 2); glans = math.exp(-((u - .42) / .22) ** 2) * (1 if s < 0 else .55) + (R.random() - .5) * .55; kl = HG if glans > .92 else HL if glans > .42 else HD if glans < -.08 else HM; streek(q[a:b + 1], kl, 1.7 if kl != HG else 1.2, .5, .85, m)
     streek(binnen, LIJN, .7, 1.1, .9); streek([(x + s * 1.4, y - .5) for x, y in binnen[1:]], HL, .6, .9, .7, m)
 for p in ([(100, 30), (88, 40), (74, 52), (64, 66)], [(98, 28), (78, 36), (62, 50), (54, 72)], [(104, 30), (118, 42), (128, 62)]): streek(p, HG, .5, 1.5, .8); 
-for p in ([(103, 27), (102, 36), (101, 46)],): streek(p, HD, 1.6, 1.2)
+for p in ([(103, 27), (102, 38), (101, 52)],): streek(p, HD, 1.6, 1.2)
 for p in ([(58, 34), (49, 45), (44, 58)], [(134, 40), (142, 54), (146, 66)], [(37, 120), (30, 134), (31, 146)], [(149, 122), (154, 136), (152, 150)]): streek(p, HM, 1.2, .5) # losse haren
 for z in (-1, 1): # golvende lokken die spits uitlopen op de schouders
     for x0, y0, x1, y1, br, zw in [(47, 74, 27, 168, 9, 4), (57, 84, 57, 172, 9, -3), (45, 92, 35, 176, 10, 4), (54, 100, 46, 180, 10, -4), (60, 112, 63, 168, 7, 3), (42, 108, 22, 160, 6, 3)]:
         pt = lambda t, u=0: (92 + z * (92 - (x0 + (x1 - x0) * t ** 1.3 + math.sin(t * 6.6 + x0) * zw + u)), y0 + (y1 - y0) * t); lok = lambda u, k, b, o=.95: (streek([pt(t, u) for t in np.linspace(0, .62, 6)], k, b * .12, b, o), streek([pt(t, u * (1 - max(0, t - .62) * 2.4)) for t in np.linspace(.62, 1, 5)], k, b, b * .06, o))
         li = z < 0; lok(0, LIJN, br + 1.3, .75); lok(0, HM, br); lok(br * .27, HD, br * .34, .8); lok(-br * .2, HL, br * (.42 if li else .26), .9); li and lok(-br * .24, HG, br * .15, .95); lok(br * .06, HL, br * .12, .7)
-streek([(99, 40), (84, 56), (70, 72), (63, 92), (65, 104)], LIJN, 2.6, .8, .8); streek([(99, 39), (84, 55), (70, 71), (62.6, 92), (64.4, 103)], HL, 1.9, .5); streek([(104, 40), (114, 56), (123, 78), (124, 98)], HM, 2.2, .5)
+streek([(99, 50), (84, 65), (70, 79), (63, 95), (65, 106)], LIJN, 2.6, .8, .8); streek([(99, 49), (84, 64), (70, 78), (62.6, 95), (64.4, 105)], HL, 1.9, .5); streek([(103, 50), (114, 64), (123, 82), (124, 100)], HM, 2.2, .5)
 # oorbelletje en verf klaar: kleine draai, verkleinen en in trappen zetten
 for x, y in ((61, 131), (126, 129)): vlek(x, y, 2.2, 2.2, '#7c4c14', 1, .1); vlek(x - .3, y - .3, 1.5, 1.5, '#ffd860', 1, .1); vlek(x - .8, y - .8, .6, .6, '#fffbe0', 1, .1)
 w, h = 157, 184 # net zo groot van korrel als de andere portretten
-kl = img.resize((w, h), Image.BOX); a = np.asarray(kl, float); a = ((a - 128) * 1.1 + 130).clip(0, 255).astype('uint8'); kl = Image.fromarray(a); gez = (48, 34, 111, 131); g = kl.crop(gez).quantize(60, Image.MEDIANCUT, kmeans=4, dither=Image.NONE).convert('RGB'); lip = kl.crop((60, 104, 98, 120)).quantize(20, Image.MEDIANCUT, kmeans=3, dither=Image.NONE).convert('RGB'); kl = kl.quantize(80, Image.MEDIANCUT, dither=Image.NONE).convert('RGB'); kl.paste(g, gez[:2]); kl.paste(lip, (60, 104))
+kl = img.resize((w, h), Image.BOX); a = np.asarray(kl, float); a = ((a - 128) * 1.1 + 130).clip(0, 255).astype('uint8'); kl = Image.fromarray(a); gez = (48, 34, 111, 131); g = kl.crop(gez).quantize(30, Image.MEDIANCUT, kmeans=4, dither=Image.NONE).convert('RGB'); lip = kl.crop((60, 104, 98, 120)).quantize(20, Image.MEDIANCUT, kmeans=3, dither=Image.NONE).convert('RGB'); kl = kl.quantize(80, Image.MEDIANCUT, dither=Image.NONE).convert('RGB'); kl.paste(g, gez[:2]); kl.paste(lip, (60, 104))
 if __name__ == '__main__': kl.resize((366, 429), Image.NEAREST).save(sys.argv[1] if len(sys.argv) > 1 else 'src/images/sabine.webp', quality=95)
 def figuur(b): # uitgeknipt, b pixels breed; geeft kleuren en dekking
     a = np.asarray(img, float); weg = (a[..., 0] > 200) & (a[..., 2] > 200) & (a[..., 1] < 90); q = np.dstack([a, np.where(weg, 0, 255)]).astype('uint8'); return Image.fromarray(q).convert('RGBa').resize((b, round(b * H / W)), Image.BOX).convert('RGBA')
