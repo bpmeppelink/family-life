@@ -5,6 +5,7 @@ import bordNieuw from '../images/start/nieuw.webp';
 import bordMuziek from '../images/start/muziek.webp';
 import { canvas } from './pix.js';
 import { folkCss } from './dorpsboek.js';
+import { karakterCss } from './karakter.js';
 import { phoneCss } from './telefoon.js';
 import { gesprekCss } from './gesprek.js';
 import { mailCss } from './mailcss.js';
@@ -69,6 +70,7 @@ export const uiCss = () => {
 #fmenu .bar { position: relative; flex: 1; height: calc(var(--u) * 11); background: #b87840; border: var(--u) solid #8c4c20; box-sizing: border-box; min-width: calc(var(--u) * 60); } #fmenu .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#a8e060 35%, #58b030 35%); } #fmenu .bar span { position: absolute; inset: 0; text-align: center; font-size: calc(var(--u) * 9.5); line-height: calc(var(--u) * 9); color: #fff; text-shadow: 1px 1px 0 #3a1410, -1px 0 0 #3a1410, 0 -1px 0 #3a1410; }
 
 ${folkCss}
+${karakterCss}
 ${phoneCss}
 ${gesprekCss()}
 ${mailCss}
