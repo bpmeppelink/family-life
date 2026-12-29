@@ -33,7 +33,7 @@ export const STORY = [
   { title: 'Hans in concert', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: MUZIEK, coins: 60, text: 'Dus jij hebt een geluiddichte studio, stouterd? Handig, want ik kan nogal luid zijn. Speel eens drie nummers op de piano of het drumstel, of samen met je bandje.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Hans! Mijn man raakt nooit de juiste snaar.\nHans: Eh... biertje?' },
 ];
 
-// vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel
+// vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel; wat je vrijspeelt staat in vaardig.js
 export const SKILLS = [
   { id: 'tuin', name: 'Tuinieren', ev: { hoe: 1, plant: 1, water: 1, harvest: 4, weed: 2, pear: 4 }, perk: 'Elke ster geeft 4% meer kans op een dubbele oogst.' },
   { id: 'koken', name: 'Koken', ev: { cook: 10, eat: 1 }, perk: 'Met elke ster wordt het groene vlak bij het koken breder.' },
@@ -41,7 +41,8 @@ export const SKILLS = [
   { id: 'dieren', name: 'Dieren', ev: { feed: 6, egg: 3, pet: 3, voer: 5, melk: 4, honing: 3, aai: 2 }, perk: 'Elke ster geeft 5% meer kans op een extra ei.' },
   { id: 'buurt', name: 'Burenhulp', ev: { order: 12, sell: 1 }, perk: 'Met elke ster krijg je 3% meer munten voor de briefjes.' },
 ];
-export const skillLevel = (x) => { let l = 0; while (l < 10 && x >= 10 * (l + 1) + 5 * l * (l + 1)) l++; return l; };
+export const xpFor = (l) => 10 * l + 5 * l * (l - 1); // zoveel punten heb je nodig voor ster l
+export const skillLevel = (x) => { let l = 0; while (l < 10 && x >= xpFor(l + 1)) l++; return l; };
 
 const NEED = (l) => 50 + l * 40;               // ervaring van niveau l naar l + 1
 const TITLES = ['Nieuwkomer', 'Klusser', 'Tuinier', 'Thuiskok', 'Goede buur', 'Tuinheld', 'Buurtheld', 'Happy Homie'];

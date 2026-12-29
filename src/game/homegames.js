@@ -1,4 +1,4 @@
-// Minigames voor de andere kamers in huis: kleren opvouwen, mailtjes van de baas, de spiegel en de verstopte wc.
+// Minigames voor de andere kamers in huis: kleren opvouwen, de spiegel en de verstopte wc. De mailtjes staan in mailbox.js.
 import { canvas, Pen, hash, rng } from './pix.js';
 import { MiniGames } from './minigames.js';
 import { hansLoose } from './portraits.js';
@@ -8,14 +8,11 @@ import wcLos from '../images/spel/wc-los.webp';
 import spiegel from '../images/spel/spiegel.webp';
 import vouw from '../images/spel/vouw.webp';
 import vouwLos from '../images/spel/vouw-los.webp';
-import mail from '../images/spel/mail.webp';
-import mailLos from '../images/spel/mail-los.webp';
 
 const W = 264, H = 176;
 const beeld = (src) => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src })), WC = beeld(wc), WCLOS = beeld(wcLos), SPIEGEL = beeld(spiegel); // getekend door scripts/spel_wc.py
-const VOUW = beeld(vouw), VLOS = beeld(vouwLos), SCHERM = beeld(mail), MLOS = beeld(mailLos); // getekend door scripts/spel_rest.py
+const VOUW = beeld(vouw), VLOS = beeld(vouwLos); // getekend door scripts/spel_rest.py
 const VD = { hemd: [0, 0, 140, 140], shirt: [140, 0, 140, 140], broek: [280, 0, 140, 140], s0: [0, 140, 52, 14], s1: [52, 140, 52, 14], s2: [104, 140, 52, 14], p0: [156, 140, 42, 23], p1: [198, 140, 42, 23], p2: [240, 140, 42, 23], rechts: [282, 140, 42, 33], links: [324, 140, 42, 33], op: [366, 140, 33, 42] };
-const MD = { blad: [0, 0, 222, 87], baas: [222, 0, 34, 34], henk: [0, 87, 34, 34], ans: [34, 87, 34, 34], spam: [68, 87, 34, 34], weg: [102, 87, 116, 36], ja: [0, 123, 116, 36] };
 const los = (x, im, d, a, b) => x.drawImage(im, ...d, Math.round(a), Math.round(b), d[2], d[3]);
 const DEEL = { vies: [0, 0, 116, 60], schoon: [0, 60, 116, 60], plop: [116, 60, 66, 112], druk: [0, 172, 66, 112], eend: [66, 172, 56, 48], spons: [122, 172, 38, 34] };
 const SPONS = () => { const c = canvas(38, 34); leg(c.getContext('2d'), 'spons', 0, 0); return c; };
@@ -27,20 +24,6 @@ const text = (x, s, a, b, size, c, align = 'left') => { x.font = `${size}px "Jer
 const S = 140, CLOTHES = [{ k: 'hemd' }, { k: 'shirt' }, { k: 'broek', broek: true }]; // het ruitjeshemd van Hans, een T-shirt met een kip en een spijkerbroek
 const kleed = (k) => { const c = canvas(S, S); los(c.getContext('2d'), VLOS, VD[k], 0, 0); return c; };
 const FOLDS = [{ ax: 'x', at: 56, d: 1 }, { ax: 'x', at: 84, d: -1 }, { ax: 'y', at: 70, d: -1 }], FOLDS2 = [{ ax: 'x', at: 70, d: -1 }, { ax: 'y', at: 74, d: -1 }];
-
-// ---------- mailtjes ----------
-const MAIL = [
-  { van: 'De baas', k: 'baas', t: ['Kan dit vandaag nog af?', 'Het is best belangrijk.'], ja: 'Je schrijft: "Komt goed!" Morgen dus.', weg: 'Oei, die was van de baas!' },
-  { van: 'De baas', k: 'baas', t: ['Morgen vergaderen we over', 'hoe we minder vergaderen.'], ja: 'Je schrijft: "Zin in!" Dat is gelogen.', weg: 'Oei, nu mis je de vergadering!' },
-  { van: 'De baas', k: 'baas', t: ['Waar blijft je verslag?', 'Ik wacht al sinds dinsdag.'], ja: 'Je schrijft: "Bijna klaar!" Je moet nog beginnen.', weg: 'Oei, hij wacht nu nog steeds!' },
-  { van: 'De baas', k: 'baas', t: ['Hoor ik nou kippen', 'als jij aan het bellen bent?'], ja: 'Je schrijft: "Nee hoor." Tok, klinkt het buiten.', weg: 'Oei, dat maakt je verdacht!' },
-  { van: 'Collega Henk', k: 'henk', t: ['Wie heeft mijn boterham', 'uit de koelkast gepakt?'], ja: 'Je schrijft: "Ik werk thuis, Henk."', weg: 'Oei, nu denkt Henk dat jij het was!' },
-  { van: 'Collega Ans', k: 'ans', t: ['Er is taart op kantoor!', 'Kom je ook een stukje eten?'], ja: 'Je schrijft: "Bewaar een punt voor me!"', weg: 'Oei, daar gaat je stuk taart!' },
-  { van: 'Een rijke prins', k: 'spam', t: ['U krijgt een miljoen van mij!', 'Stuur eerst even 50 euro.'], weg: 'Goed zo! Weg met die nepprins.', ja: 'Oei, daar gaat je 50 euro!' },
-  { van: 'Win Win Win', k: 'spam', t: ['U bent de miljoenste bezoeker!', 'Klik hier voor uw prijs!'], weg: 'Goed zo! Daar trap jij niet in.', ja: 'Oei, nu krijg je er honderd per dag!' },
-  { van: 'Uw bank (echt waar)', k: 'spam', t: ['Uw pas doet het niet meer.', 'Mail ons snel uw pincode!'], weg: 'Goed zo! Een bank vraagt dat nooit.', ja: 'Oei, dat was oplichterij!' },
-  { van: 'Grasmaaier Gigant', k: 'spam', t: ['Drie grasmaaiers', 'voor de prijs van twee!'], weg: 'Goed zo! Je hebt er al een.', ja: 'Oei, waar laat je drie grasmaaiers?' },
-];
 
 Object.assign(MiniGames.prototype, {
   // ---------- kleren opvouwen: veeg met de pijl mee ----------
@@ -77,30 +60,6 @@ Object.assign(MiniGames.prototype, {
           const m = Math.round(((this.time * 1.3) % 1) * 14) * f.d; if (f.ax === 'x') los(x, VLOS, VD[f.d > 0 ? 'rechts' : 'links'], ox + f.at - 21 + m, oy + 50); else los(x, VLOS, VD.op, ox + 54, oy + f.at - 21 + m);
         }
       }
-    };
-    return G;
-  },
-
-  // ---------- mailtjes: beantwoorden of weggooien ----------
-  mail() {
-    const mix = (l) => l.map((q) => [Math.random(), q]).sort((a, b) => a[0] - b[0]).map((q) => q[1]), list = mix([...mix(MAIL.filter((m) => m.k === 'baas')).slice(0, 2), ...mix(MAIL.filter((m) => m.k !== 'baas' && m.k !== 'spam')).slice(0, 1), ...mix(MAIL.filter((m) => m.k === 'spam')).slice(0, 3)]);
-    const BT = { weg: [14, 134, 112, 28], ja: [138, 134, 112, 28] };
-    const G = { text: `Mailtje 1 van ${list.length}: antwoorden of weggooien?`, n: 0, good: 0, t: 0, wait: 0, inn: 1 };
-    const pick = (k) => { if (G.wait > 0 || G.inn > 0) return; const m = list[G.n], ok = (k === 'weg') === (m.k === 'spam'); G.k = k; G.ok = ok; G.good += ok ? 1 : 0; G.wait = 1.9; this.cap.textContent = m[k]; this.sfx(ok ? 'pop' : 'bad'); this.puff(k === 'ja' ? 194 : 70, 130, ok ? ['#ffffff', '#a0f080'] : ['#f05040', '#702020'], 10, 80, 60); };
-    G.tap = (x, y) => { for (const [k, [a, b, w, h]] of Object.entries(BT)) if (x > a - 5 && x < a + w + 5 && y > b - 6 && y < b + h + 14) { G.press = [k, 0.15]; pick(k); } };
-    const end = () => { G.wait = 1e9; const n = list.length, st = G.good === n ? 3 : G.good === n - 1 ? 2 : G.good > n / 2 ? 1 : 0; this.finish(st, ['De inbox is leeg, maar vraag niet hoe.', 'De inbox is leeg. Dat kan beter.', 'De inbox is leeg. Bijna alles ging goed.', 'Inbox leeg! De baas is tevreden.'][st], st); };
-    G.quit = () => { if (!G.n && !(G.wait > 0)) return false; end(); return true; }; // wat je laat liggen, telt als fout
-    G.auto = () => { G.inn = 0; pick(list[G.n].k === 'spam' ? 'weg' : 'ja'); G.wait = Math.min(G.wait, 0.05); };
-    G.draw = (x, dt) => {
-      x.drawImage(SCHERM, 0, 0); const P = new Pen(x), m = list[G.n];
-      for (const [k, l] of [['weg', 'Weggooien'], ['ja', 'Antwoorden']]) { const [a, b, w] = BT[k]; los(x, MLOS, MD[k], a - 2, b - 2); text(x, l, a + 28 + (w - 32) / 2, b + 19, 15, '#1c1018', 'center'); text(x, l, a + 28 + (w - 32) / 2, b + 18, 15, '#ffffff', 'center'); }
-      if (G.press) { const [a, b, w, h] = BT[G.press[0]]; x.globalAlpha = 0.35; P.rect(a + 1, b, w - 2, h, '#ffffff'); x.globalAlpha = 1; G.press[1] -= dt; if (G.press[1] <= 0) G.press = null; }
-      for (let i = 0; i < list.length; i++) { P.rect(23 + i * 10, 110, 8, 7, '#0c0c1c'); P.rect(24 + i * 10, 111, 6, 5, i < G.n || (i === G.n && G.wait > 0) ? '#90e878' : '#54487c'); P.rect(24 + i * 10, 111, 6, 1, i < G.n || (i === G.n && G.wait > 0) ? '#e0ffc8' : '#8878b0'); }
-      if (G.wait > 0) { G.wait -= dt; if (G.wait <= 0) { if (G.n + 1 < list.length) { G.n++; G.inn = 1; this.cap.textContent = `Mailtje ${G.n + 1} van ${list.length}: antwoorden of weggooien?`; } else end(); } }
-      G.inn = Math.max(0, G.inn - dt * 4); if (G.wait > 1e6) return;
-      const gone = G.wait > 0 ? Math.max(0, 1.1 - G.wait) : 0, dx = Math.round(gone * gone * (G.k === 'ja' ? 260 : -260)), dy = Math.round(-G.inn * 40); x.save(); x.beginPath(); x.rect(15, 7, 234, 101); x.clip();
-      const a = 24 + dx, b = 24 + dy; x.globalAlpha = 0.35; P.rect(a + 2, b + 3, 218, 84, '#0c0818'); x.globalAlpha = 1; los(x, MLOS, MD.blad, a - 3, b - 3); P.rect(a + 2, b + 1, 36, 36, '#241c34'); los(x, MLOS, MD[m.k], a + 3, b + 2); text(x, 'Van:', a + 44, b + 15, 15, '#7c6c94'); text(x, m.van, a + 44, b + 31, 15, '#2a1c38');
-      text(x, m.t[0], a + 8, b + 56, 15, '#2a1c38'); text(x, m.t[1], a + 8, b + 72, 15, '#2a1c38'); x.restore();
     };
     return G;
   },

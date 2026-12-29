@@ -23,10 +23,13 @@ const FROST = [[52, 74, 92], [92, 118, 138], [160, 184, 206], [220, 232, 246], [
 // de grond: gras verkleurt helemaal, tegels en grind alleen hier en daar
 const GROUND = [
   (r, g, b, x, y) => { // lente: fris gras met madeliefjes, narcissen en tulpen
-    if (!green(r, g, b) || lum(r, g, b) < 0.4) return null; const a = x >> 2, c = y >> 2, h = hash(a, c, 311); if (h > 0.03 || vnoise(x, y, 34, 312) < 0.42) return null;
-    const i = x & 3, j = y & 3, col = [[255, 226, 72], [255, 255, 250], [240, 92, 132], [255, 160, 60]][Math.floor(h * 133)] || [255, 255, 250]; return (i === 1 || i === 2) && j < 2 ? col : i === 1 && j === 2 ? [46, 116, 44] : null;
+    if (!green(r, g, b)) return null; const vers = [r * 1.1 + 16, g * 1.08 + 12, b * 0.98], a = x >> 2, c = y >> 2, h = hash(a, c, 311), veld = vnoise(x, y, 34, 312); if (lum(r, g, b) < 0.4 || h > (veld > 0.56 ? 0.09 : 0.03) || veld < 0.38) return vers;
+    const i = x & 3, j = y & 3, col = [[255, 226, 72], [255, 255, 250], [240, 92, 132], [255, 160, 60]][Math.floor(h * 1331) % 4]; return (i === 1 || i === 2) && j < 2 ? col : i === 1 && j === 2 ? [46, 116, 44] : vers;
   },
-  null,
+  (r, g, b, x, y) => { // zomer: warm gras met droge plekken, klaprozen en korenbloemen
+    if (!green(r, g, b)) return null; const droog = Math.max(0, vnoise(x, y, 40, 315) - 0.45) * 90, gras = [r * 1.05 + 14 + droog, g * 0.98 + droog * 0.35, b * 0.82], h = hash(x >> 2, y >> 2, 316);
+    if (lum(r, g, b) < 0.4 || h > 0.022 || vnoise(x, y, 30, 317) < 0.5) return gras; const i = x & 3, j = y & 3; return (i === 1 || i === 2) && j < 2 ? [[226, 52, 40], [226, 52, 40], [88, 112, 226]][Math.floor(h * 1361) % 3] : i === 1 && j === 2 ? [40, 92, 36] : gras;
+  },
   (r, g, b, x, y) => { // herfst: valer gras, met gevallen blad overal
     const h = hash(x >> 1, y >> 1, 321), n = vnoise(x, y, 26, 322); if (h < (n > 0.55 ? 0.1 : 0.02)) return FALL[Math.floor(h * 900) % 3][2 + (x + y) % 2];
     return green(r, g, b) ? [Math.min(255, r + 34), g * 0.93, b * 0.9] : null;
@@ -41,7 +44,7 @@ const leaf = (nr, seed, tree) => (r, g, b, x, y) => {
   const l = lum(r, g, b); if (!green(r, g, b)) return null;
   if (nr === 3) return step(FROST, l * 1.12);
   if (nr === 2) return tree || seed % 3 === 0 ? step(FALL[seed % 3], l * 1.2) : [Math.min(255, r + 40), g * 0.94, b * 0.8];
-  if (nr === 0 && tree && seed % 3 < 2) { const h = vnoise(x, y, 5, seed) + (hash(x >> 1, y >> 1, seed) - 0.5) * 0.3; return l > 0.2 && h > 0.44 ? step(seed % 3 ? [[176, 76, 124], [226, 116, 164], [246, 164, 200], [255, 206, 226], [255, 236, 244]] : [[150, 146, 172], [204, 198, 216], [234, 228, 238], [250, 246, 250], [255, 255, 255]], l * 1.25) : null; }
+  if (nr === 0) return [Math.min(255, r * 1.12 + 18), Math.min(255, g * 1.08 + 12), b * 0.95]; // jong, licht blad
   return null;
 };
 // laagje sneeuw bovenop: per kolom de bovenste pixels wit
@@ -102,7 +105,7 @@ export const ground = (img) => (GROUND[seasonNr()] ? remap(img, GROUND[seasonNr(
 
 export class Season {
   constructor(game) {
-    this.g = game; const f = game.floors[TUIN], f2 = game.floors[HUIS]; this.nr = 1; this.sparks = []; this.auto = 0;
+    this.g = game; const f = game.floors[TUIN], f2 = game.floors[HUIS]; this.nr = -1; this.sparks = []; this.auto = 0;
     const skip = new Set([f.houseEntity, f.rackEntity, game.sky.win, game.lock, ...f.doors]);
     this.items = [...f.entities, ...f.overhead].filter((e) => !skip.has(e)).map((e) => ({ e, old: e.img, now: e.img, seed: Math.abs(Math.round(e.x * 7 + e.y * 3)) }));
     this.ground = f.groundCanvas;
@@ -135,6 +138,7 @@ export class Season {
   kids() { const on = this.id === 'maarten' && this.hour >= 17 && this.hour < 21.5 && !this.s.today.lied; for (const e of this.p.kids) e.alpha = on ? 1 : 0; return on; }
   _dress({ e, old, seed }, nr) {
     if (old.seizoen) return old.seizoen(nr); // bomen.js tekent elk seizoen zelf
+    if (nr === 0 && old.lente) return old.lente;
     if (nr === 3 && e.group === 'shed' && old.height > 60) return roofed(old, 0.8, 0.27);
     if (nr === 1) return old; const big = old.width >= 40;
     if (old.leafy) { const c = remap(old, leaf(nr, seed, big)); return nr === 3 ? capped(c) : c; }

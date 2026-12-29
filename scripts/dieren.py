@@ -13,7 +13,9 @@ def poot(d, x, y0, y1, w, C, dx=0, ver=False, knie=0): # ver = aan de andere kan
     d.poly([(x - w * .62, y0), (x + w * .62, y0), (a + w * .5, ym), (a - w * .5, ym)], c); d.poly([(a - w * .5, ym), (a + w * .5, ym), (x + dx + w * .46, y1), (x + dx - w * .46, y1)], c)
     if not ver: d.poly([(x + w * .1, y0), (x + w * .62, y0), (a + w * .5, ym), (x + dx + w * .46, y1), (x + dx + w * .1, y1), (a + w * .1, ym)], C[2])
     d.rect(x + dx - w * .55, y1 - 1.5, w * 1.2, 1.6, HOEF)
+OOG = [1.]; PRIK = [] # kleine dieren krijgen naar verhouding grotere ogen, anders verdwijnen ze
 def oog(d, x, y, r=.95, dicht=False):
+    r *= OOG[0]; dicht or PRIK.append((x, y, RAND))
     if dicht: d.lijn(x - 1, y, x + 1, y + .3, RAND, .55); return
     d.ovaal(x, y, r, r * 1.1, RAND); d.ovaal(x - r * .3, y - r * .4, r * .38, r * .38, '#ffffff')
 STAP = {'sta': (0, 0, 0, 0), 'loop0': (2.4, -2.2, -2.2, 2.4), 'loop1': (.4, -.3, .3, -.4), 'loop2': (-2.2, 2.4, 2.4, -2.2), 'eet': (0, 0, .6, -.4), 'lig': None}
@@ -60,7 +62,7 @@ def schaap(m, f='sta', kaal=False):
     if kaal: d.poly([(19, 9.6 + z), (hx_ - 1, hy_ - 2), (hx_, hy_ + 3), (20, 17 + z)], '#ecd8c8')
     d.poly([(hx_ - 2, hy_ - 1.4), (hx_ - 6, hy_ + .2), (hx_ - 5, hy_ + 2), (hx_ - 1.4, hy_ + .8)], S[1]); lijf(d, hx_ + .6, hy_ + .8, 3.2, 4.2, S, 2.3, .06); d.poly([(hx_ + 3, hy_ - 1), (hx_ + 6, hy_ + .4), (hx_ + 5, hy_ + 1.6), (hx_ + 3, hy_ + .8)], S[2])
     if not kaal: [d.bol(hx_ + x, hy_ - 3 + abs(x) * .3, 2, 1.8, WOL, None) for x in (-1.6, 2, .3)]
-    d.ovaal(hx_ + .4, hy_ + 3.6, .5, .4, ROZE[1]); d.ovaal(hx_ + 2, hy_ + 3.6, .5, .4, ROZE[1]); [(d.ovaal(hx_ + x, hy_ + .4, 1, 1.05, '#ffffff'), d.ovaal(hx_ + x + .2, hy_ + .5, .5, .65, RAND)) if not lig else d.lijn(hx_ + x - .8, hy_ + .6, hx_ + x + .8, hy_ + .6, S[4], .5) for x in (-.8, 2.2)]; return d
+    d.ovaal(hx_ + .4, hy_ + 3.6, .5, .4, ROZE[1]); d.ovaal(hx_ + 2, hy_ + 3.6, .5, .4, ROZE[1]); [(d.ovaal(hx_ + x, hy_ + .4, 1, 1.05, '#ffffff'), d.ovaal(hx_ + x + .2, hy_ + .5, .5, .65, RAND)) if not lig else d.lijn(hx_ + x - .8, hy_ + .6, hx_ + x + .8, hy_ + .6, S[4], .5) for x in (-.8, 2.2)]; lig or PRIK.extend((hx_ + x, hy_ + .3, '#f4f0ea') for x in (-.6, 2.4)); return d
 def varken(m, f='sta', C=ROZE):
     d = Maat(36, 25, m); lig = f == 'lig'; z = 5.6 if lig else 0; s = STAP[f]
     if not lig: [poot(d, x, 16, 23.6, 3, C, s[i] * .6, True) for i, x in ((1, 11), (3, 22.4))]
@@ -128,12 +130,18 @@ def groot(naam, d, gras=False):
     if gras: t = Doek(G, G); r = np.random.default_rng(3); [Doek.lijn(t, x, min(71, y + h + 1), x + r.integers(-1, 2), y + h - 2 - r.integers(1, 5), GRAS[1 + i % 4]) for i, x in enumerate(range(3, 69))]; [Doek.rect(t, 2, y + h - 1, 68, 3, GRAS[1])]; v.paste(im, ((G - w) // 2, y)); v.alpha_composite(t.img())
     else: v.paste(im, ((G - w) // 2, y))
     v.save(f'{UIT}/{naam}.webp', lossless=True)
-def klein(fn, *a, **k): # groot getekend en dan verkleind: scherper dan meteen klein tekenen
-    q = fn(K, *a, **k); b, h = q.w // K, q.h // K; P = q.a * (q.al[..., None] > 0); n = (q.al > 0).reshape(h, K, b, K).sum((1, 3)); c = P.reshape(h, K, b, K, 3).sum((1, 3)) / np.maximum(1, n)[..., None]
-    d = Doek(b + 2, h + 2); d.a[1:-1, 1:-1] = ((c - 128) * 1.12 + 131).clip(0, 255); d.al[1:-1, 1:-1] = (n >= K * K * .45) * 255.; d.a[d.al == 0] = 0; return d
+# grootte in de wei naast Hans (31 beeldpunten, 1,85 m): een koe komt tot zijn schouders, een geit, schaap en varken tot zijn middel of heup
+MAAT = {'koe': .78, 'geit': .68, 'schaap': .68, 'varken': .66}
+def passend(q): # aanvullen tot hele beeldpunten, met de poten precies op de onderrand
+    w, h = -(-q.w // K) * K, -(-q.h // K) * K; n = Doek(w, h); n.a[h - q.h:, :q.w] = q.a; n.al[h - q.h:, :q.w] = q.al; return n
+def klein(fn, *a, maat=1, **k): # groot getekend en dan verkleind: scherper dan meteen klein tekenen
+    PRIK.clear(); OOG[0] = 1 if maat == 1 else 1.3; q0 = fn(K * maat, *a, **k); q = passend(q0); OOG[0] = 1; b, h = q.w // K, q.h // K; P = q.a * (q.al[..., None] > 0); n = (q.al > 0).reshape(h, K, b, K).sum((1, 3)); c = P.reshape(h, K, b, K, 3).sum((1, 3)) / np.maximum(1, n)[..., None]
+    d = Doek(b + 2, h + 2); d.a[1:-1, 1:-1] = ((c - 128) * 1.12 + 131).clip(0, 255); d.al[1:-1, 1:-1] = (n >= K * K * .45) * 255.; d.a[d.al == 0] = 0
+    if maat < .7: [Doek.rect(d, int(x * maat) + 1, int(y * maat + (q.h - q0.h) / K) + 1, 1, 1, c) for x, y, c in PRIK] # ogen als scherp puntje
+    return d
 if __name__ == '__main__':
-    for n, fn in (('koe', koe), ('geit', geit), ('schaap', schaap), ('varken', varken)): groot(n, fn(1.6 if n == 'koe' else 2), True); [wereld.__setitem__(f'{n}-{f}', klein(fn, f).rand()) for f in STAP]
-    for f in STAP: wereld[f'kaal-{f}'] = klein(schaap, f, True).rand()
+    for n, fn in (('koe', koe), ('geit', geit), ('schaap', schaap), ('varken', varken)): groot(n, fn(1.6 if n == 'koe' else 2), True); [wereld.__setitem__(f'{n}-{f}', klein(fn, f, maat=MAAT[n]).rand()) for f in STAP]
+    for f in STAP: wereld[f'kaal-{f}'] = klein(schaap, f, True, maat=MAAT['schaap']).rand()
     groot('bijen', bijenkast(2.6)); groot('vijver', vijver(1.2)); wereld['bijenkast'] = klein(bijenkast).rand(); wereld['bak0'] = klein(bak, False).rand(); wereld['bak1'] = klein(bak, True).rand(); wereld['emmer'] = klein(emmer).rand(); wereld['bord'] = klein(bord).rand(); wereld['vijver'] = klein(vijver); wereld['steiger'] = klein(steiger).rand()
     groot('grond', grond()); groot('hek', hek()); groot('moestuin', moestuin())
     for n, fn in (('melk', melk), ('wol', wol), ('truffel', truffel), ('honing', honing)):

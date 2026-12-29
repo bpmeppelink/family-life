@@ -29,14 +29,15 @@ export function logFence(n) {
   });
 }
 // de oude perenboom met witte lampion
-export function pearTree() {
+export function pearTree(ramp = RAMP.pear) { // in de lente met een kroon vol witte bloesem
   const w = 96, h = 104;
   return makeSprite(w, h, (p) => {
     trunk(p, 52, h - 1, 52, 9, { gnarly: true, color: '#94765c', seed: 2 });
     for (const [x0, y0, x1, y1] of [[50, 62, 28, 44], [54, 58, 74, 42], [51, 60, 44, 30]]) for (let o = 0; o < 3; o++) p.line(x0 + o, y0, x1 + o, y1, o === 2 ? '#4e3a30' : '#7c604a');
     const B = [[48, 30, 30, 22], [22, 34, 19, 14], [74, 33, 19, 15], [36, 17, 21, 14], [62, 17, 21, 14], [48, 46, 24, 12], [17, 48, 13, 9], [80, 48, 13, 10], [50, 10, 16, 9], [30, 53, 11, 7], [66, 52, 13, 8]];
-    leaves(p, B, RAMP.pear, 3, { density: 1.05 });
+    leaves(p, B, ramp, 3, { density: 1.05 });
     const r = rng(41);
+    if (ramp !== RAMP.pear) for (let i = 0; i < 46; i++) { const b = B[Math.floor(r() * B.length)], a = r() * 6.283, d = Math.sqrt(r()) * 0.88, x = Math.round(b[0] + Math.cos(a) * d * b[2]), y = Math.round(b[1] + Math.sin(a) * d * b[3]); p.rect(x, y, 2, 2, r() < 0.5 ? '#86bc40' : '#b0d850'); p.px(x + 1, y + 1, '#5c9434'); }
     for (let i = 0; i < 22; i++) {
       const b = B[Math.floor(r() * B.length)], a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.85, x = Math.round(b[0] + Math.cos(a) * d * b[2]), y = Math.round(b[1] + Math.sin(a) * d * b[3]);
       p.px(x + 1, y - 1, '#4a3420'); p.rect(x, y, 2, 1, '#c8c85a'); p.rect(x - 1, y + 1, 4, 2, '#b2b848'); p.rect(x, y + 3, 2, 1, '#7c8a38'); p.px(x - 1, y + 1, '#eceb92'); p.px(x + 2, y + 2, '#7c8a38');
