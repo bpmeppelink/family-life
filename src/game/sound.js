@@ -120,6 +120,13 @@ Sound.prototype.sfx = function (kind) {
   else if (kind === 'burp') { tone(150, 70, 0.4, 'sawtooth', 0.07); tone(96, 60, 0.35, 'square', 0.04, 0.05); }
   else if (kind === 'wash') { noise(0.6, 400, 0.5, 0.4, 'lowpass'); }
 };
+// een lettergreepje van iemand die praat; hz = hoe hoog zijn stem is (gesprek.js)
+Sound.prototype.stem = function (hz) {
+  const c = this.ctx, t = c.currentTime; if (t - (this._last.stem ?? -9) < 0.03) return; this._last.stem = t;
+  const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), q = hz * (0.9 + Math.random() * 0.22); o.type = 'square'; f.type = 'lowpass'; f.frequency.value = 500 + hz * 2.4;
+  o.frequency.setValueAtTime(q * 1.06, t); o.frequency.exponentialRampToValueAtTime(q * 0.92, t + 0.05); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.045, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.055);
+  o.connect(f).connect(g).connect(this.master); o.start(t); o.stop(t + 0.06);
+};
 Sound.prototype.vacuum = function (on) {
   const c = this.ctx;
   if (!this._vac) {
