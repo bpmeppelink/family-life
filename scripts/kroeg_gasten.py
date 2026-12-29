@@ -8,9 +8,9 @@ VOLK = {
     'Bertus': dict(hat='#d83028', jas='#3a68b8', dik=1, slaap='#e8e4e0', hand='pul'),
     'Jip': dict(hat='#3a68c0', baard='#94542c', jas='#a83830', hand='pul', zit=1), 'Job': dict(hat='#c03c34', baard='#94542c', jas='#3a68b0', hand='joint', zit=1),
     # drie kroegdames met een grote mond: verzonnen, eigen tekeningen
-    'Fenna': dict(hat='#28a0a8', haar='#c8582c', jas='#e0b048', vrouw=1, los=1, tuin='#4c5c8c', sjaal='#c84848', hand='pul', loopt=1),
-    'Trui': dict(hat='#e87c28', haar='#c4c0c4', jas='#74406c', vrouw=1, knot=1, bril=1, dik=.6, rok='#48304c', schort2=1, hand='pul', loopt=1),
-    'Noor': dict(hat='#8c2850', haar='#2c2430', jas='#f0e4d0', vrouw=1, kort=1, huid=['#5c2c20', '#8c5034', '#b87850', '#d89c70', '#ecbc90', '#f8d8b4'], vest='#48703c', rok='#5c3c28', hand='pul', loopt=1),
+    'Fenna': dict(hat='#28a0a8', haar='#d0602c', jas='#2c5c78', vrouw=1, los=1, mooi='#d84c58', rok='#8c5430', sjaal='#d84c54', hand='pul', loopt=1),
+    'Trui': dict(hat='#e87c28', haar='#d8ccd4', jas='#a03468', vrouw=1, los=1, kortlos=1, mooi='#c83058', rok='#8c2c5c', kant=1, hand='pul', loopt=1),
+    'Noor': dict(hat='#a02c5c', haar='#3c2c40', jas='#f4e8dc', vrouw=1, los=1, pony=1, mooi='#c04458', huid=['#5c2c20', '#8c5034', '#b87850', '#d89c70', '#ecbc90', '#f8d8b4'], vest='#1c6448', rok='#54304c', hand='pul', loopt=1),
 }
 def gast(c, kijk='voor', oog='open', mond='', arm='rust', stap=0):
     d = Doek(26, 34); H = tint(c['hat']); J = tint(c['jas']); S = c.get('huid', HUID); dik = c.get('dik', 0); v = c.get('vrouw'); cx = 12; y = 1 if stap else 0; B = 6 + dik * 1.6 - (.6 if v and not dik else 0); zij = kijk == 'zij'; ach = kijk == 'achter'
@@ -23,14 +23,15 @@ def gast(c, kijk='voor', oog='open', mond='', arm='rust', stap=0):
         else: [(d.rect(x, 28, 4, 5 - q, K[1]), d.rect(x, 28, 3, 4 - q, K[2]), d.rect(x, 29, 1, 2, K[3])) for x, q in ((cx - 4, l), (cx + 1, r))]
         if c.get('tuin'): d.rect(cx - 4, 26, 9, 4, tint(c['tuin'])[2]); (not zij) and d.rect(cx, 28, 1, 2, tint(c['tuin'])[0])
     # lijf
-    if v and rok: R = tint(rok); m = d.vlak([(cx - B + 1, 23 + y), (cx + B, 23 + y), (cx + B + 1.4, 30), (cx - B - 1, 30)]); d.zet(m, d.trap(.62 + np.sin(d.xx * 1.7) * .16 - (d.xx - cx) / 26, R)); d.zet(m & (d.yy >= 29), R[1])
-    d.bol(cx + .5, 23.5 + y, B, 5.4 + dik * .3, J[:5], None, 1.0)
+    if v and rok: R = tint(rok); m = d.vlak([(cx - B + 1, 23 + y), (cx + B, 23 + y), (cx + B + (3 if c.get('mooi') else 1.4), 30), (cx - B - (2.6 if c.get('mooi') else 1), 30)]); d.zet(m, d.trap(.62 + np.sin(d.xx * 1.7) * .16 - (d.xx - cx) / 26, R)); d.zet(m & (d.yy >= 29), R[1])
+    if c.get('mooi'): d.bol(cx + .5, 22.6 + y, B - .8, 4.4, J[1:], None, 1.05); d.rect(cx - 4, 25 + y, 9, 1, GOUD[4])
+    else: d.bol(cx + .5, 23.5 + y, B, 5.4 + dik * .3, J[:5], None, 1.0)
     if c.get('tuin'): T = tint(c['tuin']); d.zet(d.el(cx + .5, 25 + y, B, 4.6) & (d.yy > 23 + y), d.trap(.7 - (d.xx - cx) / 24, T)); (not ach) and (d.rect(cx - 2, 21 + y, 6, 4, T[3]), d.rect(cx - 2, 21 + y, 6, 1, T[5])); [d.rect(x, 19 + y, 1, 4, T[2]) for x in (cx - 3, cx + 4)]; d.rect(cx - 3, 22 + y, 1, 1, GOUD[5]); d.rect(cx + 4, 22 + y, 1, 1, GOUD[5])
     if c.get('vest'): V = tint(c['vest']); [d.zet(d.el(cx + .5, 23.5 + y, B, 5.4) & (np.abs(d.xx - cx - .5) > (9 if ach else 2)) | (d.el(cx + .5, 23.5 + y, B, 5.4) & ach), d.trap(.65 - (d.xx - cx) / 26, V))]; (not ach) and [d.rect(cx + 3, 21 + y + k * 2, 1, 1, GOUD[5]) for k in range(3)]
     if not v and not dik or c.get('schort'): d.rect(cx - B + 1, 25 + y, B * 2 - 1, 2, NOOT[1]); (not ach) and (d.rect(cx - 1, 25 + y, 3, 2, GOUD[4]), d.rect(cx, 25 + y, 1, 1, GOUD[1]))
     if dik == 1: [d.rect(cx, 22 + y + k * 2, 1, 1, GOUD[5]) for k in range(3)]
     # hoofd, met haar erachter
-    if c.get('los'): d.bol(cx + .5, 17 + y, 7.2, 6.6, haar, None, .9); d.zet(d.vlak([(cx - 6, 16 + y), (cx + 7, 16 + y), (cx + 7, 23 + y), (cx + 4, 25 + y), (cx - 3, 25 + y), (cx - 6, 23 + y)]) & (ach | (np.abs(d.xx - cx - .5) > 3.4)), d.trap(.55 + np.sin(d.xx * 1.9) * .2 - (d.xx - cx) / 30, haar))
+    if c.get('los'): d.bol(cx + .5, 17 + y, 7.2, 6.6, haar, None, .9); d.zet(d.vlak([(cx - 6, 16 + y), (cx + 7, 16 + y), (cx + 7, 23 + y - 2 * bool(c.get('kortlos'))), (cx + 5, 26 + y - 3 * bool(c.get('kortlos'))), (cx - 4, 26 + y - 3 * bool(c.get('kortlos'))), (cx - 6, 23 + y - 2 * bool(c.get('kortlos')))]) & (ach | (np.abs(d.xx - cx - .5) > 3.4)), d.trap(.55 + np.sin(d.xx * 1.9) * .2 - (d.xx - cx) / 30, haar))
     if c.get('kort'): d.bol(cx + .5, 16.4 + y, 7, 5.4, haar, None, .9)
     if c.get('knot'): d.bol(cx + (-6 if zij else .5), (17 if zij else 21) + y, 2.6, 2.2, haar, None) if zij or ach else None
     if ach: d.bol(cx + .5, 16 + y, 6.4, 5.4, haar, None); c.get('knot') and d.bol(cx + .5, 18 + y, 3, 2.6, haar, haar[1])
@@ -45,9 +46,10 @@ def gast(c, kijk='voor', oog='open', mond='', arm='rust', stap=0):
             if oog == 'dicht': d.rect(x, 16 + y, 2, 1, S[0]); continue
             d.rect(x, 15 + y, 2, 2, '#ffffff'); d.rect(x + (1 if zij or k == 0 else 0), 15 + y, 1, 2, '#1c1428')
             if c.get('loom') or oog == 'loom': d.rect(x, 15 + y, 2, 1, S[2]); d.rect(x, 17 + y, 2, 1, '#d87078')
-            if v: d.rect(x - (k == 0), 14 + y, 3, 1, haar[0])
+            if c.get('mooi'): d.rect(x, 14 + y, 2, 1, '#1c0c18'); d.rect(x + (-1 if k == 0 else 2), 13.6 + y + (0 if zij else 0), 1, 1, '#1c0c18'); d.rect(x, 13 + y, 2, 1, haar[1])
+            elif v: d.rect(x - (k == 0), 14 + y, 3, 1, haar[0])
             elif not c.get('loom'): d.rect(x, 13.6 + y, 2, 1, haar[1])
-        if v: [d.rect(x, 17 + y, 2, 1, '#f08878' if S is HUID else '#c05c48') for x in (cx - 4 + o, cx + 4)]; d.rect(cx + o // 2, 17 + y, 1, 1, S[2]); d.rect(cx - 1 + o, 19 + y, 3, 2 if mond else 1, '#a02838' if S is HUID else '#781c2c'); mond and d.rect(cx - 1 + o, 19 + y, 3, 1, '#ffffff')
+        if v: [d.rect(x, 17 + y, 2, 1, '#f08878' if S is HUID else '#c05c48') for x in (cx - 4 + o, cx + 4)]; d.rect(cx + o // 2, 17 + y, 1, 1, S[2]); d.rect(cx - 1 + o, 19 + y, 3, 2 if mond else 1, '#a02838' if S is HUID else '#781c2c'); mond and d.rect(cx - 1 + o, 19 + y, 3, 1, '#ffffff'); c.get('mooi') and not mond and (d.rect(cx - 1 + o, 19 + y, 3, 1, c['mooi']), d.rect(cx + o, 20 + y, 1, 1, c['mooi']))
         else:
             if c.get('blos') or dik: [d.rect(x, 17 + y, 2, 2, '#f07c68') for x in (cx - 5, cx + 5)]
             if c.get('baard'):
@@ -60,6 +62,8 @@ def gast(c, kijk='voor', oog='open', mond='', arm='rust', stap=0):
         for x in ((cx - 6, cx + 6) if not zij else (cx - 5,)):
             for k in range(5): d.rect(x + (k % 2) * (1 if x < cx else -1) * 0, 17 + y + k * 2, 2, 2, haar[4 if k % 2 else 3]); d.rect(x + 1, 18 + y + k * 2, 1, 1, haar[1])
             d.rect(x, 26 + y, 2, 1, c['hat'])
+    if c.get('kant'): d.rect(cx - 3, 21 + y, 7, 1, '#ffffff'); d.rect(cx - 2, 22 + y, 5, 1, '#e8dce4'); (not ach) and d.rect(cx, 22 + y, 1, 1, '#28a078')
+    if c.get('pony') and not ach: d.rect(cx - 5, 13 + y, 11, 1, haar[2]); d.rect(cx - 3, 21 + y, 7, 1, '#c84878')
     if c.get('sjaal'): Q = tint(c['sjaal']); d.rect(cx - 4, 21 + y, 9, 2, Q[3]); d.rect(cx - 4, 22 + y, 9, 1, Q[2]); (not ach) and (d.rect(cx + 2, 22 + y, 2, 5, Q[3]), d.rect(cx + 2, 25 + y, 2, 1, '#c84848'))
     # puntmuts met een knik, en een omgeslagen rand
     m = d.vlak([(cx - 6, 12 + y), (cx - 3, 6 + y), (cx + 1, 1 + y), (cx + 4, 0 + y), (cx + 4, 3 + y), (cx + 7, 12 + y)]); d.zet(m, d.trap(.86 - (d.xx - cx + 3 + (d.yy - 6) * .3) / 15 + d.ruis(3, 3, 5) * .12, H)); d.lijn(cx - 2, 9 + y, cx, 4 + y, H[5]); d.rect(cx + 1, 6 + y, 3, 1, H[2]); d.rect(cx, 9 + y, 4, 1, H[2])

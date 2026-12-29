@@ -139,9 +139,11 @@ def haard(f):
     boog = ((((d.xx - 24.5) / 14) ** 2 + ((d.yy - 38) / 11) ** 2 <= 1) | ((np.abs(d.xx - 24.5) < 14) & (d.yy >= 38))) & (d.yy < 55); rand = ((((d.xx - 24.5) / 17) ** 2 + ((d.yy - 38) / 14) ** 2 <= 1) | ((np.abs(d.xx - 24.5) < 17) & (d.yy >= 38))) & (d.yy < 55)
     an = np.floor(np.arctan2(d.yy - 38, d.xx - 24.5) * 5.2); d.zet(rand, d.trap(.62 + (an % 2) * .16 + d.ruis(3, 3, 5) * .15 - (d.xx - 7) / 120, STEEN)); d.zet(boog, d.trap(.1 + np.clip((d.yy - 32) / 40, 0, 1) + d.ruis(4, 3, 7) * .3, ['#140808', '#2c100c', '#501c10', '#802c14']))
     for x, y, w in ((13, 50, 22), (16, 47, 16)): d.ligt(x, y, w, 3, ['#24100c', '#4c2412', '#7c4020', '#a86434'], MAT); d.rect(x, y, 2, 3, '#e0a868'); d.rect(x + w - 2, y, 2, 3, '#e0a868'); [d.rect(x + k, y + 1, 2, 1, '#ff7828') for k in range(4, w - 3, 5)]
-    r = np.zeros_like(d.xx)
-    for x, h, w, z in ((17, 11, 4, 0), (21, 16, 4.6, 2.1), (26, 19, 5, 4.4), (31, 13, 4.2, 1.2), (24, 11, 7, 3)): q = h + math.sin(f * math.pi / 2 + z) * 3; up = (50.5 - d.yy) / q; hart = x + np.sin(d.yy * .45 + f * math.pi / 2 + z) * 1.5 * up; r = np.maximum(r, np.where((up > 0) & (up < 1), (1 - np.abs(d.xx - hart) / (w * np.sqrt(np.clip(1 - up, 0, 1)) + .01)) * (1.25 - up), 0))
-    d.zet((r > .02) & (d.yy < 51), d.trap(r * 1.15, ['#a82010', '#e85018', '#ff9028', '#ffd048', '#fff8c0'], .4)); [d.rect(18 + (f * 7 + k * 6) % 14, 26 + (f * 5 + k * 4) % 9, 1, 1, '#ffd060') for k in range(3)]
+    r = np.zeros_like(d.xx); q0 = f * math.pi / 4 # acht beelden die precies rondlopen; de likken trekken omhoog
+    for x, h, w, z in ((16, 11, 4, 0), (20, 16, 4.6, 2.1), (25, 20, 5.2, 4.4), (30, 15, 4.4, 1.2), (33, 10, 3.6, 5.2), (24, 12, 7, 3)):
+        q = h + math.sin(q0 + z) * 3.2 + math.sin(q0 * 2 + z * 1.7) * 2.2; up = (50.5 - d.yy) / q; hart = x + (np.sin(d.yy * .42 + q0 + z) * 1.9 + np.sin(d.yy * .8 + q0 * 2 + z) * .8) * np.clip(up, 0, 1); r = np.maximum(r, np.where((up > 0) & (up < 1), (1 - np.abs(d.xx - hart) / (w * np.sqrt(np.clip(1 - up, 0, 1)) + .01)) * (1.25 - up), 0))
+    for k in range(3): t = (f / 8 + k / 3) % 1; r = np.maximum(r, np.where(np.hypot((d.xx - 20 - k * 5 - math.sin(t * 6 + k) * 2) / 1.6, (d.yy - 38 + t * 9) / 2.4) < 1 - t, .3, 0)) # losse vlammetjes die opstijgen
+    d.zet((r > .02) & (d.yy < 51) & boog, d.trap(r * 1.15, ['#a82010', '#e85018', '#ff9028', '#ffd048', '#fff8c0'], .4)); [d.rect(17 + (k * 7) % 16, 51 + k % 2, 2, 1, '#ff7828' if (f + k) % 4 < 2 else '#c83c10') for k in range(5)]
     d.rect(0, 21, 50, 5, RAND); hout(d, 1, 21, 48, 4, NOOT[2:], .08, 6); d.rect(1, 21, 48, 1, NOOT[6]); d.rect(1, 24, 48, 1, NOOT[2]); d.rect(2, 54, 46, 3, STEEN[1]); d.rect(2, 54, 46, 1, STEEN[4])
     # schilderij van de eerste kabouter, kandelaars, klompje, klaver en sokken van Kees
     d.rect(15, 3, 20, 15, RAND); d.rect(16, 4, 18, 13, GOUD[4]); d.rect(16, 4, 18, 1, GOUD[6]); d.rect(18, 6, 14, 9, '#28483c'); d.poly([(25, 6), (28, 10), (22, 10)], ROOD[3]); d.rect(23, 10, 5, 2, '#f0b890'); d.rect(22, 12, 7, 3, '#f8f4e8'); d.rect(24, 10, 1, 1, RAND); d.rect(26, 10, 1, 1, RAND); d.rect(20, 13, 2, 2, '#3a68b8'); d.rect(29, 13, 2, 2, '#3a68b8')
@@ -171,7 +173,7 @@ def balk():
     d = Doek(W + 16, 8); hout(d, 0, 0, W + 16, 8, NOOT[1:6], 0, 14); d.rect(0, 0, W + 16, 1, NOOT[5]); d.rect(0, 7, W + 16, 1, NOOT[0]); r = np.random.default_rng(3)
     for x in range(20, W + 16, 14): q = int(r.integers(0, 3)); d.rect(x, 0, 2, 4 + q, '#48702c'); d.rect(x + 2, 2, 2, 2, '#6c9438'); d.rect(x - 2, 3 + q, 2, 2, '#88b048'); d.rect(x, 4 + q, 1, 2, '#2c4c20')
     return d
-D |= dict(bar=bar(), vaten=vaten(), kruk=kruk(), hap=tafel(hap), wiet=tafel(wiet), dam=tafel(dam), vattafel=vattafel(), fauteuil=fauteuil(), podium=podium(), lamp=lamp(), zwam0=zwam(24, '#d83028', 10), zwam1=zwam(16, '#e8a020', 7), zwam2=zwam(22, '#8c5cd0', 9), mand=mand(), egel0=egel(0), egel1=egel(1), mol=mol(), trapje=trapje(), balk=balk()) | {f'haard{f}': haard(f) for f in range(4)}
+D |= dict(bar=bar(), vaten=vaten(), kruk=kruk(), hap=tafel(hap), wiet=tafel(wiet), dam=tafel(dam), vattafel=vattafel(), fauteuil=fauteuil(), podium=podium(), lamp=lamp(), zwam0=zwam(24, '#d83028', 10), zwam1=zwam(16, '#e8a020', 7), zwam2=zwam(22, '#8c5cd0', 9), mand=mand(), egel0=egel(0), egel1=egel(1), mol=mol(), trapje=trapje(), balk=balk()) | {f'haard{f}': haard(f) for f in range(8)}
 exec(open('scripts/kroeg_gasten.py').read())
 PLEK = vel('../kroeg/kroeg', D, W + 16)
 open('src/game/kroegvel.js', 'w').write('// Gemaakt door scripts/kroeg.py: de plek van elk deel op src/images/kroeg/kroeg.webp\nexport const PLEK = ' + json.dumps(PLEK).replace('"', "'") + ';\n')
