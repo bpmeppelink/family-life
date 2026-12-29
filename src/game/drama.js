@@ -175,7 +175,7 @@ export class Drama {
     this.note(`Leg je echt ${b.n} munten onder de boom?`, [{ label: 'Betalen', fn: () => { this.pay(-b.n); b.klaar = 1; this.s.kwijt = (this.s.kwijt || 0) + b.n; s.dakpot = (s.dakpot || 0) + b.n; g.hud.msg('Je legt de envelop neer en loopt fluitend weg. Niemand gezien.', 3); if (b.second) this.later(2, 'gulleGever'); else this.later(3, 'brief2', { n: Math.round((b.n * 1.5) / 10) * 10, pat: b.pat }); this.end('chantage'); } }, { label: 'Nog niet' }]);
   }
   escaped() {
-    const b = this.s.brief, g = this.g; if (!b.weg) { b.weg = 1; b.n = Math.round((b.n * 1.25) / 10) * 10; g.state.time = Math.min(25 * 60, g.state.time + 60); b.day = g.state.day + 1; g.saver.soon(); this.note('De dader is weg. Aan de boom hangen een draadje roze wol en een nieuwe brief.', [{ label: 'Morgenavond weer', fn: () => this.say(`De prijs is nu ${b.n} munten. Betalen kan, en morgenavond weer op de loer liggen ook.`) }]); return; }
+    const b = this.s.brief, g = this.g; if (!b.weg) { b.weg = 1; b.n = Math.round((b.n * 1.25) / 10) * 10; g.state.time = Math.max(g.state.time, Math.min(25 * 60, g.state.time + 60)); b.day = g.state.day + 1; g.saver.soon(); this.note('De dader is weg. Aan de boom hangen een draadje roze wol en een nieuwe brief.', [{ label: 'Morgenavond weer', fn: () => this.say(`De prijs is nu ${b.n} munten. Betalen kan, en morgenavond weer op de loer liggen ook.`) }]); return; }
     this.say('Weer mis. Aan de overkant van de heg gaat zachtjes een deur dicht.'); this.letterIgnored();
   }
   letterIgnored() { // niet betaald en niet gepakt
@@ -248,7 +248,7 @@ export class Drama {
     const g = this.g, s = g.state; this.begin('henk'); this.ring('bel'); const ally = this.knows('anita') === 'vriend';
     const fail = (text) => { this.fact('henk', 'laten liggen'); this.weet('Henk', 'Jij hebt hem niet gevonden. Hij lag een week in het ziekenhuis.'); stayAway(s, 'henk', 8); for (const k of ['pastoor', 'politicus', 'activist', 'kwame']) stayAway(s, k, 4); this.happy(-15); this.later(1, 'verhoor'); this.later(8, 'henkTerug'); this.ask('Anita', text, [{ label: 'O nee', fn: () => { this.say('In het dorp groet niemand je meer. Ze denken dat jij er iets mee te maken hebt.'); this.end('henk'); } }]); };
     const search = (sec) => g.hud.mini.play('zoek', (r) => {
-      s.time = Math.min(25 * 60, s.time + 90); s.energy = Math.max(5, s.energy - 20); if (!r) return fail('De buren hebben hem gevonden, om vijf uur vanmorgen. Hij ligt in het ziekenhuis, Hans. Hij riep steeds jouw naam.');
+      s.time = Math.max(s.time, Math.min(25 * 60, s.time + 90)); s.energy = Math.max(5, s.energy - 20); if (!r) return fail('De buren hebben hem gevonden, om vijf uur vanmorgen. Hij ligt in het ziekenhuis, Hans. Hij riep steeds jouw naam.');
       this.fact('henk', 'vriend'); this.weet('Henk', 'Jij haalde hem uit de sloot, midden in de nacht.'); this.happy(15); g._gain(25); this.later(2, 'henkHout');
       this.scene([['Henk', 'Import! Jij! Drie uur lig ik hier al! Ik wilde een zwaan redden, en toen redde die zwaan zichzelf.'], ['Hans', 'Geef me je hand, Henk. Kun je staan?'], ['Henk', 'Ik heb niet gehuild. Dat was slootwater. En als jij ooit iets nodig hebt, Hans... dan sta ik er. Zeg het tegen niemand.']], [{ label: 'Kom, naar huis', fn: () => { g.sound.sfx('quest'); this.end('henk'); } }]);
     }, { sec });

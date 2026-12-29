@@ -302,8 +302,18 @@ export class Game {
   // slapen kan in elk bed: je wordt wakker naast het bed waar je in stapte
   _askSleep(more = [], away = true) {
     if (this.drama.hot) { this.hud.msg('Slapen? Nu? Er is geen tijd!', 2); return; }
-    const early = this.state.time < 18 * 60;
-    this.hud.menus.ask(early ? 'Wil je nu al gaan slapen? Het is nog lang geen avond. Er begint dan een nieuwe dag.' : 'Wil je gaan slapen? Er begint dan een nieuwe dag.', [{ label: 'Slapen', fn: () => this._sleep(false, away) }, ...more, { label: 'Nog niet' }]);
+    const t = this.state.time, half = t < 25 * 60 && !this.state.today.nacht;
+    this.hud.menus.ask(!half ? 'Het is midden in de nacht. Wil je verder slapen?' : t < 18 * 60 ? 'Het is nog lang geen avond. Tot hoe laat wil je slapen?' : 'Je ligt lekker. Tot hoe laat wil je slapen?', [
+      ...(half ? [{ label: 'Tot 02.00 uur, de nacht in', fn: () => this._sleepTillNight() }] : []), { label: 'Tot 07.00 uur, een nieuwe dag', fn: () => this._sleep(false, away) }, ...more, { label: 'Nog niet' }], null, 'stapel');
+  }
+  // wakker worden om twee uur 's nachts: het is nog dezelfde dag, en buiten kan van alles gebeuren
+  _sleepTillNight() {
+    if (this._sleeping || this._switching) return; const s = this.state; this._switching = true; this.hud.fade(true, 'Midden in de nacht...'); this.sound.sfx('sleep');
+    setTimeout(() => {
+      const min = 26 * 60 - s.time, c = s.chores; s.today.nacht = 1; s.time = 26 * 60; s.energy = Math.min(100, s.energy + Math.max(25, Math.round(min / 6))); if (c.laundry === 'washing') c.washT = Math.max(0.1, c.washT - min / MIN_PER_SEC);
+      this.bell.ring = 0; this.regina.offer = this.pat.offer = null; this.hud._queue = this.hud._queue.filter((q) => !/^Ding dong/.test(q)); // wie voor de deur stond, is allang naar huis
+      this.nacht.wakker(); this._switching = false; this._applyVisuals(); this.hud.fade(false); this.hud.msg('Je wordt wakker. Het is 02.00 uur en doodstil in huis.', 3); this.prog.ev('sleep'); this.saver.soon();
+    }, 2200);
   }
   _sleep(passedOut = false, away = false) {
     if (this._sleeping) return; this.saver.now();
@@ -322,7 +332,7 @@ export class Game {
       s.layAt = null; s.fed = false; s.allDoneBonus = false;
       s.happy = Math.min(100, s.happy + 2 * Object.keys(s.decor).length);
       this.drama.night(); this.dak.night(); this.farm.newDay(); this.projects.night(); this.land.night(); const slip = s.today.slip, secret = this.secret.night(slip);
-      s.day += 1; s.time = 6 * 60 + 30; setCalendar(s.lente, s.day);
+      s.day += 1; s.time = 7 * 60; setCalendar(s.lente, s.day);
       this.pat.night(); this.high.night(); const prank = this.gnome.night(s.day - 1); this.henk.night(); this.politicus.night(); this.pastoor.night(); this.activist.night(); this.kwame.night(); this.buur.night(); prank.push(...this.wong.night()); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100, low ? 70 : 100); const late = s.late; s.late = false;
       s.water = this.maxWater;
       this._newDayChores(); prank.push(...this.nacht.night()); prank.unshift(...this.pub.night()); this.bell.morning(slip); this.season.morning();
@@ -631,7 +641,8 @@ export class Game {
       s.time += dt * MIN_PER_SEC;
       if (s.layAt > 0 && s.time >= s.layAt) { s.layAt = -1; const n = s.chickens.filter(Boolean).length; for (let i = 0; i < n; i++) s.eggs += Math.random() < 0.05 * this.prog.skill('dieren') ? 2 : 1; if (n) { this._applyVisuals(); this.sound.sfx('cluck'); this.hud.say(s.eggs === 1 ? 'Tok tok! Er ligt een vers ei in het kippenhok.' : 'Tok tok! Er liggen verse eieren in het kippenhok.'); } }
       if (Math.floor(before / 60) !== Math.floor(s.time / 60)) s.happy = Math.max(0, s.happy - 0.5);
-      if (s.time >= 26 * 60) this._sleep(true);
+      const op = s.today.nacht ? 30 : 26; if (s.time >= op * 60) this._sleep(true); // wie 's nachts wakker werd, houdt het langer vol
+      else if (op === 30 && before < 29 * 60 && s.time >= 29 * 60) this.hud.msg('Het is vijf uur en je ogen vallen bijna dicht. Ga maar naar bed.', 3);
       else if (before < 24 * 60 && s.time >= 24 * 60) this.hud.msg('Het is middernacht en je wordt moe. Ga maar naar bed.', 3);
       const c = s.chores;
       if (c && c.laundry === 'washing') { c.washT -= dt; if (c.washT <= 0) { c.laundry = 'wet'; this.hud.msg('De was is klaar.', 2); this.sound.sfx('done'); } }
