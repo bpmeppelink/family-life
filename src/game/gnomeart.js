@@ -21,14 +21,6 @@ export const drawGnome = (p, { look = 'open', talk = false, wave = false, c = BE
 };
 export const gnome = (o) => makeSprite(12, 16, (p) => drawGnome(p, o));
 
-// de stamgasten van de kabouterkroeg
-export const PEOPLE = {
-  Bertus: BERTUS,
-  Toon: { hat: '#2c8c48', hi: '#80d890', beard: '#9c602c', coat: '#7a4a28', blos: true, bier: true },
-  Knor: { hat: '#7c5ca8', hi: '#b89ae0', beard: '#d0d0c8', coat: '#50586c', joint: true },
-  Sjaan: { hat: '#e85898', hi: '#ffb0d0', beard: null, braid: '#f0c040', coat: '#2c8890', bloem: true },
-  Kees: { hat: '#e8a020', hi: '#ffe070', beard: '#b04c28', coat: '#a83830' },
-};
 // de gouden puntmuts op het hoofd van Hans
 export const goldHat = () => makeSprite(14, 12, (p) => { p.poly([[7, -1], [12, 10], [2, 10]], '#c88818'); p.poly([[7, 0], [10, 9], [2, 9]], '#f8c830'); p.line(6, 3, 4, 8, '#fff4b0'); p.rect(1, 9, 12, 2, '#e8a020'); p.rect(1, 9, 12, 1, '#fff0a0'); p.px(8, 5, '#ffffff'); });
 // schatkaart: n van de vijf stukken zijn al bekend, het midden met het kruis komt als laatste

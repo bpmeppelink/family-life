@@ -28,6 +28,7 @@ export const season = (day = today) => SEASONS[seasonNr(day)];
 export const weekDay = (day = today) => (since(day) % WEEK) + 1;
 export const year = (day = today) => Math.floor(since(day) / (WEEK * 4)) + 1;
 export const feast = (day = today) => FEASTS.find((f) => f.season === seasonNr(day) && f.at === weekDay(day)) || null;
+export function nextFeast(day = today) { for (let over = 0; ; over++) { const f = feast(day + over); if (f) return { f, over }; } }
 export const isWinter = (day = today) => seasonNr(day) === 3;
 export const inSeason = (crop, day = today) => season(day).crops.includes(crop);
 export const seasonsOf = (crop) => SEASONS.filter((s) => s.crops.includes(crop)).map((s) => s.name.toLowerCase());
