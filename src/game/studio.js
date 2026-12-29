@@ -1,9 +1,9 @@
 // De studio in de zwarte schuur: bar met biertap, tv-hoek, speelautomaat en een complete band. Eigen kaart, net als het huis.
-import { PPM, hash, makeSprite, mix, hex } from './pix.js';
+import { PPM, Pen, canvas, makeSprite, mix } from './pix.js';
 import { setup } from './house.js';
 import { wood } from './art.js';
-import { persian, mat } from './furniture.js';
 import { houseplant } from './flora.js';
+import vel from '../images/studio/studio.webp';
 
 export const STUDIO_SIZE = { w: 18, h: 11.6 };
 export const ST = { door: [8.2, 9.8], exitY: 10.4, bar: [2.7, 6.0], seat: [6.7, 7.35], tv: [6.7, 7.2], arcade: [9.55, 4.7], piano: [11.75, 4.7], drums: [14.4, 6.3], guitar: [16.4, 7.0] };
@@ -12,28 +12,14 @@ const GLYPH = { S: '111100111001111', T: '111010010010010', U: '101101101101111'
 export function neon(p, text, x, y, c, hi, u = 1) { // buisletters met een zachte gloed
   [...text].forEach((l, n) => { const g = GLYPH[l]; for (const glow of [true, false]) for (let i = 0; i < 15; i++) if (g[i] === '1') { const a = x + (n * 4 + (i % 3)) * u, b = y + Math.floor(i / 3) * u; if (glow) p.rect(a - 1, b - 1, u + 2, u + 2, c); else p.rect(a, b, u, u, hi); } });
 }
-export function guitar(p, x, y, body, hi, { bass = false, acoustic = false } = {}) { // staand, hals omhoog
-  p.rect(x + 3, y, 4, 4, '#2c1c14'); p.rect(x + 2, y + 1, 1, 1, '#e0c070'); p.rect(x + 7, y + 2, 1, 1, '#e0c070'); p.rect(x + 4, y + 4, 2, bass ? 13 : 11, '#7a4c28'); p.rect(x + 4, y + 4, 1, bass ? 13 : 11, '#d0a060');
-  const b = y + (bass ? 15 : 13); p.ellipse(x + 4, b + 3, 4, 3, body); p.ellipse(x + 4, b + 9, 5, 4, body); p.ellipse(x + 3, b + 2, 2, 1, hi); p.ellipse(x + 2, b + 8, 2, 2, hi);
-  if (acoustic) { p.ellipse(x + 4, b + 5, 2, 2, '#3a2010'); p.rect(x + 2, b + 10, 5, 1, '#5a3018'); } else { p.rect(x + 3, b + 2, 4, 6, '#f0ece0'); p.rect(x + 3, b + 3, 4, 1, '#30303a'); p.rect(x + 3, b + 6, 4, 1, '#30303a'); p.rect(x + 3, b + 10, 4, 1, '#d8dce8'); }
-  p.rect(x + 4, y + 4, 1, b + 6 - y, 'rgba(255,255,240,0.35)');
-}
-const wall = () => makeSprite(256, 42, (p, W, H) => {
-  for (let y = 4; y < H; y++) for (let x = 0; x < W; x++) { // donkerblauwe planken met houten lambrisering
-    const low = y > 27, l = low ? x % 8 : (y - 4) % 6, n = hash(low ? x >> 3 : x >> 5, low ? 1 : (y - 4) / 6 | 0, 5) * 0.16;
-    p.px(x, y, mix(hex(low ? '#8a5834' : '#3f5068'), l === 0 ? [16, 16, 28] : [220, 220, 210], l === 0 ? 0.4 : l === 1 ? 0.12 + n * 0.4 : n * 0.5));
-  }
-  p.rect(0, 26, W, 2, '#c08850'); p.rect(0, 26, W, 1, '#e8b87c'); p.rect(0, H - 4, W, 3, '#54321e'); p.rect(0, H - 4, W, 1, '#9c6a40'); p.rect(0, H - 1, W, 1, '#24161a');
-  // bar: twee planken flessen en glazen, neon erboven
-  neon(p, 'BIER', 18, 7, '#a85818', '#ffd860');
-  for (const y of [21, 32]) { p.rect(3, y, 48, 2, '#b07840'); p.rect(3, y, 48, 1, '#e8b87c'); p.rect(3, y + 2, 48, 1, '#1c1820'); }
-  for (let i = 0; i < 11; i++) { const c = ['#4a8c48', '#a8642c', '#d8b04c', '#7a3040', '#58a0b8'][i % 5], x = 5 + i * 4; p.rect(x, 17, 3, 4, c); p.rect(x + 1, 15, 1, 2, c); p.px(x, 17, '#ffffff'); if (i < 9) { p.rect(x + 1, 27, 3, 5, '#c8dce4'); p.rect(x + 1, 28, 3, 4, i % 2 ? '#f0b838' : '#a8c4d0'); p.px(x + 1, 27, '#ffffff'); } }
-  // gouden platen
-  for (const [x, c] of [[122, '#e8b838'], [122 + 17, '#c8ccd8']]) { p.rect(x, 7, 14, 15, '#1c1a20'); p.rect(x + 1, 8, 12, 13, '#f4ecd8'); p.ellipse(x + 7, 14, 4, 4, c); p.ellipse(x + 7, 14, 1, 1, '#a02828'); p.px(x + 5, 12, '#ffffff'); }
-  neon(p, 'STUDIO', 159, 8, '#a02878', '#ffa8e0');
-  // gitaren aan de muur
-  for (const [x, a, b, o] of [[190, '#c82c2c', '#ff7860', {}], [206, '#d88828', '#ffd070', {}], [222, '#e8e4d8', '#ffffff', {}], [238, '#2c68b0', '#78b8f0', { bass: true }]]) { p.rect(x + 2, 5, 5, 2, '#1c1a20'); guitar(p, x, 7 - (o.bass ? 1 : 0), a, b, o); }
-}, { outline: false });
+// De spullen zijn getekend door scripts/studio.py en staan samen op een vel. Een canvas is leeg (.leeg) tot het vel geladen is en wordt dan vanzelf gevuld.
+const PLEK = { wand: [0, 0, 256, 42], vloer: [0, 42, 256, 106], bar: [0, 148, 58, 44], kruk: [58, 148, 15, 20], tvkast: [73, 148, 60, 20], bank: [133, 148, 60, 30], tafel: [193, 148, 32, 18], speelkast: [225, 148, 25, 46], piano: [0, 194, 44, 44], drums: [44, 194, 52, 42], amp0: [96, 194, 23, 30], amp1: [119, 194, 23, 30], rood: [142, 194, 15, 33], akoestisch: [157, 194, 15, 33], mic: [172, 194, 14, 32], mengtafel: [186, 194, 44, 34], platenkast: [230, 194, 40, 34], balk: [0, 238, 272, 8] };
+const VEL = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: vel }), wacht = [];
+if (VEL) VEL.addEventListener('load', () => wacht.splice(0).forEach((f) => f()));
+const stuk = (k, erbij = null) => { // een ding van het vel; erbij = wat er in code nog overheen komt
+  const [x, y, w, h] = PLEK[k], c = canvas(w, h), g = c.getContext('2d'), teken = () => { g.drawImage(VEL, x, y, w, h, 0, 0, w, h); if (erbij) erbij(new Pen(g), g); c.leeg = false; }; c.leeg = true;
+  if (VEL && VEL.complete && VEL.naturalWidth) teken(); else wacht.push(teken); return c;
+};
 export const PROGS = 4;
 export function tvPic(p, k, f, w, h) { // wat er op tv is: voetbal, natuurfilm, kookprogramma, weerbericht (w x h pixels)
   if (k === 0) { p.rect(0, 0, w, h, '#4ca840'); for (let x = 0; x < w; x += 10) p.rect(x, 0, 5, h, '#5cb84c'); p.rect(w >> 1, 0, 1, h, '#e8ffe0'); p.ellipse(w >> 1, h >> 1, 4, 3, '#e8ffe0'); p.ellipse(w >> 1, h >> 1, 3, 2, '#54b048'); for (let i = 0; i < 7; i++) { const x = 4 + ((i * 11 + f * (i % 2 ? 1 : -1) + 99) % (w - 8)), y = 3 + (i * 7) % (h - 8); p.rect(x, y, 2, 2, i % 2 ? '#f07820' : '#f4f4ff'); p.rect(x, y + 2, 2, 2, '#202840'); } p.rect(6 + (f * 3) % (w - 12), 6 + (f * 2) % (h - 10), 2, 2, '#ffffff'); }
@@ -41,67 +27,52 @@ export function tvPic(p, k, f, w, h) { // wat er op tv is: voetbal, natuurfilm, 
   else if (k === 2) { p.rect(0, 0, w, h, '#f0dcb8'); p.rect(0, h - 6, w, 6, '#a86838'); p.rect(w * 0.3, 3, 10, 5, '#ffffff'); p.rect(w * 0.3 + 1, 8, 8, 7, '#f0b890'); p.rect(w * 0.3 - 1, 15, 12, 8, '#ffffff'); p.rect(w * 0.3 + 2, 10, 1, 2, '#302028'); p.rect(w * 0.3 + 6, 10, 1, 2, '#302028'); p.ellipse(w * 0.72, h - 7, 7, 3, '#404858'); for (let i = 0; i < 3; i++) p.rect(w * 0.6 + i * 4, h - 13 - Math.abs(Math.sin(f * 0.5 + i)) * 5, 3, 2, ['#e84030', '#58a840', '#f0b030'][i]); }
   else { p.rect(0, 0, w, h, '#3870b8'); p.poly([[8, 4], [w * 0.5, 2], [w * 0.55, h * 0.5], [w * 0.4, h - 3], [10, h - 6]], '#68b858'); for (const [x, y, s] of [[12, 7, f], [w * 0.36, 11, f + 5]]) { p.ellipse(x, y, 3, 3, (s >> 2) % 2 ? '#ffe050' : '#ffc030'); } p.rect(w * 0.72, 6, 6, 5, '#f0b890'); p.rect(w * 0.72, 4, 6, 2, '#a86030'); p.rect(w * 0.72 - 1, 11, 8, h - 11, '#c83058'); p.rect(w * 0.72 - 6 + (f >> 2) % 2, 12, 6, 2, '#f0b890'); }
 }
-const tv = (k, f) => makeSprite(52, 30, (p, w, h, c) => { p.rect(0, 0, 52, 30, '#16181e'); p.rect(0, 0, 52, 1, '#545a68'); c.save(); c.beginPath(); c.rect(2, 2, 48, 25); c.clip(); c.translate(2, 2); if (k < 0) { p.rect(0, 0, 48, 25, '#242a36'); p.poly([[8, 0], [18, 0], [4, 25], [-6, 25]], '#343c4c'); } else { tvPic(p, k, f, 48, 25); } c.restore(); p.rect(24, 28, 4, 1, k < 0 ? '#c83030' : '#58e058'); });
-const tvBench = () => makeSprite(56, 16, (p) => { wood(p, 0, 0, 56, 6, '#a87444', { plank: 6 }); p.rect(0, 0, 56, 1, '#e0b078'); p.rect(0, 6, 56, 9, '#24262e'); for (const x of [2, 20, 38]) p.rect(x, 7, 16, 6, '#34384a'); p.rect(4, 8, 12, 4, '#14161c'); p.rect(5, 9, 6, 2, '#e8e8f0'); p.px(13, 10, '#58b0ff'); p.rect(24, 1, 9, 3, '#e8e8f0'); p.rect(24, 3, 9, 1, '#a0a4b4'); p.rect(40, 1, 6, 3, '#30343e'); p.px(41, 2, '#e84838'); p.px(44, 2, '#58c848'); p.rect(2, 15, 3, 1, '#14161c'); p.rect(51, 15, 3, 1, '#14161c'); });
-const sofaBack = () => makeSprite(56, 24, (p) => { // gezien van achteren, de zitting ligt aan de tv-kant
-  const c = '#9c5630', d = '#6c381e', l = '#c87c4c'; p.rect(4, 0, 48, 8, d); for (const x of [6, 22, 38]) { p.rect(x, 0, 13, 7, c); p.rect(x, 0, 13, 1, l); } p.rect(0, 2, 7, 21, c); p.rect(49, 2, 7, 21, c); p.rect(0, 2, 7, 2, l); p.rect(49, 2, 7, 2, l);
-  p.rect(5, 7, 46, 15, c); p.rect(5, 7, 46, 2, l); p.rect(5, 19, 46, 3, d); for (const x of [18, 36]) p.rect(x, 9, 1, 10, d); for (let x = 9; x < 50; x += 9) p.px(x, 12, l); p.rect(3, 23, 4, 1, '#2c1810'); p.rect(49, 23, 4, 1, '#2c1810');
-  p.rect(40, 4, 9, 9, '#f0c050'); p.rect(40, 4, 9, 1, '#ffe8a0'); p.rect(42, 7, 5, 1, '#c88828'); p.rect(42, 10, 5, 1, '#c88828');
+const tv = (k, f) => makeSprite(52, 30, (p, w, h, c) => {
+  p.rect(0, 0, 52, 30, '#101218'); p.rect(0, 0, 52, 1, '#687088'); p.rect(0, 1, 1, 28, '#343a48'); c.save(); c.beginPath(); c.rect(2, 2, 48, 25); c.clip(); c.translate(2, 2);
+  if (k < 0) { for (let y = 0; y < 25; y++) p.rect(0, y, 48, 1, mix([22, 26, 38], [44, 52, 74], y / 25)); p.poly([[10, 0], [20, 0], [6, 25], [-4, 25]], '#3a445c'); p.poly([[24, 0], [27, 0], [13, 25], [10, 25]], '#343e54'); } else tvPic(p, k, f, 48, 25);
+  c.restore(); p.rect(23, 28, 6, 1, '#50566a'); p.px(48, 28, k < 0 ? '#f04038' : '#58f078');
 });
-const table = () => makeSprite(26, 12, (p) => { wood(p, 0, 0, 26, 7, '#b88450', { plank: 4 }); p.rect(0, 0, 26, 1, '#f0c890'); p.rect(0, 7, 26, 2, '#6c4424'); p.rect(2, 9, 2, 3, '#4a2c18'); p.rect(22, 9, 2, 3, '#4a2c18'); p.rect(4, 2, 8, 3, '#2c303c'); p.rect(3, 3, 3, 3, '#2c303c'); p.rect(10, 3, 3, 3, '#2c303c'); p.px(5, 3, '#a0a8b8'); p.px(10, 3, '#e84838'); p.rect(17, 1, 5, 4, '#e84838'); p.rect(17, 0, 5, 1, '#ffe8a0'); });
-const arcade = (f) => makeSprite(22, 42, (p) => {
-  p.rect(1, 0, 20, 41, '#7c2c98'); p.rect(1, 0, 3, 41, '#a84cc8'); p.rect(18, 0, 3, 41, '#501c68'); p.rect(2, 1, 18, 7, f % 2 ? '#ffd840' : '#ffb028'); p.rect(2, 1, 18, 1, '#fff8c0'); for (const [x, w] of [[4, 2], [7, 3], [11, 2], [14, 4]]) p.rect(x, 3, w, 3, '#c02868');
-  p.rect(3, 9, 16, 14, '#14121c'); p.rect(4, 10, 14, 12, '#58c0f0'); p.rect(4, 18, 14, 4, '#58b840'); p.rect(4 + (12 - (f * 2) % 13), 16, 2, 3, '#a86838'); const j = [0, 2, 3, 2, 0, 0][f % 6]; p.rect(6, 15 - j, 3, 3, '#ffffff'); p.px(8, 14 - j, '#e83030'); p.px(9, 16 - j, '#f0a020');
-  p.poly([[1, 24], [21, 24], [22, 30], [0, 30]], '#34384a'); p.rect(0, 24, 22, 1, '#707890'); p.rect(5, 24, 1, 3, '#d0d4e0'); p.rect(4, 23, 3, 2, '#e83030'); p.rect(12, 26, 2, 2, '#ffd840'); p.rect(16, 26, 2, 2, '#58d058');
-  p.rect(3, 31, 16, 9, '#5c2078'); p.rect(9, 33, 4, 4, '#d8b050'); p.rect(10, 34, 2, 1, '#201018'); p.poly([[4, 40], [8, 33], [8, 40]], '#f058a8');
+// speelkast: de knipperende lichtbak en de kip die over de tractor springt
+const arcade = (f) => stuk('speelkast', (p) => {
+  p.rect(4, 3, 17, 6, f % 2 ? '#ffe060' : '#ffb830'); p.rect(4, 3, 17, 1, '#fffbd8'); p.rect(4, 8, 17, 1, '#d87818'); for (const [x, y, w, h] of [[6, 4, 1, 4], [7, 5, 1, 1], [8, 4, 1, 1], [7, 6, 1, 1], [8, 7, 1, 1], [10, 4, 1, 4], [12, 4, 1, 4], [13, 4, 1, 1], [14, 4, 1, 3], [13, 6, 1, 1], [17, 4, 1, 2], [17, 7, 1, 1]]) p.rect(x, y, w, h, '#a81860');
+  p.rect(5, 10, 15, 13, '#48b0f0'); p.rect(5, 10, 15, 4, '#2c80d8'); p.rect(15, 11, 3, 2, '#fff080'); p.rect(6 + (f >> 2), 12, 4, 1, '#d8f0ff'); p.rect(5, 17, 15, 1, '#308850'); p.rect(5, 18, 15, 5, '#50b840'); p.rect(5, 18, 15, 1, '#90e068'); for (let i = 0; i < 4; i++) p.px(5 + ((i * 4 - f + 26) % 15), 21, '#2c8430');
+  const h = 5 + (12 - (f * 2) % 13); p.rect(h, 16, 2, 3, '#8c4c20'); p.rect(h, 16, 2, 1, '#e8a860'); const y = [0, 2, 3, 2, 0, 0][f % 6]; p.rect(7, 15 - y, 3, 3, '#ffffff'); p.px(6, 14 - y, '#e0d8d0'); p.px(9, 14 - y, '#e83030'); p.px(10, 16 - y, '#ffa820'); p.px(9, 15 - y, '#181018');
+  for (let y = 11; y < 23; y += 2) p.rect(5, y, 15, 1, 'rgba(10,8,40,0.13)'); p.rect(5, 10, 6, 1, 'rgba(255,255,255,0.4)');
 });
-const bar = () => makeSprite(54, 38, (p) => {
-  // tapzuil met drie kranen
-  p.rect(20, 6, 3, 10, '#c89838'); p.rect(31, 6, 3, 10, '#c89838'); p.rect(14, 3, 26, 5, '#e8b848'); p.rect(14, 3, 26, 1, '#fff4b8'); p.rect(14, 7, 26, 1, '#9c6c20'); [[17, '#e84030'], [26, '#f4f0e0'], [35, '#48a048']].forEach(([x, c]) => { p.rect(x, -1, 2, 5, c); p.rect(x, 8, 2, 3, '#e8ecf4'); });
-  p.rect(25, 11, 5, 6, '#f0a828'); p.rect(25, 10, 5, 2, '#ffffff'); p.rect(30, 12, 2, 3, '#e8f0f4');
-  wood(p, 0, 16, 54, 7, '#b0743c', { plank: 7 }); p.rect(0, 16, 54, 1, '#f4c890'); p.rect(0, 22, 54, 2, '#5c3418');
-  for (let x = 1; x < 53; x++) p.rect(x, 24, 1, 13, x % 9 === 0 ? '#3c2010' : x % 9 === 1 ? '#a0683c' : '#80502c'); p.rect(1, 24, 52, 1, '#3c2010'); p.rect(0, 33, 54, 1, '#e8b848');
-  p.ellipse(27, 29, 5, 3, '#e8b848'); p.ellipse(27, 29, 3, 1, '#7a3018'); p.rect(4, 13, 4, 4, '#c8dce4'); p.rect(9, 13, 4, 4, '#c8dce4'); p.rect(4, 13, 1, 4, '#ffffff'); p.rect(42, 14, 8, 2, '#c83830'); p.rect(42, 14, 8, 1, '#f07860');
-});
-const stool = () => makeSprite(11, 15, (p) => { p.ellipse(5, 3, 5, 2, '#5c1c20'); p.ellipse(5, 2, 5, 2, '#c03838'); p.rect(2, 1, 4, 1, '#f07868'); p.rect(4, 5, 3, 8, '#9ca4b4'); p.rect(4, 5, 1, 8, '#e8ecf4'); p.rect(1, 13, 9, 2, '#5c6474'); });
-const piano = () => makeSprite(38, 36, (p) => {
-  p.rect(0, 0, 38, 35, '#5a2c1c'); p.rect(0, 0, 38, 3, '#8c4c30'); p.rect(0, 0, 38, 1, '#c88058'); p.rect(3, 5, 14, 10, '#6c3824'); p.rect(21, 5, 14, 10, '#6c3824'); p.rect(3, 5, 14, 1, '#8c4c30'); p.rect(21, 5, 14, 1, '#8c4c30');
-  p.rect(13, 7, 12, 9, '#fffaf0'); p.rect(19, 7, 1, 9, '#c8bca8'); for (const y of [9, 11, 13]) { p.rect(14, y, 4, 1, '#504858'); p.rect(21, y, 3, 1, '#504858'); }
-  p.rect(-1, 17, 40, 8, '#7a4028'); p.rect(-1, 17, 40, 1, '#b87048'); p.rect(2, 18, 34, 5, '#ffffff'); for (let x = 2; x < 36; x += 2) p.rect(x, 18, 1, 5, '#d0ccd8'); for (let x = 3; x < 35; x += 4) p.rect(x, 18, 2, 3, '#1c1820'); p.rect(-1, 24, 40, 1, '#30140c');
-  p.rect(2, 26, 34, 8, '#48221a'); p.rect(17, 32, 1, 2, '#e8b848'); p.rect(20, 32, 1, 2, '#e8b848'); for (const x of [3, 33]) { p.rect(x, -3, 2, 4, '#fff4d0'); p.px(x, -4, '#ffb030'); }
-});
-const drums = () => makeSprite(48, 38, (p) => {
-  const c = '#c02c34', d = '#7c1824', l = '#f06858', drum = (x, y, w, h) => { p.rect(x - w, y, w * 2 + 1, h, c); p.rect(x - w, y, 2, h, l); p.rect(x + w - 2, y, 3, h, d); p.ellipse(x, y + h, w, 2, d); p.ellipse(x, y, w, 2, '#d8dce8'); p.ellipse(x, y, w - 1, 1, '#ffffff'); for (const q of [-w + 2, w - 3]) p.rect(x + q, y + 2, 1, h - 2, '#e8ecf4'); };
-  for (const [x, y, h] of [[4, 11, 26], [44, 7, 30], [9, 5, 28]]) { p.rect(x, y, 1, h, '#a0a8b8'); p.line(x, y + h - 5, x - 4, y + h, '#a0a8b8'); p.line(x, y + h - 5, x + 4, y + h, '#a0a8b8'); }
-  p.ellipse(4, 11, 6, 1, '#d8a030'); p.ellipse(4, 10, 6, 1, '#ffe070'); p.ellipse(43, 6, 7, 2, '#c89028'); p.ellipse(43, 5, 6, 1, '#ffe070'); p.ellipse(10, 4, 7, 1, '#ffe070'); p.ellipse(10, 5, 6, 0, '#c89028');
-  drum(17, 9, 6, 6); drum(30, 9, 6, 6); drum(41, 21, 6, 12); drum(7, 20, 6, 5);
-  p.ellipse(24, 26, 12, 11, d); p.ellipse(24, 26, 11, 10, c); p.ellipse(24, 26, 9, 9, '#f4f0e4'); p.ellipse(22, 24, 5, 4, '#ffffff'); for (const [x, y, w, h] of [[21, 21, 2, 10], [21, 21, 7, 2], [21, 25, 5, 2]]) p.rect(x, y, w, h, '#20202c');
-});
-const amp = (c = '#24262e') => makeSprite(20, 22, (p) => { p.rect(0, 0, 20, 21, c); p.rect(0, 0, 20, 1, '#5c6070'); p.rect(1, 2, 18, 4, '#d0a848'); for (let x = 3; x < 17; x += 3) p.rect(x, 3, 2, 2, '#20202a'); p.px(17, 3, '#ff4030'); for (let y = 7; y < 20; y++) for (let x = 1; x < 19; x++) p.px(x, y, (x + y) % 2 ? '#50463c' : '#6c6050'); p.rect(3, 9, 5, 1, '#f4f0e4'); p.rect(7, 0, 6, 1, '#a0a8b8'); });
-const stand = (a, b, o) => makeSprite(12, 30, (p) => { p.line(1, 29, 5, 19, '#50586c'); p.line(10, 29, 6, 19, '#50586c'); guitar(p, 1, 1, a, b, o); });
-const mic = () => makeSprite(10, 28, (p) => { p.rect(4, 5, 1, 21, '#a0a8b8'); p.rect(2, 1, 5, 4, '#50586c'); p.rect(3, 1, 2, 1, '#e8ecf4'); p.rect(1, 26, 8, 2, '#30343e'); });
+// het geluid op de laptop beweegt mee
+const mengtafel = (f) => stuk('mengtafel', (p) => { p.rect(14, 6, 16, 7, '#101828'); for (let i = 0; i < 14; i++) { const h = 1 + Math.round(1.1 + Math.sin(i * 1.7 + f * 1.3) + 0.9 * Math.sin(i * 0.8 - f * Math.PI / 4)); if (h > 0) p.rect(15 + i, 9 - h + 1, 1, Math.max(1, h * 2 - 1), h > 2 ? '#f0e050' : h > 1 ? '#80f080' : '#40e0a0'); } });
+// de lp draait: een glansje gaat rond
+const platenkast = (f) => stuk('platenkast', (p) => { const a = f * Math.PI / 4; for (const [r, c] of [[5.4, '#5c6478'], [3.8, '#444c60']]) for (const q of [0, Math.PI]) p.px(12.5 + Math.cos(a + q) * r - 0.5, 6.5 + Math.sin(a + q) * r * 0.45, c); p.px(12.5 + Math.cos(a) * 1.5, 6.5 + Math.sin(a) * 0.8, '#ffc8a0'); });
+// lampjes aan een snoer langs de balk
+const lampjes = (f) => makeSprite(256, 11, (p) => {
+  const N = 8, sag = (x) => Math.round(1 + 4 * (1 - (((x % 32) - 16) / 16) ** 2)); for (let x = 0; x < 256; x++) p.px(x, sag(x), '#14101a');
+  for (let i = 0; i < N * 4; i++) { const x = i * 8 + 4, y = sag(x) + 1, c = [['#ffd050', '#fff8d0'], ['#ff7858', '#ffe0c8'], ['#60c8ff', '#e0f8ff'], ['#90e060', '#f0ffd0']][i % 4], on = (i * 5 + f) % 7 !== 0; p.rect(x - 2, y, 5, 3, on ? 'rgba(255,220,130,0.20)' : 'rgba(0,0,0,0)'); p.rect(x - 1, y - 1, 3, 5, on ? 'rgba(255,220,130,0.20)' : 'rgba(0,0,0,0)'); p.px(x, y, '#14101a'); p.rect(x, y + 1, 1, 2, c[0]); p.px(x, y + 1, on ? c[1] : c[0]); }
+}, { outline: false });
 
 export function buildStudio(f) {
-  const { room, build, pass, put, add, decal, label } = setup(f);
-  const r = room('Studio', [1, 3.5, 17, 10.1], 'darkwood', 'studio', wall()); build();
+  const { room, build, pass, put, add, label } = setup(f);
+  const r = room('Studio', [1, 3.5, 17, 10.1], 'darkwood', 'studio', stuk('wand')); build();
   pass([ST.door[0], 10.1, ST.door[1], 10.6], r, 'oakPale', false); label('Tuin', 9, 10.85);
-  const props = f.props = { plants: [] };
+  const props = f.props = { plants: [] }, plat = (img, x, y, base) => f.entities.push({ img, x, y, base, group: 'in', alpha: 1, z: 0 });
+  plat(stuk('vloer'), 16, 56, 0); plat(stuk('balk'), 8, 6, 0); // vloer met kleden, snoeren en schaduwen; balk boven de achterwand
   // bar links
-  put(bar(), 2.7, 5.7, null); f.block([1, 3.5, 4.4, 5.7]); put(stool(), 1.8, 6.6, 0.5, 0.35); put(stool(), 3.65, 6.6, 0.5, 0.35);
+  put(stuk('bar'), 2.7, 5.75, null); f.block([1, 3.5, 4.4, 5.7]); put(stuk('kruk'), 1.8, 6.65, 0.5, 0.35); put(stuk('kruk'), 3.65, 6.65, 0.5, 0.35);
   // tv-hoek
-  decal(persian(4.4, 3.2, '#5c7c94', '#2c4460', '#d8d4c4', 7), 4.5, 4.9);
   props.tv = { e: add(tv(-1, 0), 6.7, 3.15, null, { base: 3.6 }), off: tv(-1, 0), on: Array.from({ length: PROGS }, (_, k) => Array.from({ length: 24 }, (_, i) => tv(k, i * 2))) };
-  put(tvBench(), 6.7, 4.3, 3.5, 0.8); put(table(), 6.7, 6.0, 1.6, 0.4); put(sofaBack(), 6.7, 8.2, 3.5, 1.0);
+  put(stuk('tvkast'), 6.7, 4.35, 3.5, 0.8); put(stuk('tafel'), 6.7, 6.05, 1.6, 0.4); put(stuk('bank'), 6.7, 8.25, 3.5, 1.0);
   // speelautomaat
   props.arcade = { e: put(arcade(0), 9.55, 4.4, 1.3, 0.9), frames: Array.from({ length: 13 }, (_, i) => arcade(i)) };
   // band rechts
-  decal(persian(5.2, 3.0, '#a04848', '#54202c', '#e8c8a0', 4), 11.75, 4.75);
-  put(piano(), 11.75, 4.3, 2.4, 0.8); put(amp(), 13.75, 4.3, 1.2, 0.8); put(amp('#4c3024'), 15.7, 4.3, 1.2, 0.8);
-  props.drums = put(drums(), 14.4, 6.4, 2.8, 1.5); props.gitaar = put(stand('#c82c2c', '#ff7860', {}), 16.4, 6.6, 0.6, 0.35); put(stand('#d89848', '#ffd890', { acoustic: true }), 16.4, 8.3, 0.6, 0.35); put(mic(), 13.1, 7.5, 0.4, 0.25);
-  put(houseplant('tall', 41, 1.0), 1.7, 9.8, 0.6, 0.35); decal(mat(26, 10, '#5c4a40'), 8.2, 9.4);
-  // warm licht van de bar en roze gloed van het neon op de vloer
-  const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; f.glow = c; const x = c.getContext('2d');
-  for (const [gx, gy, rad, col] of [[2.7, 6.2, 3, '255,190,80'], [11.8, 5.2, 3, '255,110,200'], [15.2, 6.4, 3, '255,200,130'], [6.7, 6.2, 3, '110,180,255']]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},0.22)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
+  put(stuk('piano'), 11.75, 4.35, 2.4, 0.8); put(stuk('amp0'), 13.85, 4.35, 1.2, 0.8); put(stuk('amp1'), 15.55, 4.35, 1.2, 0.8);
+  props.drums = put(stuk('drums'), 14.4, 6.45, 2.8, 1.5); props.gitaar = put(stuk('rood'), 16.4, 6.6, 0.6, 0.35); put(stuk('akoestisch'), 5.45, 10.0, 0.6, 0.35); put(stuk('mic'), 13.1, 7.5, 0.4, 0.25);
+  // achterin: plant en platenkast links, mengtafel rechts
+  put(houseplant('tall', 41, 1.0, '#8c4c34'), 1.75, 9.9, 0.6, 0.35);
+  const lp = Array.from({ length: 8 }, (_, i) => platenkast(i)), meng = Array.from({ length: 8 }, (_, i) => mengtafel(i)), licht = Array.from({ length: 7 }, (_, i) => lampjes(i));
+  const eLp = put(lp[0], 3.7, 10.02, 2.3, 0.6), eMeng = put(meng[0], 15.5, 10.02, 2.5, 0.6), eLicht = { img: licht[0], x: 16, y: 7, base: 3.55 * PPM, group: 'in', alpha: 1, z: 0 }; f.entities.push(eLicht);
+  props.leef = (t) => { eLp.img = lp[Math.floor(t * 7) % 8]; eMeng.img = meng[Math.floor(t * 6) % 8]; eLicht.img = licht[Math.floor(t * 1.6) % 7]; };
+  // zachte gloed over alles heen, ook over wie er loopt; de lichtplassen op de vloer zitten al in de vloer zelf
+  const c = f.glow = canvas(f.w, f.h), x = c.getContext('2d'); x.beginPath(); x.rect(16, 14, 256, 148); x.clip();
+  for (const [gx, gy, rad, col] of [[2.7, 4, 3.2, '255,180,70'], [11.8, 2.6, 2.6, '255,80,190'], [14.8, 3.4, 3.4, '255,190,110'], [6.7, 3.4, 3, '110,120,255']]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},0.15)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
 }
 
 // kraampje met gestreepte luifel op de oprit: hier zit nu de winkel

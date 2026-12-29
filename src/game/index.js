@@ -787,7 +787,7 @@ export class Game {
     if (p.row) p.row();
     if (this.floorIdx === HUIS) f.props.vacuumSpot.e.alpha = this.tool === 'vacuum' ? 0 : 1; // de stofzuiger staat er niet als Hans hem vast heeft
     if (this.floorIdx === STUDIO) {
-      const a = f.props, on = this.tvOn >= 0; a.tv.e.img = on ? a.tv.on[this.tvOn][Math.floor(this.t * 8) % 24] : a.tv.off; a.arcade.e.img = a.arcade.frames[Math.floor(this.t * 6) % 13]; if (a.arcade.e.burnt) a.arcade.e.img = this.drama.burntGame(a.arcade.frames[0]);
+      const a = f.props, on = this.tvOn >= 0; a.leef(this.t); a.tv.e.img = on ? a.tv.on[this.tvOn][Math.floor(this.t * 8) % 24] : a.tv.off; a.arcade.e.img = a.arcade.frames[Math.floor(this.t * 6) % 13]; if (a.arcade.e.burnt) a.arcade.e.img = this.drama.burntGame(a.arcade.frames[0]);
     }
     const actors = [];
     const ph = this.phase;

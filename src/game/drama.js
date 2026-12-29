@@ -258,7 +258,7 @@ export class Drama {
 
 const cache = new Map();
 function burnt(e) { // zwartgeblakerd
-  const im = e.orig ||= e.img; if (cache.has(im)) return cache.get(im); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(20,16,20,0.78)'; x.fillRect(0, 0, c.width, c.height);
+  const im = e.orig ||= e.img; if (im.leeg) return im; if (cache.has(im)) return cache.get(im); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(20,16,20,0.78)'; x.fillRect(0, 0, c.width, c.height);
   x.fillStyle = '#c85020'; for (let i = 0; i < 9; i++) x.fillRect((i * 17) % c.width, (i * 11) % c.height, 1, 1); cache.set(im, c); return c;
 }
 
