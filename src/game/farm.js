@@ -28,6 +28,13 @@ export function growWeed(t, rain = false) {
   if (t.age >= 4) { if (!rain) return; t.big = true; } // was hij al rijp? Dan maakt een bui hem nog groter
   if (t.age !== 3) { t.age = 3; t.sun = 0; }
 }
+const randen = new Map(); // het silhouet van een plaatje, een pixel dikker, in een kleur
+function omtrek(img, kleur) {
+  let r = randen.get(img); if (!r) randen.set(img, (r = {})); if (r[kleur]) return r[kleur];
+  const c = document.createElement('canvas'); c.width = img.width + 2; c.height = img.height + 2; const g = c.getContext('2d');
+  for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(img, a, b);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = kleur; g.fillRect(0, 0, c.width, c.height); return (r[kleur] = c);
+}
 export const SUN = 1.5; // uren zon
 export const CROP_KEYS = Object.keys(CROPS);
 CROPS.wiet = { name: 'Wiet', days: 4, price: 15, regrow: 2 }; // staat vast in de linkerbak, niet te koop als zaadje
@@ -178,13 +185,18 @@ export class Farm {
       if (t.watered || t.wet) { ctx.fillStyle = 'rgba(160,200,255,0.35)'; ctx.fillRect(x + 3, y + 3, 2, 1); ctx.fillRect(x + 10, y + 9, 2, 1); }
     }
   }
-  actors(cx, cy, vw, vh) {
+  // aim = het vak waar Hans naar kijkt: die wietplant krijgt een rand en komt voor de plant onder hem, zodat je ziet welke plant je plukt
+  actors(cx, cy, vw, vh, aim = null, rand = '#ffffff') {
     const out = [];
     for (const t of this.tiles.values()) {
       if (!t.crop) continue;
       const st = this.stage(t), img = this.sprites[t.crop][t.big && st > 2 ? st + 2 : st];
       const x = t.tx * PPM + 1, y = t.ty * PPM + 15 - img.height + 2;
       if (x - cx > vw || y - cy > vh || x + 20 < cx || y + img.height < cy) continue;
+      if (aim && t.crop === 'wiet' && t.tx === aim[0] && t.ty === aim[1]) {
+        const X = x - cx - ((img.width - 16) >> 1), Y = y - cy, o = omtrek(img, rand);
+        out.push({ base: t.ty * PPM + (this.get(t.tx, t.ty + 1) ? 31 : 14), sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => { ctx.drawImage(o, X - 1, Y - 1); ctx.drawImage(img, X, Y); } }); continue;
+      }
       out.push({ base: t.ty * PPM + 14, sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => ctx.drawImage(img, x - cx - ((img.width - 16) >> 1), y - cy) });
     }
     return out;
