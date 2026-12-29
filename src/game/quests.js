@@ -181,7 +181,7 @@ export class Progress {
     for (const k of keys) s.today[k] = (s.today[k] || 0) + n;
     for (const k of SKILLS) if (k.ev[kind]) {
       const old = this.skill(k.id); s.skills[k.id] = (s.skills[k.id] || 0) + k.ev[kind] * n;
-      if (this.skill(k.id) > old) this.g.hud.say(`Je krijgt een ster voor ${k.name.toLowerCase()}! Dat is ster ${this.skill(k.id)} van de 10.\n${k.perk}`);
+      if (this.skill(k.id) > old) { this.g._ster(); this.g.hud.say(`Je krijgt een ster voor ${k.name.toLowerCase()}! Dat is ster ${this.skill(k.id)} van de 10.\n${k.perk}`); }
     }
     for (const o of s.orders) if (o.ev && keys.includes(o.ev) && o.have < o.n) { o.have = Math.min(o.n, o.have + n); if (o.have === o.n) this.g.hud.say(`Klaar: ${o.title}!\n${o.who} heeft je beloning op het prikbord gehangen.`); }
     this.g.regina.ev(kind, n); this.g.pat.ev(kind, n);
