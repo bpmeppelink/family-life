@@ -1,6 +1,7 @@
 // Dingen om te doen in de overige kamers: bedden, mailtjes, was opvouwen, speelgoed, spiegel, wc, een zoek boek, de post en nog wat pleziertjes.
 import { makeSprite, PPM, rng } from './pix.js';
 import './homegames.js';
+import './mailbox.js';
 
 const ZOLDER = 1, HUIS = 2;
 const pick = (l) => l[Math.floor(Math.random() * l.length)];

@@ -45,7 +45,7 @@ export class MiniGames {
     const run = (now) => { this.raf = requestAnimationFrame(run); this.frame(Math.min(0.05, (now - last) / 1000)); last = now; }; this.raf = requestAnimationFrame(run);
   }
   stop(result) { const par = this.game && this.game.par; if (par) this.carry[this.key] = result === null ? this.used : 0; if (result !== null && !this.game.vrij) this.g.score.award(this.key, this.stars, this.pts, this.low);
-    cancelAnimationFrame(this.raf); this.el.classList.remove('show'); this.game = null; this.hud._dlgOpen = false; this.g.input.enabled = true; if (result !== null) this.cb(result); }
+    cancelAnimationFrame(this.raf); this.el.classList.remove('show'); if (this.game && this.game.einde) this.game.einde(); this.game = null; this.hud._dlgOpen = false; this.g.input.enabled = true; if (result !== null) this.cb(result); }
   // par = [seconden voor drie sterren, voor twee]; elke medaille maakt de tijd wat krapper
   parStars() { const [a, b] = this.game.par, k = 1 - this.lvl * 0.12; return this.used <= a * k ? 3 : this.used <= b * k ? 2 : 1; }
   finish(result, text, stars, pts = null) { if (this.over) return; if (this.game.par) { stars = this.parStars(); pts = Math.round(this.used * 10) / 10; this.low = true; }
