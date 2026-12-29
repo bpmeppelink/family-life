@@ -195,7 +195,7 @@ Sound.prototype.loadSamples = function () {
 const KLAP = { zwaai: 'zwiep', 'zwaai-rond': 'zwoesj', 'klap-schild': 'klonk', 'klap-poort': 'klonk', 'klap-hendel': 'klonk', 'klap-licht': 'klonk', 'klap-kruik': 'breek', 'klap-muur': 'klonk', 'klap-wortels': 'hoe', 'klap-spore': 'plop' };
 Sound.prototype.klap = function (naam, vol = 1, rate = 1) {
   const t = this.ctx.currentTime; if (t - (this._last[naam] ?? -9) < 0.03) return; this._last[naam] = t;
-  if (!this.sample(naam, vol, rate * (0.95 + Math.random() * 0.1))) this.sfx(KLAP[naam] || (naam.startsWith('einde') ? 'raakhard' : 'raak'));
+  if (!this.sample(naam, vol * 0.72, rate * (0.95 + Math.random() * 0.1))) this.sfx(KLAP[naam] || (naam.startsWith('einde') ? 'raakhard' : 'raak'));
 };
 Sound.prototype.sample = function (name, vol = 1, rate = 1) {
   if (!this.samples || !this.samples[name]) return false;

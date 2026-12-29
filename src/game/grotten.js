@@ -286,7 +286,7 @@ export class Caves {
     if (!this.in) return []; const g = this.g, p = g.player, s = this.s, t = g.t, out = [], zet = (im, x, y, base = y, op = 1) => out.push({ base, z: 1, drawFn: (c, cx, cy) => { if (op < 1) c.globalAlpha = op; c.drawImage(im, Math.round(x - im.width / 2) - cx, Math.round(y - im.height) - cy); c.globalAlpha = 1; } });
     const f = g.floor; f.vlammen.forEach((e, i) => { e.img = f.vuur[Math.floor(t * (this.i < 2 ? 9 : 2) + i * 1.7) % 4]; });
     for (const m of this.mobs) {
-      const im = this.plaat(m), wit = m.flits > 0 && m.k !== 'barend' ? this.wit(im) : im, tril = m.st === 'schraap' || m.st === 'op' ? Math.round(Math.sin(t * 60)) : 0; out.push({ base: m.y, z: 1, drawFn: (c, cx, cy) => {
+      const im = this.plaat(m), wit = m.flits > 0.085 && m.k !== 'barend' ? this.wit(im) : im, tril = m.st === 'schraap' || m.st === 'op' ? Math.round(Math.sin(t * 60)) : 0; out.push({ base: m.y, z: 1, drawFn: (c, cx, cy) => {
         const x = Math.round(m.x) - cx, y = Math.round(m.y) - cy; if (m.k !== 'barend') { c.fillStyle = 'rgba(8,4,12,0.4)'; const r = m.z > 5 ? 5 : m.r - 1; c.fillRect(x - r, y - 1, r * 2, 3); c.fillRect(x - r + 2, y - 2, r * 2 - 4, 5); }
         { const [vx, vy, vo] = this.slag.vorm(m), w = Math.round(im.width * vx), h = Math.round(im.height * vy); c.drawImage(wit, x - Math.round(w / 2) + tril + vo, y - h + 3 - Math.round(m.z), w, h); } if (m.hp < m.max && m.k !== 'barend') { const y2 = y - im.height - Math.round(m.z) - 1; c.fillStyle = '#100810'; c.fillRect(x - 8, y2, 16, 4); c.fillStyle = '#e04040'; c.fillRect(x - 7, y2 + 1, Math.max(1, Math.round(14 * m.hp / m.max)), 2); }
       } });
