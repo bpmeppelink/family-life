@@ -39,6 +39,6 @@ export const treasureMap = (n) => makeSprite(61, 72, (p) => {
   r(14, 13, 30, 12); p.line(14, 13, 22, 6, ink); p.line(43, 13, 35, 6, ink); p.rect(22, 6, 14, 1, ink); r(20, 18, 5, 7); r(33, 18, 5, 7); // het huis
   for (const y of [33, 42, 51]) { r(7, y, 9, 7); p.rect(9, y + 2, 5, 1, ink); p.rect(9, y + 4, 5, 1, ink); } for (let y = 27; y < 60; y += 4) p.rect(20, y, 2, 2, ink); // bakken en pad
   p.rect(48, 34, 3, 9, ink); p.ellipse(49, 30, 6, 6, ink); p.ellipse(49, 30, 5, 5, '#8cac50'); for (const [x, y] of [[46, 29], [51, 31], [49, 27]]) p.rect(x, y, 2, 2, '#f0d840'); r(8, 60, 14, 7); r(44, 52, 10, 8); p.line(44, 52, 49, 48, ink); p.line(53, 52, 49, 48, ink);
-  for (const [x, y] of [[24, 56], [28, 52], [31, 48], [34, 45]]) p.rect(x, y, 2, 1, '#c83828'); p.line(36, 37, 42, 43, '#d82818'); p.line(37, 37, 43, 43, '#d82818'); p.line(42, 37, 36, 43, '#d82818'); p.line(43, 37, 37, 43, '#d82818');
-  for (let y = 0; y < 72; y++) for (let x = 0; x < 61; x++) { const j = Math.sin(x * 0.9) * 1.5 + Math.sin(y * 0.7) * 1.5, k = Math.hypot(x - 38, y - 41) < 11 + j ? 4 : y < 32 + j ? (x < 30 + j ? 0 : 1) : (x < 27 + j ? 2 : 3); if (k >= n) p.px(x, y, y % 8 ? '#4a2c1c' : '#5c3a26'); }
+  for (const [x, y] of [[24, 40], [25, 45], [25, 50], [23, 55]]) p.rect(x, y, 1, 2, '#c83828'); for (const d of [0, 1]) { p.line(12 + d, 60, 18 + d, 66, '#d82818'); p.line(18 + d, 60, 12 + d, 66, '#d82818'); }
+  for (let y = 0; y < 72; y++) for (let x = 0; x < 61; x++) { const j = Math.sin(x * 0.9) * 1.5 + Math.sin(y * 0.7) * 1.5, k = Math.hypot(x - 15, y - 62) < 11 + j ? 4 : y < 32 + j ? (x < 30 + j ? 0 : 1) : (x < 27 + j ? 2 : 3); if (k >= n) p.px(x, y, y % 8 ? '#4a2c1c' : '#5c3a26'); }
 }, { outline: false }).toDataURL();

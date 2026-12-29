@@ -1,4 +1,5 @@
-// De Gouden Puntmuts: een geheim bruin café onder de perenboom, voor kabouters en voor Hans.
+// De Gouden Puntmuts: een geheim bruin café onder de tuin, voor kabouters en voor Hans.
+// De ingang is een luik onder een kleedje in de studio. In oude spellen is er ook nog het luik onder de perenboom; dat blijft gewoon werken.
 // Hier staat de klok stil en is er geen bereik. Bier en wiet zijn gratis, onbeperkt en zonder gevolgen.
 import { PPM, makeSprite, mix, hex, hash, canvas } from './pix.js';
 import { setup } from './house.js';
@@ -9,10 +10,10 @@ import { gnome, PEOPLE } from './gnomeart.js';
 import { portrait } from './portraits.js';
 import { KroegHenk, PLEK } from './kroeghenk.js';
 
-const TUIN = 0; export const KROEG = 4;
-export const HATCH = [18.95, 28.3]; // links onder de perenboom (m)
+const TUIN = 0, STUDIO = 3; export const KROEG = 4;
+export const HATCH = [18.95, 28.3]; // links onder de perenboom (m), alleen in oude spellen
+export const LUIK = [11.9, 8.95]; // het luik in de studio (m): vrij in de gewone en in de grotere studio, houd deze plek leeg
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
-const DIGS = ['Klonk. Dat klinkt niet als aarde.', 'Er zit iets van hout onder. Nog een keer!'];
 
 // ---------- tekst ----------
 const TALK = {
@@ -102,8 +103,20 @@ const keg = () => makeSprite(18, 20, (p) => { p.ellipse(8, 10, 8, 9, '#6a3a1c');
 const stairs = () => makeSprite(28, 12, (p) => { for (let i = 0; i < 3; i++) { p.rect(2 + i, i * 4, 24 - i * 2, 4, ['#c08048', '#a0683a', '#80502c'][i]); p.rect(2 + i, i * 4, 24 - i * 2, 1, '#f0c088'); } });
 const slate = (n) => makeSprite(20, 16, (p) => { p.rect(0, 0, 20, 16, '#8c5028'); p.rect(1, 1, 18, 14, '#26322e'); p.rect(3, 2, 6, 1, '#f0f0e0'); p.rect(3, 2, 1, 4, '#f0f0e0'); p.rect(3, 4, 4, 1, '#f0f0e0'); for (let i = 0; i < Math.min(n, 20); i++) { const x = 3 + Math.floor(i / 5) % 2 * 8, y = 7 + Math.floor(i / 10) * 4; if (i % 5 < 4) p.rect(x + (i % 5) * 1.5, y, 1, 3, '#f0f0e0'); else p.line(x - 1, y + 2, x + 6, y, '#ffd860'); } });
 export const joint = () => makeSprite(10, 5, (p) => { p.rect(0, 2, 7, 2, '#fff8e8'); p.rect(0, 3, 7, 1, '#d0c4a8'); p.rect(7, 2, 2, 2, '#ff7030'); p.px(8, 1, '#ffd060'); });
-const hole = (n) => makeSprite(24, 15, (p) => { p.ellipse(11, 8, 9 + n, 5, '#8a5a34'); p.ellipse(11, 8, 7 + n, 4, '#5a3820'); if (n) { p.ellipse(11, 8, 6 + n, 3, '#3c2414'); for (let i = 0; i < 9; i++) p.rect((i * 7) % 22, i % 2 ? 1 + (i % 3) : 11 + (i % 3), 3, 2, '#a8713f'); } if (n > 1) { p.rect(7, 6, 9, 4, '#a0683a'); p.rect(7, 6, 9, 1, '#d89858'); } }, { outline: false });
-const cross = () => makeSprite(13, 9, (p) => { for (const d of [0, 1]) { p.line(1 + d, 0, 10 + d, 8, '#d82818'); p.line(10 + d, 0, 1 + d, 8, '#d82818'); } }, { outline: false });
+// het kleedje in de studio, met een bobbel erin, en het luik dat eronder zit
+const rug = () => makeSprite(30, 21, (p) => {
+  for (let y = 2; y < 19; y += 2) { p.rect(0, y, 2, 1, '#e8d8b0'); p.rect(28, y, 2, 1, '#e8d8b0'); }
+  p.rect(2, 1, 26, 19, '#6c2430'); p.rect(3, 2, 24, 17, '#a83c3c'); p.rect(5, 4, 20, 13, '#e0b860'); p.rect(6, 5, 18, 11, '#2c4a58');
+  p.poly([[15, 6], [20, 14], [10, 14]], '#d8503c'); p.poly([[15, 8], [18, 13], [12, 13]], '#f0c860'); for (const [x, y] of [[8, 7], [21, 7], [8, 13], [21, 13]]) p.rect(x, y, 2, 2, '#e8d8b0');
+  p.rect(3, 2, 24, 1, '#d06850'); p.rect(3, 18, 24, 1, '#7c2834'); p.rect(4, 9, 22, 1, 'rgba(255,240,210,0.28)'); p.rect(4, 11, 22, 1, 'rgba(10,4,16,0.30)');
+}, { outline: false });
+const trap = () => makeSprite(42, 25, (p) => {
+  p.rect(0, 1, 28, 22, '#1c0e0a'); p.rect(1, 2, 26, 20, '#f8c860'); p.rect(2, 3, 24, 18, '#5a3018'); // licht door de kieren
+  for (let i = 0; i < 4; i++) { const x = 3 + i * 6, w = i === 3 ? 4 : 5; p.rect(x, 3, w, 18, i % 2 ? '#9c6034' : '#a86c3c'); p.rect(x, 3, 1, 18, '#d09858'); for (let y = 5; y < 20; y += 4) p.rect(x + 2, y + (i % 2), 1, 2, '#7a4824'); }
+  for (const y of [5, 17]) { p.rect(2, y, 24, 2, '#6c7484'); p.rect(2, y, 24, 1, '#a8b0c0'); for (const x of [4, 13, 22]) p.px(x, y, '#e8ecf4'); }
+  p.poly([[14, 8], [18, 15], [10, 15]], '#4a2410'); p.poly([[14, 10], [16, 14], [12, 14]], '#f8c830'); p.ellipse(23, 12, 2, 2, '#30343e'); p.px(22, 11, '#c8d0dc'); p.px(23, 12, '#9c6034');
+  p.rect(32, 1, 8, 22, '#6c2430'); p.rect(33, 1, 5, 22, '#a83c3c'); p.rect(34, 1, 2, 22, '#d06850'); p.rect(33, 5, 6, 1, '#e0b860'); p.rect(33, 18, 6, 1, '#e0b860'); p.ellipse(36, 23, 4, 1, '#6c2430'); p.ellipse(36, 23, 2, 1, '#e0b860'); // opgerold kleedje
+}, { outline: false });
 const hatch = () => makeSprite(38, 30, (p) => { // open luik met een trapje, warm licht en een bordje met de puntmuts
   p.ellipse(15, 21, 14, 7, '#5a3820'); p.ellipse(15, 21, 12, 6, '#7a5230'); for (const [x, y] of [[2, 20], [27, 19], [5, 26], [23, 27]]) { p.rect(x, y, 2, 3, '#4c8c38'); p.px(x + 1, y - 1, '#80c050'); }
   p.rect(5, 15, 20, 12, '#3c2010'); p.rect(6, 16, 18, 10, '#ffb850'); p.rect(6, 16, 18, 2, '#c8702c'); p.rect(8, 18, 14, 3, '#ffe08c'); for (const [y, c] of [[18, '#8c5028'], [21, '#a8683a'], [24, '#c88850']]) { p.rect(9, y, 12, 2, c); p.rect(9, y, 12, 1, '#ffe8a8'); }
@@ -126,7 +139,7 @@ const AT = { tap: [4.2, 6.2], rook: [13.7, 6.5], zing: [16.4, 5.8], hap: [6.6, 8
 
 export function buildPub(f) {
   const { room, build, pass, put, add, decal, label } = setup(f); const r = room('De Gouden Puntmuts', [1, 3.5, 17, 10.1], 'darkwood', 'kroeg', wall()); build();
-  pass([ST.door[0], 10.1, ST.door[1], 10.6], r, 'oakPale', false); label('Tuin', 9, 10.85); const props = f.props = { plants: [] };
+  pass([ST.door[0], 10.1, ST.door[1], 10.6], r, 'oakPale', false); label('Naar boven', 9, 10.85); const props = f.props = { plants: [] };
   put(bar(), 3.6, 5.85, null); f.block([1, 3.5, 6.2, 5.85]); put(keg(), 1.7, 4.7, null); put(stool(), 5.7, 6.8, 0.5, 0.25); put(stool(), 1.6, 6.8, 0.5, 0.25);
   props.hearth = { e: put(hearth(0), 8.7, 4.0, 2.1, 0.5), frames: [0, 1, 2, 3].map(hearth) }; decal(persian(3.6, 1.7, '#8c3830', '#4a1820', '#d8b070', 5), 7.0, 4.6);
   put(chair(), 12.15, 5.1, 1.2, 0.7); put(table(ashtray), 13.7, 5.7, 2.0, 0.7); put(podium(), 15.4, 5.05, 3, 0.8);
@@ -143,7 +156,7 @@ export class Pub {
   constructor(game) {
     this.g = game; this.haze = 0; this.dance = 0; this.word = ''; this.wordT = 0; this.who = 'Toon'; this.next = 4; this.smoke = []; this.turn = {}; this.last = null;
     this.img = Object.fromEntries(Object.entries(PEOPLE).map(([n, c]) => [n, { idle: gnome({ c }), talk: gnome({ c, talk: true }), wave: gnome({ c, wave: true }), blink: gnome({ c, look: 'dicht' }) }]));
-    this.acc = [0, 1, 2, 3].map(squeeze); this.ground = { holes: [cross(), hole(0), hole(1), hole(2)], hatch: hatch() }; this.floor = KROEG; this.henk = new KroegHenk(this);
+    this.acc = [0, 1, 2, 3].map(squeeze); this.ground = { rug: rug(), trap: trap(), hatch: hatch() }; this.floor = KROEG; this.henk = new KroegHenk(this);
   }
   get in() { return this.g.floorIdx === KROEG; }
   get s() { return this.g.gnome.s; }
@@ -152,18 +165,19 @@ export class Pub {
 
   actions(add) {
     const g = this.g, m = this.s;
-    if (!m.open) { if ((m.map || 0) >= 5) add(TUIN, HATCH, 1.2, 'Graven', () => this.dig(), 'hoe', true); return; }
-    add(TUIN, HATCH, 1.1, 'Naar de kabouterkroeg', () => { g.sound.sfx('hoe'); g._goTo(KROEG, 9, 8.9, 'up', true); }, 'hand');
+    if (!m.luik && !m.open) add(STUDIO, LUIK, 1.0, 'Onder het kleedje kijken', () => this.kleedje(), 'hand');
+    else { add(STUDIO, LUIK, 1.0, 'Geheim luik openen', () => g.caves.hatch('studio'), 'hand'); if (m.open) add(TUIN, HATCH, 1.1, 'Luik openen', () => g.caves.hatch('tuin'), 'hand'); } // eerst het grottenstelsel door (grotten.js)
     add(KROEG, AT.tap, 1.0, 'Biertje drinken', () => this.beer(), 'hand'); add(KROEG, AT.rook, 1.0, 'Jointje roken', () => this.joint(), 'hand'); add(KROEG, AT.zing, 0.9, 'Meezingen', () => this.sing(), 'hand'); add(KROEG, AT.hap, 1.1, 'Bitterballen eten', () => this.snack(), 'hand');
     for (const [n, q] of Object.entries(GUESTS)) add(KROEG, q.talk || q.at, q.r, `Praten met ${n}`, () => this.talk(n), 'hand'); this.henk.actions(add);
   }
-  leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; g._goTo(TUIN, HATCH[0], HATCH[1] + 0.3, 'down', true); g.saver.soon(); }
+leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.boven(); g.saver.soon(); }
+  boven() { const m = this.s; if (m.open && (this.g.caves.s.via === 'tuin' || !this.g.caves.s.via)) this.g._goTo(TUIN, HATCH[0], HATCH[1] + 0.3, 'down', true); else this.g._goTo(STUDIO, LUIK[0] - 1.1, LUIK[1] + 0.2, 'down', true); } // terug door het luik waar je in ging
 
   // ---------- het luik ----------
-  dig() {
-    const g = this.g, m = this.s; g._work(0.8, 'hoe', 'hoe', () => {
-      m.dig = (m.dig || 0) + 1; g._dirt(HATCH[0] - 0.5, HATCH[1] - 0.6); g.saver.soon(); if (m.dig < 3) { g.hud.msg(DIGS[m.dig - 1], 2); return; }
-      m.open = true; g.sound.sfx('quest'); g._confetti(); g._gain(40); g.hud.say('Een luik! Onder je eigen perenboom! Er komt muziek uit de grond, en het ruikt er naar bier.');
+  kleedje() {
+    const g = this.g, m = this.s; g._work(0.7, 'dust', 'hand', () => {
+      if ((m.map || 0) < 5) { g.sound.sfx('klonk'); g.hud.msg(m.map ? 'Een luik! Het zit nog op slot. Je schatkaart is nog niet compleet.' : 'Een luik! Het zit op slot. Er staat een puntmuts in het hout gekrast. Wie zou daar meer van weten?', 4); return; }
+      m.luik = true; g.sound.sfx('quest'); g._confetti(); g._gain(40); g.saver.soon(); g.hud.say('Je klopt drie keer en het slot springt open. Een geheim luik, onder je eigen kleedje! Van heel diep komt muziek, en het ruikt naar bier.');
     });
   }
   welcome() {
@@ -195,7 +209,7 @@ export class Pub {
     const m = this.s, now = CREW[m.job]; this.ask('Toon', now ? `Nu doen we elke nacht: ${now[0].toLowerCase()}. Wat wordt het?` : 'De jongens doen elke nacht één klusje voor je. Wat wordt het?', Object.entries(CREW).map(([k, q]) => ({ label: q[0], fn: () => { m.job = k; this.g.saver.soon(); this.ask('Toon', 'Komt voor elkaar! Vanaf vannacht, en elke nacht weer. Tot je iets anders kiest.', [{ label: 'Bedankt!' }]); } })));
   }
   // na het slapen: de kabouters hebben hun klusje gedaan
-  night() { this.haze = 0; const q = this.s.open && CREW[this.s.job], henk = this.henk.night(); if (q) q[2](this.g, this.g.state.chores); return [q && q[1], henk].filter(Boolean); }
+  night() { this.haze = 0; const q = (this.s.open || this.s.luik) && CREW[this.s.job], henk = this.henk.night(); if (q) q[2](this.g, this.g.state.chores); return [q && q[1], henk].filter(Boolean); }
 
   say(who, t, sec = 1.8) { this.who = who; this.word = t; this.wordT = sec; }
   puff(x, y, n = 2) { if (this.smoke.length < 90) this.smoke.push({ x, y, r: n, t: 0, l: 3 + Math.random() * 2.5, s: Math.random() * 6 }); }
@@ -205,7 +219,7 @@ export class Pub {
     if (Math.random() < dt * 2.5) this.puff(12.65 * PPM, 4.35 * PPM); if (Math.random() < dt * 1.2) this.puff(14.0 * PPM, 4.5 * PPM, 1); if (g.busyTool === 'joint' && g.busy > 0 && Math.random() < dt * 9) this.puff(g.player.x + 5, g.player.y - 22);
     if (this.dance > 0 && Math.random() < dt * 5) { const q = pick(Object.values(GUESTS)).at, me = g.busy > 0 && Math.random() < 0.5; g.particles.push({ x: me ? g.player.x : q[0] * PPM, y: me ? g.player.y - 32 : q[1] * PPM - 22, vx: (Math.random() - 0.5) * 16, vy: -16, t: 1.3, text: Math.random() < 0.5 ? 'la' : 'laaa', c: pick(['#ffe060', '#ff90b8', '#90e8ff']) }); }
     const f = g.floors[KROEG], p = f.props; p.hearth.e.img = p.hearth.frames[Math.floor(g.t * 8) % 4]; if (p.lei.n !== (this.s.bier || 0)) { p.lei.n = this.s.bier || 0; p.lei.e.img = slate(p.lei.n % 20 || (p.lei.n ? 20 : 0)); }
-    if (g._switching || g.hud._dlgOpen || g.busy > 0) return; if (!this.s.pub || !this.s.muts) { this.welcome(); return; }
+    if (g._switching || g.hud._dlgOpen || g.busy > 0) return; if (!this.s.pub || !this.s.muts) { this.welcome(); return; } if (g.state.grot && g.state.grot.vertel) { g.state.grot.vertel = false; g.saver.soon(); this.ask('Toon', 'Helemaal door de grotten gekomen, en langs Barend! Dat is voor het laatst gelukt in 1891. Ik zet de korte weg voor je open. Bij het luik kun je voortaan kiezen.', [{ label: 'Proost, Toon!' }]); return; }
     if (this.haze > 0 && (this.deep -= dt) <= 0 && !g.hud.msgOpen()) { this.deep = 9; g.high.say(this.one(DEEP)); }
     this.next -= dt; if (this.next <= 0) { this.next = 5 + Math.random() * 4; if (this.henk.here && Math.random() < 0.45) this.henk.call(); else this.say(pick(Object.keys(GUESTS)), pick(IDLE)); }
   }
@@ -213,7 +227,8 @@ export class Pub {
   // ---------- tekenen ----------
   actors() {
     const g = this.g, m = this.s, t = g.t;
-    if (g.floorIdx === TUIN) { if (!m.open && (m.map || 0) < 5) return []; const im = m.open ? this.ground.hatch : this.ground.holes[m.dig || 0], x = Math.round(HATCH[0] * PPM - im.width / 2), y = Math.round(HATCH[1] * PPM - im.height / 2) - (m.open ? 6 : 0); return [{ base: (HATCH[1] - 1.3) * PPM, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }]; }
+    if (g.floorIdx === STUDIO) { const los = m.luik || m.open, im = los ? this.ground.trap : this.ground.rug, x = Math.round(LUIK[0] * PPM - 15), y = Math.round(LUIK[1] * PPM - 13); return [{ base: 4 * PPM, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }]; }
+    if (g.floorIdx === TUIN) { if (!m.open) return []; const im = this.ground.hatch, x = Math.round(HATCH[0] * PPM - im.width / 2), y = Math.round(HATCH[1] * PPM - im.height / 2) - 6; return [{ base: (HATCH[1] - 1.3) * PPM, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }]; }
     if (!this.in) return [];
     return [...this.henk.actors(this.wordT > 0 && this.who === 'Henk', this.dance > 0), ...Object.entries(GUESTS).map(([n, q], i) => {
       const I = this.img[n], on = this.wordT > 0 && this.who === n, im = on && Math.floor(t * 7) % 2 ? I.talk : this.dance > 0 && Math.floor(t * 5 + i) % 2 ? I.wave : (t + i * 0.7) % 3.3 < 0.14 ? I.blink : I.idle, hop = this.dance > 0 ? Math.floor(Math.abs(Math.sin(t * 8 + i)) * 4) : Math.floor(t * 1.6 + i * 0.4) % 2;

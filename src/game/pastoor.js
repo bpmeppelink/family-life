@@ -2,12 +2,13 @@
 // Drinkt Hans bier of doet hij iets met wiet, dan weet hij dat meteen: dat is van de duivel.
 // Toon: warm. De grap gaat over zijn aandringen, nooit over het geloof zelf. Zijn naam staat op één plek: PASTOOR in portraits.js.
 import { churchNow } from './kerk.js';
-import { canvas, makeSprite, PPM, rng } from './pix.js';
+import { Bezoeker } from './bezoeker.js';
+import { canvas, makeSprite, rng } from './pix.js';
 import { comes, next } from './bezoek.js';
 import { addPortrait, portrait, PASTOOR } from './portraits.js';
 import { SHORT } from './politicusart.js';
 
-const SPOT = [12.8, 30.4], FROM = 36.6, SPEED = 1.8; // waar hij staat op het klinkerpad, waar hij om de hoek van de veranda komt (m), en meters per seconde
+const SPOT = [12.8, 30.4], SPEED = 1.8; // waar hij staat op het klinkerpad (m), en meters per seconde
 const FIRST_DAY = 2, START = 8 * 60, END = 11 * 60;  // vanaf dag 2, tussen acht en elf; daarna is het erf voor boer Henk
 const BLESS = 4, REST = 3, JOIN = 3, SERMON = 60;    // plantjes per zegen, dagen tussen twee diensten, na hoeveel diensten hij je vraagt, minuten per dienst
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
@@ -124,31 +125,26 @@ const face = (im) => {
   x.drawImage(im, 0, 0, 20, 21, 1, 6, 63, 66); return c.toDataURL();
 };
 
-export class Pastoor {
+export class Pastoor extends Bezoeker {
   constructor(game) {
-    this.g = game; this.y = FROM; this.mode = 'weg'; this.word = ''; this.wordT = 0; this.shout = 1.5; this.sin = null; this.seen = null;
+    super(game, { key: 'pastoor', naam: PASTOOR, plek: SPOT, speed: SPEED, ox: 10 }); this.shout = 1.5; this.sin = null; this.seen = null;
     addPortrait(PASTOOR, face(priest())); this.img = { sta: priest(), praat: priest({ talk: true }), knip: priest({ blink: true }), heen: [priest({ back: true, step: 1 }), priest({ back: true, step: 2 })], terug: [priest({ step: 1 }), priest({ step: 2 })] };
   }
-  get s() { return (this.g.state.pastoor ||= {}); }
   get find() { return new RegExp(`^Praten met ${PASTOOR}`); }
-  get here() { return this.mode === 'staat'; }
   get due() { const s = this.g.state; return s.day >= FIRST_DAY && !!comes(s, 'pastoor') && !s.today.pastoor && s.time >= START && s.time < END; }
-  say(t, sec = 2.4) { this.word = t; this.wordT = sec; }
-  actions(add) { if (this.here && !this.g.state.today.pastoor) add(0, SPOT, 1.4, `Praten met ${PASTOOR}`, () => this.talk(), 'hand', true); }
+  actions(add) { if (this.here && !this.g.state.today.pastoor) add(0, this.plaats, 1.4, `Praten met ${PASTOOR}`, () => this.talk(), 'hand', true); }
 
   update(dt) {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     if (g.hud._dlgOpen || g.hud.mini.game) return; // tijdens het gesprek blijft hij staan
-    this.devil(dt); const calm = g.regina._calm() && !g.pub.in && !g.party.in;
+    this.devil(dt); const calm = g.regina._calm() && !g.under && !g.party.in;
     if (this.asks && calm) { this.asks = false; this.join(); return; } // pas na het verslag van de dienst
-    if (this.due) {
-      if (this.mode === 'weg' && calm) { this.y = garden ? FROM : SPOT[1]; this.mode = 'komt'; g.sound.sfx('klok'); g.hud.msg(`De kerkklok luidt. ${PASTOOR} komt langs in je tuin.`, garden ? 2 : 3); }
-      if (this.mode === 'komt' || this.mode === 'gaat') { this.y = Math.max(SPOT[1], this.y - SPEED * dt); this.mode = this.y > SPOT[1] ? 'komt' : 'staat'; }
-    } else if (this.mode !== 'weg') { this.y += SPEED * dt; this.mode = this.y >= FROM || !garden ? 'weg' : 'gaat'; }
+    if (this.due && this.mode === 'weg' && !calm) return;
+    if (this.due && this.mode === 'weg') g.sound.sfx('klok'); this.loop(dt, this.due, `De kerkklok luidt. ${PASTOOR} loopt achterom je tuin in.`);
     if (!this.here || !garden || !calm) return;
     this.shout -= dt; if (this.shout <= 0) { this.shout = 8 + Math.random() * 4; this.say(pick(this.s.lid ? SHOUT_LID : SHOUT)); }
   }
-  night() { this.mode = 'weg'; this.y = FROM; this.wordT = 0; this.sin = null; this.asks = false; }
+  night() { super.night(); this.sin = null; this.asks = false; }
 
   // ---------- bier en wiet zijn van de duivel ----------
   // hooguit een keer per dag per zonde, en pas als het gesprek of het glas waar Hans mee bezig is klaar is
@@ -164,13 +160,12 @@ export class Pastoor {
 
   // ---------- praten ----------
   ask(text, opts) { this.g.hud.menus.ask(text.replace(/\n/g, '<br>'), opts, portrait(PASTOOR)); }
-  // elke ochtend de volgende wijze les, zodat je alles een keer hoort
+  // om en om een stuk van zijn eigen verhaal en een wijze les; daarna de kerk, de biecht, de moestuin of een vraag
   talk() {
-    const g = this.g, m = this.s, n = m.n || 0, [text, answers] = m.met ? TALKS[n % TALKS.length] : HELLO; this.wordT = 0;
-    this.ask(text, answers.map(([label, back]) => ({ label, fn: () => {
-      const s = g.state; if (m.met) next(m, n, TALKS.length); m.met = true; s.today.pastoor = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon(); this.menu(back);
-    } })));
+    const g = this.g, m = this.s, n = m.n || 0;
+    this.bezoek({ praatje: m.met ? TALKS[n % TALKS.length] : HELLO, dag: 'Dag, vader', extra: () => this.keuzes(), klaar: (soort) => { const s = g.state; if (soort === 'praatje') next(m, n, TALKS.length); m.met = true; s.today.pastoor = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon(); } });
   }
+  dag() { this.say(pick(this.s.lid ? BYE_LID : BYE), 3); }
   // hij heeft aangebeld en Hans doet open (de deur zelf zit in doorbell.js)
   door() {
     const g = this.g, s = g.state, m = this.s, i = m.deur || 0, [q, yes, no] = DOOR[i % DOOR.length], bye = (t) => { g.hud.say(`${PASTOOR}: ${t}`); g.saver.soon(); };
@@ -181,13 +176,14 @@ export class Pastoor {
   }
   greet() { return `${PASTOOR}: ${pick(AT_DOOR)}`; }
   get service() { return (this.s.n || 0) > 0 && this.g.state.day - (this.s.kerk || -9) >= REST; } // na de kennismaking, en niet elke dag
-  menu(text) {
+  keuzes() {
     const t = this.g.state.today, o = [];
-    if (this.service) o.push({ label: 'Mee naar de kerk', fn: () => this.church() });
+    if (this.service) o.push({ label: 'Mee naar de kerk', fn: () => { this.af = false; this.church(); } });
     if (!t.biecht) o.push({ label: 'Iets opbiechten', fn: () => this.confess() });
     if (!t.zegen) o.push({ label: 'Moestuin zegenen', fn: () => this.bless() });
-    o.push({ label: 'Dag, vader', fn: () => this.say(pick(this.s.lid ? BYE_LID : BYE), 3) }); this.ask(text, o);
+    return o;
   }
+  menu(text) { this.ask(text, [...this.keuzes(), { label: 'Dag, vader', fn: () => { this.af = false; this.dag(); } }]); }
   confess() {
     const g = this.g, s = g.state, m = this.s, recent = (k) => m[k] && s.day - m[k] <= 1; s.today.biecht = 1; s.happy = Math.min(100, s.happy + 3); g._hearts(g.player.x, g.player.y - 34);
     const k = s.today.slip ? 'slip' : recent('bier') ? 'bier' : recent('wiet') ? 'wiet' : 'niks', l = CONFESS[k], i = m.b || 0; if (k === 'niks') m.b = i + 1; else delete m[k];
@@ -214,11 +210,5 @@ export class Pastoor {
       { label: 'Ik kom alleen voor de koek', fn: () => g.hud.say(`${PASTOOR}: Dat zei ik veertig jaar geleden ook. En kijk nu eens. Ik vraag het je gewoon de volgende keer weer!`) }]);
   }
 
-  actors() {
-    if (this.mode === 'weg' || this.g.floorIdx !== 0) return [];
-    const t = this.g.t, I = this.img, f = Math.floor(t * 5) % 2, im = this.mode === 'komt' ? I.heen[f] : this.mode === 'gaat' ? I.terug[f] : this.wordT > 0 && Math.floor(t * 7) % 2 ? I.praat : t % 3.4 < 0.15 ? I.knip : I.sta;
-    const x = Math.round(SPOT[0] * PPM) - 10, y = Math.round(this.y * PPM) - im.height;
-    return [{ base: this.y * PPM, z: 1, sh: { img: im, x, y }, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }];
-  }
-  bubble(ctx) { if (this.wordT > 0 && this.mode !== 'weg' && this.g.floorIdx === 0 && this.g.phase === 'play') this.g.high.bubble(ctx, this.word, SPOT[0] * PPM, this.y * PPM - 34, this.wordT); }
+  actors() { return this.zichtbaar ? [this.teken(this.beeld(this.img), 10)] : []; }
 }

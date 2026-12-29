@@ -53,7 +53,7 @@ function capped(img) {
 // daken onder de sneeuw: alleen de pannen, niet de gevel
 const roofed = (img, part, from = 0.1) => {
   const H = img.height * part, W = img.width, top = new Uint8Array(W * img.height), big = W > 100;
-  remap(img, (r, g, b, x, y) => { const l = lum(r, g, b); if ((r > g * 1.45 && b < g * 0.77) || (big && b > r * 1.04 && l < 0.42 && y < img.height * 0.82) || (l > from && y < H - 4 + hash(x >> 2, 1) * 8)) top[y * W + x] = 1; return null; });
+  remap(img, (r, g, b, x, y) => { const l = lum(r, g, b); if ((r > g * 1.45 && b < g * 0.77) || (big && b > r * 1.04 && l < (part < 0.7 ? 0.6 : 0.42) && y < img.height * (part < 0.7 ? 0.9 : 0.82)) || (part > 0.7 && big && r > g * 1.8 && y < img.height * 0.8) || (big && r > g * 1.8 && l < 0.235 && y < img.height * 0.93) || (l > from && y < H - 4 + hash(x >> 2, 1) * 8)) top[y * W + x] = 1; return null; });
   const near = (i, d) => top[i + d] || top[i + d * 2], all = (i) => top[i] || (big && ((near(i, 1) && near(i, -1)) || (near(i, W) && near(i, -W)))); // voegen tussen de pannen horen er ook bij
   return capped(remap(img, (r, g, b, x, y) => { const l = lum(r, g, b); return all(y * W + x) && vnoise(x, y, 13, 341) > 0.2 ? [Math.min(253, 190 + l * 90), Math.min(253, 205 + l * 75), Math.min(253, 230 + l * 40)] : null; }));
 };

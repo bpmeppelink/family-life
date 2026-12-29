@@ -1,10 +1,12 @@
 // Bouwstenen voor de menu's: houten lijsten, vakjes en knoppen als pixel-art, plus de opmaak.
 import bordVerder from '../images/start/verder.webp';
+import bordTik from '../images/start/tik.webp';
 import bordNieuw from '../images/start/nieuw.webp';
 import bordMuziek from '../images/start/muziek.webp';
 import { canvas } from './pix.js';
 import { folkCss } from './dorpsboek.js';
 import { phoneCss } from './telefoon.js';
+import { gesprekCss } from './gesprek.js';
 
 const K = 4; // elk pixeltje vier keer vergroot, zodat de browser scherp schaalt
 function nine(n, draw) { const c = canvas(n * K, n * K), g = c.getContext('2d'); draw((x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x * K, y * K, w * K, h * K); }, n); return c.toDataURL(); }
@@ -68,6 +70,7 @@ export const uiCss = () => {
 #fmenu .cal { display: grid; grid-template-columns: calc(var(--u) * 62) repeat(7, calc(var(--u) * 22)); gap: calc(var(--u) * 2); } #fmenu .cs, #fmenu .cd { height: calc(var(--u) * 26); padding: 0; border: var(--u) solid #c48450; background: #ecb878; text-shadow: inherit; display: flex; align-items: center; justify-content: center; } #fmenu .cs { justify-content: flex-start; gap: calc(var(--u) * 4); padding-left: calc(var(--u) * 4); } #fmenu .cs img { height: calc(var(--u) * 15); } #fmenu .cd { opacity: 1; color: #a06838; } #fmenu .cd img { height: calc(var(--u) * 15); } #fmenu .cd.f { background: #ffe8b0; } #fmenu .cs.on, #fmenu .cd.on { border-color: #c82c1c; background: #ffe0a0; } #fmenu .cd.now { background: #58b030; color: #fff; text-shadow: 1px 1px 0 #1c4010; }
 ${folkCss}
 ${phoneCss}
+${gesprekCss()}
 #fmenu .quest { flex: 1.25; min-width: 0; } #fmenu .list { flex: 1; min-width: 0; }
 #fmenu .ln { display: flex; gap: calc(var(--u) * 3); align-items: center; min-height: calc(var(--u) * 13.5); } #fmenu .ck { width: calc(var(--u) * 9); height: calc(var(--u) * 9); flex: none; box-sizing: border-box; border: var(--u) solid #8c4c20; background: #ffe8bc; } #fmenu .ck.v { background: #58b030; box-shadow: inset 0 0 0 var(--u) #b8f080; } #fmenu .ln.v { color: #8a5c34; }
 #fmenu .note .kop { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 6); text-align: left; line-height: 1; } #fmenu .note .kop h3 { margin: 0; }
@@ -82,8 +85,10 @@ ${phoneCss}
 #fstart { position: fixed; inset: 0; z-index: 13; transition: opacity 0.7s; } #fstart.hidden { opacity: 0; pointer-events: none; }
 #fstart .btns { position: absolute; left: 1.8vw; bottom: calc(var(--u) * 5); display: flex; gap: calc(var(--u) * 3); animation: fbtn 0.5s 0.9s both; } @keyframes fbtn { from { opacity: 0; transform: translateY(40px); } }
 #fstart.wait .btns, #fstart.wait .musicbtn { visibility: hidden; }
-#fstart .cover { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 12); background: #241630; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.5s, visibility 0.5s; } #fstart.wait .cover { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
-#fstart .cover img { height: calc(var(--u) * 60); image-rendering: pixelated; } #fstart .cover p { margin: 0; font-size: calc(var(--u) * 20); color: #fff0c8; } #fstart .cover.tik img { animation: klop 1.1s steps(3) infinite; } @keyframes klop { 50% { transform: scale(1.14); } }
+#fstart .cover { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 3); background: radial-gradient(ellipse at 50% 42%, #2c1c5890 0, #1c1244c0 45%, #0c0828ec 100%); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.9s, visibility 0.9s; } #fstart.wait .cover { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
+#fstart .cover::before { content: ''; position: absolute; left: 50%; top: 42%; width: calc(var(--u) * 330); height: calc(var(--u) * 330); transform: translate(-50%, -50%); background: radial-gradient(circle, #ffb87870 0, #f0709048 32%, #f0709000 68%); }
+#fstart .cover img { position: relative; height: calc(var(--u) * 133); image-rendering: pixelated; } #fstart .cover p { position: relative; margin: 0; box-sizing: border-box; width: calc(var(--u) * 170); height: calc(var(--u) * 35.3); padding-bottom: calc(var(--u) * 3); display: grid; place-items: center; line-height: 1; font-size: calc(var(--u) * 18); color: #4a1c10; text-shadow: 0 1px 0 #fff4b8; background: url(${bordTik}) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+#fstart .cover.tik img { animation: klop 1.3s ease-in-out infinite; } @keyframes klop { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.05); } 22% { transform: scale(1.01); } 30% { transform: scale(1.035); } }
 #fstart .btns .wbtn { box-sizing: border-box; width: calc(var(--u) * 77); height: calc(var(--u) * 36); padding: 0 calc(var(--u) * 5) calc(var(--u) * 2); font-size: calc(var(--u) * 12) !important; color: #fff2d0; text-shadow: 0 calc(var(--u) * 1) 0 #3c1410, 1px 0 0 #3c1410, -1px 0 0 #3c1410; border: 0; background: url(${bordNieuw}) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; justify-content: center; gap: calc(var(--u) * 3); text-align: left; line-height: 0.95; white-space: nowrap; }
 #fstart .btns .wbtn.go { width: calc(var(--u) * 111); font-size: calc(var(--u) * 14.5) !important; color: #4a1c10; text-shadow: 0 1px 0 #fff4b8; background-image: url(${bordVerder}); } #fstart .btns .wbtn img { height: calc(var(--u) * 17); flex: none; } #fstart .btns .wbtn:not(.go) img { margin: 0 calc(var(--u) * -4) 0 calc(var(--u) * -3); } #fstart .btns .wbtn:active { transform: translateY(var(--u)); filter: brightness(0.92); }
 @media (max-aspect-ratio: 19/10) { #fstart .btns { flex-direction: column; } #fstart .btns .wbtn:not(.go) { width: calc(var(--u) * 111); } } /* smal scherm: onder elkaar, zodat Hans en Sabine vrij blijven */

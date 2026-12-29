@@ -21,7 +21,7 @@ const YB = HY + HD;                          // voet van de achtergevel (23,08)
 
 // plekken waar je iets kunt doen (m), gebruikt door index.js
 export const SPOTS = {
-  start: [15.9, 30.6], barrel: [10.5, 24.2], crate: [17.9, 26.7], rack: [16.1, 26.7], shedDoor: [9.9, 42.2], stall: [14.75, 44.75], seedStand: [9.9, 36.9], bins: [14.4, 42.5], board: [14.6, 28.3], pear: [20.3, 27.1], wood: [12.95, 42.4],
+  start: [15.9, 30.6], barrel: [10.5, 24.2], crate: [17.9, 26.7], rack: [16.1, 26.7], shedDoor: [9.9, 42.2], stall: [14.95, 45.1], seedStand: [9.9, 36.9], bins: [14.4, 42.5], board: [14.6, 28.3], pear: [20.3, 27.1], wood: [12.95, 42.4],
   pergola: [15.8, 35.6, 21.4, 41.2], lawn: [14.2, 27.2, 18.2, 34.6],
 };
 export const BEDS = [[9, 27], [9, 30], [9, 33]];   // bakken van 2 x 2 tegels: wortels, tomaten, wiet
@@ -98,7 +98,7 @@ export function buildGarden(f) {
   const klaver = (x0, y0, nx, ny) => { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) f.add(F.clover(), x0 + i * 1.02, y0 + j * 0.98); };
   klaver(2.9, 39.4, 3, 2); klaver(25.2, 27.6, 5, 2); klaver(29.2, 35.2, 2, 3); klaver(1.0, 40.4, 2, 2);
   f.add(F.logFence(6), 3.6, 24.9); f.add(F.logFence(8), 27.4, 41.2);
-  for (const [x, y, s] of [[22.9, 33.6, 1], [25.9, 36.4, 2], [16.6, 46, 3], [4.0, 30.2, 4]]) f.add(F.conifer(s), x, y);
+  for (const [x, y, s] of [[22.9, 33.6, 1], [25.9, 36.4, 2], [20.7, 45.2, 3], [4.0, 30.2, 4]]) f.add(F.conifer(s), x, y);
   f.add(O.neighbourHouse(8.8, 12.5, 'slate'), 27.6, 24.5, { base: 23 });
   for (let i = 0; i < 7; i++) f.add(F.bush(24 + (i * 7) % 13, 20 + (i * 5) % 9, [RAMP.leaf, RAMP.hedge, RAMP.bright][i % 3], 50 + i), 23.0 + i * 1.35, 25.9 + ((i * 7) % 5) * 0.3);
   for (let i = 0; i < 7; i++) f.add(F.hedge(38, 8, 10, RAMP.hedge, 60 + i), 1.2 + i * 4.6, 8.2, { base: 8.2 });
@@ -113,11 +113,11 @@ export function buildGarden(f) {
   f.add(F.zincPot('empty', 2, 1), 12.55, 23.95, {});
   f.add(O.picnicTable(), 10.0, 26.0, { solid: S(10.0, 26.0, 2.6, 1.2) });
   f.add(F.barrelHosta(), 14.55, 25.75, { solid: S(14.55, 25.7, 1.3, 0.6) });
-  f.add(F.zincPot('bush', 5, 1.25), 15.55, 25.1, { solid: S(15.55, 25.05, 0.8, 0.4) });
+  f.add(F.zincPot('bush', 5, 1.1), 14.86, 23.8, { solid: S(14.86, 23.75, 0.5, 0.3) });
   f.add(O.wickerChair(), 16.35, 25.15, { solid: S(16.35, 25.1, 0.9, 0.5) });
   f.add(O.sideTable(), 17.1, 25.0, { solid: S(17.1, 24.95, 0.5, 0.3) });
   f.add(O.wickerChair(true), 17.85, 25.15, { solid: S(17.85, 25.1, 0.9, 0.5) });
-  f.add(O.whiteBench(), 18.35, 23.8, { solid: S(18.35, 23.75, 1.6, 0.45) });
+  f.add(O.whiteBench(), 19.15, 27.95, { solid: S(19.15, 27.9, 1.5, 0.35) }); // onder de perenboom
   f.crateEntity = f.add(crate(), SPOTS.crate[0], SPOTS.crate[1] - 0.45, { solid: S(17.9, 26.25, 1.1, 0.45) });
   f.rackEntity = f.add(dryingRack(false), SPOTS.rack[0], SPOTS.rack[1] - 0.45, { solid: S(16.1, 26.25, 1.5, 0.25) });
 
@@ -148,7 +148,7 @@ export function buildGarden(f) {
   f.block([8.3, 35.4, 8.6, 41.6]);
   f.add(O.veranda(4.2), 14.35, 38.9, { base: 38.8, solid: [12.2, 37.0, 16.45, 38.85] });
   f.block([12.1, 37.0, 12.4, 41.7]);
-  f.add(F.petunias(), 14.1, 40.6, { solid: S(14.1, 40.6, 0.9, 0.4) });
+  f.add(F.petunias(), 11.75, 42.2, { solid: S(11.75, 42.2, 0.9, 0.4) });
   f.add(F.oliveTree(), 13.05, 40.7, { solid: S(13.05, 40.7, 0.9, 0.5) }); shade(13.4, 40.7, 14, 5);
   f.add(O.woodStore(), 12.95, 42.1, { solid: S(12.95, 42.1, 1.3, 0.9) });
   f.binsEntity = f.add(O.bins(), SPOTS.bins[0], SPOTS.bins[1] - 0.45, { solid: [13.4, 41.3, 15.4, 42.1] });

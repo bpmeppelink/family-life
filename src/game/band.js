@@ -83,7 +83,7 @@ export class Band {
     if (this.playing && !g.hud.mini.game) { this.playing = false; g.party.ask('Nu al van het podium? Je bent nog niet eens bezweet.', 'Dansen!'); } // weggetikt voordat het begon
     const here = !!b && !away(s, 'manny') && !away(s, 'anita') && t >= HOURS[0] && t < HOURS[1]; if (here !== this.here) { this.here = here; for (const e of Object.values(this.men)) e.alpha = here ? 1 : 0; }
     if (here && g.floorIdx === STUDIO) for (const [i, k] of ['manny', 'anita'].entries()) this.men[k].img = mate(k, 'gewoon')[Math.floor(g.t * 1.2 + i * 2) % 6 === 0 ? 1 + i : 0];
-    if (!g.regina._calm() || g.regina.offer || g.pat.offer || g.bell.waiting || g.bell.away || g.party.in || g.pub.in || g.secret.busy) return;
+    if (!g.regina._calm() || g.regina.offer || g.pat.offer || g.bell.waiting || g.bell.away || g.party.in || g.under || g.secret.busy) return;
     if (!b) {
       const played = ['piano', 'gitaar', 'drums'].some((k) => s.stars[k]);
       if (s.day < (s.bandAsk || 2) || (!played && s.day < 3) || t < 10 * 60 || t > 19 * 60) return;
@@ -99,7 +99,7 @@ export class Band {
     ], portrait('Manny'));
   }
   actions(add) {
-    if (!this.here) return; const g = this.g, s = this.s, talk = (id, who) => () => g.hud.msg(`${who}: ${CHAT[id][(this.say = (this.say || 0) + 1) % 4]}`, 5);
+    if (!this.here) return; const g = this.g, s = this.s, talk = (id, who) => () => { const b = (s0.buren || {})[id] || {}; if (g.buur.mode === 'weg' && s0.day - (b.laatst || 0) >= 3) { g.buur.wissel(id); g.buur.talk('studio'); } else g.hud.msg(`${who}: ${CHAT[id][(this.say = (this.say || 0) + 1) % 4]}`, 5); }, s0 = g.state;
     add(STUDIO, MIC, 1.5, s.today.band ? 'Nog een keer spelen' : 'Oefenen met de band', () => (s.today.band ? this.play(true) : this.rehearse()));
     add(STUDIO, [14.6, 6.3], 1.1, 'Praten met Manny', talk('manny', 'Manny')); add(STUDIO, [11.75, 5.2], 1, 'Praten met Anita', talk('anita', 'Anita'));
   }
