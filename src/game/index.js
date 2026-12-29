@@ -36,6 +36,7 @@ import { Outfits } from './outfit.js';
 import { umbrella, vacuumLayers, VAC, rowFrames, ROW_FRAMES, ROW_TOP, bathFrames, BATH_FRAMES, BATH_X, BATH_TOP } from './sprites.js';
 import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
 import { Sound } from './sound.js';
+import './klik.js';
 import { Farm, CROPS, CROP_KEYS } from './farm.js';
 import { ITEMS, RECIPES, TAKEOUT, DECOR, crateValue, itemIcon, decorImg, boardSprite, weedSprite, amount } from './items.js';
 import { Progress } from './quests.js';
@@ -147,7 +148,7 @@ export class Game {
 
   // fresh = nieuw spel ; anders verder met een opgeslagen spel als dat er is
   start({ fresh = true } = {}) {
-    this.sound = new Sound(); this.sound.resume(); if (this.muted) this.sound.master.gain.value = 0;
+    this._sound();
     const saved = !fresh && this._load();
     if (saved) {
       this.phase = 'play'; this.hud.setPlaying(true);
@@ -166,6 +167,10 @@ export class Game {
     this._applyVisuals(); this.season.hello(); if (this._newCalendar) { this._newCalendar = false; this.hud.say('Het is lente in Ezinge! Vanaf nu is het elke week een ander seizoen, met eigen groente, weer en feestdagen. Kijk maar in de kalender in je rugzak.'); }
     this._snapCam();
   }
+
+  // het geluid begint bij de eerste tik, ook als dat een knop op het startscherm is
+  _sound() { this.sound ||= new Sound(); this.sound.master.gain.value = this.muted ? 0 : 0.9; this.sound.resume(); return this.sound; }
+  klik(soort, n) { this._sound().klik(soort, n); }
 
   get floor() { return this.floors[this.floorIdx]; }
 
@@ -335,6 +340,7 @@ export class Game {
 
   // ================= gereedschap / actie =================
   selectTool(id, fromHud) {
+    if (fromHud) this.klik('pak', ['hand', 'hoe', 'can', 'seeds', 'vacuum'].indexOf(id));
     if (id === 'seeds' && this.tool === 'seeds' && fromHud) {
       const owned = CROP_KEYS.filter((k) => this.state.seeds[k] > 0);
       const list = owned.length ? owned : CROP_KEYS;
@@ -742,6 +748,7 @@ export class Game {
   _goTo(idx, x, y, dir, stairs = false) {
     this._switching = true;
     this.hud.fade(true);
+    if (!stairs) this.klik('deur');
     for (let i = 0; i < (stairs ? 5 : 2); i++) setTimeout(() => this.sound.step('wood'), i * 110);
     setTimeout(() => {
       this.floorIdx = idx;

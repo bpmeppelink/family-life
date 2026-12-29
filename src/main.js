@@ -24,7 +24,7 @@ const title = new Title(cv), btns = document.createElement('div'); btns.classNam
 startEl.append(cv, btns);
 const size = () => { const d = Math.min(window.devicePixelRatio || 1, 3), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d); cv.width = W; cv.height = H; title.resize(W, H); };
 size(); window.addEventListener('resize', () => { if (!running) size(); });
-const button = (label, go, fn, sub = '') => { const b = document.createElement('button'); b.className = `wbtn ${go ? 'go' : ''}`; const im = new Image(), tx = document.createElement('span'); im.src = go && hasSave ? homeHeart() : sprout(); tx.textContent = label; if (sub) { const i = document.createElement('small'); i.textContent = sub; tx.append(i); } b.append(im, tx); b.addEventListener('click', fn); btns.append(b); };
+const button = (label, go, fn, sub = '') => { const b = document.createElement('button'); b.className = `wbtn ${go ? 'go' : ''}`; const im = new Image(), tx = document.createElement('span'); im.src = go && hasSave ? homeHeart() : sprout(); tx.textContent = label; if (sub) { const i = document.createElement('small'); i.textContent = sub; tx.append(i); } b.append(im, tx); b.addEventListener('click', () => { game.klik('tik', go ? 1 : 0); fn(); }); btns.append(b); };
 if (hasSave) button('Verder spelen', true, () => begin(false), lastSave());
 button('Nieuw spel', !hasSave, () => (hasSave ? game.hud.menus.ask('Opnieuw beginnen? Je huidige spel wordt dan gewist.', [{ label: 'Verder spelen', fn: () => begin(false) }, { label: 'Ja, opnieuw', fn: () => begin(true) }, { label: 'Terug' }]) : begin(true)));
 
@@ -32,7 +32,7 @@ button('Nieuw spel', !hasSave, () => (hasSave ? game.hud.menus.ask('Opnieuw begi
 // direct; anders staat er eerst een klein openingsscherm waar je op tikt.
 const music = game.music = new Music(), cover = document.createElement('div'); cover.className = 'cover'; cover.innerHTML = `<img src="${homeHeart()}" alt=""><p>Even laden...</p>`; startEl.append(cover);
 const note = document.createElement('button'); note.className = 'wbtn musicbtn'; const label = () => { note.textContent = `Muziek ${music.on ? 'aan' : 'uit'}`; }; label();
-note.addEventListener('click', (e) => { e.stopPropagation(); music.on = !music.on; label(); }); startEl.append(note);
+note.addEventListener('click', (e) => { e.stopPropagation(); music.on = !music.on; label(); game.klik(music.on ? 'aan' : 'uit'); }); startEl.append(note);
 const open = () => { if (!startEl.classList.contains('wait')) { music.sync(); return; } startEl.classList.remove('wait'); title.t = 0; };
 startEl.classList.add('wait');
 music.ready.then(() => music.sync()).then((ok) => {

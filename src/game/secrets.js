@@ -66,7 +66,7 @@ export class Secrets {
   mount(ui) {
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
     const el = this.el = document.createElement('div'); el.id = 'l2rq'; el.innerHTML = '<div class="wieapp"></div><div class="tx"><b><span></span><small>nu</small></b><p></p></div>'; ui.append(el);
-    el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.read(); });
+    el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.g.klik('tik', 1); this.read(); });
   }
 
   // ---------- argwaan ----------

@@ -11,7 +11,7 @@ export class Sound {
     this.outGain = c.createGain(); this.outGain.gain.value = 1;
     this.outLp.connect(this.outGain).connect(this.master);
     this.noiseBuf = this._noise(2);
-    this._birdT = 1.5; this.indoor = 0; this.attic = false; this.loadSamples();
+    this._birdT = 1.5; this.indoor = 0; this.attic = false; this._last = {}; this.loadSamples();
   }
   resume() { if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); }
   _noise(sec) {
@@ -84,8 +84,9 @@ export class Sound {
 
 // korte geluidseffecten (opgewekt)
 Sound.prototype.sfx = function (kind) {
-  if (this.sample(kind)) return;
   const c = this.ctx, t = c.currentTime;
+  if (t - (this._last[kind] ?? -9) < 0.025) return; this._last[kind] = t; // tien keer tegelijk (alles in de verkoopkist) klinkt als een keer
+  if (this.sample(kind)) return;
   const tone = (f0, f1, len, type = 'square', vol = 0.06, delay = 0) => {
     const o = c.createOscillator(), g = c.createGain(); o.type = type;
     o.frequency.setValueAtTime(f0, t + delay); o.frequency.exponentialRampToValueAtTime(f1, t + delay + len);
