@@ -5,6 +5,7 @@ import { Floor } from './world.js';
 import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCHEN_DOOR, LIVING_DOOR, KITCHEN_WIN, LIVING_WIN, SPOTS, BEDS, PLOT, inPlot, inBed } from './garden.js';
 import { buildStudio, studioSign, stall, ST, STUDIO_SIZE, PROGS } from './studio.js';
 import './studiogames.js';
+import './vingerdrum.js';
 import { smaak } from './koken.js';
 import { GROOT } from './eten.js';
 import './dance.js';
@@ -411,7 +412,9 @@ export class Game {
     play('bier', ST.bar, 1.5, 'Biertje tappen', () => this.hud.mini.play('bier', (st) => { this._gain(1 + st); this.prog.ev('bier'); this.hud.menus.ask('Een vers getapt biertje. Wat doe je ermee?', [{ label: 'Opdrinken', fn: () => this._drink() }, { label: 'Laten staan', fn: () => this.hud.msg('Je laat het biertje staan. Sabine zou trots zijn.', 2.5) }]); }));
     play('tv', ST.tv, 1.6, 'Tv kijken', () => this._watch(() => { s.energy = Math.min(100, s.energy + 8); fun('tv', 4, 2); this.prog.ev('tv'); }));
     play('game', ST.arcade, 1.2, 'Gamen', () => this.hud.mini.play('kip', (n) => { s.record = Math.max(s.record || 0, n); fun('game', 3, Math.min(6, 1 + (n >> 2))); this.prog.ev('game'); }, { best: s.record || 0 }));
-    for (const [k, at, rad, l] of [['piano', ST.piano, 1.2, 'Piano spelen'], ['drums', ST.drums, 1.6, 'Drummen'], ['gitaar', ST.guitar, 1.5, 'Gitaar spelen']]) if (k === 'gitaar' || !this.band.here) play(k, at, rad, l, () => this.hud.mini.play('jam', (st) => { s.songs = { ...s.songs, [k]: ((s.songs || {})[k] || 0) + 1 }; fun(k, (1 + st) * (this.projects.has('disco') ? 2 : 1), 1 + st * 2); this.prog.ev('jam', 1, k); }, { kind: k, nr: (s.songs || {})[k] || 0 }));
+    for (const [k, at, rad, l] of [['piano', ST.piano, 1.2, 'Piano spelen'], ['drums', ST.drums, 1.6, 'Drummen'], ['gitaar', ST.guitar, 1.5, 'Gitaar spelen']]) if (k === 'gitaar' || !this.band.here) play(k, at, rad, l, () => { const mini = this.hud.mini, nr = (s.songs || {})[k] || 0, klaar = (st) => { s.songs = { ...s.songs, [k]: ((s.songs || {})[k] || 0) + 1 }; fun(k, (1 + st) * (this.projects.has('disco') ? 2 : 1), 1 + st * 2); this.prog.ev('jam', 1, k); };
+      if (k !== 'drums') { mini.play('jam', klaar, { kind: k, nr }); return; }
+      this.hud.menus.ask('Je kruipt achter het drumstel. Je mag met meerdere vingers tegelijk slaan.', [{ label: 'Nummer spelen', fn: () => mini.play('vingerdrum', klaar, { nr }) }, { label: 'Vrij drummen', fn: () => mini.play('vingerdrum', () => {}, { vrij: true }) }]); });
     if (s.chickens.some(Boolean) && !s.fed) add(0, [FEEDER.x, FEEDER.y - 0.1], 0.9, 'Kippen voeren', () => this._work(0.8, 'cluck', 'hand', () => { s.fed = true; s.layAt = s.time + 120; this._applyVisuals(); this._choreDone('De kippen pikken tevreden het voer op. Over twee uur ligt er een vers ei.', 'feed'); }));
     if (s.eggs > 0) add(0, [COOP.x, COOP.y + 0.15], 1.0, `Eieren rapen (${s.eggs})`, () => { s.bag.ei = (s.bag.ei || 0) + s.eggs; this.hud.msg(`${s.eggs} ${s.eggs === 1 ? 'ei' : 'eieren'} geraapt!`, 2); const n = s.eggs; s.eggs = 0; this.sound.sfx('pop'); s.happy = Math.min(100, s.happy + 3); this._applyVisuals(); this._gain(2 * n); this.prog.ev('egg', n); });
     else add(0, [COOP.x, COOP.y + 0.15], 0.9, 'Kippenhok (leeg)', () => this.hud.msg(!s.chickens.some(Boolean) ? 'Het is stil in het hok. Er wonen geen kippen meer.' : s.layAt > 0 ? 'Nog geen eieren. De kippen hebben gegeten, dus het duurt niet lang meer.' : s.fed ? 'De eieren van vandaag heb je al. Voer de kippen morgen weer.' : 'Geen eieren. Voer eerst de kippen, dan leggen ze er twee uur later een.', 4));

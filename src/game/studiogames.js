@@ -1,4 +1,4 @@
-// Minigames in de studio: muziek maken, biertje tappen en Kippensprong op de speelautomaat.
+// Minigames in de studio: piano en gitaar spelen (drummen staat in vingerdrum.js), biertje tappen en Kippensprong op de speelautomaat.
 import { canvas, Pen, hash } from './pix.js';
 import { MiniGames } from './minigames.js';
 
@@ -26,9 +26,8 @@ const tune = (s) => { let t = 0; return s.trim().split(/\s+/).map((q) => { const
 const SONGS = {
   piano: PIANO,
   gitaar: [{ name: 'Schuurblues', bpm: 120, notes: tune('g C E C D E C2 g C E G F E D2 G E C E D C g2 C E G A G E C2') }, { name: 'Kampvuur', bpm: 116, notes: tune('C E G E D F A F E G c G F D C2 C E G E D F A F G F E D C2 C2') }],
-  drums: [{ name: 'Rock in de schuur', bpm: 112, notes: tune('k h s h k k s o k h s h k k s p k r s r k k s b k r t t f.5 f.5 s x2') }],
 };
-const LANE = { C: 0, g: 0, D: 1, a: 1, E: 2, F: 3, G: 3, A: 2, B: 1, c: 3, k: 0, f: 0, s: 1, t: 1, h: 2, o: 2, r: 2, b: 2, x: 3, p: 3 }; // drums: zie DRUMS in sound.js
+const LANE = { C: 0, g: 0, D: 1, a: 1, E: 2, F: 3, G: 3, A: 2, B: 1, c: 3 };
 const COL = KLEUR;
 const LKEY = ['C', 'D', 'E', 'F'];
 const LX = 88, LW = 43, LINE = 150; // LINE = midden van de knoppen: daar moet de noot zijn, en daar kijk en tik je ook
@@ -43,7 +42,7 @@ Object.assign(MiniGames.prototype, {
     const last = notes[notes.length - 1].at;
     const G = { notes, text: `${song.name}: tik mee op de maat!`, combo: 0, hit: 0, stray: 0, was: [-9, -9, -9, -9], flash: [0, 0, 0, 0], t0: this.time };
     // Alles loopt op de echte klok, niet op beeldjes: een haperend beeld kost je dan nooit een noot.
-    const play = (k, vol = 1, n = null) => { const q = this.g.sound; if (!q) return; if (snd === 'drums') q.drumstel(k, vol); else if (n) q.vleugel(n.m, n.c, vol); else q.note(snd, F[k] || 0, k, vol); };
+    const play = (k, vol = 1, n = null) => { const q = this.g.sound; if (!q) return; if (n) q.vleugel(n.m, n.c, vol); else q.note(snd, F[k] || 0, k, vol); };
     const clock = () => performance.now() / 1000, ctx = this.g.sound && this.g.sound.ctx;
     const late = Math.min(0.2, Math.max(0, (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0)); // het beeld wacht op het geluid
     let bias = Math.max(-0.12, Math.min(0.16, +localStorage.getItem(BIAS) || 0)); G.t0 = clock(); G.seen = G.t0;
@@ -55,7 +54,7 @@ Object.assign(MiniGames.prototype, {
       let n = near(l, t);
       if (!n && side < 0.4 && l > 0) n = near(l - 1, t); if (!n && side > 0.6 && l < 3) n = near(l + 1, t); // net over de rand telt ook
       G.flash[n ? n.lane : l] = 0.18;
-      if (!n) { play(snd === 'drums' ? 'kshx'[l] : LKEY[l], 0.35, snd === 'piano' ? { m: [72, 74, 76, 77][l] } : null); if (t > lead - 0.4 && t < last + 0.3 && t - G.was[l] > 0.2) { G.stray++; G.combo = 0; } return; } // een paar keer mis is niet erg, maar rammen kost sterren
+      if (!n) { play(LKEY[l], 0.35, snd === 'piano' ? { m: [72, 74, 76, 77][l] } : null); if (t > lead - 0.4 && t < last + 0.3 && t - G.was[l] > 0.2) { G.stray++; G.combo = 0; } return; } // een paar keer mis is niet erg, maar rammen kost sterren
       const off = Math.abs(n.at - t); bias = Math.max(-0.12, Math.min(0.16, bias + (raw - n.at - bias) * 0.12)); localStorage.setItem(BIAS, bias.toFixed(3));
       n.done = true; G.was[n.lane] = t; G.hit++; G.combo++; G.good = off < 0.11 ? 'Perfect!' : 'Goed!'; G.goodT = 0.4; G.bob = 0.14; play(n.k, 1, snd === 'piano' ? n : null); this.puff(LX + n.lane * LW + LW / 2, LINE, COL[n.lane], 9, 90, 120, 2);
     };
@@ -73,7 +72,6 @@ Object.assign(MiniGames.prototype, {
       const im = hansLoose(this.g.sheet === this.g.messy), iw = 88, ih = Math.round(iw * im.naturalHeight / im.naturalWidth) || 0, pit = Math.round(Math.sin(((t - lead) / beat) * Math.PI) * 1), hy = 164 - ih - up + pit, a = G.hit % 2, slag = G.bob > 0; x.globalAlpha = 0.35; P.ellipse(42, 168, 36, 6, '#000000'); x.globalAlpha = 1;
       x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; if (ih) x.drawImage(im, 42 - iw / 2, hy, iw, ih); x.restore();
       if (kind === 'gitaar') { speel(x, 'gitaar', 2, 98 - up + pit); speel(x, 'vuist', 13, 111 - up + pit + (a ? 1 : 0)); speel(x, 'vuist', 50 + (slag ? 3 : 0), 136 - up + pit + (slag ? (a ? 5 : -4) : 0)); }
-      if (kind === 'drums') { for (const [k, b] of [[0, 18], [1, 64]]) { const op = slag && a === k ? 9 : 0, hx = k ? 58 : 26, hy2 = 124 - up + (op ? 5 : 0); P.line(hx, hy2, b, 126 + (op ? 7 : 0), '#6c3c1c'); P.line(hx, hy2 - 1, b, 125 + (op ? 7 : 0), '#ffd898'); P.ellipse(b, 126 + (op ? 7 : 0), 2, 1, '#fff0d0'); speel(x, 'vuist', hx - 8, hy2 - 6); } speel(x, 'kit', 1, 112); if (slag) { P.ellipse(a ? 66 : 17, a ? 146 : 145, 10, 2, '#ffffff'); } }
       if (kind === 'piano') { speel(x, 'piano', 2, 128); if (slag) P.rect(6 + (G.hit * 15) % 65, 137, 4, 13, '#ffe060'); speel(x, 'vuist', 14 + (G.hit * 5) % 12, 134 + (slag && a ? 2 : 0)); speel(x, 'vuist', 50 + (G.hit * 7) % 12, 134 + (slag && !a ? 2 : 0)); }
       x.restore();
       // vier banen
@@ -86,7 +84,6 @@ Object.assign(MiniGames.prototype, {
         const hot = Math.abs(n.at - t) < 0.12; x.globalAlpha = n.miss ? 0.25 : 1; speel(x, `${hot ? 'N' : 'n'}${n.lane}`, LX + n.lane * LW + 4, y - 10); x.globalAlpha = 1;
       }
       x.restore();
-      if (snd === 'drums') for (let l = 0; l < 4; l++) text(x, ['BOEM', 'TAK', 'TS', 'KSJ'][l], LX + l * LW + 21, LINE + 25, 12, '#ffffff');
       G.goodT = Math.max(0, (G.goodT || 0) - dt); if (G.goodT) text(x, G.good, LX + LW * 2, 92 + G.goodT * 20, 22, G.good === 'Perfect!' ? '#ffe858' : '#c8ff98'); if (G.combo > 3) text(x, `${G.combo} op rij`, 44, 66, 17, '#ffffff');
       if (t < lead - 0.3) text(x, t < 0.9 ? 'Klaar?' : t < 1.6 ? 'En...' : 'Spelen!', LX + LW * 2, 92, 26, '#ffffff');
       if (t > last + 0.7 && !this.over) { const k = (G.hit - Math.max(0, G.stray - notes.length * 0.1) * 0.35) / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; this.finish(s, ['De kippen vonden het mooi', 'Dat swingt al een beetje!', 'Wat een optreden!', 'De hele buurt klapt!'][s], s); }
