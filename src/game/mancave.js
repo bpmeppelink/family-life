@@ -23,15 +23,17 @@ const BOOGIE = [0, 4, 7, 9, 10, 9, 7, 4, 0, 4, 7, 9, 10, 9, 7, 4, 5, 9, 12, 14, 
 const SLEUTEL = ['Je schroeft het blok los. Er valt een muis uit. Hij bedankt je.', 'Nieuwe bougies erin. Je zit tot je ellebogen onder de olie.', 'De remmen doen het weer. Dat is fijn om te weten voordat hij rijdt.', 'Je hebt twee moeren over. Dat hoort vast zo.'];
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
+const schaduw = (m) => { const w = Math.round(m * PPM) + 8, c = canvas(w, 13), p = new Pen(c.getContext('2d')); for (let y = 0; y < 13; y++) for (let x = 0; x < w; x++) { const r = Math.hypot((x - w / 2 + 0.5) / (w / 2), (y - 6) / 6.5); if (r < 1) p.px(x, y, `rgba(24,8,10,${r < 0.75 || (x + y) % 2 ? 0.34 : 0.17})`); } return c; }; // zelfde donkere plek op de vloer als onder de andere meubels
+
 export class Mancave {
   constructor(projects) {
-    this.p = projects; this.g = projects.g; const f = this.f = this.g.floors[STUDIO]; this.e = {}; this.solid = {};
-    for (const [k, q] of Object.entries(SPOT)) { q.img = q.n ? Array.from({ length: q.n }, (_, i) => cave(k + i)) : [cave(k)]; this.e[k] = f.add(q.img[0], q.at[0], q.at[1], { alpha: 0, base: q.base || q.at[1] }); }
+    this.p = projects; this.g = projects.g; const f = this.f = this.g.floors[STUDIO]; this.e = {}; this.schaduw = {}; this.solid = {};
+    for (const [k, q] of Object.entries(SPOT)) { q.img = q.n ? Array.from({ length: q.n }, (_, i) => cave(k + i)) : [cave(k)]; this.e[k] = f.add(q.img[0], q.at[0], q.at[1], { alpha: 0, base: q.base || q.at[1] }); if (q.solid) this.schaduw[k] = f.add(schaduw(q.solid[0]), q.at[0], Math.min(10.08, q.at[1] + 0.22), { alpha: 0, base: 0.02 }); }
   }
   get s() { return this.g.state; }
   visuals() {
     for (const [k, q] of Object.entries(SPOT)) {
-      const on = this.p.has(k); this.e[k].alpha = on ? 1 : 0; if (!on || !q.solid || this.solid[k]) continue;
+      const on = this.p.has(k); this.e[k].alpha = on ? 1 : 0; if (this.schaduw[k]) this.schaduw[k].alpha = on ? 1 : 0; if (!on || !q.solid || this.solid[k]) continue;
       this.solid[k] = true; const [w, d] = q.solid; this.f.block([q.at[0] - w / 2, q.at[1] - d, q.at[0] + w / 2, q.at[1]]);
     }
   }
