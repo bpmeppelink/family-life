@@ -7,6 +7,7 @@ import { canvas } from './pix.js';
 import { folkCss } from './dorpsboek.js';
 import { phoneCss } from './telefoon.js';
 import { gesprekCss } from './gesprek.js';
+import { mailCss } from './mailcss.js';
 
 const K = 4; // elk pixeltje vier keer vergroot, zodat de browser scherp schaalt
 function nine(n, draw) { const c = canvas(n * K, n * K), g = c.getContext('2d'); draw((x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x * K, y * K, w * K, h * K); }, n); return c.toDataURL(); }
@@ -71,6 +72,7 @@ export const uiCss = () => {
 ${folkCss}
 ${phoneCss}
 ${gesprekCss()}
+${mailCss}
 #fmenu .quest { flex: 1.25; min-width: 0; } #fmenu .list { flex: 1; min-width: 0; }
 #fmenu .ln { display: flex; gap: calc(var(--u) * 3); align-items: center; min-height: calc(var(--u) * 13.5); } #fmenu .ck { width: calc(var(--u) * 9); height: calc(var(--u) * 9); flex: none; box-sizing: border-box; border: var(--u) solid #8c4c20; background: #ffe8bc; } #fmenu .ck.v { background: #58b030; box-shadow: inset 0 0 0 var(--u) #b8f080; } #fmenu .ln.v { color: #8a5c34; }
 #fmenu .note .kop { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 6); text-align: left; line-height: 1; } #fmenu .note .kop h3 { margin: 0; }
