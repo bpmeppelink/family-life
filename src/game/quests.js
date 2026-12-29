@@ -216,7 +216,7 @@ export class Progress {
       const lines = [`Niveau ${s.level}: ${levelTitle(s.level)}! Je krijgt 20 munten.`];
       if (PERKS[s.level]) lines.push(PERKS[s.level]);
       if (rec.length) lines.push(`${rec.length > 1 ? 'Nieuwe recepten' : 'Nieuw recept'}: ${rec.join(' en ')}.`);
-      this.g.sound.sfx('quest'); this.g.hud.say(lines.join('\n'));
+      this.g.klik('niveau'); this.g.hud.say(lines.join('\n'));
       if (s.level === 3) s.water = this.g.maxWater;
     }
   }

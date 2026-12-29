@@ -7,8 +7,9 @@ import * as O from './outdoor.js';
 import { RAMP } from './art.js';
 import { crate, dryingRack } from './sprites.js';
 
-// alles met blaadjes krijgt een merkje, zodat het mee kan bewegen met de wind
-const F = Object.fromEntries(Object.entries(FLORA).map(([k, fn]) => [k, /^(roundTree|tree|pearTree|oliveTree|conifer|bush|hydrangea|hosta|grassTuft|lavender|vine|petunias)$/.test(k) ? (...a) => { const c = fn(...a); c.leafy = true; return c; } : fn]));
+// alles met blaadjes krijgt een merkje, zodat het mee kan bewegen met de wind: het getal is het deel onderaan dat stilstaat (stam, pot)
+const STIL = { roundTree: 0.24, tree: 0.32, pearTree: 0.44, oliveTree: 0.45, petunias: 0.45, conifer: 0.14 };
+const F = Object.fromEntries(Object.entries(FLORA).map(([k, fn]) => [k, /^(roundTree|tree|pearTree|oliveTree|conifer|bush|hydrangea|hosta|grassTuft|lavender|vine|petunias)$/.test(k) ? (...a) => { const c = fn(...a); c.leafy = STIL[k] || 0.12; return c; } : fn]));
 
 export const HX = 10, HY = 9;                // linksboven van het huis in de wereld (m)
 export const HW = 9.0, HD = 14.08;           // maat van het huis (m), gedraaid: tuinkant onder

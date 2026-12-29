@@ -5,12 +5,32 @@ import { TASKS as REGINA } from './regina.js';
 import { TASKS as PATRICIA } from './patricia.js';
 
 export const SAVE_KEY = 'nieuwe-huis-save-v1';
-const OLD_KEY = 'family-life-vorig-spel', OWNER = 'family-life-tabblad', EVERY = 4, RETRY = 0.3; // seconden
+const OLD_KEY = 'family-life-oude-spellen', SPARE_KEY = 'family-life-vorig-spel', OWNER = 'family-life-tabblad', EVERY = 4, RETRY = 0.3; // seconden
 const find = (l, id) => l.find((t) => t.id === id) || null;
 
-// waar was je gebleven? voor de knop op het startscherm
-export function lastSave() {
-  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s || !s.day) return ''; const m = Math.floor(s.time / 10) * 10; return `Dag ${s.day}, ${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')} uur`; } catch { return ''; }
+// waar was je gebleven? voor de knoppen op het startscherm
+const parse = (raw) => { try { const s = JSON.parse(raw); return s && s.day ? s : null; } catch { return null; } };
+const when = (s) => { const m = Math.floor(s.time / 10) * 10; return `Dag ${s.day}, ${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')} uur`; };
+export function lastSave() { try { const s = parse(localStorage.getItem(SAVE_KEY)); return s ? when(s) : ''; } catch { return ''; } }
+
+// Oude spellen: begin je een nieuw spel, dan gaat het vorige hierheen en kun je er later mee verder. Het nieuwste staat vooraan.
+export const MAX_OLD = 3;
+function readOld() {
+  const raw = localStorage.getItem(OLD_KEY); if (raw) { try { return JSON.parse(raw); } catch { /* onleesbaar: begin met een lege lijst */ } }
+  const spare = localStorage.getItem(SPARE_KEY); return spare ? [spare] : []; // tot eind december 2026 lag er hooguit één oud spel, onder een eigen naam
+}
+const writeOld = (l) => localStorage.setItem(OLD_KEY, JSON.stringify(l));
+export function oldGames() {
+  try { return readOld().map((raw) => ({ raw, s: parse(raw) })).filter((q) => q.s).map(({ raw, s }) => ({ raw, label: when(s), more: `${when(s)}, ${s.coins} munten` })); } catch { return []; }
+}
+export function dropOld(raw) { try { writeOld(readOld().filter((q) => q !== raw)); } catch { /* geen opslag */ } }
+// legt het huidige spel bij de oude spellen; false als dat niet lukt, en dan mag er niets overheen
+export function keepGame() {
+  try { const raw = localStorage.getItem(SAVE_KEY), l = readOld(); if (raw && !l.includes(raw)) writeOld([raw, ...l]); return true; } catch { return false; }
+}
+// ruilt: het gekozen oude spel wordt het huidige, en het huidige gaat naar de oude spellen. Pas als alles veilig staat, gaat het oude uit de lijst.
+export function swapGame(raw) {
+  if (!keepGame()) return false; try { localStorage.setItem(SAVE_KEY, raw); } catch { return false; } dropOld(raw); return true;
 }
 
 export class Saver {
@@ -41,8 +61,6 @@ export class Saver {
     s.live = { regina: { offer: id(R.offer), again: id(R.again), last: R.last || null, wait: R.wait }, pat: { offer: P.offer ? (P.offer.kind ? P.offer : { id: P.offer.id }) : null, done: P.done, wait: P.wait }, bell: { gap: g.bell.gap || 0, extra: !!g.bell.extra } };
     return this.write();
   }
-  // begint er een nieuw spel terwijl er nog een oud spel staat, dan blijft dat als reserve liggen
-  keep() { try { const raw = localStorage.getItem(SAVE_KEY); if (raw) localStorage.setItem(OLD_KEY, raw); } catch { /* geen opslag */ } }
   write() {
     const g = this.g, s = g.state; s.farm = g.farm.save();
     try { if (this.me && localStorage.getItem(OWNER) !== this.me) return false; localStorage.setItem(SAVE_KEY, JSON.stringify(s)); return true; } catch {

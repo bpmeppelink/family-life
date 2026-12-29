@@ -11,7 +11,7 @@ export class Sound {
     this.outGain = c.createGain(); this.outGain.gain.value = 1;
     this.outLp.connect(this.outGain).connect(this.master);
     this.noiseBuf = this._noise(2);
-    this._birdT = 1.5; this.indoor = 0; this.attic = false; this.loadSamples();
+    this._birdT = 1.5; this.indoor = 0; this.attic = false; this._last = {}; this.loadSamples();
   }
   resume() { if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {}); }
   _noise(sec) {
@@ -84,8 +84,9 @@ export class Sound {
 
 // korte geluidseffecten (opgewekt)
 Sound.prototype.sfx = function (kind) {
-  if (this.sample(kind)) return;
   const c = this.ctx, t = c.currentTime;
+  if (t - (this._last[kind] ?? -9) < 0.025) return; this._last[kind] = t; // tien keer tegelijk (alles in de verkoopkist) klinkt als een keer
+  if (this.sample(kind)) return;
   const tone = (f0, f1, len, type = 'square', vol = 0.06, delay = 0) => {
     const o = c.createOscillator(), g = c.createGain(); o.type = type;
     o.frequency.setValueAtTime(f0, t + delay); o.frequency.exponentialRampToValueAtTime(f1, t + delay + len);
@@ -170,6 +171,21 @@ Sound.prototype.sample = function (name, vol = 1, rate = 1) {
 };
 // het eigen drumstel, alleen voor de drumgame in de studio; het bandje, het dansen en de radio houden via note('drums') het opgewekte geluid
 Sound.prototype.drumstel = function (k, vol = 1) { if (!this.sample(`drums-${k}`, vol)) this.note('drums', 0, DRUMS[k] || 'x', vol); };
+// de vleugel in de studio: een melodietoon en/of een akkoord (midinoten). Opnames om de drie halve tonen (scripts/piano.py), de tonen ertussen
+// worden een halve toon bijgestemd. Een nieuwe toon dempt de vorige en een nieuw akkoord het vorige, zoals bij het wisselen van het pedaal.
+Sound.prototype.vleugel = function (m, chord, vol = 1) {
+  const c = this.ctx, t = c.currentTime, old = this._vl || (this._vl = {});
+  const hit = (part, list, v) => {
+    for (const { n, g } of old[part] || []) { g.gain.setTargetAtTime(0, t, 0.09); n.stop(t + 0.6); }
+    old[part] = [];
+    for (const q of list) {
+      const base = 59 + Math.round((q - 59) / 3) * 3, name = `vleugel-${base}`, b = this.samples && this.samples[name];
+      if (!b) { this.note('piano', 440 * 2 ** ((q - 69) / 12), '', v); continue; } // nog niet geladen
+      const n = c.createBufferSource(), g = c.createGain(); n.buffer = b; n.playbackRate.value = 2 ** ((q - base) / 12); g.gain.setValueAtTime(v, t); n.connect(g).connect(this.master); n.start(t, this.starts[name]); old[part].push({ n, g });
+    }
+  };
+  if (chord) hit('chord', chord, vol * 0.42); if (m) hit('toon', [m], vol * 0.95);
+};
 Sound.prototype.note = function (kind, freq, k, vol = 1) {
   if (kind !== 'drums' && (this.sample(`${kind}-${k}`, vol) || this.sample(kind, vol, (freq || 261.63) / 261.63))) return;
   const c = this.ctx, t = c.currentTime, out = c.createGain(); out.gain.value = vol; out.connect(this.master);

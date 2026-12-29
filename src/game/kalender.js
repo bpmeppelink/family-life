@@ -12,7 +12,7 @@ export const SEASONS = [
 ];
 // at = dag van de week; eve = berichtje de avond ervoor in het weerbericht
 export const FEASTS = [
-  { id: 'koningsdag', season: 0, at: 3, name: 'Koningsdag', text: 'Verkoop je oude spullen op het kleedje in het gras.' },
+  { id: 'koningsdag', season: 0, at: 3, name: 'Koningsdag', text: 'Verkoop je oude spullen op het kleedje bij je studio.' },
   { id: 'pasen', season: 0, at: 6, name: 'Pasen', text: 'Anita heeft acht paaseieren in je tuin verstopt.' },
   { id: 'midzomer', season: 1, at: 4, name: 'Midzomerfeest', text: 'Steek vanaf 18:00 uur de vuurkorf bij de loungebank aan.' },
   { id: 'maarten', season: 2, at: 3, name: 'Sint-Maarten', text: 'Vanaf 17:00 uur zingen er kinderen met lampions op je oprit.' },
