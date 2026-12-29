@@ -98,6 +98,8 @@ const SONG = 'Kinderen: Lampion, lampion, jij lijkt wel een kleine zon!\nHans, d
 const FIREWORK = ['#ff5868', '#ffd840', '#58d068', '#58b0ff', '#e078ff', '#ffffff'];
 const early = (h) => `Dat kan pas vanaf ${h}:00 uur.`;
 
+export const ground = (img) => (GROUND[seasonNr()] ? remap(img, GROUND[seasonNr()]) : img); // voor grond die er later bij komt (land.js)
+
 export class Season {
   constructor(game) {
     this.g = game; const f = game.floors[TUIN], f2 = game.floors[HUIS]; this.nr = 1; this.sparks = []; this.auto = 0;

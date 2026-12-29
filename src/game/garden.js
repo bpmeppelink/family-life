@@ -85,7 +85,7 @@ export function buildGarden(f) {
   f.add(O.fenceFront(1.3, 29), 20.85, YB - 1.0, { base: YB - 1.05 });
   f.add(F.hedge(18, P(11.5), 12, RAMP.hedge, 15), 21.0, YB - 1.4, { base: 11.5, solid: [20.45, 10.5, 21.6, YB - 1.2] });
   f.add(O.fenceFront(1.7, 26), 19.75, 10.9, { base: 10.8 });
-  f.add(O.fenceSide(12, true), 21.55, 36.0, { base: 23.4 });
+  f.sideFence = f.add(O.fenceSide(12, true), 21.55, 36.0, { base: 23.4 }); // land.js maakt er een opening in
   for (const [y, s, h] of [[27.6, 13, 48], [32.6, 14, 40]]) f.add(F.vine(15, h, s, RAMP.leaf), 21.7, y, { base: 23.5 });
   // achter: klimophaag, en de haag naast de schuur
   f.add(F.hedge(P(5.0), P(1.1), 15, RAMP.ivy, 13), 19.1, 42.7, { base: 42.65 });

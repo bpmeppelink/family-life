@@ -12,6 +12,15 @@ const other = {
   wiet: { desc: 'Van eigen bodem. Manny is er dol op.', name: 'Wiet', plural: 'zakjes wiet', price: 15 },
   vlees: { desc: 'Van je eigen erf. Daar moet je even van slikken.', name: 'Kip', plural: 'stukken kip', price: 20 },
 };
+// van de dieren en de bijen op je eigen grond (land.js); melk en honing kun je ook zo opeten
+export const VERS = {
+  melk: { desc: 'Vers van de wei.', name: 'Melk', plural: 'flessen melk', price: 10, energy: 20, happy: 3 },
+  honing: { desc: 'Van je eigen bijen.', name: 'Honing', plural: 'potten honing', price: 18, energy: 25, happy: 6 },
+};
+const wei = {
+  wol: { desc: 'Zacht, warm en het ruikt naar schaap. Anita breit er zo een trui van.', name: 'Wol', plural: 'bollen wol', price: 30 },
+  truffel: { desc: 'Lelijk, duur en gevonden door een varken.', name: 'Truffel', plural: 'truffels', price: 24 },
+};
 // high = met wiet erin, en hoe sterk (high.js)
 // gerechten: need = ingrediënten, energy/happy = wat je ervan krijgt als je het opeet, level = vanaf welk niveau je het recept kent
 export const RECIPES = {
@@ -45,13 +54,13 @@ export const TAKEOUT = {
 const cropPlural = { wortel: 'wortels', sla: 'kroppen sla', tomaat: 'tomaten', aardbei: 'aardbeien', pompoen: 'pompoenen', radijs: 'radijzen', mais: 'maiskolven', biet: 'bieten', boerenkool: 'stronken boerenkool', spruitjes: 'zakjes spruitjes' };
 
 const cropDesc = { wortel: 'Zoet, stevig en vers uit de grond.', sla: 'Een volle krop met knapperige blaadjes.', tomaat: 'Door de zon gerijpt. Er groeien steeds nieuwe aan de plant.', aardbei: 'Een zomerkoninkje. Er groeien steeds nieuwe aan de plant.', pompoen: 'Een joekel! Je moet er lang op wachten, maar hij levert veel op.', radijs: 'Klein, roze en verrassend scherp.', mais: 'Een kolf vol zomerzon.', biet: 'Je vingers blijven er drie dagen roze van.', boerenkool: 'Wordt pas echt lekker als het koud is. Er groeien steeds nieuwe bladeren aan.', spruitjes: 'Sabine is er dol op. Hans doet alsof.' };
-export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS[k], plural: cropPlural[k], desc: cropDesc[k] }])), ...other, ...RECIPES, ...TAKEOUT };
+export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS[k], plural: cropPlural[k], desc: cropDesc[k] }])), ...other, ...RECIPES, ...TAKEOUT, ...VERS, ...wei };
 // de verkoopkist: de eerste drie van elke soort voor de volle prijs, daarna de helft
 export const FULL = 3;
 export const crateValue = (k, n) => Math.round(ITEMS[k].price * (Math.min(n, FULL) + Math.max(0, n - FULL) / 2));
 export const itemIcon = (k) => drawIcon(k);
 // aantal in gewone taal: een kom wortelsoep, drie tomaten
-const ONE = { wiet: 'zakje wiet', sla: 'krop sla', mais: 'maiskolf', boerenkool: 'stronk boerenkool', spruitjes: 'zakje spruitjes', maiskolf: 'geroosterde maiskolf', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', spacecake: 'stuk spacecake' };
+const ONE = { melk: 'fles melk', honing: 'pot honing', wol: 'bol wol', wiet: 'zakje wiet', sla: 'krop sla', mais: 'maiskolf', boerenkool: 'stronk boerenkool', spruitjes: 'zakje spruitjes', maiskolf: 'geroosterde maiskolf', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', spacecake: 'stuk spacecake' };
 export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowerCase()}` : `${['', '', 'twee', 'drie', 'vier', 'vijf', 'zes'][n] || n} ${ITEMS[k].plural}`);
 
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----

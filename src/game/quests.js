@@ -36,7 +36,7 @@ export const SKILLS = [
   { id: 'tuin', name: 'Tuinieren', ev: { hoe: 1, plant: 1, water: 1, harvest: 4, weed: 2, pear: 4 }, perk: 'Elke ster geeft 4% meer kans op een dubbele oogst.' },
   { id: 'koken', name: 'Koken', ev: { cook: 10, eat: 1 }, perk: 'Met elke ster wordt het groene vlak bij het koken breder.' },
   { id: 'huis', name: 'Huishouden', ev: { dust: 1, dishes: 5, window: 4, bed: 3, trash: 4, laundry: 6, plant2: 2, stove: 3, bed2: 2, fold: 4, mail: 3, mirror: 4, plunge: 5, toy: 1, book: 4 }, perk: 'Vanaf drie sterren kosten klusjes je geen energie meer.' },
-  { id: 'dieren', name: 'Dieren', ev: { feed: 6, egg: 3, pet: 3 }, perk: 'Elke ster geeft 5% meer kans op een extra ei.' },
+  { id: 'dieren', name: 'Dieren', ev: { feed: 6, egg: 3, pet: 3, voer: 5, melk: 4, honing: 3, aai: 2 }, perk: 'Elke ster geeft 5% meer kans op een extra ei.' },
   { id: 'buurt', name: 'Burenhulp', ev: { order: 12, sell: 1 }, perk: 'Met elke ster krijg je 3% meer munten voor de briefjes.' },
 ];
 export const skillLevel = (x) => { let l = 0; while (l < 10 && x >= 10 * (l + 1) + 5 * l * (l + 1)) l++; return l; };

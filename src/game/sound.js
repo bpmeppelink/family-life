@@ -107,6 +107,10 @@ Sound.prototype.sfx = function (kind) {
   else if (kind === 'scrub') { for (let i = 0; i < 4; i++) noise(0.09, 3000, 3, 0.4, 'bandpass', i * 0.11); }
   else if (kind === 'dust') { noise(0.15, 900, 0.6, 0.5, 'bandpass'); tone(600, 1200, 0.1, 'sine', 0.03); }
   else if (kind === 'cluck') { tone(700, 500, 0.06, 'sawtooth', 0.03); tone(760, 520, 0.07, 'sawtooth', 0.03, 0.09); }
+  else if (kind === 'koe') { tone(118, 150, 0.35, 'sawtooth', 0.07); tone(150, 96, 0.8, 'sawtooth', 0.07, 0.3); tone(300, 190, 0.8, 'triangle', 0.04, 0.3); }
+  else if (kind === 'geit' || kind === 'schaap') { const f = kind === 'geit' ? 430 : 300; for (let i = 0; i < 7; i++) tone(f + (i % 2) * 34 - i * 6, f - 14 - i * 6, 0.075, 'sawtooth', 0.045, i * 0.065); }
+  else if (kind === 'varken') { for (const d of [0, 0.16, 0.38]) { noise(0.12, 420, 3, 0.9, 'bandpass', d); tone(130, 84, 0.12, 'sawtooth', 0.05, d); } }
+  else if (kind === 'melk') { noise(0.16, 2600, 2.5, 0.35, 'bandpass'); tone(900, 1500, 0.1, 'sine', 0.02); }
   else if (kind === 'done') { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.12, 'square', 0.045, i * 0.08)); }
   else if (kind === 'bad') { tone(220, 160, 0.18, 'square', 0.05); }
   else if (kind === 'sleep') { [784, 659, 523, 392].forEach((f, i) => tone(f, f * 0.99, 0.35, 'triangle', 0.06, i * 0.3)); }
