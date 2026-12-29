@@ -9,13 +9,6 @@ export const KITS = {
   rood: { stof: ['#d43038', '#5c1018', '#741824', '#1c1018'], breed: true, shirt: '#24222c', broek: ['#3f78ac', '#2a5684'], schoen: ['#7c4826', '#a8683a', '#4a2c1a'] },
   geel: { stof: ['#fcc428', '#6c4408', '#a87414', '#1c1410'], breed: true, shirt: '#24222c', broek: ['#3f78ac', '#2a5684'], schoen: ['#7c4826', '#a8683a', '#4a2c1a'] },
   zwart: { stof: ['#34343f', '#15151c', '#484858', '#565668'], effen: true, shirt: '#ece8e0', broek: ['#4c5468', '#343a4c'], schoen: ['#2c2830', '#58525c', '#141218'] },
-  zwembroek: {
-    stof: [SK, SKD, SK, SKD], effen: true, bloot: true, shirt: SK, broek: ['#f0603c', '#c03c24'], schoen: [SK, SKL, SKD], knip: 24, onder: [SK, SKD],
-    romp(P, dir, o) {
-      if (dir === 'down') { P(5, 12 + o, 6, 1, SKD); P(5, 13 + o, 2, 1, SKL); P(5, 15 + o, 2, 1, SKD); P(9, 15 + o, 2, 1, SKD); P(7, 14 + o, 2, 2, '#b08468'); P(8, 18 + o, 1, 1, SKD); P(4, 20 + o, 8, 1, '#ffffff'); P(7, 21 + o, 1, 2, '#ffffff'); }
-      else if (dir === 'up') { P(8, 13 + o, 1, 6, SKD); P(5, 14 + o, 2, 1, SKL); P(4, 20 + o, 8, 1, '#ffffff'); } else { P(5, 15 + o, 1, 1, SKD); P(5, 20 + o, 7, 1, '#ffffff'); }
-    },
-  },
   cowboy: { // leren vest over een licht hemd, rode halsdoek, riem met een gesp en laarzen
     stof: ['#f0e0bc', '#b89c70', '#e0cc9c', '#d0b888'], effen: true, lang: true, shirt: '#f0e0bc', broek: ['#4a6fa8', '#304c7c'], schoen: ['#6c3818', '#9c5c2c', '#3c1c0c'], knip: 25, onder: ['#8c4c20', '#6c3818'],
     romp(P, dir, o) {
@@ -102,7 +95,6 @@ export const OUTFITS = {
   rood: { name: 'Rood-zwarte ruit', price: 60, text: 'Stoer genoeg om een boom om te hakken. Dat hoeft niet, maar het kan.', sabine: 'Anita zegt dat er een houthakker in onze tuin staat. Een knappe.' },
   geel: { name: 'Geel-zwarte ruit', price: 60, text: 'Niemand loopt je meer voorbij. Bijen ook niet.', sabine: 'Is dat overhemd nieuw? Ik zie je hiervandaan bijna.' },
   zwart: { name: 'Zwarte blouse', price: 90, text: 'Voor als je er een beetje mysterieus uit wilt zien.', sabine: 'Een zwarte blouse? Gaan we uit, of is er iemand overleden?' },
-  zwembroek: { name: 'Alleen een zwembroek', price: 80, text: 'Meer heeft een mens niet nodig. De buren denken daar anders over.', sabine: 'Patricia vraagt of je dit elke dag kunt aantrekken. Doe er een shirt overheen, Hans.' },
   cowboy: { name: 'Cowboypak', price: 300, level: 3, text: 'Met hoed, laarzen en een echte sheriffster. Zonder paard.', sabine: 'Howdy, Hans. De kippen zijn geen vee, dat weet je toch?' },
   avontuur: { name: 'Avonturierspak', price: 450, level: 4, text: 'Leren jack, deukhoed en een schoudertas. Zonder slangen.', sabine: 'Als je toch op zoek bent naar verloren schatten: mijn oorbel ligt onder de bank.' },
   kerst: { name: 'Kerstmanpak', price: 600, level: 5, text: 'Het hele jaar te dragen. Alleen in december kijkt niemand ervan op.', sabine: 'Hans, je hebt een baard OVER je baard. Ho ho ho.' },
