@@ -1,5 +1,6 @@
 // Praten met dorpsgenoten: een houten venster onderin met links de tekst, letter voor letter en met een eigen stemgeluidje,
-// en rechts het portret met een naambordje. Staan er keuzes, dan verschijnen die onder de tekst zodra iemand is uitgepraat.
+// en rechts het portret met een naambordje. Staan er keuzes, dan verschijnen die onder de tekst zodra iemand is uitgepraat:
+// een blauw vak (zijn overhemd) met het gezicht van Hans en zijn antwoorden als tekstballonnetjes, zodat je ziet dat jij aan de beurt bent.
 // Elke tekst met het gezicht van iemand uit het Dorpsboek komt vanzelf in dit venster (zie ask() in menus.js en msg() in hud.js).
 import { makeSprite, canvas } from './pix.js';
 import { portrait, speaker, hansFace } from './portraits.js';
@@ -59,10 +60,14 @@ body.inpraat #l2ui > :not(#l2fade) { opacity: 0; transition: opacity 0.12s; }
 .pr .wie img { display: block; box-sizing: border-box; width: calc(var(--u) * 58); height: calc(var(--u) * 62); object-fit: cover; object-position: 50% 12%; border: calc(var(--u) * 1.4) solid #6a3414; outline: calc(var(--u) * 1.4) solid #f8c878; box-shadow: 0 0 0 calc(var(--u) * 2.6) #6a3414; margin: calc(var(--u) * 2) 0 calc(var(--u) * 3); }
 .pr .wie b { font-weight: 400; min-width: calc(var(--u) * 66); max-width: calc(var(--u) * 84); box-sizing: border-box; text-align: center; font-size: calc(var(--u) * 11); line-height: calc(var(--u) * 11); white-space: nowrap; border: solid transparent; border-width: calc(var(--u) * 1.5) calc(var(--u) * 6); border-image: url(${bordje()}) 8 24 12 24 fill / calc(var(--u) * 1.5) calc(var(--u) * 6) stretch; text-shadow: none; }
 .pr .wie b.lang { font-size: calc(var(--u) * 9); }
-.pr .keus { display: grid; gap: calc(var(--u) * 1.5); margin-top: calc(var(--u) * 4); } .pr .keus.duo { grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 5); }
-.pr .keus button { box-sizing: border-box; min-height: calc(var(--u) * 19); padding: calc(var(--u) * 1) calc(var(--u) * 5) calc(var(--u) * 1) calc(var(--u) * 14); text-align: left; color: #5a2410; border: 0; background: rgba(255, 240, 200, 0.55); box-shadow: inset 0 0 0 calc(var(--u) * 0.8) #c07c3c; position: relative; line-height: 1; text-shadow: none; }
-.pr .keus button::before { content: ''; position: absolute; left: calc(var(--u) * 5); top: 50%; margin-top: calc(var(--u) * -3); border: calc(var(--u) * 3) solid transparent; border-left: calc(var(--u) * 4.5) solid #c0501c; border-right: 0; }
-.pr .keus button.op, .pr .keus button:active { background: #fff4cc; box-shadow: inset 0 0 0 calc(var(--u) * 1.2) #c0301c; } .pr .keus.wacht { visibility: hidden; }
+.pr .keus { display: flex; gap: calc(var(--u) * 7); align-items: center; margin: calc(var(--u) * 4) calc(var(--u) * -5) calc(var(--u) * -2); padding: calc(var(--u) * 3); background: #3c6ca4; border-radius: calc(var(--u) * 2); box-shadow: inset 0 0 0 calc(var(--u) * 1) #234a7c, inset 0 calc(var(--u) * 2) 0 #5c8cc4; }
+.pr .keus.wacht { visibility: hidden; } .pr .jij { flex: none; width: calc(var(--u) * 30); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1); }
+.pr .jij img { display: block; box-sizing: border-box; width: calc(var(--u) * 28); height: calc(var(--u) * 28); object-fit: cover; object-position: 50% 8%; border: calc(var(--u) * 1.2) solid #fff; background: #a8d0f0; } .pr .jij img:only-child { width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
+.pr .jij b { font-weight: 400; font-size: calc(var(--u) * 11); line-height: calc(var(--u) * 9); color: #fff; text-shadow: 0 calc(var(--u) * 1) 0 #234a7c; }
+.pr .zeg { flex: 1; min-width: 0; display: grid; gap: calc(var(--u) * 2); } .pr .zeg.duo { grid-template-columns: 1fr 1fr; column-gap: calc(var(--u) * 7); }
+.pr .zeg button { box-sizing: border-box; min-height: calc(var(--u) * 19); padding: calc(var(--u) * 1) calc(var(--u) * 5) calc(var(--u) * 1) calc(var(--u) * 7); text-align: left; color: #1c3c68; border: 0; border-radius: calc(var(--u) * 3); background: #f4faff; box-shadow: 0 calc(var(--u) * 1.2) 0 #234a7c; position: relative; line-height: 1; text-shadow: none; }
+.pr .zeg button::before { content: ''; position: absolute; left: calc(var(--u) * -5); top: 50%; margin-top: calc(var(--u) * -3.5); border: calc(var(--u) * 3.5) solid transparent; border-right: calc(var(--u) * 5.5) solid #f4faff; border-left: 0; }
+.pr .zeg button.op, .pr .zeg button:active { background: #ffe88c; } .pr .zeg button.op::before, .pr .zeg button:active::before { border-right-color: #ffe88c; }
 .pr .pijl { position: absolute; right: calc(var(--u) * 5); bottom: calc(var(--u) * 3); border: calc(var(--u) * 4) solid transparent; border-top: calc(var(--u) * 5.5) solid #c0501c; border-bottom: 0; animation: l2next 0.7s steps(2) infinite; }
 .pr .via { font-size: calc(var(--u) * 9.5); color: #a05820; display: block; line-height: 1; margin-bottom: calc(var(--u) * 1); }
 #fmenu .pr .tx { min-height: calc(var(--u) * 82); }
@@ -83,7 +88,7 @@ export class Gesprek {
   static view(text, opts, img) { return nameOf(img) ? { id: 'ask', ask: true, praat: pages(text, img), i: 0, opts, text, img } : null; }
   html(v) {
     const q = v.praat[v.i], last = v.i === v.praat.length - 1, o = last && !this.auto(v) ? v.opts : [];
-    return `<div class="pr wood"><div class="tx"><p>${viaLine(q.via)}<span class="a"></span><span class="rest"></span></p>${o.length ? `<div class="keus wacht ${o.length > 3 ? 'duo' : ''}">${o.map((k, i) => `<button data-a="opt:${i}">${k.label}</button>`).join('')}</div>` : ''}</div>${wie(q.img, nameOf(q.img) || '')}</div>`;
+    return `<div class="pr wood"><div class="tx"><p>${viaLine(q.via)}<span class="a"></span><span class="rest"></span></p>${o.length ? `<div class="keus wacht"><div class="jij"><img src="${this.m.portrait()}" alt="">${o.length > 1 ? '<b>Jij</b>' : ''}</div><div class="zeg ${o.length > 3 ? 'duo' : ''}">${o.map((k, i) => `<button data-a="opt:${i}">${k.label}</button>`).join('')}</div></div>` : ''}</div>${wie(q.img, nameOf(q.img) || '')}</div>`;
   }
   auto(v) { return v.opts.length === 1 && v.opts[0].label === 'Verder'; }
   start() { // na het tekenen: laat de tekst van deze bladzijde verschijnen
@@ -91,7 +96,7 @@ export class Gesprek {
     const text = v.praat[v.i].text, a = el.querySelector('.a'), r = el.querySelector('.rest'), hz = stem(nameOf(v.praat[v.i].img) || ''); let n = 0; this.busy = true; r.textContent = text;
     const step = () => {
       n = this.busy === 'vol' ? text.length : n + 1; a.textContent = text.slice(0, n); r.textContent = text.slice(n);
-      if (n % 2 && /[a-z0-9]/i.test(text[n - 1] || '') && this.m.g.sound) this.m.g.sound.stem(hz);
+      if (n % 3 === 1 && /[a-z0-9]/i.test(text[n - 1] || '') && this.m.g.sound) this.m.g.sound.stem(hz);
       if (n < text.length) return;
       clearInterval(this.t); this.busy = false; const k = el.querySelector('.keus'); if (k) k.classList.remove('wacht'); else el.querySelector('.tx').insertAdjacentHTML('beforeend', '<i class="pijl"></i>');
     };

@@ -1,4 +1,4 @@
-// Tekeningen bij de grote gebeurtenissen (drama.js): agent Wiersma, vlammen, de collectebus en de gouden haan.
+// Tekeningen bij de grote gebeurtenissen (drama.js): agent Wiersma, vlammen en de gouden haan.
 import { makeSprite } from './pix.js';
 import { person } from './partyart.js';
 
@@ -16,11 +16,6 @@ export const flame = (f, big) => makeSprite(18, 28, (p) => {
   for (const [w, k, c] of [[15, 1, '#b82818'], [13, 0.88, '#f05818'], [9, 0.62, '#f8a020'], [5, 0.36, '#fff0a0']]) for (let y = 0; y < h * k; y++) { const q = y / (h * k), n = Math.max(1, Math.round(w * (1 - q * q) * (q < 0.15 ? 0.85 : 1))); p.rect(9 - (n >> 1) + Math.round(s * q * 3 + (y % 5 === f ? 1 : 0)), 27 - y, n, 1, c); }
   p.rect(4 + f * 3, 27 - h - 3 + f, 1, 2, '#f8a020');
 }, { outline: false });
-
-export const box = () => makeSprite(15, 26, (p) => { // collectebus op een paaltje, met een kerkje erop
-  p.rect(6, 15, 3, 10, '#7c4c2c'); p.rect(6, 15, 1, 10, '#b07848'); p.rect(4, 24, 7, 2, '#5c3420');
-  p.rect(1, 5, 13, 11, '#a83028'); p.rect(1, 5, 13, 2, '#e06050'); p.rect(12, 7, 2, 9, '#781c1c'); p.rect(4, 3, 7, 2, '#c84038'); p.rect(5, 3, 5, 1, '#2a1010'); p.rect(3, 9, 8, 6, '#f4ead0'); p.rect(5, 12, 5, 2, '#c85038'); p.rect(5, 11, 5, 1, '#f08030'); p.rect(4, 10, 2, 4, '#d86848'); p.rect(4, 9, 2, 1, '#a84818');
-});
 
 export const cock = () => makeSprite(17, 20, (p) => { // de gouden haan op de schuur
   p.rect(8, 9, 1, 11, '#584838'); p.rect(3, 14, 11, 1, '#584838'); p.rect(4, 4, 8, 5, '#e8b030'); p.rect(4, 4, 7, 1, '#fff0a0'); p.rect(10, 1, 4, 5, '#e8b030'); p.rect(10, 0, 3, 1, '#d83838'); p.rect(14, 3, 2, 1, '#f07820'); p.px(12, 2, '#201818'); p.rect(1, 1, 3, 5, '#c88818'); p.rect(2, 0, 3, 3, '#f8d860'); p.rect(6, 9, 3, 1, '#c88818');

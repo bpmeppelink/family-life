@@ -1,21 +1,21 @@
 // Het dak van de kerk: het verhaal dat het hele dorp deelt, en een doel om voor te sparen.
-// Het geld gaat in de collectebus. Na elk stuk dak gebeurt er iets, en je keuzes bepalen hoe het feest aan het eind wordt.
-// De stand hoort bij het dorp (state.dak), niet bij de oprit; de bus kan later dus ook ergens anders staan.
+// Geld geven kan in het opdrachtenboek (menus.js) of bij de pastoor als hij langskomt. Na elk stuk dak gebeurt er iets, en je keuzes bepalen hoe het feest aan het eind wordt.
+// De stand hoort bij het dorp (state.dak). Er staat bewust geen collectebus in de tuin van Hans.
 import { PPM } from './pix.js';
 import { weekDay } from './kalender.js';
 import { stayAway, away } from './bezoek.js';
 import { SHORT as POL } from './politicusart.js';
 import { SHORT as KWAME } from './kwameart.js';
 import { ACTIVIST, PASTOOR } from './portraits.js';
-import { box, cock } from './dramaart.js';
+import { cock } from './dramaart.js';
 import { churchPic, churchNow } from './kerk.js';
 
-const TUIN = 0, BUS = [9.2, 44.3], FORGE = [9.75, 44.9], COCK = [9.95, 38.9];
+const TUIN = 0, FORGE = [9.75, 44.9], COCK = [9.95, 38.9];
 export const PARTS = [{ name: 'de balken', goal: 400, meer: 1 }, { name: 'de dakpannen', goal: 600, meer: 1 }, { name: 'het lood', goal: 800 }, { name: 'de klok', goal: 1000 }, { name: 'het torendak', goal: 1200 }];
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 
 export class Dak {
-  constructor(game) { this.g = game; this.img = box(); this.cock = cock(); }
+  constructor(game) { this.g = game; this.cock = cock(); }
   get s() { return this.g.state.dak || null; }
   get d() { return this.g.drama; }
   get part() { return PARTS[this.s.i]; }
@@ -37,19 +37,19 @@ export class Dak {
   }
   begin() {
     const s = this.g.state, pot = s.dakpot || 0; this.d.ring('klok'); s.dak = { i: 0, fund: 0, day: s.day, keus: {}, eten: 0 };
-    this.d.scene([[PASTOOR, 'Hans, het regent op het orgel. Bij het laatste lied spoot er water uit de lage tonen. De eerste rij had handdoeken om.'], [KWAME, 'De balken zijn rot, Hans. Nog één winter, en dan ligt het dak in de kerk. Het kost vierduizend munten.'], [PASTOOR, 'Er zitten vier munten in de bus. En een knoop. Wil jij ons helpen, mijn zoon?']], [
-      { label: 'Ik help mee', fn: () => { this.d.happy(5); this.d.say(`Op de oprit, naast je studio, staat nu een collectebus voor het kerkdak. Elke munt telt, en het dorp spaart een beetje mee.${pot ? `\nEr zitten al ${pot} munten in. In een envelop met krantenletters.` : ''}`); if (pot) { this.add(pot); s.dakpot = 0; } this.g.saver.soon(); } },
-      { label: 'Vierduizend?!', fn: () => { this.d.say('Vader Wijwater: Rustig, het hoeft niet vandaag. God heeft de tijd. Het dak iets minder.\nOp de oprit, naast je studio, staat nu een collectebus.'); if (pot) { this.add(pot); s.dakpot = 0; } this.g.saver.soon(); } }]);
+    this.d.scene([[PASTOOR, 'Hans, het regent op het orgel. Bij het laatste lied spoot er water uit de lage tonen. De eerste rij had handdoeken om.'], [KWAME, 'De balken zijn rot, Hans. Nog één winter, en dan ligt het dak in de kerk. Het kost vierduizend munten.'], [PASTOOR, 'Er zitten vier munten in de collectebus. En een knoop. Wil jij ons helpen, mijn zoon?']], [
+      { label: 'Ik help mee', fn: () => { this.d.happy(5); this.d.say(`Geld geven voor het kerkdak kan in je opdrachtenboek, of als Vader Wijwater langskomt. Het dorp spaart een beetje mee.${pot ? `\nEr zitten al ${pot} munten in de pot. In een envelop met krantenletters.` : ''}`); if (pot) { this.add(pot); s.dakpot = 0; } this.g.saver.soon(); } },
+      { label: 'Vierduizend?!', fn: () => { this.d.say('Vader Wijwater: Rustig, het hoeft niet vandaag. God heeft de tijd. Het dak iets minder.\nGeld geven kan in je opdrachtenboek, of als Vader Wijwater langskomt.'); if (pot) { this.add(pot); s.dakpot = 0; } this.g.saver.soon(); } }]);
   }
   actions(add) {
-    const s = this.g.state; if (this.s && !this.s.klaar) add(TUIN, BUS, 0.95, 'Geld voor het kerkdak', () => this.give(), 'hand');
+    const s = this.g.state; 
     if (this.dinner && !s.today.eten && s.time >= 17 * 60 && s.time < 21 * 60 && !this.g.drama.hot) add(TUIN, FORGE, 1.3, 'Eten bij Kwame', () => this.eat(), 'hand', true);
   }
   give() {
     const g = this.g, s = g.state, p = this.part, d = this.d; if (this.s.vol) { d.ask(this.pic(), `${cap(p.name)} ${p.meer ? 'zijn' : 'is'} betaald! Kwame gaat aan het werk. Morgen hoor je meer.`, [{ label: 'Mooi!' }]); return; }
     const put = (n) => ({ label: `${n} munten`, fn: () => { d.pay(-n); this.add(n); g._hearts(g.player.x, g.player.y - 34); d.happy(Math.min(8, 1 + n / 50)); this.s.gaf = (this.s.gaf || 0) + n; g.hud.msg(this.s.vol ? `Vol! ${cap(p.name)} ${p.meer ? 'zijn' : 'is'} betaald.` : `Bedankt! Nog ${this.left} munten te gaan.`, 2.5); g.saver.soon(); } });
     const opts = [...new Set([25, 100, 250, this.left])].filter((n) => n <= s.coins && n <= this.left).sort((a, b) => a - b).slice(-3).map(put);
-    d.ask(this.pic(), `Het dak van de kerk, deel ${this.s.i + 1} van 5: ${p.name}.<br>In de bus: ${this.s.fund} van de ${p.goal} munten.${opts.length ? '' : '<br>Je hebt nu te weinig om iets te geven.'}`, [...opts, { label: 'Niet nu' }]);
+    d.ask(this.pic(), `Het dak van de kerk, deel ${this.s.i + 1} van 5: ${p.name}.<br>Opgehaald: ${this.s.fund} van de ${p.goal} munten.${opts.length ? '' : '<br>Je hebt nu te weinig om iets te geven.'}`, [...opts, { label: 'Niet nu' }]);
   }
   next(bonus = 0) { const s = this.s; s.i++; s.vol = 0; s.fund = 0; s.wacht = 0; if (s.i >= PARTS.length) { s.klaar = this.g.state.day; this.g.saver.soon(); return; } s.fund = Math.max(-300, bonus); this.d.say(`Het volgende deel van het dak: ${this.part.name}. Daar is ${this.part.goal} munten voor nodig.`); this.g.saver.soon(); }
 
@@ -67,16 +67,14 @@ export class Dak {
     d.ask(KWAME, 'Geen tomaten? Dan wordt het pindasoep zonder rood. Kom toch maar binnen.', [{ label: 'Ik koop ze onderweg (15)', fn: () => { d.pay(-15); sit(); } }, { label: 'Dan kom ik straks' }]);
   }
 
-  actors() {
-    if (this.g.floorIdx !== TUIN || !this.s) return []; const out = [], im = this.img, x = Math.round(BUS[0] * PPM) - (im.width >> 1), y = Math.round(BUS[1] * PPM) - im.height;
-    if (!this.s.klaar) out.push({ base: BUS[1] * PPM, sh: { img: im, x, y }, drawFn: (c, cx, cy) => { c.drawImage(im, x - cx, y - cy); } });
-    else { const k = this.cock, a = Math.round(COCK[0] * PPM) - 8, b = Math.round(COCK[1] * PPM) - 20; out.push({ base: 41.9 * PPM, drawFn: (c, cx, cy) => c.drawImage(k, a - cx, b - cy) }); }
-    return out;
+  actors() { // de gouden haan, als het dak klaar is
+    if (this.g.floorIdx !== TUIN || !this.s || !this.s.klaar) return []; const k = this.cock, a = Math.round(COCK[0] * PPM) - 8, b = Math.round(COCK[1] * PPM) - 20;
+    return [{ base: 41.9 * PPM, drawFn: (c, cx, cy) => c.drawImage(k, a - cx, b - cy) }];
   }
   // regel voor in het opdrachtenboek
   book() {
     const s = this.s; if (!s) return ''; if (s.klaar) return '<div class="cut"></div><h3>Het dak van de kerk</h3><p>Klaar! De gouden haan staat op je schuur en kijkt naar de toren.</p>';
-    return `<div class="cut"></div><h3>Het dak van de kerk</h3><p>Deel ${s.i + 1} van 5: ${this.part.name}. Geld geven kan bij de collectebus op de oprit.</p><div class="bar"><i style="width:${Math.max(0, (s.fund / this.part.goal) * 100)}%"></i><span>${s.fund} / ${this.part.goal} munten</span></div>`;
+    return `<div class="cut"></div><h3>Het dak van de kerk</h3><p>Deel ${s.i + 1} van 5: ${this.part.name}. ${this.s.vol ? 'Dit deel is betaald, morgen hoor je meer.' : ''}</p><div class="bar"><i style="width:${Math.max(0, (s.fund / this.part.goal) * 100)}%"></i><span>${s.fund} / ${this.part.goal} munten</span></div>${this.open ? '<button class="wbtn" data-a="dak" style="margin-top:calc(var(--u)*4)">Geld geven</button>' : ''}`;
   }
 }
 

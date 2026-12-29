@@ -256,7 +256,7 @@ export class Hud {
     let n = 0; this._skip = false; this._step = () => { this._skip = true; step(); };
     const step = () => {
       n = Math.min(text.length, this._skip ? text.length : n + 1); a.textContent = text.slice(0, n); b.textContent = text.slice(n);
-      if (this.g.sound && hz && n % 2 && /[a-z0-9]/i.test(text[n - 1])) this.g.sound.stem(hz); else if (!hz && n % 3 === 1 && text[n - 1] !== ' ' && this.g.sound) this.g.sound.sfx('type');
+      if (this.g.sound && hz && n % 3 === 1 && /[a-z0-9]/i.test(text[n - 1])) this.g.sound.stem(hz); else if (!hz && n % 3 === 1 && text[n - 1] !== ' ' && this.g.sound) this.g.sound.sfx('type');
       if (n < text.length) return;
       clearInterval(this._typeT); this._step = null; el.classList.add('done');
       if (sec) this._msgT = setTimeout(() => this.hideMsg(), sec * 1000);

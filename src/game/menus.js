@@ -227,6 +227,7 @@ export class Menus {
     if (a === 'story') { view.story = !view.story; return this.draw(); }
     if (a === 'tel') return this.answer(view.opts[+v]);
     if (a === 'opt') { const o = view.opts[+v]; this.close(); if (o.fn) o.fn(); return undefined; }
+    if (a === 'dak') { this.close(); return g.dak.give(); }
     if (a === 'eat') { g._eat(v); return this.draw(); }
     if (a === 'gnome') { if (v === 'kaart') return g.gnome.showMap(); s.gnome.op = !s.gnome.op; return this.draw(); }
     if (a === 'seed') { g.seedKind = v; g.tool = 'seeds'; return this.close(); }
