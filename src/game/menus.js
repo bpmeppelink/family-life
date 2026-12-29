@@ -232,6 +232,7 @@ export class Menus {
     if (a === 'seed') { g.seedKind = v; g.tool = 'seeds'; return this.close(); }
     if (a === 'buy') { if (view.tab === 'plans' || view.tab === 'cave') g.projects.buy(v); else if (view.tab === 'outfits') g.kast.buy(v); else if (view.tab === 'seeds') g.buySeed(v); else g.buyDecor(v); return this.view && this.draw(); }
     if (a === 'wear') { g.kast.wear(v); return this.draw(); }
+    if (a === 'land') return g.land.klik(v, this);
     if (a === 'order') return this.g.wong.order(v);
     if (a === 'cook') { this.close(); return g._cook(v); }
     if (a === 'sell' || a === 'back') { g.moveCrate(v, a === 'sell' ? 1 : -1); return this.draw(); }
