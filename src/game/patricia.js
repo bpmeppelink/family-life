@@ -1,7 +1,8 @@
 // Patricia appt: klusjes, uitnodigingen en zomaar wat geflirt. Je telefoon trilt en het bericht opent pas als je erop tikt.
 // Nee zeggen kost niets, ze probeert het gewoon opnieuw.
 // Sabine en Patricia vragen nooit tegelijk iets, en een klusje van Patricia vervalt als je het te lang laat liggen.
-import { STUDIO_AT } from './regina.js';
+import { UNLOCK } from './regina.js';
+import { MUZIEK } from './quests.js';
 import { rng } from './pix.js';
 
 const dry = (g) => [...g.farm.tiles.values()].filter((t) => t.crop && !t.watered).length;
@@ -18,7 +19,7 @@ export const TASKS = [
   { id: 'eieren', q: 'Raap je eitjes eens, Hans. Voorzichtig, hè? Niet te hard knijpen.', short: 'Eieren voor Patricia', ev: 'egg', find: /Eieren rapen/, can: (g) => g.state.eggs > 0 },
   { id: 'zuigen', q: 'Pak je stofzuiger er eens bij en zuig vijf stofwolkjes op. Ik word altijd zo rustig van dat gebrom.', short: 'Zuigen voor Patricia', ev: 'dust', n: 5, can: (g, c) => c.dust.length >= 5 },
   { id: 'was', q: 'Hang je was eens buiten. Ik wil al weken weten of je boxers draagt of slips.', short: 'Was voor Patricia', ev: 'laundry', find: /^Was /, can: (g, c) => c.laundry === 'full' },
-  { id: 'muziek', q: 'Speel eens een nummer voor me in je studio. Ik wil zien wat jij met die vingers kunt.', short: 'Muziek voor Patricia', ev: 'jam', find: /spelen$|^Drummen/, can: (g) => g.state.helped >= STUDIO_AT },
+  { id: 'muziek', q: 'Speel eens een nummer voor me in je studio. Ik wil zien wat jij met die vingers kunt.', short: 'Muziek voor Patricia', ev: 'jam', find: MUZIEK, can: (g) => g.state.helped >= UNLOCK.piano || g.band.here },
 ];
 const THANKS = ['Ik heb alles gezien, Hans. Echt alles. Mijn verrekijker is beslagen.', 'Wat ben jij handig! Mijn man heeft twee linkerhanden en die doen allebei niks.', 'Zo! Daar moet ik even van gaan liggen. Er is nog plek naast me.', 'Als jij zo doorgaat, Hans, verhuis ik mijn man naar de logeerkamer.', 'Heerlijk om een man te zien die iets afmaakt.', 'Tegen Sabine zeg ik dat je geweldig bent in huis. De rest hou ik voor me.', 'Kijk nou, je zweet helemaal. Zal ik je even droog komen wrijven?', 'Ik heb een nat washandje voor je klaargelegd. En mezelf ook.'];
 const COMES = ['Zo goed! Ik kom je even persoonlijk bedanken. Doe de deur maar vast van het slot.', 'Daar krijg je een kusje voor. Blijf waar je bent, ik kom eraan!'];
