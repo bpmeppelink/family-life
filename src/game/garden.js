@@ -5,11 +5,12 @@ import { PPM, canvas, hash, makeSprite, rng, vnoise } from './pix.js';
 import * as FLORA from './flora.js';
 import * as O from './outdoor.js';
 import { RAMP } from './art.js';
+import { boom } from './bomen.js';
 import { crate, dryingRack } from './sprites.js';
 
 // alles met blaadjes krijgt een merkje, zodat het mee kan bewegen met de wind: het getal is het deel onderaan dat stilstaat (stam, pot)
-const STIL = { roundTree: 0.24, tree: 0.32, pearTree: 0.44, oliveTree: 0.45, petunias: 0.45, conifer: 0.14 };
-const F = Object.fromEntries(Object.entries(FLORA).map(([k, fn]) => [k, /^(roundTree|tree|pearTree|oliveTree|conifer|bush|hydrangea|hosta|grassTuft|lavender|vine|petunias)$/.test(k) ? (...a) => { const c = fn(...a); c.leafy = STIL[k] || 0.12; return c; } : fn]));
+const STIL = { pearTree: 0.44, oliveTree: 0.45, petunias: 0.45 };
+const F = Object.fromEntries(Object.entries(FLORA).map(([k, fn]) => [k, /^(pearTree|oliveTree|bush|hydrangea|hosta|grassTuft|lavender|vine|petunias)$/.test(k) ? (...a) => { const c = fn(...a); c.leafy = STIL[k] || 0.12; return c; } : fn]));
 
 export const HX = 10, HY = 9;                // linksboven van het huis in de wereld (m)
 export const HW = 9.0, HD = 14.08;           // maat van het huis (m), gedraaid: tuinkant onder
@@ -91,18 +92,18 @@ export function buildGarden(f) {
   f.add(F.hedge(P(5.0), P(1.1), 15, RAMP.ivy, 13), 19.1, 42.7, { base: 42.65 });
 
   // --- buren en verte ---
-  const far = [[1.6, 29, 26, 22, 71], [5.6, 27.4, 22, 18, 72], [4.6, 33.4, 28, 23, 73], [1.0, 36.6, 24, 20, 74], [5.8, 38.6, 24, 20, 75], [2.4, 43.2, 28, 22, 76], [6.4, 45.8, 22, 18, 77],
-    [24.4, 30.2, 25, 21, 81], [28.2, 33, 28, 23, 82], [23.8, 36, 23, 19, 83], [27.0, 39.6, 27, 22, 84], [23.4, 43, 25, 20, 85], [18.6, 45.9, 24, 18, 86], [28.6, 45.6, 26, 21, 87], [31.4, 37.6, 24, 20, 88], [31.6, 29.6, 24, 20, 89], [31.8, 43.6, 24, 20, 90]];
-  for (const [x, y, rx, ry, s] of far) { f.add(F.roundTree(rx, ry - 2, [RAMP.leaf, RAMP.hedge, RAMP.bright, RAMP.leaf][s % 4], s), x, y, { base: y }); shade(x + 0.5, y - 0.2, rx, 6); }
+  // elke boom een eigen soort (bomen.js). Links blijven ze onder x 5,9, rechts laag bij het bord van land.js en onder het weiland
+  const bomen = [['beuk', 2.0, 30.3], ['appel', 5.5, 28.3], ['berk', 5.9, 33.6], ['kers', 2.6, 34.4], ['spar', 4.5, 36.4], ['eik', 1.7, 39.6], ['esdoorn', 5.4, 40.4], ['wilg', 2.4, 44.9], ['knot', 6.3, 45.3],
+    ['appel', 25.3, 30.5], ['berk', 30.6, 31.0], ['spar', 22.9, 33.3], ['beuk', 28.3, 34.0], ['esdoorn', 24.5, 36.6], ['spar', 27.6, 37.4], ['kers', 30.9, 38.0], ['kastanje', 26.6, 40.2],
+    ['knot', 18.8, 45.9], ['spar', 20.9, 45.4, 58], ['wilg', 23.9, 44.4], ['linde', 28.4, 45.7], ['appel', 31.3, 43.6], ['plataan', 2.5, 7.6], ['linde', 27.8, 7.6]];
+  bomen.forEach(([soort, x, y, hoog], i) => { const b = boom(soort, i + 3, hoog); f.add(b, x, y); shade(x + 0.5, y - 0.2, b.width * 0.4, 6); });
   // weiland van de buren: klaverveldjes in rijen en een afrastering van ronde paaltjes
   const klaver = (x0, y0, nx, ny) => { for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) f.add(F.clover(), x0 + i * 1.02, y0 + j * 0.98); };
   klaver(2.9, 39.4, 3, 2); klaver(25.2, 27.6, 5, 2); klaver(29.2, 35.2, 2, 3); klaver(1.0, 40.4, 2, 2);
   f.add(F.logFence(6), 3.6, 24.9); f.add(F.logFence(8), 27.4, 41.2);
-  for (const [x, y, s] of [[22.9, 33.6, 1], [25.9, 36.4, 2], [20.7, 45.2, 3], [4.0, 30.2, 4]]) f.add(F.conifer(s), x, y);
   f.add(O.neighbourHouse(8.8, 12.5, 'slate'), 27.6, 24.5, { base: 23 });
   for (let i = 0; i < 7; i++) f.add(F.bush(24 + (i * 7) % 13, 20 + (i * 5) % 9, [RAMP.leaf, RAMP.hedge, RAMP.bright][i % 3], 50 + i), 23.0 + i * 1.35, 25.9 + ((i * 7) % 5) * 0.3);
   for (let i = 0; i < 7; i++) f.add(F.hedge(38, 8, 10, RAMP.hedge, 60 + i), 1.2 + i * 4.6, 8.2, { base: 8.2 });
-  for (const [x, s] of [[2.5, 91], [27.8, 92]]) f.add(F.tree({ rx: 30, ry: 25, th: 24, ramp: RAMP.autumn, seed: s }), x, 7.6);
 
   // --- terras tegen het huis ---
   const S = (x, y, w, d) => [x - w / 2, y - d, x + w / 2, y];
