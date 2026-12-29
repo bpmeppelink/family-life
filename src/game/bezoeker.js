@@ -10,7 +10,7 @@ import { portrait } from './portraits.js';
 
 const POORT = [13.1, 47.4], IN = [13.1, 45]; // waar ze vandaan komen, en het eerste punt op de oprit (m)
 const ST = 4;                                // het raster om een route te zoeken (px)
-const BEL = 0.2, BEL_NAT = 0.75;             // kans dat iemand aanbelt in plaats van achterom te lopen: droog, en als het regent
+const BEL = 0.3, BEL_NAT = 0.75;             // kans dat iemand aanbelt in plaats van achterom te lopen: droog, en als het regent
 const VRAAG = 2;                             // zoveel vragen kun je per bezoek stellen
 
 // kortste weg over het erf van de oprit naar een plek, om alles heen wat in de weg staat en niet door de moestuin
@@ -84,7 +84,7 @@ export class Bezoeker {
     this.kijk(); this.wordT = 0;
     const eind = () => {
       m.tuin = 1; if (!this.af) { this.af = true; if (!nieuw) m.beurt = (m.beurt || 0) + 1; if (soort === 'verhaal') m.hfst = h + 1; klaar(soort); }
-      const o = extra(); if (soort !== 'nieuw' && over > 0) for (const i of this.vragen().slice(0, soort === 'verhaal' ? 1 : 2)) { const [label, lijn] = VRAGEN[k][i]; o.push({ label, fn: () => { over--; (m.vr ||= []).push(i); vertel(this.g, this.naam, m, lijn, eind); } }); }
+      const o = extra(); if (soort !== 'nieuw' && over > 0) for (const i of this.vragen().slice(0, soort === 'verhaal' || o.length > 1 ? 1 : 2)) { const [label, lijn] = VRAGEN[k][i]; o.push({ label, fn: () => { over--; (m.vr ||= []).push(i); vertel(this.g, this.naam, m, lijn, eind); } }); }
       o.push({ label: dag, fn: () => { this.af = false; this.g.saver.soon(); this.dag(); } }); return o;
     };
     this.af = false; vertel(this.g, this.naam, m, script, eind);
