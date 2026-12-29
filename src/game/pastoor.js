@@ -64,7 +64,7 @@ const BYE = ['Tot gauw, mijn zoon!', 'Ik bid voor je. Hard.', 'De voorste rij bl
 const CONFESS = {
   slip: 'Hans: Ik ben bij de buurvrouw geweest. Tien minuten.\nWe zwijgen allebei even. Ga in bad, mijn zoon. En vertel het aan de vrouw die je hartjes stuurt.',
   bier: 'Hans: Ik heb bier gedronken.\nIk weet het. Je ruikt als het buurthuis na carnaval. Drink een glas water en denk aan je lever, want die is ook geschapen.',
-  wiet: 'Hans: Ik heb iets gegeten waar wiet in zat.\nDaarom sta je al vijf minuten tegen de regenton te praten. Ik vergeef het je. De regenton ook.',
+  wiet: 'Hans: Er zat wiet in mijn soep. Of in mijn vloeitje. Dat weet ik niet meer.\nDaarom sta je al vijf minuten tegen de regenton te praten. Ik vergeef het je. De regenton ook.',
   niks: ['Hans: Ik heb een sok van Sabine bij het vuil gegooid.\nEén sok? Dan is er ook één eenzame sok achtergebleven. Denk daar maar eens over na.', 'Hans: Ik heb gezegd dat de afwas klaar was. De pan stond nog te weken.\nAch jongen. Zelfs de apostelen lieten weleens een pan weken.', 'Hans: Ik heb gelachen toen boer Henk in de sloot viel.\nIk ook. We houden het onder ons.', 'Hans: Ik heb een kip beloofd dat ze de liefste was. Allebei de kippen.\nDat is een lastige. Morgen aai je ze even lang.'],
 };
 // hij merkt het meteen als er bier of wiet in het spel is; [waar, wat hij zegt]

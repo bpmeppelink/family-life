@@ -9,7 +9,7 @@ import { ding } from './winkelart.js';
 const other = {
   ei: { desc: 'Vers uit het kippenhok, nog een beetje warm.', name: 'Ei', plural: 'eieren', price: 4 },
   peer: { desc: 'Rijp en zoet, van je eigen perenboom.', name: 'Peer', plural: 'peren', price: 3 },
-  wiet: { desc: 'Van eigen bodem. Manny is er dol op.', name: 'Wiet', plural: 'zakjes wiet', price: 15 },
+  wiet: { desc: 'Van eigen bodem. Om te roken, te koken of te delen.', name: 'Wiet', plural: 'zakjes wiet', price: 15 },
   vlees: { desc: 'Van je eigen erf. Daar moet je even van slikken.', name: 'Kip', plural: 'stukken kip', price: 20 },
 };
 // van de dieren en de bijen op je eigen grond (land.js); melk en honing kun je ook zo opeten
