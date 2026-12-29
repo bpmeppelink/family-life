@@ -4,7 +4,7 @@ import { makeSprite, PPM, canvas, rng } from './pix.js';
 import { Floor } from './world.js';
 import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCHEN_DOOR, LIVING_DOOR, KITCHEN_WIN, LIVING_WIN, SPOTS, BEDS, PLOT, inPlot, inBed } from './garden.js';
 import { kraam } from './winkelart.js';
-import { buildStudio, studioSign, ST, STUDIO_SIZE, PROGS } from './studio.js';
+import { buildStudio, studioSign, ST, STUDIO_SIZE, CAVE_W, PROGS } from './studio.js';
 import './studiogames.js';
 import './vingerdrum.js';
 import { smaak } from './koken.js';
@@ -39,7 +39,7 @@ import { weedPlant, fillWeedBed } from './weed.js';
 import { buildGround, buildAttic, IN, GROUND, LOFT } from './house.js';
 import { Outfits } from './outfit.js';
 import { umbrella, vacuumLayers, VAC, rowFrames, ROW_FRAMES, ROW_TOP, bathFrames, BATH_FRAMES, BATH_X, BATH_TOP } from './sprites.js';
-import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
+import { WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
 import { Sound } from './sound.js';
 import './klik.js';
 import { Farm, CROPS, CROP_KEYS } from './farm.js';
@@ -50,6 +50,7 @@ import { Hud } from './hud.js';
 import { Saver, SAVE_KEY, keepGame } from './save.js';
 import { Score, SOMBER } from './score.js';
 import { Projects } from './projects.js';
+import { Kledingkast } from './kledingkast.js';
 import { Season } from './seizoen.js';
 import { Land, nieuwLand } from './land.js';
 import { setCalendar, isWinter } from './kalender.js';
@@ -67,7 +68,7 @@ function newState() {
     seeds: { wortel: 6, sla: 6, tomaat: 3, aardbei: 0, pompoen: 0 },
     bag: {}, crate: {}, farm: [], chickens: [true, true], fed: false, eggs: 2, layAt: null, petted: [false, false],
     chores: null, layout: LAYOUT,
-    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0, stars: {}, high: null, baked: false, plan: {}, gnome: {}, band: null, secret: newSecret(), lente: 1, land: nieuwLand(),
+    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0, stars: {}, high: null, baked: false, plan: {}, outfit: 'blauw', outfits: {}, gnome: {}, band: null, secret: newSecret(), lente: 1, land: nieuwLand(),
   };
 }
 
@@ -110,13 +111,13 @@ export class Game {
     const f1 = new Floor(LOFT.w, LOFT.h, dark), f2 = new Floor(GROUND.w, GROUND.h, dark);
     buildAttic(f1); f1.bake();
     buildGround(f2); this.bell.build(f2); f2.bake();
-    const f3 = new Floor(STUDIO_SIZE.w, STUDIO_SIZE.h, dark); buildStudio(f3); f3.bake();
+    const f3 = new Floor(CAVE_W, STUDIO_SIZE.h, dark); buildStudio(f3); f3.bake();
     const f4 = new Floor(STUDIO_SIZE.w, STUDIO_SIZE.h, dark); buildPub(f4); f4.bake();
     this.floors = [f0, f1, f2, f3, f4]; this.rooms = new RoomWork(this); this.projects = new Projects(this); this.band = new Band(this); this.sky = new Sky(this); this.drama = new Drama(this); this.nacht = new Nacht(this); this.dak = new Dak(this); { const q = f3.props; this.studioThings = { drums: q.drums, gitaar: q.gitaar, game: q.arcade.e }; } this.high = new High(this); this.gnome = new Gnome(this); this.henk = new Henk(this); this.politicus = new Politicus(this); this.pastoor = new Pastoor(this); this.activist = new Activist(this); this.kwame = new Kwame(this); this.wong = new Wong(this); this.buur = new Buur(this); this.pub = new Pub(this); this.caves = new Caves(this);
     this.farm = new Farm(f0); this.farm.sheltered = (t) => this.projects.glass(t); this.land = new Land(this); this.season = new Season(this);
     f0.drawUnder = (ctx, cx, cy) => { this.land.under(ctx, cx, cy); this.farm.drawSoil(ctx, cx, cy); };
     f2.drawUnder = (ctx, cx, cy) => this._drawDust(ctx, cx, cy);
-    this.tidy = charSheet(); this.messy = charSheet(true); this.loads = { trash: trashBag(), laundry: laundryBasket(), side: laundryBasket(true) };
+    this.kast = new Kledingkast(this); this.loads = { trash: trashBag(), laundry: laundryBasket(), side: laundryBasket(true) };
     this.toolImgs = {}; for (const k of ['hoe', 'can', 'seeds', 'vacuum', 'sponge', 'hand']) this.toolImgs[k] = toolIcon(k);
     this.prodImgs = {}; for (const k of Object.keys(ITEMS)) this.prodImgs[k] = itemIcon(k);
     this.weedImg = weedSprite(); this.farm.sprites.wiet = [0, 1, 2, 3, 4, 5, 6].map(weedPlant); this.lockImg = padlock(); this.toolImgs.beer = beerMug(); this.toolImgs.joint = joint(); this.goldHat = goldHat();
@@ -173,6 +174,8 @@ export class Game {
     this._snapCam();
   }
 
+  get tidy() { return this.kast.sheet(false); } // Hans in de kleren die hij nu draagt, netjes of net bij Patricia vandaan
+  get messy() { return this.kast.sheet(true); }
   // het geluid begint bij de eerste tik, ook als dat een knop op het startscherm is
   _sound() { this.sound ||= new Sound(); this.sound.master.gain.value = this.muted ? 0 : 0.9; this.sound.resume(); return this.sound; }
   klik(soort, n) { this._sound().klik(soort, n); }
@@ -406,7 +409,7 @@ export class Game {
       if (s.energy < 15) { this.sound.sfx('bad'); this.hud.msg('Daar ben je nu te moe voor.', 2); return; }
       this._row(() => { c.row = false; s.energy -= 10; s.happy = Math.min(100, s.happy + 6); this.hud.msg('Lekker gesport!', 2); this._gain(8); this.prog.ev('row'); });
     });
-    this.drama.actions(add); this.dak.actions(add); this.rooms.actions(add); this.weather.actions(add); this.projects.actions(add); this.land.actions(add); this.gnome.actions(add); this.band.actions(add); this.henk.actions(add); this.politicus.actions(add); this.pastoor.actions(add); this.activist.actions(add); this.kwame.actions(add); this.wong.actions(add); this.buur.actions(add); this.season.actions(add); this.pub.actions(add);
+    this.drama.actions(add); this.dak.actions(add); this.rooms.actions(add); this.weather.actions(add); this.projects.actions(add); this.land.actions(add); this.kast.actions(add); this.gnome.actions(add); this.band.actions(add); this.henk.actions(add); this.politicus.actions(add); this.pastoor.actions(add); this.activist.actions(add); this.kwame.actions(add); this.wong.actions(add); this.buur.actions(add); this.season.actions(add); this.pub.actions(add);
     add(HUIS, IN.cooker, 1.0, 'Koken', () => this.hud.menus.kitchen());
     for (const q of [SPOTS.stall, SPOTS.seedStand]) add(0, q, 1.3, 'Winkel', () => this.hud.menus.shop());
     if (this.party.open) add(0, PARTY_GATE, 1.1, 'Naar het feestje', () => this.party.enter());
@@ -550,7 +553,7 @@ export class Game {
   }
   // op de roeitrainer: Hans zit op het bankje en roeit vier slagen
   _row(done) {
-    const e = this.floors[ZOLDER].props.rower.e, idle = e.img, y = e.y, F = rowFrames(this.sheet === this.messy); let was = -1;
+    const e = this.floors[ZOLDER].props.rower.e, idle = e.img, y = e.y, F = rowFrames(this.sheet === this.messy, this.kast.cur); let was = -1;
     this.busy = 5.6; this.busyTool = null; this.player.row = () => {
       const u = ((5.6 - this.busy) / 1.4) % 1, k = u < 0.36 ? u / 0.36 : 1 - (u - 0.36) / 0.64, n = Math.floor((5.6 - this.busy) / 1.4); if (n !== was) { was = n; this.sound.sfx('scrub'); } // vlot trekken, rustig terug
       e.img = F[Math.round(k * (ROW_FRAMES - 1))]; e.y = y - ROW_TOP;
@@ -835,6 +838,8 @@ export class Game {
       const loadImg = p.carry === 'trash' ? this.loads.trash : p.dir === 'left' || p.dir === 'right' ? this.loads.side : this.loads.laundry;
       if (load && load[2]) g.drawImage(loadImg, px + load[0], py + load[1] + bob);
       g.drawImage(img, px, py);
+      const gold = this.state.gnome.muts && this.state.gnome.op && ph === 'play', hat = ph === 'play' && !gold && !p.bath && this.kast.hat(p.dir); // de hoed zakt mee met het hoofd
+      if (hat) g.drawImage(hat.img, px + hat.x, py + hat.y + (p.moving && !(this.busy > 0) ? 1 - Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES) % 2 : 0));
       if (this.state.gnome.muts && this.state.gnome.op && ph === 'play' && !wetOn) g.drawImage(this.goldHat, px + 1, py - 9 + (p.moving ? Math.floor(p.u * WALK_FRAMES) % 2 : 0));
       if (toolImg && p.dir !== 'up') g.drawImage(toolImg, px + DIRV[p.dir][0] * 9, py + 11 + DIRV[p.dir][1] * 5 - (Math.floor(this.busy * 10) % 2));
       if (vac) g.drawImage(vac.front, px - VAC + (p.dir === 'left' || p.dir === 'right' ? buzz : 0), py - VAC + (p.dir === 'down' ? buzz : 0));

@@ -6,6 +6,7 @@ import { houseplant } from './flora.js';
 import vel from '../images/studio/studio.webp';
 
 export const STUDIO_SIZE = { w: 18, h: 11.6 };
+export const CAVE_W = 26.5; // de studio zelf is breder: rechts is de speelhoek met de grote aankopen (mancave.js)
 export const ST = { door: [8.2, 9.8], exitY: 10.4, bar: [2.7, 6.0], seat: [6.7, 7.35], tv: [6.7, 7.2], arcade: [9.55, 4.7], piano: [11.75, 4.7], drums: [14.4, 6.3], guitar: [16.4, 7.0] };
 
 const GLYPH = { S: '111100111001111', T: '111010010010010', U: '101101101101111', D: '110101101101110', I: '111010010010111', O: '111101101101111', B: '110101110101110', E: '111100110100111', R: '110101110101101', C: '111100100100111', F: '111100110100100' };
@@ -13,7 +14,7 @@ export function neon(p, text, x, y, c, hi, u = 1) { // buisletters met een zacht
   [...text].forEach((l, n) => { const g = GLYPH[l]; for (const glow of [true, false]) for (let i = 0; i < 15; i++) if (g[i] === '1') { const a = x + (n * 4 + (i % 3)) * u, b = y + Math.floor(i / 3) * u; if (glow) p.rect(a - 1, b - 1, u + 2, u + 2, c); else p.rect(a, b, u, u, hi); } });
 }
 // De spullen zijn getekend door scripts/studio.py en staan samen op een vel. Een canvas is leeg (.leeg) tot het vel geladen is en wordt dan vanzelf gevuld.
-const PLEK = { wand: [0, 0, 256, 42], vloer: [0, 42, 256, 106], bar: [0, 148, 58, 44], kruk: [58, 148, 15, 20], tvkast: [73, 148, 60, 20], bank: [133, 148, 60, 30], tafel: [193, 148, 32, 18], speelkast: [225, 148, 25, 46], piano: [0, 194, 44, 44], drums: [44, 194, 52, 42], amp0: [96, 194, 23, 30], amp1: [119, 194, 23, 30], rood: [142, 194, 15, 33], akoestisch: [157, 194, 15, 33], mic: [172, 194, 14, 32], mengtafel: [186, 194, 44, 34], platenkast: [230, 194, 40, 34], balk: [0, 238, 272, 8] };
+const PLEK = { wand: [0, 0, 392, 42], vloer: [0, 42, 392, 106], bar: [0, 148, 58, 44], kruk: [58, 148, 15, 20], tvkast: [73, 148, 60, 20], bank: [133, 148, 60, 30], tafel: [193, 148, 32, 18], speelkast: [225, 148, 25, 46], piano: [250, 148, 44, 44], drums: [294, 148, 52, 42], amp0: [346, 148, 23, 30], amp1: [369, 148, 23, 30], rood: [392, 148, 15, 33], akoestisch: [0, 194, 15, 33], mic: [15, 194, 14, 32], mengtafel: [29, 194, 44, 34], platenkast: [73, 194, 40, 34], balk: [0, 228, 408, 8] };
 const VEL = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: vel }), wacht = [];
 if (VEL) VEL.addEventListener('load', () => wacht.splice(0).forEach((f) => f()));
 const stuk = (k, erbij = null) => { // een ding van het vel; erbij = wat er in code nog overheen komt
@@ -44,14 +45,14 @@ const mengtafel = (f) => stuk('mengtafel', (p) => { p.rect(14, 6, 16, 7, '#10182
 // de lp draait: een glansje gaat rond
 const platenkast = (f) => stuk('platenkast', (p) => { const a = f * Math.PI / 4; for (const [r, c] of [[5.4, '#5c6478'], [3.8, '#444c60']]) for (const q of [0, Math.PI]) p.px(12.5 + Math.cos(a + q) * r - 0.5, 6.5 + Math.sin(a + q) * r * 0.45, c); p.px(12.5 + Math.cos(a) * 1.5, 6.5 + Math.sin(a) * 0.8, '#ffc8a0'); });
 // lampjes aan een snoer langs de balk
-const lampjes = (f) => makeSprite(256, 11, (p) => {
-  const N = 8, sag = (x) => Math.round(1 + 4 * (1 - (((x % 32) - 16) / 16) ** 2)); for (let x = 0; x < 256; x++) p.px(x, sag(x), '#14101a');
+const lampjes = (f) => makeSprite(392, 11, (p) => {
+  const N = 12, sag = (x) => Math.round(1 + 4 * (1 - (((x % 32) - 16) / 16) ** 2)); for (let x = 0; x < 392; x++) p.px(x, sag(x), '#14101a');
   for (let i = 0; i < N * 4; i++) { const x = i * 8 + 4, y = sag(x) + 1, c = [['#ffd050', '#fff8d0'], ['#ff7858', '#ffe0c8'], ['#60c8ff', '#e0f8ff'], ['#90e060', '#f0ffd0']][i % 4], on = (i * 5 + f) % 7 !== 0; p.rect(x - 2, y, 5, 3, on ? 'rgba(255,220,130,0.20)' : 'rgba(0,0,0,0)'); p.rect(x - 1, y - 1, 3, 5, on ? 'rgba(255,220,130,0.20)' : 'rgba(0,0,0,0)'); p.px(x, y, '#14101a'); p.rect(x, y + 1, 1, 2, c[0]); p.px(x, y + 1, on ? c[1] : c[0]); }
 }, { outline: false });
 
 export function buildStudio(f) {
   const { room, build, pass, put, add, label } = setup(f);
-  const r = room('Studio', [1, 3.5, 17, 10.1], 'darkwood', 'studio', stuk('wand')); build();
+  const r = room('Studio', [1, 3.5, 25.5, 10.1], 'darkwood', 'studio', stuk('wand')); build();
   pass([ST.door[0], 10.1, ST.door[1], 10.6], r, 'oakPale', false); label('Tuin', 9, 10.85);
   const props = f.props = { plants: [] }, plat = (img, x, y, base) => f.entities.push({ img, x, y, base, group: 'in', alpha: 1, z: 0 });
   plat(stuk('vloer'), 16, 56, 0); plat(stuk('balk'), 8, 6, 0); // vloer met kleden, snoeren en schaduwen; balk boven de achterwand
@@ -71,8 +72,8 @@ export function buildStudio(f) {
   const eLp = put(lp[0], 3.7, 10.02, 2.3, 0.6), eMeng = put(meng[0], 15.5, 10.02, 2.5, 0.6), eLicht = { img: licht[0], x: 16, y: 7, base: 3.55 * PPM, group: 'in', alpha: 1, z: 0 }; f.entities.push(eLicht);
   props.leef = (t) => { eLp.img = lp[Math.floor(t * 7) % 8]; eMeng.img = meng[Math.floor(t * 6) % 8]; eLicht.img = licht[Math.floor(t * 1.6) % 7]; };
   // zachte gloed over alles heen, ook over wie er loopt; de lichtplassen op de vloer zitten al in de vloer zelf
-  const c = f.glow = canvas(f.w, f.h), x = c.getContext('2d'); x.beginPath(); x.rect(16, 14, 256, 148); x.clip();
-  for (const [gx, gy, rad, col] of [[2.7, 4, 3.2, '255,180,70'], [11.8, 2.6, 2.6, '255,80,190'], [14.8, 3.4, 3.4, '255,190,110'], [6.7, 3.4, 3, '110,120,255']]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},0.15)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
+  const c = f.glow = canvas(f.w, f.h), x = c.getContext('2d'); x.beginPath(); x.rect(16, 14, 392, 148); x.clip();
+  for (const [gx, gy, rad, col] of [[2.7, 4, 3.2, '255,180,70'], [11.8, 2.6, 2.6, '255,80,190'], [14.8, 3.4, 3.4, '255,190,110'], [6.7, 3.4, 3, '110,120,255'], [18.4, 2.6, 2.4, '90,190,255'], [21.6, 3.2, 3.2, '255,140,200'], [20.2, 7, 3.2, '255,200,120']]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},0.15)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
 }
 
 // kraampje met gestreepte luifel op de oprit: hier zit nu de winkel

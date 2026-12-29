@@ -3,13 +3,14 @@ import { canvas, makeSprite } from './pix.js';
 import { ITEMS, RECIPES, TAKEOUT, VERS, DECOR, crateValue } from './items.js';
 import { CROPS, CROP_KEYS } from './farm.js';
 import * as I from './icons.js';
-import { portrait, faceOf, hansFace } from './portraits.js';
+import { portrait, faceOf, hansFace, pakFace } from './portraits.js';
 import { goldHat } from './gnomeart.js';
 import { chatPhone, videoPhone, callPhone } from './telefoon.js';
 import { GROOT } from './eten.js';
 import { CROSS } from './ui.js';
 import { GAMES, MEDALS, secs } from './score.js';
-import { PLANS, PLAN_KEYS } from './projects.js';
+import { PLANS, PLAN_KEYS, CAVE_KEYS, ALL_KEYS } from './projects.js';
+import { OUTFITS, OUTFIT_KEYS } from './kleren.js';
 import { season, seasonNr, weekDay, year, seasonsOf, SEASONS, FEASTS, WEEK } from './kalender.js';
 import { levelTitle, SKILLS, skillLevel } from './quests.js';
 import { winkel, zaadje } from './winkelart.js';
@@ -151,7 +152,8 @@ export class Menus {
   // ---------- winkel ----------
   shop(tab = 'seeds') { this.sel = null; this.open({ id: 'shop', tab }); }
   v_shop({ tab }) {
-    if (tab === 'plans') return this.v_plans();
+    if (tab === 'plans' || tab === 'cave') return this.v_plans(tab);
+    if (tab === 'outfits') return this.v_outfits();
     if (tab === 'land') return this.g.land.card(this);
     const s = this.s, seeds = tab === 'seeds', keys = seeds ? season().crops : Object.keys(DECOR); if (!keys.includes(this.sel)) this.sel = keys[0];
     const k = this.sel, cost = (q) => this.g.score.price(seeds ? CROPS[q].seed : DECOR[q].price), price = cost(k), own = !seeds && s.decor[k], im = seeds ? this.seed : this.decor;
@@ -159,15 +161,27 @@ export class Menus {
     const side = `<div class="sl pic"><img src="${im[k]}"></div><h3>${seeds ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : DECOR[k].name}</h3><p class="grow">${seeds ? `Oogst na ${CROPS[k].days} dagen water. Brengt ${CROPS[k].price} munten op.${CROPS[k].regrow ? ' Blijft groeien.' : ''} ${this.when(k)}` : `Hier word je elke ochtend een beetje gelukkiger van.${DECOR[k].extra || ''}`}</p>${own ? '<p class="good">Staat al in je tuin</p>' : this.btn(`Kopen ${this.coin(price)}`, `buy:${k}`, { go: true, off: s.coins < price })}<div class="row">Je hebt ${this.coin(s.coins)}</div>${this.g.score.price(100) < 100 ? '<small class="good">20% korting, want je bent blij</small>' : ''}`;
     return this.frame(`<div class="body"><div class="grid" style="grid-template-columns:repeat(4, calc(var(--u)*50));gap:calc(var(--u)*4)">${cards}</div><div class="side">${side}</div></div>`, { tabs: this.shopTabs(), on: tab });
   }
-  shopTabs() { return [['seeds', 'Zaadjes', this.seed.wortel], ['decor', 'Voor de tuin', this.decor.kabouter], ['plans', 'Grote plannen', this.plans().hottub], ['land', 'Grond', winkel('koe')]]; }
-  plans() { return this._plans ||= Object.fromEntries(PLAN_KEYS.map((k) => [k, winkel(k)])); }
-  v_plans() { // grote dingen om voor te sparen, met een balk die laat zien hoe ver je bent
-    const s = this.s, im = this.plans(), has = (k) => this.g.projects.has(k), cost = (k) => this.g.score.price(PLANS[k].price); if (!PLANS[this.sel]) this.sel = PLAN_KEYS.find((k) => !has(k)) || PLAN_KEYS[0];
+  shopTabs() { return [['seeds', 'Zaadjes', this.seed.wortel], ['decor', 'Voor de tuin', this.decor.kabouter], ['plans', 'Grote plannen', this.plans().hottub], ['cave', 'Mancave', this.plans().pooltafel], ['outfits', 'Outfits', this.pop('rood')], ['land', 'Grond', winkel('koe')]]; }
+  plans() { return this._plans ||= Object.fromEntries(ALL_KEYS.map((k) => [k, winkel(k)])); }
+  pop(k) { return (this._pop ||= {})[k] ||= url(this.g.kast.doll(k)); } // Hans zoals hij er in dit pak bij loopt
+  v_plans(tab) { // grote dingen om voor te sparen, met een balk die laat zien hoe ver je bent
+    const KEYS = tab === 'cave' ? CAVE_KEYS : PLAN_KEYS, s = this.s, im = this.plans(), has = (k) => this.g.projects.has(k), cost = (k) => this.g.score.price(PLANS[k].price); if (!KEYS.includes(this.sel)) this.sel = KEYS.find((k) => !has(k)) || KEYS[0];
     const k = this.sel, q = PLANS[k], price = cost(k), own = has(k), left = price - s.coins;
-    const cards = PLAN_KEYS.map((q) => `<button class="sl ${q === k ? 'on' : ''}" style="width:calc(var(--u)*50);height:calc(var(--u)*50);flex-direction:column;justify-content:space-evenly" data-a="pick:${q}"><img style="width:calc(var(--u)*34);height:calc(var(--u)*34)" src="${im[q]}">${has(q) ? '<span class="good">Van jou</span>' : this.coin(cost(q))}</button>`).join('');
+    const cards = KEYS.map((q) => `<button class="sl ${q === k ? 'on' : ''}" style="width:calc(var(--u)*50);height:calc(var(--u)*50);flex-direction:column;justify-content:space-evenly" data-a="pick:${q}"><img style="width:calc(var(--u)*34);height:calc(var(--u)*34)" src="${im[q]}">${has(q) ? '<span class="good">Van jou</span>' : this.coin(cost(q))}</button>`).join('');
     const side = `<div class="sl pic"><img src="${im[k]}"></div><h3>${q.name}</h3><p class="grow">${q.text}</p>${own ? '<p class="good">Dit heb je al</p>' : `<div class="row" style="align-self:stretch"><div class="bar"><i style="width:${Math.min(100, (s.coins / price) * 100)}%"></i><span>${s.coins} / ${price}</span></div></div>${this.btn(left > 0 ? `Nog ${left} sparen` : `Kopen ${this.coin(price)}`, `buy:${k}`, { go: true, off: left > 0 })}`}${this.g.score.price(100) < 100 ? '<small class="good">20% korting, want je bent blij</small>' : ''}`;
-    return this.frame(`<div class="body"><div class="grid" style="grid-template-columns:repeat(4, calc(var(--u)*50));gap:calc(var(--u)*4)">${cards}</div><div class="side">${side}</div></div>`, { tabs: this.shopTabs(), on: 'plans' });
+    return this.frame(`<div class="body"><div class="grid" style="grid-template-columns:repeat(4, calc(var(--u)*50));gap:calc(var(--u)*4)">${cards}</div><div class="side">${side}</div></div>`, { tabs: this.shopTabs(), on: tab });
   }
+  // kleren: kopen, en daarna altijd weer aantrekken. In de kledingkast thuis (home) hangt alleen wat van jou is
+  v_outfits(home = false) {
+    const s = this.s, K = this.g.kast, keys = home ? OUTFIT_KEYS.filter((q) => K.has(q)) : OUTFIT_KEYS, cost = (q) => this.g.score.price(OUTFITS[q].price); if (!keys.includes(this.sel)) this.sel = K.cur;
+    const k = this.sel, o = OUTFITS[k], own = K.has(k), low = !own && s.level < (o.level || 1), left = cost(k) - s.coins;
+    const cards = keys.map((q) => `<button class="sl ${q === k ? 'on' : ''}" style="width:calc(var(--u)*39);height:calc(var(--u)*60);flex-direction:column;justify-content:space-evenly" data-a="pick:${q}"><img style="width:calc(var(--u)*28);height:calc(var(--u)*42);${K.has(q) || s.level >= (OUTFITS[q].level || 1) ? '' : 'filter:grayscale(1) opacity(0.5)'}" src="${this.pop(q)}">${K.cur === q ? '<span class="good">Aan</span>' : K.has(q) ? '<span class="good">Van jou</span>' : s.level < (OUTFITS[q].level || 1) ? `<span style="white-space:nowrap">Niv. ${OUTFITS[q].level}</span>` : this.coin(cost(q))}</button>`).join('');
+    const knop = K.cur === k ? '<p class="good">Dit heb je nu aan</p>' : own ? this.btn('Aantrekken', `wear:${k}`, { go: true }) : low ? `<p>Te koop vanaf niveau ${o.level}. Jij bent nu niveau ${s.level}.</p>` : this.btn(left > 0 ? `Nog ${left} sparen` : `Kopen ${this.coin(cost(k))}`, `buy:${k}`, { go: true, off: left > 0 });
+    const side = `<img style="width:calc(var(--u)*52);height:calc(var(--u)*56);object-fit:cover;object-position:top;flex:none;border:calc(var(--u)*1.5) solid #6a3a1c" src="${pakFace(k)}"><h3>${o.name}</h3><p class="grow">${o.text}</p>${knop}${own ? '' : `<div class="row">Je hebt ${this.coin(s.coins)}</div>`}`;
+    return this.frame(`<div class="body"><div class="grid" style="grid-template-columns:repeat(5, calc(var(--u)*39));gap:calc(var(--u)*3)">${cards}</div><div class="side" style="padding-top:0">${side}</div></div>`, home ? {} : { tabs: this.shopTabs(), on: 'outfits' });
+  }
+  wardrobe() { this.sel = null; this.open({ id: 'kast' }); }
+  v_kast() { return this.v_outfits(true); }
 
   // ---------- verkoopkist: boven wat erin ligt, onder je rugzak ----------
   crate() { this.open({ id: 'crate' }); }
@@ -216,8 +230,8 @@ export class Menus {
     if (a === 'eat') { g._eat(v); return this.draw(); }
     if (a === 'gnome') { if (v === 'kaart') return g.gnome.showMap(); s.gnome.op = !s.gnome.op; return this.draw(); }
     if (a === 'seed') { g.seedKind = v; g.tool = 'seeds'; return this.close(); }
-    if (a === 'buy') { if (view.tab === 'plans') g.projects.buy(v); else if (view.tab === 'seeds') g.buySeed(v); else g.buyDecor(v); return this.view && this.draw(); }
-    if (a === 'land') return g.land.klik(v, this);
+    if (a === 'buy') { if (view.tab === 'plans' || view.tab === 'cave') g.projects.buy(v); else if (view.tab === 'outfits') g.kast.buy(v); else if (view.tab === 'seeds') g.buySeed(v); else g.buyDecor(v); return this.view && this.draw(); }
+    if (a === 'wear') { g.kast.wear(v); return this.draw(); }
     if (a === 'order') return this.g.wong.order(v);
     if (a === 'cook') { this.close(); return g._cook(v); }
     if (a === 'sell' || a === 'back') { g.moveCrate(v, a === 'sell' ? 1 : -1); return this.draw(); }

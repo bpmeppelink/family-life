@@ -11,7 +11,7 @@ def hout(d, x, y, w, h, cols, licht=0, z=1, staand=False):
     m = (d.xx >= x) & (d.xx < x + w) & (d.yy >= y) & (d.yy < y + h); n = d.ruis(1.7, 14, z) if staand else d.ruis(14, 1.7, z); d.zet(m, d.trap(.34 + n * .38 + licht, cols, .5))
 def paneel(d, x, y, w, h, cols, z=1): # verdiept paneel in een houten front
     hout(d, x, y, w, h, cols, -.06, z); d.rect(x, y, w, 1, cols[0]); d.rect(x, y, 1, h, cols[0]); d.rect(x, y + h - 1, w, 1, cols[-3]); d.rect(x + w - 1, y, 1, h, cols[-3])
-LET = dict(S='111100111001111', T='111010010010010', U='101101101101111', D='110101101101110', I='111010010010111', O='111101101101111', B='110101110101110', E='111100110100111', R='110101110101101')
+LET = dict(S='111100111001111', T='111010010010010', U='101101101101111', D='110101101101110', I='111010010010111', O='111101101101111', C='111100100100111', B='110101110101110', E='111100110100111', R='110101110101101')
 def neon(d, t, x, y, buis, kern):
     d.gloed(x + len(t) * 2 - 1, y + 2, len(t) * 2 + 9, buis, .55, 7); w = len(t) * 4 - 1
     for k in (0, 1):
@@ -33,12 +33,13 @@ def gitaar(d, x, y, C, soort='v', bas=False): # staand; x = linkerkant (11 breed
     d.op(q, x - 1, b); d.rect(x + 4, h, 3, b + 6 - h, '#180c10'); d.rect(x + 4, h, 2, b + 6 - h, hals[1]); d.rect(x + 4, h, 1, b + 6 - h, hals[2]); [d.rect(x + 4, h + 1 + i * 2, 2, 1, '#d8c8a0' if i % 3 == 0 else hals[0]) for i in range((b + 5 - h) // 2)]
     d.rect(x + 3, y, 5, 5, '#180c10'); d.rect(x + 4, y, 3, 4, C[2] if soort == 'v' else NOOT[4]); d.rect(x + 4, y, 1, 4, NOOT[5]); [(d.rect(x + 2, y + 1 + i * 2, 1, 1, '#f8e8b0'), d.rect(x + 8, y + i * 2, 1, 1, '#f8e8b0')) for i in (0, 1)]
 # ---------- achterwand ----------
+W = 392 # breedte van de kamer: x 1 tot 25,5 m
 def wand():
-    d = Doek(256, 42, NACHT[1]); d.planken(0, 27, 6, NACHT, 3, 84, .02)
+    d = Doek(W, 42, NACHT[1]); d.planken(0, 27, 6, NACHT, 3, 84, .02)
     # lambrisering: panelen met een lijst
-    d.rect(0, 26, 256, 16, NOOT[0]); hout(d, 0, 28, 256, 10, NOOT[1:5], .05, 5, True)
-    for x in range(0, 256, 16): paneel(d, x + 2, 30, 12, 7, NOOT[1:6], x); d.rect(x + 15, 28, 1, 10, NOOT[1])
-    d.rect(0, 25, 256, 1, NOOT[6]); d.rect(0, 26, 256, 1, NOOT[4]); d.rect(0, 27, 256, 1, NOOT[1]); hout(d, 0, 38, 256, 3, NOOT[1:5], .15, 8); d.rect(0, 38, 256, 1, NOOT[5]); d.rect(0, 41, 256, 1, NOOT[0])
+    d.rect(0, 26, W, 16, NOOT[0]); hout(d, 0, 28, W, 10, NOOT[1:5], .05, 5, True)
+    for x in range(0, W, 16): paneel(d, x + 2, 30, 12, 7, NOOT[1:6], x); d.rect(x + 15, 28, 1, 10, NOOT[1])
+    d.rect(0, 25, W, 1, NOOT[6]); d.rect(0, 26, W, 1, NOOT[4]); d.rect(0, 27, W, 1, NOOT[1]); hout(d, 0, 38, W, 3, NOOT[1:5], .15, 8); d.rect(0, 38, W, 1, NOOT[5]); d.rect(0, 41, W, 1, NOOT[0])
     # bar: kast met spiegelwand, verlichte planken en flessen in alle maten
     d.rect(1, 10, 53, 28, NOOT[0]); hout(d, 2, 11, 51, 26, NOOT[1:6], .1, 11); m = (d.xx > 3) & (d.xx < 51) & (d.yy > 12) & (d.yy < 36); d.zet(m, d.trap(.95 - np.abs((d.yy - 13) % 12 - 9) / 12 - np.abs(d.xx - 27) / 90, ['#2c140c', '#5c2c10', '#a05818', '#e09830', '#ffd870'], .8))
     d.rect(1, 9, 53, 1, NOOT[6]); d.rect(1, 10, 53, 1, NOOT[3])
@@ -49,21 +50,19 @@ def wand():
     d.rect(3, 23, 49, 2, NOOT[2]); d.rect(3, 23, 49, 1, NOOT[6]); d.rect(3, 35, 49, 2, NOOT[2]); d.rect(3, 35, 49, 1, NOOT[6])
     for i in range(9): x = 5 + i * 5; vol = i % 3 == 1; d.rect(x, 29, 4, 6, '#7c98ac'); d.rect(x, 30, 3, 5, '#e8a020' if vol else '#c4dce8'); d.rect(x, 29, 3, 1, '#ffffff'); d.rect(x, 30, 1, 4, '#fff0a8' if vol else '#ffffff'); d.rect(x + 4, 31, 1, 2, '#a8c0d0')
     neon(d, 'BIER', 20, 2, '#f08018', '#fff0a0')
-    # dartbord
-    d.ovaal(58.5, 13, 5.6, 5.6, '#140c10'); w = (np.floor((np.arctan2(d.yy - 13, d.xx - 58.5) + .2) / .628) % 2 == 0)
-    d.zet(d.el(58.5, 13, 4.7, 4.7) & w, '#e8d8a8'); d.zet(d.el(58.5, 13, 4.7, 4.7) & ~w, '#30303c'); ring = d.el(58.5, 13, 3.4, 3.4) & ~d.el(58.5, 13, 2.3, 2.3); d.zet(ring & w, '#d03038'); d.zet(ring & ~w, '#2c9048'); d.rect(58, 12, 2, 2, '#e83840'); d.lijn(56, 10, 53, 8, '#f8e070'); d.rect(52, 7, 2, 1, '#e84050')
     # paarsblauwe gloed achter de tv
     for y in range(0, 26):
         for x in range(56, 128):
             q = math.hypot(max(66 - x, x - 115, 0), max(5 - y, 0)); k = max(0, 1 - q / 10) * (.5 + BAYER[y % 4, x % 4] * .35)
-            if math.hypot(x - 58.5, y - 13) > 6 and x > 53: d.a[y, x] = d.a[y, x] * (1 - k * .55) + hx('#7060ff') * k * .55
+            if x > 53: d.a[y, x] = d.a[y, x] * (1 - k * .55) + hx('#7060ff') * k * .55
     # gouden en zilveren plaat boven de speelkast
     for x, C in ((124, MESSING), (139, CHROOM)): d.rect(x, 0, 13, 12, '#140c10'); d.rect(x + 1, 1, 11, 10, NOOT[5]); d.rect(x + 2, 2, 9, 8, '#f4ead4'); d.bol(x + 6, 5.5, 3.6, 3.6, C[2:], None, 1.1); d.rect(x + 5, 5, 2, 1, '#a02430'); d.rect(x + 5, 6, 2, 1, '#701420'); d.rect(x + 1, 1, 11, 1, NOOT[6])
     neon(d, 'STUDIO', 160, 5, '#e02890', '#ffd0f0')
     # latjeswand met gitaren en een spotje boven elke gitaar
-    m = (d.xx >= 188) & (d.yy < 26); u = (d.xx - 188) % 5; d.zet(m, d.trap(.5 + (u == 0) * .3 - (u == 4) * .7 + d.ruis(5, 11, 21) * .25, NOOT[:6], .5)); d.rect(187, 0, 1, 26, NOOT[0])
+    m = (d.xx >= 188) & (d.xx < 256) & (d.yy < 26); u = (d.xx - 188) % 5; d.zet(m, d.trap(.5 + (u == 0) * .3 - (u == 4) * .7 + d.ruis(5, 11, 21) * .25, NOOT[:6], .5)); d.rect(187, 0, 1, 26, NOOT[0]); d.rect(256, 0, 1, 26, NOOT[0])
     for x in (192, 208, 224, 241): d.gloed(x + 5, 1, 13, '#ffb860', .5, 6); d.rect(x + 3, 0, 5, 1, '#fff4c8')
     for (x, C, s, b) in ((192, ROOD, 'v', 0), (208, ['#3c1008', '#8c2c0c', '#d06414', '#f8a830', '#ffe080', '#fff8d0'], 'l', 0), (224, ['#4c9484', '#6cbca8', '#94dcc8', '#bcf0e0', '#e4fff4'], 'w', 0), (241, ['#0c1c48', '#183c88', '#2c68c4', '#58a0f0', '#a8dcff'], 'w', 1)): d.rect(x + 2, 4, 7, 2, '#140c10'); gitaar(d, x, 3, C, s, b)
+    neon(d, 'SCORE', 268, 3, '#1878c0', '#c8f8ff') # boven de speelhoek met de grote aankopen (mancave.js)
     return d
 D['wand'] = wand()
 # ---------- vloer, met kleden en schaduwen erin ----------
@@ -75,15 +74,16 @@ def kleed(d, x, y, w, h, C, z): # C: donker, basis, licht, accent, room
     bl = ((X + 2 * (Y // 6 % 2) * 2) % 8 < 1) & (Y % 6 == 2); d.zet(bin & bl & (q < 1) & (q > .7), C[4]); d.zet(bin & (q > 1.1) & ((X + Y) % 5 == 0) & (Y % 2 == 0), C[2])
     d.a[m] = (d.a[m] * .72 + hx(C[1]) * .22 + hx(C[2]) * .06) * (.9 + d.ruis(3, 2, z)[m] * .2)[..., None]; d.zet(m & (Y % 2 == 0), '#1c1018', .06)
 def vloer():
-    d = Doek(256, 106); K = ['#4c2414', '#6c381e', '#8c4e2a', '#a86438', '#c4804c']; br = 9; i = (d.xx // br).astype(int); r = np.random.default_rng(4).random((60, 60)); seg = ((d.yy + (i * 29) % 47) // 47).astype(int); t = r[i, seg]; u = d.xx % br
-    d.zet(np.ones((106, 256), bool), d.trap(.28 + t * .28 + d.ruis(1.6, 16, 7) * .34 + (u == 0) * .12 - (d.yy / 106) * .04, K, .35)); d.zet(u == br - 1, '#48200f'); v = (d.yy + (i * 29) % 47) % 47; d.zet((v < 1), '#48200f'); d.zet(((v == 2) | (v == 45)) & ((u == 2) | (u == 6)), '#3c1a0e')
+    d = Doek(W, 106); K = ['#4c2414', '#6c381e', '#8c4e2a', '#a86438', '#c4804c']; br = 9; i = (d.xx // br).astype(int); r = np.random.default_rng(4).random((60, 60)); seg = ((d.yy + (i * 29) % 47) // 47).astype(int); t = r[i, seg]; u = d.xx % br
+    d.zet(np.ones((106, W), bool), d.trap(.28 + t * .28 + d.ruis(1.6, 16, 7) * .34 + (u == 0) * .12 - (d.yy / 106) * .04, K, .35)); d.zet(u == br - 1, '#48200f'); v = (d.yy + (i * 29) % 47) % 47; d.zet((v < 1), '#48200f'); d.zet(((v == 2) | (v == 45)) & ((u == 2) | (u == 6)), '#3c1a0e')
     R = np.random.default_rng(12)
     for _ in range(13): x, y = int(R.integers(0, 28)) * br + 4, int(R.integers(8, 100)); d.ovaal(x, y, 2, 3, K[1]); d.rect(x, y - 1, 1, 2, K[0])
     kleed(d, 56, 22, 70, 52, ['#1c2c40', '#345470', '#7ca4b0', '#5c3438', '#d8ccb0'], 5); kleed(d, 148, 22, 104, 50, ['#3c1020', '#7c2c34', '#d88c58', '#2c3850', '#e8d0a0'], 9)
+    kleed(d, 258, 33, 98, 54, ['#141c34', '#34406c', '#d0a050', '#5c2438', '#ecdcb0'], 13) # onder de pooltafel
     # lichtplassen: warm bij de bar en het drumstel, blauw voor de tv, roze onder het neon
-    for x, y, rr, c, k in ((27, 48, 44, '#ffb040', .17), (91, 22, 40, '#6080ff', .16), (170, 18, 34, '#ff50b0', .12), (218, 40, 48, '#ffb860', .16), (124, 78, 50, '#ffc070', .07)): d.gloed(x, y, rr, c, k, 9)
+    for x, y, rr, c, k in ((27, 48, 44, '#ffb040', .17), (91, 22, 40, '#6080ff', .16), (170, 18, 34, '#ff50b0', .12), (218, 40, 48, '#ffb860', .16), (124, 78, 50, '#ffc070', .07), (307, 44, 50, '#ffd080', .15), (338, 14, 36, '#ff80c0', .1), (366, 84, 36, '#60c0ff', .08)): d.gloed(x, y, rr, c, k, 9)
     # schaduw langs de muren en onder de meubels
-    s = np.clip(1 - d.yy / 7, 0, 1) * .5 + np.clip(1 - d.xx / 5, 0, 1) * .3 + np.clip(1 - (255 - d.xx) / 5, 0, 1) * .3
+    s = np.clip(1 - d.yy / 7, 0, 1) * .5 + np.clip(1 - d.xx / 5, 0, 1) * .3 + np.clip(1 - (W - 1 - d.xx) / 5, 0, 1) * .3
     for x, y, rx, ry in ((29, 37, 32, 6), (91, 14, 33, 5), (91, 42, 17, 4), (91, 77, 33, 5), (137, 16, 15, 4), (172, 15, 23, 4), (204, 15, 13, 4), (235, 15, 13, 4), (214, 46, 29, 7), (13, 50, 7, 3), (42, 50, 7, 3), (12, 101, 10, 4), (246, 50, 9, 3), (70, 105, 9, 3), (193, 64, 6, 3), (232, 104, 25, 5), (42, 104, 21, 4)): s += np.clip(1.25 - np.hypot((d.xx - x) / rx, (d.yy - y) / ry), 0, .5)
     s = np.floor(np.clip(s, 0, .62) * 8 + d.b * .9) / 8; d.a = d.a * (1 - s[..., None]) + hx('#180a10') * s[..., None]
     # snoeren en effectpedalen bij de microfoon
@@ -191,6 +191,6 @@ def platenkast(): # kast vol lp's met een draaitafel erop; de plaat draait in st
     d.rect(1, 29, 38, 2, NOOT[4]); d.rect(1, 29, 38, 1, NOOT[5]); [d.rect(x, 31, 3, 2, NOOT[1]) for x in (3, 34)]
     d.rect(3, 3, 22, 9, RAND); d.rect(4, 3, 20, 7, ZWART[3]); d.rect(4, 3, 20, 1, ZWART[5]); d.rect(4, 10, 20, 1, ZWART[1]); d.ovaal(12.5, 6.5, 7, 3.2, ZWART[0]); d.ovaal(12.5, 6.5, 2, 1, '#e84848'); d.lijn(22, 4, 18, 7, CHROOM[5]); d.rect(22, 3, 2, 2, CHROOM[4]); d.rect(22, 8, 1, 1, '#ff5040')
     d.poly([(28, 2), (36, 0), (37, 9), (29, 11)], '#2c3868'); d.poly([(29, 3), (35, 1), (36, 5), (29, 7)], '#f08848'); d.ovaal(32.5, 4, 1.6, 1.6, '#ffe890'); d.rect(30, 8, 5, 1, '#f8f0e0'); return d.rand()
-def balk(): d = Doek(272, 8); hout(d, 0, 0, 272, 8, NOOT[1:6], 0, 14); d.rect(0, 0, 272, 1, NOOT[5]); d.rect(0, 7, 272, 1, NOOT[0]); [(d.rect(x, 0, 1, 8, NOOT[1]), d.rect(x + 2, 3, 1, 1, NOOT[0]), d.rect(x - 2, 3, 1, 1, NOOT[0])) for x in range(68, 272, 68)]; return d
+def balk(): d = Doek(W + 16, 8); hout(d, 0, 0, W + 16, 8, NOOT[1:6], 0, 14); d.rect(0, 0, W + 16, 1, NOOT[5]); d.rect(0, 7, W + 16, 1, NOOT[0]); [(d.rect(x, 0, 1, 8, NOOT[1]), d.rect(x + 2, 3, 1, 1, NOOT[0]), d.rect(x - 2, 3, 1, 1, NOOT[0])) for x in range(68, W + 16, 68)]; return d
 D |= dict(bar=bar(), kruk=kruk(), tvkast=tvkast(), bank=bank(), tafel=tafel(), speelkast=speelkast(), piano=piano(), drums=drums(), amp0=versterker(0), amp1=versterker(1), rood=standaard(ROOD, 'v'), akoestisch=standaard(['#5c2c0c', '#94501c', '#cc8434', '#f0b860', '#ffe4a8'], 'a'), mic=microfoon(), mengtafel=mengtafel(), platenkast=platenkast(), balk=balk())
-vel('../studio/studio', D, 272)
+vel('../studio/studio', D, W + 16)

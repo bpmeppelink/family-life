@@ -15,6 +15,12 @@ export const CROPS = {
   biet: { name: 'Biet', seeds: 'bietenzaadjes', sow: 'Bieten', days: 4, price: 14, seed: 6, regrow: 0 },
   boerenkool: { name: 'Boerenkool', seeds: 'boerenkoolzaadjes', sow: 'Boerenkool', days: 4, price: 9, seed: 12, regrow: 2 },
   spruitjes: { name: 'Spruitjes', seeds: 'spruitjeszaadjes', sow: 'Spruitjes', days: 5, price: 20, seed: 9, regrow: 0 },
+  spinazie: { name: 'Spinazie', seeds: 'spinaziezaadjes', sow: 'Spinazie', days: 2, price: 6, seed: 4, regrow: 0 },
+  erwt: { name: 'Doperwten', seeds: 'erwtenzaadjes', sow: 'Doperwten', days: 4, price: 8, seed: 12, regrow: 2 },
+  courgette: { name: 'Courgette', seeds: 'courgettezaadjes', sow: 'Courgettes', days: 4, price: 10, seed: 13, regrow: 2 },
+  paprika: { name: 'Paprika', seeds: 'paprikazaadjes', sow: 'Paprika\'s', days: 6, price: 26, seed: 12, regrow: 0 },
+  prei: { name: 'Prei', seeds: 'preizaadjes', sow: 'Prei', days: 4, price: 13, seed: 6, regrow: 0 },
+  bloemkool: { name: 'Bloemkool', seeds: 'bloemkoolzaadjes', sow: 'Bloemkool', days: 5, price: 20, seed: 9, regrow: 0 },
 };
 // wiet groeit van water (een bui of de gieter) en is daarna pas te plukken als de zon er een paar uur op heeft geschenen
 export function growWeed(t, rain = false) {
@@ -66,6 +72,26 @@ function cropSprite(kind, st) {
       const h = st === 2 ? 9 : st === 3 ? 16 : 20; p.rect(x - 1, y - h, 3, h + 1, '#7c9a58');
       if (st > 2) for (let b = 0; b < h - 4; b += 4) for (const d of [-3, 3, 0]) { const r = st === 4 ? 2 : 1, X = x + d, Y = y - 2 - b - (d ? 0 : 2); p.ellipse(X, Y, r, r, gd); p.ellipse(X, Y - 1, Math.max(1, r - 1), Math.max(1, r - 1), st === 4 ? '#8cd050' : g); if (st === 4) p.px(X - 1, Y - 1, '#dcf8a0'); }
       for (const d of [-6, -3, 0, 3, 6]) { p.ellipse(x + d, y - h + Math.abs(d) / 3, 3, 2, gd); p.ellipse(x + d, y - h - 1 + Math.abs(d) / 3, 2, 1, g); p.px(x + d - 1, y - h - 2 + Math.abs(d) / 3, gl); }
+    } else if (kind === 'spinazie') { // lage rozet van dikke, donkere bladeren
+      const G = ['#17502c', '#2a7a3c', '#4ca450', '#a4e488'], L = st === 2 ? [[7, 22, 2], [13, 22, 2]] : st === 3 ? [[4, 20, 3], [15, 20, 3], [10, 17, 3]] : [[3, 18, 3], [16, 18, 3], [6, 12, 3], [13, 12, 3], [10, 20, 4]];
+      for (const [a, b, q] of L) { p.line(x, y, a, b, G[2]); p.ellipse(a, b, q, q + 1, G[0]); p.ellipse(a - 1, b - 1, q - 1, q, G[1]); p.ellipse(a - 1, b - 2, Math.max(1, q - 2), 1, G[2]); p.line(a, b + q, a, b - q + 1, G[3]); if (q > 2) { p.px(a - 1, b, G[3]); p.px(a + 1, b - 1, G[3]); } }
+    } else if (kind === 'erwt') { // klimt langs een rekje, met dikke peulen
+      const h = st === 2 ? 10 : st === 3 ? 17 : 22; for (const a of [4, 15]) p.rect(a, y - h - 1, 1, h + 2, '#b89060'); p.rect(4, y - h, 12, 1, '#b89060'); if (st > 2) p.rect(4, y - 9, 12, 1, '#b89060');
+      for (const [m, s] of [[6, 1], [13, -1]]) for (let i = 0; i < h; i++) { const a = m + Math.round(Math.sin(i * 0.5) * 2) * s; p.px(a, y - i, g); if (i % 4 === 2) { p.ellipse(a - 2 * s, y - i, 2, 1, gd); p.rect(a - 3 * s, y - i - 1, 2, 1, gl); } }
+      if (st === 3) for (const [a, b] of [[8, 12], [13, 17], [5, 19]]) { p.rect(a - 1, b, 3, 2, '#ffffff'); p.px(a, b, '#f0a8d8'); }
+      if (st === 4) for (const [a, b] of [[3, 9], [9, 12], [14, 7], [5, 18], [12, 19]]) { p.rect(a, b, 3, 6, '#3c8c28'); p.rect(a, b, 2, 5, '#8cdc48'); for (const n of [1, 3]) p.px(a, b + n, '#e0ffa0'); p.px(a + 1, b - 1, gd); }
+    } else if (kind === 'courgette') { // grote bladeren met groene staven ertussen
+      const L = st === 2 ? [[6, 20, 3], [14, 20, 3]] : [[4, 16, 4], [15, 15, 4], [10, 11, 5]]; for (const [a, b, q] of L) { p.line(x, y, a, b, gl); p.ellipse(a, b, q, q - 1, gd); p.ellipse(a, b - 1, q - 1, q - 2, g); p.line(a, b + 1, a, b - 2, gl); p.px(a - 2, b - 1, '#c8e8a0'); p.px(a + 2, b, '#c8e8a0'); }
+      if (st === 3) for (const [a, b] of [[7, 21], [13, 22]]) { p.poly([[a - 3, b - 3], [a + 3, b - 3], [a, b + 2]], '#f8a818'); p.rect(a - 1, b - 3, 2, 2, '#fff080'); }
+      if (st === 4) for (const [a, b, d] of [[2, 20, 0], [9, 23, 1]]) { for (let i = 0; i < 9; i++) { p.rect(a + i, b - (d ? 0 : i >> 2), 1, 4, '#1c5c28'); p.rect(a + i, b - (d ? 0 : i >> 2), 1, 2, i % 3 ? '#4c9c38' : '#90d060'); } p.rect(a + 9, b + (d ? 0 : -2), 2, 3, '#f8b828'); }
+    } else if (kind === 'paprika') { // struikje met rode en gele paprika's
+      const h = st === 2 ? 9 : st === 3 ? 15 : 18; p.rect(x, y - h, 2, h + 1, '#6c8c38'); const L = st === 2 ? [[7, 18, 3], [13, 17, 3]] : [[5, 16, 4], [15, 15, 4], [10, 10, 5], [10, 18, 4]]; for (const [a, b, q] of L) { p.ellipse(a, b, q, q - 1, gd); p.ellipse(a - 1, b - 1, q - 1, q - 2, g); p.rect(a - 2, b - q + 1, 2, 1, gl); }
+      if (st > 2) for (const [a, b, c] of [[4, 18, 0], [13, 19, 1], [9, 12, 0], [15, 11, 1]].slice(0, st === 3 ? 3 : 4)) { const C = st === 3 ? ['#3c7c20', '#78bc38', '#c8f078'] : c ? ['#c07808', '#f8c020', '#fff098'] : ['#981418', '#e83028', '#ffa890']; p.rect(a - 1, b, 5, 5, C[0]); p.rect(a - 1, b, 4, 4, C[1]); p.rect(a, b + 4, 1, 2, C[1]); p.rect(a + 2, b + 4, 1, 2, C[0]); p.rect(a - 1, b + 1, 1, 2, C[2]); p.rect(a + 1, b - 2, 1, 2, '#3c7c28'); }
+    } else if (kind === 'prei') { // drie witte stengels met een waaier van blauwgroen blad
+      const B = ['#1c5448', '#34806c', '#6cb898']; for (const a of st === 2 ? [6, 14] : [3, 16, 10]) { const b = a === 10 ? y : y - 2, h = st === 2 ? 8 : st === 3 ? 14 : 19, w = st === 4 ? 2 : 1, k = b - (h >> 1); for (const [d, q] of [[-4, 3], [4, 3], [-2, 0], [2, 0]]) { p.line(a, k, a + d, b - h + q, B[d < 0 ? 1 : 0]); p.line(a + 1, k, a + d + 1, b - h + q, B[d < 0 ? 2 : 1]); } p.rect(a - w + 1, k, w * 2, h >> 1, '#c4e0a0'); p.rect(a - w + 1, b - (h >> 2), w * 2, h >> 2, '#fffdf0'); p.rect(a + w, k, 1, h >> 1, '#94b880'); }
+    } else if (kind === 'bloemkool') { // witte kool in een kraag van blad
+      const q = st === 2 ? 4 : st === 3 ? 7 : 8; for (const [a, b] of [[-1, -0.5], [1, -0.5], [-0.7, 0.3], [0.7, 0.3], [0, -1]]) { const X = x + a * q, Y = y - q + b * (q - 2); p.ellipse(X, Y, Math.max(2, q >> 1), q >> 1, '#2c6c40'); p.ellipse(X, Y - 1, Math.max(1, (q >> 1) - 1), (q >> 1) - 1, '#58a858'); p.line(X, Y + 2, X, Y - 2, '#c8ecb0'); }
+      if (st > 2) { const r = st === 4 ? 6 : 3, Y = y - q + 1; p.ellipse(x, Y, r, r - 1, '#c8b88c'); p.ellipse(x, Y - 1, r - 1, r - 2, '#f4ecd0'); for (const [a, b] of st === 4 ? [[-3, -2], [1, -3], [3, 0], [-1, 0], [-4, 1], [2, 2]] : [[-1, -1], [1, 0]]) { p.rect(x + a, Y + b - 1, 2, 2, '#ffffff'); p.px(x + a + 1, Y + b + 1, '#d8c898'); } }
     }
   });
 }

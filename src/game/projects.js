@@ -2,6 +2,7 @@
 import { canvas, PPM } from './pix.js';
 import { ding } from './winkelart.js';
 import { PLOT, BEDS, inPlot } from './garden.js';
+import { CAVE, Mancave } from './mancave.js';
 
 const TUIN = 0, HUIS = 2, STUDIO = 3;
 export const PLANS = {
@@ -15,13 +16,15 @@ export const PLANS = {
   hottub: { name: 'Hottub', price: 3500, text: 'Voor in de studio. Eén keer per dag word je er helemaal fit en gelukkig van.', done: 'De hottub staat in de studio en het water is al warm. Zwembroek aan!' },
 };
 export const PLAN_KEYS = Object.keys(PLANS);
+Object.assign(PLANS, CAVE); // de spullen voor de mancave sta je ook voor te sparen, in hun eigen tabblad
+export const CAVE_KEYS = Object.keys(CAVE), ALL_KEYS = Object.keys(PLANS);
 export const OVEN = [14.35, 40.25], TUB = [11.7, 9.7];
 const GLASS = BEDS[1], inGlass = (x, y) => x >= GLASS[0] && x < GLASS[0] + 2 && y >= GLASS[1] && y < GLASS[1] + 2;
 const TUB_SAY = ['Aaah. Bubbels op precies de goede plek.', 'Hans sluit zijn ogen. Heel even bestaat er geen afwas.', 'Dit is het leven. Alleen een biertje ontbreekt nog.', 'Je vingers worden rimpelig. Dat hoort erbij.'];
 
 export class Projects {
   constructor(game) {
-    this.g = game; const [f0, , f2, f3] = game.floors;
+    this.g = game; const [f0, , f2, f3] = game.floors; this.cave = new Mancave(this);
     this.ovens = [0, 1, 2].map((i) => ding(`oven${i}`)); this.waters = [0, 1, 2, 3, 4, 5].map((i) => ding(`water${i}`)); this.balls = [0, 1, 2, 3].map((i) => ding(`bal${i}`)); this.mowers = [ding('maaier'), ding('maaierL')];
     this.e = {
       sproeier: [f0.add(ding('sproeier'), PLOT[0] - 0.55, PLOT[1] + 1.2, { alpha: 0 })],
@@ -39,7 +42,7 @@ export class Projects {
   visuals() {
     for (const [k, l] of Object.entries(this.e)) for (const e of l) e.alpha = this.has(k) ? 1 : 0;
     for (const e of this.kitchen) e.img = this.has('keuken') ? e.nieuw : e.oud;
-    const [f0, , , f3] = this.g.floors;
+    const [f0, , , f3] = this.g.floors; this.cave.visuals();
     if (this.has('oven') && !this.solidOven) { this.solidOven = true; f0.block([OVEN[0] - 0.7, OVEN[1] - 0.55, OVEN[0] + 0.7, OVEN[1]]); }
     if (this.has('hottub') && !this.solidTub) { this.solidTub = true; f3.block([TUB[0] - 1.55, TUB[1] - 1.5, TUB[0] + 1.55, TUB[1]]); }
   }
@@ -59,6 +62,7 @@ export class Projects {
     const g = this.g, s = this.s;
     if (this.has('oven')) add(TUIN, OVEN, 1.3, 'Pizza bakken', () => g.hud.menus.kitchen(true));
     if (this.has('hottub')) add(STUDIO, TUB, 1.9, 'In de hottub', () => this.soak());
+    this.cave.actions(add);
     return s;
   }
   soak() {
@@ -78,6 +82,7 @@ export class Projects {
   }
   update(dt) {
     const g = this.g, s = this.s, t = g.t; if (g.phase !== 'play' || !s.chores) return;
+    this.cave.update(dt);
     if (this.has('oven')) this.e.oven[0].img = this.ovens[Math.floor(t * 7) % 3];
     if (this.has('disco')) this.e.disco[0].img = this.balls[Math.floor(t * 5) % 4];
     if (this.has('hottub')) { this.e.hottub[1].img = this.waters[Math.floor(t * 5) % 6]; if (g.floorIdx === STUDIO && Math.random() < dt * 5) g.particles.push({ x: (TUB[0] - 1.1 + Math.random() * 2.2) * PPM, y: (TUB[1] - 1.6) * PPM, vx: (Math.random() - 0.5) * 5, vy: -9 - Math.random() * 7, t: 1.1, c: '#e8f4ff' }); }
@@ -87,8 +92,8 @@ export class Projects {
     this._w = (this._w || 0) + dt; if (this._w > 2) { this._w = 0; this._tell(); }
   }
   _tell() {
-    const g = this.g, s = this.s, can = PLAN_KEYS.filter((k) => !this.has(k) && !(s.told || {})[k] && s.coins >= g.score.price(PLANS[k].price)); if (!can.length || s.quest.i < 6 || !g.regina._calm()) return;
-    const k = can.at(-1); s.told = { ...s.told, ...Object.fromEntries(can.map((q) => [q, 1])) }; g.sound.sfx('coin'); g.hud.say(`Je hebt genoeg gespaard voor ${{ sproeier: 'een tuinsproeier', truus: 'een derde kip', maaier: 'een robotmaaier', disco: 'een lichtshow in de studio', oven: 'een pizzaoven', kas: 'een kas', keuken: 'een nieuwe keuken', hottub: 'een hottub' }[k]}!\nKijk in de winkel bij Grote plannen. Of spaar nog even door.`);
+    const g = this.g, s = this.s, can = ALL_KEYS.filter((k) => !this.has(k) && !(s.told || {})[k] && s.coins >= g.score.price(PLANS[k].price)); if (!can.length || s.quest.i < 6 || !g.regina._calm()) return;
+    const k = can.sort((a, b) => PLANS[a].price - PLANS[b].price).at(-1); s.told = { ...s.told, ...Object.fromEntries(can.map((q) => [q, 1])) }; g.sound.sfx('coin'); g.hud.say(`Je hebt genoeg gespaard voor ${{ sproeier: 'een tuinsproeier', truus: 'een derde kip', maaier: 'een robotmaaier', disco: 'een lichtshow in de studio', oven: 'een pizzaoven', kas: 'een kas', keuken: 'een nieuwe keuken', hottub: 'een hottub' }[k] || CAVE[k].een}!\nKijk in de winkel bij ${CAVE[k] ? 'Mancave' : 'Grote plannen'}. Of spaar nog even door.`);
   }
   _mow(dt) {
     const g = this.g, s = this.s, e = this.e.maaier[0], h = s.time / 60, m = this.m ||= { x: 17 * PPM, y: 29.4 * PPM, wait: 0, tx: 0, ty: 0, go: 0 };

@@ -160,7 +160,7 @@ const JOBS = [
 ];
 
 // late soorten vragen de buren pas als je wat verder bent; en alleen wat nu ook groeit
-const LATER = ['aardbei', 'pompoen', 'mais', 'spruitjes'], fresh = (k) => Object.keys(RECIPES[k].need).every((i) => (CROPS[i] ? inSeason(i) : i !== 'peer' || !isWinter()));
+const LATER = ['aardbei', 'pompoen', 'mais', 'spruitjes', 'paprika', 'bloemkool'], fresh = (k) => Object.keys(RECIPES[k].need).every((i) => (CROPS[i] ? inSeason(i) : i !== 'peer' || !isWinter()));
 const topic = (o) => (o.ev === 'water:wiet' || (RECIPES[o.item] && RECIPES[o.item].high) ? 'wiet' : o.ev === 'pear' ? 'peer' : o.ev === 'cook' || RECIPES[o.item] ? 'koken' : o.item || o.ev); // waar gaat het briefje over?
 
 const worth = (k, n) => (k === 'wiet' ? 25 * n : Math.round((ITEMS[k].price * n * 1.5) / 5) * 5 + 5); // een briefje betaalt beter dan de verkoopkist
@@ -240,7 +240,7 @@ export class Progress {
       else {
         const dishes = Object.keys(RECIPES).filter((k) => RECIPES[k].level <= s.level && k !== 'stoofpot' && !RECIPES[k].high && !RECIPES[k].oven && fresh(k)); // wietgerechten zijn alleen voor Manny
         const pool = r() < 0.35 ? dishes : [...season().crops.filter((k) => s.level > 3 || !LATER.includes(k)), 'ei', ...(isWinter() ? [] : ['peer'])];
-        const item = pool[Math.floor(r() * pool.length)], n = RECIPES[item] || /pompoen|mais|spruitjes/.test(item) ? 1 : 2 + Math.floor(r() * 3);
+        const item = pool[Math.floor(r() * pool.length)], n = RECIPES[item] || /pompoen|mais|spruitjes|paprika|bloemkool/.test(item) ? 1 : 2 + Math.floor(r() * 3);
         o = { item, n, title: cap(amount(n, item)), coins: worth(item, n) };
       }
       if (s.orders.some((q) => topic(q) === topic(o))) continue;
