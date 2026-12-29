@@ -1,4 +1,4 @@
-# Peren plukken, de mailtjes en kleren vouwen: decors en losse delen. Gebruik: python3 scripts/spel_rest.py [peren|mail|vouw]
+# Peren plukken en kleren vouwen: decors en losse delen. Gebruik: python3 scripts/spel_rest.py [peren|vouw]
 import sys
 from startdelen import *
 from hoofden import el
@@ -53,53 +53,6 @@ def peren():
         else: d.rect(x, y, 3, 2, '#c88c30'); d.rect(x, y, 2, 1, '#f0c050')
     d.bewaar('peren'); vel('peren-los', {'peer': p, 'rot': peer(True), 'achter': mand(False), 'voor': mand(True), 'bord': bord(50, 27)}, 128)
 
-# ---------- mailtjes ----------
-def afzender(k): # portretje van 34 x 34
-    v = Verf(34, 34); X, Y = v.xx, v.yy; B = {'baas': '#5c7c94', 'henk': '#c89858', 'ans': '#88b490', 'spam': '#5c1c34'}[k]; v.leg(Y >= 0, B, np.clip(.45 - np.hypot(X - 10, Y - 8) / 34, -.4, .45))
-    if k == 'spam': # een hengel met een wachtwoordbriefje eraan: phishing
-        m = el(v, 17, 17, 14, 14); v.leg(m, '#8c2c40', v.bolling(m, 4)); m = blok(v, 6, 12, 22, 15, 1.5); v.leg(m, '#fff4e0', -.0); v.leg(m & (np.abs(np.abs(X - 17) * .72 + Y - 20.6) < .7) & (Y < 21), '#b89c84'); v.leg(m & (Y > 25.6), '#d8c0a8'); r = np.hypot(X - 14.6, Y - 13); q = (np.abs(X - 17.6) < .9) & (Y < 13) | (np.abs(r - 3.2) < .9) & (Y > 12.6); v.leg(q, '#d8e4f0', v.bolling(q, .8)); v.leg(v.m([(10.4, 13.6), (13.4, 13.6), (11.2, 9.6)], False), '#d8e4f0'); m = el(v, 25, 24, 6, 6); v.leg(m, '#f8c030', v.bolling(m, 1.6)); v.leg((np.abs(X - 25) < 1) & (Y > 20) & (Y < 25), '#4c1414'); v.leg(el(v, 25, 27, 1.1, 1), '#4c1414'); return kern(v.klein(34, 24))
-    x, y = 17, 16.5; HU = {'baas': '#eca888', 'henk': '#e4a078', 'ans': '#f0b894'}[k]; KL = {'baas': '#34405c', 'henk': '#4c7c50', 'ans': '#9c4c84'}[k]
-    if k == 'ans': m = el(v, x, y - 1, 11.6, 12) | blok(v, 6, 12, 22, 14, 6); v.leg(m, '#b87c2c', v.bolling(m, 3))
-    m = v.m([(1, 36), (3, 28.5), (11, 25.5), (17, 25), (23, 25.5), (31, 28.5), (33, 36)]); v.leg(m, KL, v.bolling(m, 2.6)); m = blok(v, 13.4, 21, 7.2, 7, 2); v.leg(m, HU, -.28)
-    if k == 'baas': v.leg(v.m([(12.6, 25.6), (21.4, 25.6), (17, 34)], False), '#f8f4f0'); m = v.m([(16, 27), (18, 27), (19.2, 34), (14.8, 34)], False); v.leg(m, '#c83038', v.bolling(m, 1)); [v.leg(v.m([(x + s * 4.8, 24.8), (x + s * 7, 27), (x + s * 1, 34), (x + s * 2.4, 34)], False), '#4c5c7c') for s in (-1, 1)]
-    if k == 'henk': [v.leg(v.m([(x + s * .4, 27.8), (x + s * 4, 25), (x + s * 6.4, 27.6), (x + s * 3, 30.4)], False), '#74a86c', .1) for s in (-1, 1)]
-    if k == 'ans': v.leg(np.hypot(X - x, (Y - 23.6) * 1.2) < 5.2, HU, -.1); [v.leg(el(v, x + a, 27.6 - abs(a) * .24, .9, .9), '#fff8f0') for a in np.arange(-6, 7, 2)]
-    for s in (-1, 1): q = el(v, x + s * 8.6, y + 1, 1.7, 2.6); v.leg(q, HU, v.bolling(q, 1))
-    b = 1.1 if k == 'henk' else 1; m = el(v, x, y, 8.2 * b, 9.8) | el(v, x, y + 3.6, 6.4 * b, 6.8); L = v.bolling(m, 2.6); v.leg(m, HU, L); [v.leg(el(v, x + s * 4.8, y + 3.4, 2, 1.4), '#e88c74', 0.) for s in (-1, 1) if k != 'baas']
-    if k == 'baas':
-        for s in (-1, 1): m = el(v, x + s * 7.8, y - 3.4, 2.2, 4.8) & ~el(v, x, y + 1, 7.2, 8); v.leg(m, '#b8b8c0', v.bolling(m, 1.2))
-        v.leg(el(v, x - 2, y - 8, 3, 1.1, -.2), '#ffe0c8'); [v.leg((np.abs(X - x) < 4) & (np.abs(Y - y + q) < .3), HU, -.4) for q in (5.4, 7)]
-    if k == 'henk':
-        m = v.m([(8.6, 14), (8, 8), (12, 4.4), (18, 3.4), (24, 5.4), (26.2, 9), (25.4, 14), (23.8, 10.6), (18, 9.6), (13, 10), (10.4, 11)]); v.leg(m, '#7c4420', v.bolling(m, 1.8) + np.sin(X * 2.4 + Y) * .14); m = v.m([(11.6, y + 6), (17, y + 3.7), (22.4, y + 6), (20.6, y + 6.8), (17, y + 5.8), (13.4, y + 6.8)]); v.leg(m, '#84481f', v.bolling(m, 1))
-    if k == 'ans': # blonde bob met lok, rode lippen
-        for s in (-1, 1): m = v.m([(13, 4), (x + s * 5, 3.4), (x + s * 10.4, 8), (x + s * 11.6, 16), (x + s * 11, 23.4), (x + s * 8.4, 24.6), (x + s * 8, 17), (x + s * 7.6, 11), (13, 9.6)]); v.leg(m, '#eab444', v.bolling(m, 1.8)); v.leg(m & (np.abs(np.abs(X - x) - 9.6) < .5) & (Y > 9), '#b47c28')
-        m = v.m([(12, 4.4), (20, 4), (25.4, 10), (24.6, 13), (20, 10.6), (14, 9)]); v.leg(m, '#f8cc60', v.bolling(m, 1.4))
-    q = kern(v.klein(34, 200)); R = q.rect; lijn = '#4c2420'; iris, wenk = {'baas': ('#486c94', '#a8a8b0'), 'henk': ('#6c4824', '#5c2c14'), 'ans': ('#2c8454', '#a8701c')}[k] # het gezicht pixel voor pixel, anders wordt het vaag
-    for a in (12, 19): R(a, 16, 3, 2, '#fffaf0'); R(a + 1, 16, 1, 2, iris if k != 'henk' else '#2c1810'); R(a, 15, 3, 1, lijn); R(a, 13, 3, 1, wenk)
-    R(17, 17, 1, 3, HU, 1); R(18, 17, 1, 3, '#c07c60'); R(16, 20, 3, 1, '#a85c48')
-    if k == 'baas': # bril en een streng mondje
-        for a in (11, 18): R(a, 14, 5, 1, '#241c2c'); R(a, 18, 5, 1, '#241c2c'); R(a, 14, 1, 5, '#241c2c'); R(a + 4, 14, 1, 5, '#241c2c')
-        R(16, 15, 2, 1, '#241c2c'); R(9, 15, 2, 1, '#241c2c'); R(23, 15, 2, 1, '#241c2c'); R(12, 12, 4, 1, wenk); R(18, 12, 4, 1, wenk); R(14, 23, 6, 1, '#7c3430'); R(13, 24, 1, 1, '#a85c48'); R(20, 24, 1, 1, '#a85c48')
-    if k == 'henk': R(12, 12, 3, 1, wenk); R(19, 12, 3, 1, wenk); R(15, 24, 4, 1, '#a04838')
-    if k == 'ans': R(13, 22, 8, 1, '#b82c44'); R(14, 23, 6, 1, '#ffffff'); R(14, 24, 6, 1, '#b82c44'); R(15, 25, 4, 1, '#e0606c'); R(9, 21, 1, 2, '#ffe890'); R(24, 21, 1, 2, '#ffe890')
-    return q
-def knop(w, h, cols, teken): # glanzende knop
-    v = Verf(w, h + 4); X, Y = v.xx, v.yy; m = blok(v, 0, 0, w, h + 4, 6); v.leg(m, cols[0]); m = blok(v, 1, 1, w - 2, h - 1, 5); v.leg(m, cols[1], .35 - Y / h * .6); m2 = blok(v, 3, 2.4, w - 6, h * .36, 4); v.leg(m2, cols[2], .1); m3 = blok(v, 3, 4.4, w - 6, h * .36 - 1, 4); v.leg(m3, cols[1], .2)
-    if teken == 'bak':
-        m = v.m([(10, 11), (22, 11), (20.6, 25), (11.4, 25)], False); v.leg(m, '#fff4ec', v.bolling(m, 2)); [v.leg((np.abs(X - 16 - k * (1.12 - Y * .008)) < .6) & (Y > 13) & (Y < 23.4), cols[0]) for k in (-3, 0, 3)]; m = blok(v, 8.4, 7.4, 15.2, 2.6, 1); v.leg(m, '#fff4ec'); v.leg(blok(v, 13.4, 5.2, 5.2, 3, 1), '#fff4ec')
-    else: m = blok(v, 8, 8, 18, 14, 1.4); v.leg(m, '#fffaf0', .0); v.leg(m & (np.abs(np.abs(X - 17) * .74 + Y - 16.6) < .75) & (Y < 17), cols[0]); m = v.m([(20, 22.5), (27, 16.6), (27, 20.4), (31, 20.4), (31, 24.6), (27, 24.6), (27, 28)], False); v.leg(m, '#ffe070')
-    return kern(v.klein(w, 22, cols[0]))
-def mail():
-    d = Doek(W, H, '#000000'); X, Y = d.xx, d.yy; d.planken(0, H, 19, ['#30140c', '#5c2c18', '#8c4c28', '#b87440', '#dca064', '#f8d098'], 7, 110, .04); d.gloed(132, 100, 190, '#4c3418', .5, 6)
-    q = Image.open('src/images/start/avond.webp').convert('RGB').crop((0, 60, 552, 324)).resize((234, 112), Image.BOX) # het eigen weiland als bureaublad
-    def vak(x, y, w, h, r): return np.hypot(np.maximum(0, np.maximum(x + r - X, X - (x + w - 1 - r))), np.maximum(0, np.maximum(y + r - Y, Y - (y + h - 1 - r)))) <= r + .3
-    d.zet(vak(10, 10, 250, 122, 7), '#24100c', .5); d.zet(vak(7, 2, 250, 126, 7), RAND); m = vak(8, 3, 248, 124, 6); d.zet(m, d.trap(.85 - (X + Y) / 420 - (Y > 121) * .15, ['#1c2030', '#343c50', '#586478', '#8c98ac', '#ccd4e0'])); d.zet(vak(11, 5, 242, 117, 4), '#0c0c14'); f = Doek(W, H); f.a[7:119, 15:249] = np.asarray(q, float) * .82; d.zet(vak(15, 7, 234, 112, 2), f.a); d.rect(15, 108, 234, 11, '#141428', .72); d.rect(15, 108, 234, 1, '#8878b0', .6)
-    for i, c in enumerate(('#f0b040', '#58b8e8', '#e86070', '#70c860')): d.rect(180 + i * 11, 110, 8, 7, c); d.rect(180 + i * 11, 110, 8, 1, '#ffffff', .6); d.rect(182 + i * 11, 112, 4, 3, '#ffffff', .75)
-    d.rect(226, 111, 1, 5, '#8878b0'); [d.rect(230 + i * 3, 115 - i, 2, i + 2, '#e8e4f8') for i in range(3)]; d.rect(242, 112, 4, 4, '#e8e4f8'); d.ovaal(132, 124, 1.6, 1.4, '#a8f0c0')
-    d.bewaar('mail')
-    v = Verf(220, 85); XX, YY = v.xx, v.yy; m = blok(v, 0, 0, 220, 85, 4); v.leg(m, '#fffaf0', -.02 * (YY > 60)); k = m & (YY < 40); v.leg(k, '#e8dcf0', .25 - YY / 80); v.leg(m & (np.abs(YY - 40) < .5), '#b8a4c4'); [v.leg(el(v, 197 + i * 7, 7, 2.4, 2.4), c) for i, c in enumerate(('#70c860', '#f0b840', '#e86058'))]
-    vel('mail-los', {'blad': v.klein(220, 40, '#241c34'), 'baas': afzender('baas'), 'henk': afzender('henk'), 'ans': afzender('ans'), 'spam': afzender('spam'), 'weg': knop(116, 32, ['#5c1018', '#d83c38', '#ffa48c'], 'bak'), 'ja': knop(116, 32, ['#10401c', '#3ca048', '#b4f08c'], 'brief')}, 260)
-
 # ---------- kleren vouwen ----------
 TORSO = [(50, 34), (90, 34), (92, 106), (48, 106)]
 def stof(v, m, kl, kreuk, dik=3.4, zaad=1): # stof met plooien
@@ -152,4 +105,4 @@ def vouw():
     for i in range(3): s[f's{i}'] = stapel(i)
     for i in range(3): s[f'p{i}'] = prop(i)
     s.update(xr=pijl('x', 1), xl=pijl('x', -1), yo=pijl('y', -1)); vel('vouw-los', s, 420)
-if __name__ == '__main__': [f() for n, f in (('peren', peren), ('mail', mail), ('vouw', vouw)) if len(sys.argv) < 2 or n in sys.argv]
+if __name__ == '__main__': [f() for n, f in (('peren', peren), ('vouw', vouw)) if len(sys.argv) < 2 or n in sys.argv]
