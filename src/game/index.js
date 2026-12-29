@@ -172,7 +172,7 @@ export class Game {
     this.saver.claim(); this.sound.startWind();
     this.input.onTap = () => { this._wakeTap(); this.caves.tik(); };
     if (!(this.state.kaal > this.state.day)) fillWeedBed(this); if (!this.state.moes) { this.state.moes = true; this.farm.starter(BEDS); } // eenmalig
-    this._applyVisuals(); this.season.hello(); if (this._newCalendar) { this._newCalendar = false; this.hud.say('Het is lente in Ezinge! Vanaf nu is het elke week een ander seizoen, met eigen groente, weer en feestdagen. Kijk maar in de kalender in je rugzak.'); }
+    this._applyVisuals(); this.season.hello(); if (this._newCalendar) { this._newCalendar = false; this.hud.say('Het is lente in Ezinge! Vanaf nu is het elke week een ander seizoen, met eigen groente, weer en feestdagen. In je rugzak, bij Opdrachten, zie je welke feestdag eraan komt.'); }
     this._snapCam();
   }
 

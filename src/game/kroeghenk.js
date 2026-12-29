@@ -3,7 +3,7 @@
 import { PPM } from './pix.js';
 import { farmer } from './henk.js';
 
-export const PLEK = [10.7, 7.3]; // waar hij staat (m)
+export const PLEK = [8.9, 6.7]; // waar hij staat (m)
 const AGAIN = 4, ROUNDS = 3;     // na zijn eerste avond komt hij om de vier dagen terug, voor drie rondjes
 
 // per rondje: wat Henk zegt en per antwoord wat erop volgt. Een regel met een naam erbij is van iemand anders

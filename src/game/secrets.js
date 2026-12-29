@@ -152,6 +152,6 @@ export class Secrets {
     const open = END_KEYS.find((k) => !s.ends[k]); // na je eerste einde krijg je steeds een tip voor het volgende
     const tip = n && open ? `Tip voor een nieuw einde: ${ENDS[open].hint[0].toLowerCase()}${ENDS[open].hint.slice(1)}` : s.slips ? 'Ga na een bezoekje in bad en onthoud je smoezen.' : s.no ? `Je zei ${s.no} keer achter elkaar nee tegen Patricia.` : 'Wat je tegen Patricia en Sabine zegt, heeft gevolgen.';
     const list = END_KEYS.map((k, i) => `<div class="en ${s.ends[k] ? '' : 'no'}"><b>${i + 1}</b><span>${s.ends[k] ? ENDS[k].name : '???'}</span></div>`).join('');
-    return `<div class="sec"><div><h3>Argwaan van Sabine</h3><div class="bar"><i class="arg" style="width:${s.arg}%"></i><span>${Math.round(s.arg)} / 100</span></div><p>${mood}</p><p class="grow">${tip}</p>${s.slips ? menus.btn('Alles opbiechten', 'confess') : ''}</div><div><h3>Eindes (${n} / ${END_KEYS.length})</h3>${list}</div></div>`;
+    return `<div class="sec"><div><h3>Argwaan van Sabine</h3><div class="bar"><i class="arg" style="width:${s.arg}%"></i><span>${Math.round(s.arg)} / 100</span></div><p>${mood}</p><small>Bezoekjes aan Patricia en slechte smoezen maken haar argwaan groter. Rustige dagen en goede smoezen maken hem kleiner. Bij 100 wil ze de waarheid weten.</small><p class="grow">${tip}</p>${s.slips ? menus.btn('Alles opbiechten', 'confess') : ''}</div><div><h3>Eindes (${n} / ${END_KEYS.length})</h3>${list}</div></div>`;
   }
 }
