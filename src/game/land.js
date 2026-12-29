@@ -193,7 +193,7 @@ export class Land {
   }
   // een keer vertellen dat het weiland te koop is, en dat je er genoeg voor hebt
   _vertel(dt) {
-    this.w = (this.w || 0) + dt; if (this.w < 2) return; this.w = 0; const g = this.g, l = this.l; if (this.any || !this.mag || !g.regina._calm()) return;
+    this.w = (this.w || 0) + dt; if (this.w < 2) return; this.w = 0; const g = this.g, l = this.l; if (this.any || !this.mag || this.nacht || !g.regina._calm()) return;
     if (!l.told) { l.told = 1; g.sound.sfx('quest'); g.hud.say(`Boer Henk: Dat weiland naast je tuin mag weg. Normaal verkoop ik alleen aan mensen van hier. Maar goed, je was op het buurtfeest.\nHet eerste stukje kost ${this.prijs} munten. Kijk in de winkel bij Grond.`); g.saver.soon(); } else if (l.told === 1 && this.s.coins >= this.prijs) { l.told = 2; g.sound.sfx('coin'); g.hud.say('Je hebt genoeg gespaard voor een stukje weiland!\nKijk in de winkel bij Grond. Of spaar nog even door.'); }
   }
   actors(cx, cy) {

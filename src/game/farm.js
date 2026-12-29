@@ -17,6 +17,7 @@ export const CROPS = {
   spruitjes: { name: 'Spruitjes', seeds: 'spruitjeszaadjes', sow: 'Spruitjes', days: 5, price: 20, seed: 9, regrow: 0 },
   spinazie: { name: 'Spinazie', seeds: 'spinaziezaadjes', sow: 'Spinazie', days: 2, price: 6, seed: 4, regrow: 0 },
   erwt: { name: 'Doperwten', seeds: 'erwtenzaadjes', sow: 'Doperwten', days: 4, price: 8, seed: 12, regrow: 2 },
+  boon: { name: 'Sperziebonen', seeds: 'bonenzaadjes', sow: 'Sperziebonen', days: 4, price: 9, seed: 13, regrow: 2 },
   courgette: { name: 'Courgette', seeds: 'courgettezaadjes', sow: 'Courgettes', days: 4, price: 10, seed: 13, regrow: 2 },
   paprika: { name: 'Paprika', seeds: 'paprikazaadjes', sow: 'Paprika\'s', days: 6, price: 26, seed: 12, regrow: 0 },
   prei: { name: 'Prei', seeds: 'preizaadjes', sow: 'Prei', days: 4, price: 13, seed: 6, regrow: 0 },
@@ -80,6 +81,11 @@ function cropSprite(kind, st) {
       for (const [m, s] of [[6, 1], [13, -1]]) for (let i = 0; i < h; i++) { const a = m + Math.round(Math.sin(i * 0.5) * 2) * s; p.px(a, y - i, g); if (i % 4 === 2) { p.ellipse(a - 2 * s, y - i, 2, 1, gd); p.rect(a - 3 * s, y - i - 1, 2, 1, gl); } }
       if (st === 3) for (const [a, b] of [[8, 12], [13, 17], [5, 19]]) { p.rect(a - 1, b, 3, 2, '#ffffff'); p.px(a, b, '#f0a8d8'); }
       if (st === 4) for (const [a, b] of [[3, 9], [9, 12], [14, 7], [5, 18], [12, 19]]) { p.rect(a, b, 3, 6, '#3c8c28'); p.rect(a, b, 2, 5, '#8cdc48'); for (const n of [1, 3]) p.px(a, b + n, '#e0ffa0'); p.px(a + 1, b - 1, gd); }
+    } else if (kind === 'boon') { // klimt in een wigwam van stokken, met lange dunne bonen
+      const h = st === 2 ? 11 : st === 3 ? 18 : 23; for (const a of [3, 10, 17]) p.line(a, y, 10 + (a - 10) * 0.15, y - h - 2, '#b08850'); p.rect(8, y - h, 5, 1, '#e8d0a0');
+      for (let i = 0; i < h; i += 3) for (const s of [-1, 1]) { const a = 10 + Math.round(s * (7 - i * 0.24)), b = y - i; p.ellipse(a, b, 2, 1, gd); p.rect(a - 1, b - 1, 2, 1, i % 2 ? g : gl); if (i % 6 === 0) p.ellipse(10 + s, b - 1, 2, 1, g); }
+      if (st === 3) for (const [a, b] of [[6, 13], [14, 16], [10, 20]]) { p.rect(a - 1, b, 3, 2, '#ffffff'); p.px(a, b + 1, '#e0a0e8'); }
+      if (st === 4) for (const [a, b, l] of [[3, 15, 7], [6, 8, 8], [10, 12, 9], [13, 7, 8], [16, 14, 8]]) { p.rect(a, b, 2, l, '#2c7424'); p.rect(a, b, 1, l - 1, '#94dc58'); p.px(a, b + l, '#2c7424'); p.px(a, b - 1, '#d8f0a0'); }
     } else if (kind === 'courgette') { // grote bladeren met groene staven ertussen
       const L = st === 2 ? [[6, 20, 3], [14, 20, 3]] : [[4, 16, 4], [15, 15, 4], [10, 11, 5]]; for (const [a, b, q] of L) { p.line(x, y, a, b, gl); p.ellipse(a, b, q, q - 1, gd); p.ellipse(a, b - 1, q - 1, q - 2, g); p.line(a, b + 1, a, b - 2, gl); p.px(a - 2, b - 1, '#c8e8a0'); p.px(a + 2, b, '#c8e8a0'); }
       if (st === 3) for (const [a, b] of [[7, 21], [13, 22]]) { p.poly([[a - 3, b - 3], [a + 3, b - 3], [a, b + 2]], '#f8a818'); p.rect(a - 1, b - 3, 2, 2, '#fff080'); }

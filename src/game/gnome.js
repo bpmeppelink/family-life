@@ -87,6 +87,20 @@ export class Gnome {
   home() { this.puff(); this.s.place = null; this.g.saver.soon(); }
   ask(text, opts) { this.g.hud.menus.ask(text.replace(/^Bertus: /, ''), opts, portrait('Bertus')); }
 
+  // voorzichtig lokken: zonder wiet blijft hij van steen en komt de schatkaart nooit af. Hooguit een keer per dag, en na de eerste drie om de dag
+  lok() {
+    const g = this.g, s = g.state, m = this.s, n = m.tip || 0, map = m.map || 0;
+    if (!this.owned || m.place || m.luik || m.open || map >= MAP.length || s.high || s.today.joint || s.today.high || g.floorIdx !== TUIN || g.party.in) return;
+    if (m.tipDag && s.day < m.tipDag + (n > 2 ? 2 : 1)) return;
+    const manny = !map && n % 3 === 2, { at } = this.spot; if (!manny && Math.hypot(at[0] - g.player.x / PPM, at[1] - g.player.y / PPM) > 3.5) return;
+    m.tip = n + 1; m.tipDag = s.day; g.saver.soon(); if (!manny) { this.puff(); g.sound.giggle(0.5); }
+    const over = MAP.length - map, wiet = s.bag.wiet ? 'Er zit nog wiet in je rugzak.' : 'Hoe zou het met de wiet in je bak gaan?';
+    g.hud.say(map ? `De kabouter staat stokstijf en zwijgt. Er ${over === 1 ? 'mist nog één stuk' : `missen nog ${over} stukken`} van je schatkaart.\nHans: Vorige keer keek ik een stuk waziger. ${wiet}`
+      : manny ? 'Buurman Manny: Praat jouw kabouter ook, man? De mijne wel. Hij weet iets van een schat! Maar ik versta hem alleen na een jointje van eigen wiet.'
+        : n % 3 ? `De lippen van de kabouter bewegen, maar je verstaat er niks van. Je bent er te nuchter voor.\nHans: ${wiet}`
+          : 'Knipoogde die tuinkabouter nou naar je? Nee, dat kan niet. Daarvoor ben je veel te nuchter.');
+  }
+
   // ---------- praten ----------
   talk() {
     const g = this.g, s = g.state, m = this.s, h = s.high; if (h) m.met = s.day; g.sound.giggle();
@@ -145,7 +159,7 @@ export class Gnome {
 
   update(dt) {
     const g = this.g, on = this.awake, calm = g.regina._calm(); this.wordT = Math.max(0, this.wordT - dt);
-    if (this.was && !on && this.owned) { this.wordT = 0; if (this.spot.floor === g.floorIdx) this.puff(); } this.was = on; if (!on) { this.hide = null; return; }
+    if (this.was && !on && this.owned) { this.wordT = 0; if (this.spot.floor === g.floorIdx) this.puff(); } this.was = on; if (!on) { this.hide = null; if (calm) this.lok(); return; }
     if (!calm) return;
     const { floor, at } = this.spot, d = floor === g.floorIdx ? Math.hypot(at[0] - g.player.x / PPM, at[1] - g.player.y / PPM) : 99, h = this.hide;
     if (h) {

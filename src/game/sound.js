@@ -108,6 +108,11 @@ Sound.prototype.sfx = function (kind) {
   if (kind === 'breek') { noise(0.18, 1900, 0.7, 0.9); noise(0.1, 480, 1, 1.1); tone(900, 300, 0.08, 'square', 0.03); }
   if (kind === 'hek') { for (let i = 0; i < 7; i++) { noise(0.05, 1500 + (i % 2) * 700, 3, 0.6, 'bandpass', i * 0.09); tone(150 - i * 6, 110, 0.06, 'square', 0.04, i * 0.09); } noise(0.2, 200, 0.8, 1.6, 'lowpass', 0.66); }
   if (kind === 'toet') { for (const d of [0, 0.2]) { tone(440, 436, 0.13, 'square', 0.05, d); tone(554, 550, 0.13, 'square', 0.04, d); } }
+  // een joint: vloeitje, aansteker, trekken en uitblazen
+  if (kind === 'draai') { for (let i = 0; i < 6; i++) noise(0.11, 3400 + (i % 3) * 700, 1.4, 0.16, 'bandpass', i * 0.2 + Math.random() * 0.06); }
+  if (kind === 'vlam') { noise(0.03, 4200, 1.5, 0.5); noise(0.03, 3600, 1.5, 0.5, 'bandpass', 0.14); noise(0.4, 800, 0.6, 0.35, 'bandpass', 0.18); }
+  if (kind === 'trek') { noise(0.8, 2600, 0.8, 0.1); for (let i = 0; i < 8; i++) noise(0.015, 5000, 2, 0.22, 'bandpass', 0.08 + i * 0.09 + Math.random() * 0.05); }
+  if (kind === 'blaas') noise(1, 900, 0.6, 0.28);
   if (kind === 'hoe') { noise(0.12, 300, 1, 1.4); tone(140, 70, 0.1, 'triangle', 0.12); }
   else if (kind === 'water') { for (let i = 0; i < 5; i++) noise(0.08, 1800 + Math.random() * 1500, 2, 0.5, 'bandpass', i * 0.05); }
   else if (kind === 'plant') { tone(520, 780, 0.08, 'square', 0.04); }

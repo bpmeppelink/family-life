@@ -17,7 +17,7 @@ const POST = [12.9, 43.8], LADY = [[18.4, 28.6], [16.4, 31.6], [12.8, 29.4], [12
 const pick = (l) => l[Math.floor(Math.random() * l.length)], clamp = (v) => Math.max(0, Math.min(1, v)), full = (day) => weekDay(day) === 7;
 const PHASE = [null, [0.8, false], [0.6, false], [0.4, false], [0.4, true], [0.6, true], [0.8, true], [1, true]]; // elke week een keer volle maan, op de laatste dag
 
-const css = `#l2bed { grid-column: 1 / 3; justify-self: end; display: none; margin-top: calc(var(--u) * 2); padding: 0 calc(var(--u) * 5); background: #18204c; border: var(--u) solid #a8bcf8; color: #e8eeff; font-size: calc(var(--u) * 11); line-height: 1.3; animation: l2bed 1.8s steps(2) infinite; } #l2bed.show { display: block; }
+const css = `#l2bed { grid-column: 1 / 3; justify-self: end; display: none; margin-top: calc(var(--u) * 2); padding: 0 calc(var(--u) * 5); background: #18204c; border: var(--u) solid #a8bcf8; color: #e8eeff; font-size: calc(var(--u) * 11); line-height: 1.3; animation: l2bed 1.8s steps(2) infinite; } #l2bed.show { display: block; } #l2clock:has(#l2bed.show) ~ #l2saved { top: calc(1.5vh + var(--u) * 97); }
 @keyframes l2bed { 50% { background: #34448c; } }`;
 
 export class Nacht {
@@ -49,11 +49,13 @@ export class Nacht {
     if (!this.lok) { this.lok = id; g.saver.now(); if (E.binnen || out) { this.go(id); return; } g.sound.nacht(E.geluid); g.hud.msg(E.lok, 2); return; }
     if (out) this.go(id);
   }
+  // je sliep tot twee uur 's nachts: ook als er vanavond al iets was, kan er nu nog iets gebeuren
+  wakker() { const n = this.s, s = this.g.state; n.teken = s.day; if (n.dag === s.day) { n.dag = null; n.tweede = s.day; this._dag = null; this.lok = null; } this.d.wait = 5; }
   go(id) { this.lok = null; this.s.nu = id; NIGHTS[id].start(this, this.g, this.d); }
   // welke nacht wordt het? Eerst alles een keer, daarna door elkaar. Bij volle maan komt de wolf.
   today() {
     const s = this.g.state, n = this.s, can = (id) => NIGHTS[id].can(this.g, this) && !(NIGHTS[id].once && n.gezien.includes(id)); if (this._dag === s.day && this._id && can(this._id)) return this._id;
-    this._dag = s.day; if (full(s.day) && !feast(s.day) && can('wolf')) return (this._id = 'wolf');
+    this._dag = s.day; if (full(s.day) && n.tweede !== s.day && !feast(s.day) && can('wolf')) return (this._id = 'wolf');
     const all = Object.keys(NIGHTS).filter((id) => id !== 'wolf' && can(id)), r = rng(s.day * 389 + 11), oud = n.gezien.filter((id) => all.includes(id)); r(); // wat het langst geleden is, komt het eerst terug
     return (this._id = all.find((id) => !n.gezien.includes(id)) || oud[Math.floor(r() * Math.min(2, oud.length))]);
   }
@@ -69,6 +71,7 @@ export class Nacht {
   }
   sign() {
     const g = this.g; if (!this.el) { const st = document.createElement('style'); st.textContent = css; document.head.append(st); this.el = document.createElement('div'); this.el.id = 'l2bed'; this.el.textContent = 'Bedtijd'; g.hud.$('#l2clock').append(this.el); }
+    const nu = g.state.today.nacht ? 'Nacht' : 'Bedtijd'; if (this.el.textContent !== nu) this.el.textContent = nu;
     const on = g.state.time >= BED && g.phase === 'play' && !g._sleeping; if (on !== this._on) { this._on = on; this.el.classList.toggle('show', on); }
   }
   // waar de pijl naar het bed naartoe wijst: alleen het eerste stukje
@@ -110,7 +113,7 @@ export class Nacht {
     if (n.los >= s.day) { s.energy = Math.min(s.energy, 80); out.push('Je hebt nog steeds geen schaduw. Je voelt je wat dun vandaag.'); }
     if (n.ring >= s.day) { s.energy = Math.min(s.energy, 75); out.push('Om drie uur stond er iemand naast je bed. Ze wees naar de ring.'); }
     if (n.vrij >= s.day) { c.weeds = []; c.dishes = false; out.push('Het onkruid is weg en de afwas is klaar. Op de keukenmuur zwaait je schaduw naar je.'); }
-    if (n.verkocht === d) { s.time = 8.5 * 60; out.push('Je wordt twee uur later wakker dan anders. Die uren zijn van iemand anders nu.'); }
+    if (n.verkocht === d) { s.time = 9 * 60; out.push('Je wordt twee uur later wakker dan anders. Die uren zijn van iemand anders nu.'); }
     if (this.d.knows('wolf') === 'ja' && full(d)) { s.eggs = 0; out.push('Er zit modder onder je nagels. De kippen willen je niet aankijken en er zijn geen eieren.'); }
     return out;
   }
