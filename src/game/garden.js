@@ -5,7 +5,7 @@ import { PPM, canvas, hash, makeSprite, rng, vnoise } from './pix.js';
 import * as FLORA from './flora.js';
 import * as O from './outdoor.js';
 import { RAMP } from './art.js';
-import { boom } from './bomen.js';
+import { boom, WIT } from './bomen.js';
 import { crate, dryingRack } from './sprites.js';
 
 // alles met blaadjes krijgt een merkje, zodat het mee kan bewegen met de wind: het getal is het deel onderaan dat stilstaat (stam, pot)
@@ -93,7 +93,7 @@ export function buildGarden(f) {
 
   // --- buren en verte ---
   // elke boom een eigen soort (bomen.js). Links blijven ze onder x 5,9, rechts laag bij het bord van land.js en onder het weiland
-  const bomen = [['beuk', 2.0, 30.3], ['appel', 5.5, 28.3], ['berk', 5.9, 33.6], ['kers', 2.6, 34.4], ['spar', 4.5, 36.4], ['eik', 1.7, 39.6], ['esdoorn', 5.4, 40.4], ['wilg', 2.4, 44.9], ['knot', 6.3, 45.3],
+  const bomen = [['beuk', 2.0, 30.3], ['appel', 5.5, 28.3], ['berk', 5.9, 33.6], ['kers', 2.6, 34.4], ['spar', 4.5, 36.4], ['eik', 1.7, 39.6], ['magnolia', 5.4, 40.4], ['wilg', 2.4, 44.9], ['knot', 6.3, 45.3],
     ['appel', 25.3, 30.5], ['berk', 30.6, 31.0], ['spar', 22.9, 33.3], ['beuk', 28.3, 34.0], ['esdoorn', 24.5, 36.6], ['spar', 27.6, 37.4], ['kers', 30.9, 38.0], ['kastanje', 26.6, 40.2],
     ['knot', 18.8, 45.9], ['spar', 20.9, 45.4, 58], ['wilg', 23.9, 44.4], ['linde', 28.4, 45.7], ['appel', 31.3, 43.6], ['plataan', 2.5, 7.6], ['linde', 27.8, 7.6]];
   bomen.forEach(([soort, x, y, hoog], i) => { const b = boom(soort, i + 3, hoog); f.add(b, x, y); shade(x + 0.5, y - 0.2, b.width * 0.4, 6); });
@@ -125,6 +125,7 @@ export function buildGarden(f) {
   // --- perenboom met klimop eronder ---
   f.decals.push({ img: makeSprite(64, 38, (p) => F.groundIvy(p, 32, 19, 30, 17, 8), { outline: false }), x: P(20.3) - 32, y: P(27.6) - 22 });
   const pear = f.add(F.pearTree(), 20.6, 27.5, { solid: [20.3, 27.05, 21.0, 27.5], group: 'tall' });
+  pear.img.lente = F.pearTree(WIT);
   shade(19.9, 27.2, 40, 15);
 
   // --- border rechts ---
