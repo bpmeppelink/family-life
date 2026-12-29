@@ -103,8 +103,8 @@ export const OUTFITS = {
   geel: { name: 'Geel-zwarte ruit', price: 60, text: 'Niemand loopt je meer voorbij. Bijen ook niet.', sabine: 'Is dat overhemd nieuw? Ik zie je hiervandaan bijna.' },
   zwart: { name: 'Zwarte blouse', price: 90, text: 'Voor als je er een beetje mysterieus uit wilt zien.', sabine: 'Een zwarte blouse? Gaan we uit, of is er iemand overleden?' },
   zwembroek: { name: 'Alleen een zwembroek', price: 80, text: 'Meer heeft een mens niet nodig. De buren denken daar anders over.', sabine: 'Patricia vraagt of je dit elke dag kunt aantrekken. Doe er een shirt overheen, Hans.' },
-  cowboy: { name: 'Cowboypak', price: 300, level: 3, text: 'Met hoed, laarzen en een echte sheriffster. Het paard moet je er zelf bij denken.', sabine: 'Howdy, Hans. De kippen zijn geen vee, dat weet je toch?' },
-  avontuur: { name: 'Avonturierspak', price: 450, level: 4, text: 'Leren jack, deukhoed en een tas vol oude kaarten. Slangen niet inbegrepen.', sabine: 'Als je toch op zoek bent naar verloren schatten: mijn oorbel ligt onder de bank.' },
+  cowboy: { name: 'Cowboypak', price: 300, level: 3, text: 'Met hoed, laarzen en een echte sheriffster. Zonder paard.', sabine: 'Howdy, Hans. De kippen zijn geen vee, dat weet je toch?' },
+  avontuur: { name: 'Avonturierspak', price: 450, level: 4, text: 'Leren jack, deukhoed en een schoudertas. Zonder slangen.', sabine: 'Als je toch op zoek bent naar verloren schatten: mijn oorbel ligt onder de bank.' },
   kerst: { name: 'Kerstmanpak', price: 600, level: 5, text: 'Het hele jaar te dragen. Alleen in december kijkt niemand ervan op.', sabine: 'Hans, je hebt een baard OVER je baard. Ho ho ho.' },
   ruimte: { name: 'Ruimtepak', price: 1500, level: 6, text: 'Echt getest in de ruimte. Nou ja, in de bijkeuken.', sabine: 'Houston, we hebben een probleem. Mijn vriend wiedt onkruid in een ruimtepak.' },
 };

@@ -5,7 +5,7 @@ import { OUTFITS, hatOf } from './kleren.js';
 import { setPak } from './portraits.js';
 import { isWinter } from './kalender.js';
 
-const HUIS = 2, KAST = [12.75, 9.9];
+const HUIS = 2, KAST = [12.8, 8.5];
 
 export class Kledingkast {
   constructor(game) { this.g = game; this.sheets = {}; }
@@ -26,5 +26,5 @@ export class Kledingkast {
     const g = this.g; if (!this.has(k) || k === this.cur) return; this.s.outfit = k; g.sound.sfx('dust'); g.saver.soon();
     if (k === 'zwembroek' && isWinter()) g.hud.say('Brrr! Een zwembroek, midden in de winter. De buren kijken met open mond toe.');
   }
-  actions(add) { add(HUIS, KAST, 0.9, 'Omkleden', () => this.g.hud.menus.wardrobe()); }
+  actions(add) { add(HUIS, KAST, 1.1, 'Omkleden', () => this.g.hud.menus.wardrobe()); }
 }

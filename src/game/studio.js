@@ -34,7 +34,7 @@ const wall = () => makeSprite(392, 42, (p, W, H) => {
   neon(p, 'STUDIO', 159, 8, '#a02878', '#ffa8e0');
   // gitaren aan de muur
   for (const [x, a, b, o] of [[190, '#c82c2c', '#ff7860', {}], [206, '#d88828', '#ffd070', {}], [222, '#e8e4d8', '#ffffff', {}], [238, '#2c68b0', '#78b8f0', { bass: true }]]) { p.rect(x + 2, 5, 5, 2, '#1c1a20'); guitar(p, x, 7 - (o.bass ? 1 : 0), a, b, o); }
-  neon(p, 'SCORE', 326, 8, '#1868a0', '#a0f0ff'); // boven de speelhoek
+  neon(p, 'SCORE', 268, 3, '#1868a0', '#a0f0ff'); // boven de speelhoek
 }, { outline: false });
 export const PROGS = 4;
 export function tvPic(p, k, f, w, h) { // wat er op tv is: voetbal, natuurfilm, kookprogramma, weerbericht (w x h pixels)

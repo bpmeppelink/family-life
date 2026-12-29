@@ -48,23 +48,23 @@ export class Mancave {
       g._work(1.8, 'sizzle', 'hand', () => { g.sound.sfx('eat'); this._fun('popcorn', 4, 25); say('Een grote bak warme popcorn. De helft ligt op de grond, maar dat telt niet.'); });
     });
     on('flipperkast', 'Flipperen', () => {
-      this.tilt = 3.4; g._work(3.4, 'coin', null, () => {
+      this.tilt = 3.4; this._doe(3.4, 'coin', () => {
         const n = Math.round((4 + Math.random() * 30 + (Math.random() < 0.12 ? 60 : 0)) * 1000) * 10, best = s.flipper || 0, t = n.toLocaleString('nl-NL'); this._fun('flipper', 5);
         if (n > best) { s.flipper = n; g.sound.sfx('done'); say(best ? `Nieuw record: ${t} punten!` : `${t} punten! Dat is je eerste record.`); } else { g.sound.sfx('bad'); say(`${t} punten. Je record is ${best.toLocaleString('nl-NL')}.`); }
       });
     });
-    on('jukebox', 'Plaat opzetten', () => { this.dans = 5.4; this.noot = 0; this.nt = 0; g._work(5.4, 'pop', null, () => { this.dans = 0; g.player.dir = 'down'; this._fun('jukebox', 10); say(pick(['Je danst alsof niemand kijkt. Er kijkt ook niemand.', 'Wat een plaat! Je heup kraakt op de maat mee.', 'Nog één keer. En dan echt de laatste.'])); }); });
-    on('aquarium', s.today['cave:aquarium'] ? 'Naar de vissen kijken' : 'Vissen voeren', () => g._work(1.2, 'plant', null, () => { say(this._fun('aquarium', 8) ? 'Bubbel, Citroen en Kapitein Rood happen het voer van het water.' : pick(['Kapitein Rood kijkt je aan. Hij weet iets.', 'Blub.', 'Citroen heeft zich weer in de schatkist verstopt.'])); }));
+    on('jukebox', 'Plaat opzetten', () => { this.dans = 5.4; this.noot = 0; this.nt = 0; this._doe(5.4, 'pop', () => { this.dans = 0; g.player.dir = 'down'; this._fun('jukebox', 10); say(pick(['Je danst alsof niemand kijkt. Er kijkt ook niemand.', 'Wat een plaat! Je heup kraakt op de maat mee.', 'Nog één keer. En dan echt de laatste.'])); }); });
+    on('aquarium', s.today['cave:aquarium'] ? 'Naar de vissen kijken' : 'Vissen voeren', () => g._work(1.2, 'plant', 'hand', () => { say(this._fun('aquarium', 8) ? 'Bubbel, Citroen en Kapitein Rood happen het voer van het water.' : pick(['Kapitein Rood kijkt je aan. Hij weet iets.', 'Blub.', 'Citroen heeft zich weer in de schatkist verstopt.'])); }));
     on('massagestoel', 'In de massagestoel', () => this._sit());
     on('pooltafel', 'Potje poolen', () => {
-      const manny = this.g.band.here, win = Math.random() < 0.55; g._work(3, 'type', null, () => {
+      const manny = this.g.band.here, win = Math.random() < 0.55; this._doe(3, 'type', () => {
         g.sound.sfx(win ? 'done' : 'bad'); this._fun('pool', 7); if (manny) { s.pool = { ...s.pool, [win ? 'w' : 'v']: ((s.pool || {})[win ? 'w' : 'v'] || 0) + 1 }; say(`${win ? 'Gewonnen van Manny!' : 'Manny wint. Hij doet er een dansje bij.'} De stand is ${s.pool.w || 0} tegen ${s.pool.v || 0}.`); }
         else say(win ? 'Je speelt de tafel in één beurt leeg. En niemand die het ziet.' : 'De witte bal rolt in het gat. En daarna onder de bank.');
       }); this.klik = 0.5;
     });
     const n = s.motor || 0;
     on('motor', n >= 5 ? 'Motor starten' : 'Aan de motor sleutelen', () => {
-      if (n >= 5) { this._vroem(); g._work(2.2, 'pop', null, () => { this._fun('motor', 10); say(pick(['VROEM! De kippen zijn even van slag.', 'Wat een geluid! In de keuken trillen de kopjes.', 'Hij loopt als een zonnetje. Een heel luid zonnetje.'])); }); return; }
+      if (n >= 5) { this._vroem(); this._doe(2.2, 'pop', () => { this._fun('motor', 10); say(pick(['VROEM! De kippen zijn even van slag.', 'Wat een geluid! In de keuken trillen de kopjes.', 'Hij loopt als een zonnetje. Een heel luid zonnetje.'])); }); return; }
       if (s.today['cave:motor']) { say('Genoeg gesleuteld voor vandaag. Morgen weer verder.'); return; }
       g._work(2.4, 'hoe', 'hand', () => {
         this._fun('motor', 5); s.motor = n + 1; if (s.motor < 5) { say(`${SLEUTEL[n]} Nog ${5 - s.motor} ${s.motor === 4 ? 'dag' : 'dagen'} sleutelen.`, 4); return; }
@@ -72,6 +72,7 @@ export class Mancave {
       });
     });
   }
+  _doe(sec, snd, fn) { const p = this.g.player; p.sit = true; this.g._work(sec, snd, null, () => { p.sit = false; fn(); }); } // bezig zonder dat er een hand of gereedschap in beeld komt
   _sit() {
     const g = this.g, s = this.s, p = g.player, back = [p.x, p.y, p.dir], [x, y] = SPOT.massagestoel.at; p.x = x * PPM; p.y = y * PPM + 1; p.dir = 'down'; p.sit = true; this.tril = 4.5;
     g._work(4.5, 'wash', null, () => { p.sit = false; this.tril = 0;[p.x, p.y, p.dir] = back; const first = this._fun('massage', 6, 40); g.hud.msg(first ? 'Je hele rug zoemt nog na. Je hebt weer energie voor tien.' : 'Lekker, maar je spieren zijn vandaag al los.', 3); });
@@ -96,7 +97,7 @@ export class Mancave {
 }
 
 // ---------- darten: eerst links-rechts mikken, dan hoog-laag; elke tik zet een lijn vast ----------
-const W = 264, H = 176, CX = 132, CY = 84, R = 60, VAK = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+const W = 264, H = 176, CX = 132, CY = 93, R = 58, VAK = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 export function dartScore(dx, dy) { // punten op deze plek, met de naam van het vak
   const r = Math.hypot(dx, dy) / R; if (r < 0.09) return [50, 'Roos!']; if (r < 0.19) return [25, 'Buitenste roos']; if (r > 1) return [0, 'Mis!'];
   const n = VAK[Math.floor((((Math.atan2(dx, -dy) * 180) / Math.PI + 369) % 360) / 18) % 20]; return r > 0.9 ? [n * 2, `Dubbel ${n}!`] : r > 0.53 && r < 0.64 ? [n * 3, `Driedubbel ${n}!`] : [n, `${n}`];
