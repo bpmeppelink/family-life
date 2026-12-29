@@ -829,7 +829,7 @@ export class Game {
     if (ph === 'white' || ph === 'waking') { img = this.sheet.lie; ox = 16; oy = 14; }
     else if (ph === 'awake') { img = this.sheet.lieOpen; ox = 16; oy = 14; }
     else if (ph === 'getup') { const up = this.phaseT >= 0.3; img = up ? this.sheet.downIdle : this.sheet.lieOpen; ox = up ? 9 : 16; oy = up ? 31 : 14 + Math.round(this.phaseT * 20); }
-    else if (this.busy > 0) img = this.sheet[p.dir + (p.sit ? 'Idle' : 'Use')]; else if (this.caves.in && this.caves.slaat > 0) img = this.sheet[p.dir + 'Use'];
+    else if (this.busy > 0) img = this.sheet[p.dir + (p.sit ? 'Idle' : 'Use')]; else if (this.caves.in && this.caves.slag.bezig) { const q = this.caves.slag, [a, b] = q.stap; img = this.sheet[q.kijk(p.dir) + 'Use']; ox -= a; oy -= b; }
     else if (p.carry) { const h = p.carry === 'trash' ? 1 : 2; img = p.moving ? this.sheet[p.dir + 'Hold' + h][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)] : this.sheet[p.dir + 'HoldIdle' + h]; }
     else if (p.moving) img = this.sheet[p.dir][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)];
     else img = this.sheet[p.dir + (this.t % 3.7 < 0.13 ? 'Blink' : 'Idle')];

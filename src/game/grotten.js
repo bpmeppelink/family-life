@@ -6,6 +6,7 @@ import { PPM, canvas } from './pix.js';
 import { C, CELL } from './world.js';
 import { KAART, LAGEN, bouwLaag, wandBoven } from './grotkaart.js';
 import * as T from './grotart.js';
+import { Slag } from './grotslag.js';
 import { KROEG } from './pub.js';
 import { portrait } from './portraits.js';
 
@@ -27,14 +28,14 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
 export class Caves {
   constructor(game) {
-    this.g = game; this.mobs = []; this.schot = []; this.buit = []; this.ding = []; this.kruik = []; this.licht = []; this.slaat = 0; this.rust = 0; this.kwets = 0; this.duw = [0, 0]; this.kant = 1; this.poef = []; this.stil = 0;
+    this.g = game; this.slag = new Slag(this); this.mobs = []; this.schot = []; this.buit = []; this.ding = []; this.kruik = []; this.licht = []; this.slaat = 0; this.rust = 0; this.kwets = 0; this.duw = [0, 0]; this.kant = 1; this.poef = []; this.stil = 0;
   }
   get in() { return this.g.floorIdx >= GROT; }
   get i() { return this.g.floorIdx - GROT; }
   get L() { return LAGEN[this.i]; }
   get s() { return this.g.state.grot ||= { kaart: KAART, diep: -1, zwaard: false, klaar: false, hp: MAX, open: {}, kist: {}, sleutel: false, baas: false, wortels: false }; }
   get max() { return MAX + (this.s.kist.hart ? 30 : 0); }
-  get speed() { return this.slaat > 0 ? 0.45 : 1; }
+  get speed() { return this.slag.stop > 0 ? 0 : this.slaat > 0 ? 0.45 : 1; }
   get blink() { return this.in && this.kwets > 0 && Math.floor(this.g.t * 16) % 2 === 0; }
   get pauze() { const g = this.g; return g.hud._dlgOpen || g._switching || g._sleeping || g.phase !== 'play'; }
 
@@ -69,10 +70,10 @@ export class Caves {
 
   // elke keer dat Hans op een laag komt, en na het inladen van een spel
   enter(blijf = false) { // blijf: na een nederlaag komen verslagen vijanden niet terug
-    const g = this.g, el = g.hud && g.hud.el; if (el) el.classList.toggle('grot', this.in); if (!this.in) { this.mobs = []; this.schot = []; this.buit = []; this.poef = []; this.slaat = 0; return; }
+    const g = this.g, el = g.hud && g.hud.el; if (el) el.classList.toggle('grot', this.in); if (!this.in) { this.mobs = []; this.schot = []; this.buit = []; this.poef = []; this.slaat = 0; this.slag.leeg(); return; }
     const f = g.floor, L = this.L, s = this.s, n = this.i; for (const fn of this.los || []) fn(); this.los = [];
     if (n > s.diep) { s.diep = n; g.saver.soon(); }
-    this.mobs = []; this.schot = []; this.buit = []; this.poef = []; this.ding = []; this.kwets = 1.2; this.slaat = this.rust = 0; this.duw = [0, 0]; this.baas = null; this.roep = null; s.hp = Math.max(40, Math.min(this.max, s.hp)); this.toon = s.hp;
+    this.mobs = []; this.schot = []; this.buit = []; this.poef = []; this.ding = []; this.kwets = 1.2; this.slag.leeg(); this.slaat = this.rust = 0; this.duw = [0, 0]; this.baas = null; this.roep = null; s.hp = Math.max(40, Math.min(this.max, s.hp)); this.toon = s.hp;
     if (!blijf) this.weg = new Set(); for (const [k, l] of Object.entries(L.vijanden)) for (const [i, [x, y]] of l.entries()) if (!this.weg.has(k + i)) this.maak(k, ...this.vrij(f, x, y, 7)).nr = k + i;
     if (L.baas && !s.baas) { this.baas = this.maak('barend', L.baas[0] * PPM, L.baas[1] * PPM); this.baas.hp = Math.max(100, this.baas.hp - 40 * (this.moe || 0)); } // na elke nederlaag is Barend zelf ook wat vermoeider
     this.kruik = L.kruiken.map(([x, y]) => { const [a, b] = this.vrij(f, x, y); return { x: a, y: b, img: this.img('kruik' + n, () => T.kruik(n)) }; });
@@ -124,7 +125,7 @@ export class Caves {
   kist(id) { const g = this.g, s = this.s; s.kist[id] = 1; g.sound.sfx('quest'); g._confetti(); g._gain(10); if (id === 'hart') s.hp = this.max; g.saver.soon(); g.hud.menus.ask(KIST[id], [{ label: 'Mooi!' }]); }
   aan(id) { return !!(this.s.aan || {})[id]; }
   zetAan(d) {
-    const g = this.g, s = this.s; if (this.aan(d.id)) return; (s.aan ||= {})[d.id] = 1; g.sound.sfx('klonk'); this.sterren(d.x, d.y - 14, '#70ffe0'); g.saver.soon(); const l = this.nodig, k = l.filter((q) => this.aan(q.id)).length;
+    const g = this.g, s = this.s; if (this.aan(d.id)) return; (s.aan ||= {})[d.id] = 1; g.sound.klap(`klap-${d.soort}`); this.los1 = false; this.sterren(d.x, d.y - 14, '#70ffe0'); g.saver.soon(); const l = this.nodig, k = l.filter((q) => this.aan(q.id)).length;
     if (k === l.length) this.gaOpen(this.ding.find((q) => q.soort === 'poort'), 'In de verte ratelt een poort open.'); else g.hud.msg(`${k} van de ${l.length}`, 1.6);
   }
   get nodig() { return this.L.hendels || this.L.zwammen || []; }
@@ -139,7 +140,7 @@ export class Caves {
     for (const m of this.mobs) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd && this.raakbaar(m)) { bd = d; best = m; } } // Hans draait zich naar de dichtstbijzijnde vijand
     if (!best) for (const q of this.ding) if (q.soort === 'licht' && !this.aan(q.id) && Math.hypot(q.x - p.x, q.y - p.y) < Math.min(bd, 36)) { best = q; bd = Math.hypot(q.x - p.x, q.y - p.y); } // of naar een slapende lichtzwam
     this.hoek = best ? Math.atan2(best.y - p.y, best.x - p.x) : HOEK[p.dir]; if (best) p.dir = RICHT(best.x - p.x, best.y - p.y);
-    this.slaat = SLAG; this.rust = RUST; this.kant = -this.kant; this.geraakt = new Set(); g.sound.sfx('zwiep');
+    this.slaat = SLAG; this.rust = RUST; this.kant = -this.kant; this.geraakt = new Set(); this.slag.begin(this.hoek, this.kant); this.los1 = true; g.sound.klap(this.slag.rond ? 'zwaai-rond' : 'zwaai');
   }
   raakbaar(m) { return m.st !== 'slaap' && m.st !== 'onder' && m.st !== 'op' && m.st !== 'klaar'; }
   binnen(x, y, r) { const p = this.g.player, dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); if (d > BEREIK + r) return false; if (d < 11) return true; let a = Math.atan2(dy, dx) - this.hoek; a = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); return a < 1.25; }
@@ -148,20 +149,28 @@ export class Caves {
     for (const m of [...this.mobs]) if (this.raakbaar(m) && this.binnen(m.x, m.y - m.z * 0.3, m.r) && een(m)) {
       const hard = m.k === 'kever' && m.st !== 'stun', n = Math.round((hard ? kracht * 0.3 : kracht) * (0.85 + Math.random() * 0.3) * (m.k === 'kever' && !hard ? 1.5 : 1)), d = Math.hypot(m.x - p.x, m.y - p.y) || 1, k = m.k === 'barend' || m.k === 'zwam' ? 0 : hard ? 50 : 150;
       m.hp -= n; m.flits = 0.12; m.kx = (m.x - p.x) / d * k; m.ky = (m.y - p.y) / d * k; m.wakker = true; if (m.k === 'vleermuis') { m.st = 'weg'; m.wacht = 0.8; }
-      this.getal(m.x, m.y - SOORT[m.k].h - 4, n, hard ? '#a8b8cc' : '#ffffff'); g.sound.sfx(hard ? 'klonk' : 'raak'); for (let i = 0; i < 5; i++) g.particles.push({ x: m.x, y: m.y - 8, vx: (Math.random() - 0.5) * 90, vy: -20 - Math.random() * 40, t: 0.35, c: hard ? '#c8d4e4' : '#fff0c0' }); if (m.hp <= 0) this.dood(m);
+      m.hoog = SOORT[m.k].h; this.slag.klap(m, n, hard, m.hp <= 0); g.sound.klap(m.hp <= 0 ? `einde-${m.k}` : hard ? 'klap-schild' : `klap-${m.k}`, this.slag.rond ? 1.15 : 1, this.slag.rond ? 0.9 : 1); this.los1 = false; if (m.hp <= 0) this.dood(m);
     }
-    for (const k of [...this.kruik]) if (this.binnen(k.x, k.y, 6)) { this.kruik.splice(this.kruik.indexOf(k), 1); g.sound.sfx('breek'); for (let i = 0; i < 9; i++) g.particles.push({ x: k.x, y: k.y - 6, vx: (Math.random() - 0.5) * 90, vy: -20 - Math.random() * 50, t: 0.5, c: i % 2 ? '#c07040' : '#6c3820' }); const r = Math.random(); if (r < 0.4) this.leg('hart', k.x, k.y); else if (r < 0.75) this.leg('munt', k.x, k.y); }
-    for (const q of this.schot) if (this.binnen(q.x, q.y, 6)) { q.l = 0; this.sterren(q.x, q.y - 6, '#a0f0d0', 4); }
+    for (const k of [...this.kruik]) if (this.binnen(k.x, k.y, 6)) { this.kruik.splice(this.kruik.indexOf(k), 1); g.sound.klap('klap-kruik'); this.slag.tegen(k.x, k.y - 7, ['#e09860', '#8c4c28', '#fff0d0'], 12); this.los1 = false; for (let i = 0; i < 9; i++) g.particles.push({ x: k.x, y: k.y - 6, vx: (Math.random() - 0.5) * 90, vy: -20 - Math.random() * 50, t: 0.5, c: i % 2 ? '#c07040' : '#6c3820' }); const r = Math.random(); if (r < 0.4) this.leg('hart', k.x, k.y); else if (r < 0.75) this.leg('munt', k.x, k.y); }
+    for (const q of this.schot) if (this.binnen(q.x, q.y, 6)) { q.l = 0; g.sound.klap(`klap-${q.k}`); this.slag.tegen(q.x, q.y - 6, q.k === 'spore' ? ['#a0f0d0', '#ffffff'] : ['#c09870', '#7c5838']); this.los1 = false; }
     for (const d of [...this.ding]) {
       if (d.soort === 'licht' && !this.aan(d.id) && this.binnen(d.x, d.y, 10)) this.zetAan(d);
-      if (d.soort === 'wortels' && !d.vast && Math.abs(d.x - p.x) < 36 && Math.abs(d.y - 22 - p.y) < 44 && een(d)) { d.hp--; d.schud = 0.2; g.sound.sfx('hoe'); for (let i = 0; i < 8; i++) g.particles.push({ x: d.x + (Math.random() - 0.5) * 20, y: p.y - 8 + (Math.random() - 0.5) * 20, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 30, t: 0.5, c: i % 2 ? '#7c5434' : '#4c8c38' }); if (d.hp <= 0) { this.ding.splice(this.ding.indexOf(d), 1); d.weg(); this.s.wortels = true; g.saver.soon(); g.hud.msg('De weg is vrij. Volg de gele pijl.', 2); } }
+      if (d.soort === 'wortels' && !d.vast && Math.abs(d.x - p.x) < 36 && Math.abs(d.y - 22 - p.y) < 44 && een(d)) { d.hp--; d.schud = 0.2; g.sound.klap(d.hp <= 0 ? 'einde-wortels' : 'klap-wortels'); this.slag.tegen(d.x - Math.sign(d.x - p.x) * 6, p.y - 12, ['#d0a070', '#7c5434'], 13); this.los1 = false; for (let i = 0; i < 8; i++) g.particles.push({ x: d.x + (Math.random() - 0.5) * 20, y: p.y - 8 + (Math.random() - 0.5) * 20, vx: (Math.random() - 0.5) * 60, vy: -20 - Math.random() * 30, t: 0.5, c: i % 2 ? '#7c5434' : '#4c8c38' }); if (d.hp <= 0) { this.ding.splice(this.ding.indexOf(d), 1); d.weg(); this.s.wortels = true; g.saver.soon(); g.hud.msg('De weg is vrij. Volg de gele pijl.', 2); } }
     }
+    if (this.los1) { this.los1 = false; this.ketst(); }
+  }
+  // niets te verslaan binnen bereik: dan klinkt wat het zwaard wel raakt (poort, kist, hendel, bord, deur of de rots zelf)
+  ketst() {
+    const g = this.g, p = g.player, d = this.ding.find((d) => ['kist', 'hendel', 'poort', 'deur', 'wortels', 'licht'].includes(d.soort) && !(d.soort === 'poort' && d.open) && (d.soort === 'poort' || d.soort === 'deur' ? Math.abs(d.x - p.x) < 30 && Math.abs(d.y - 8 - p.y) < 34 && Math.sin(this.hoek) * (d.y - 8 - p.y) > 0 : this.binnen(d.x, d.y, 4))), b = !d && this.L.borden.find((b) => this.binnen(b.at[0] * PPM, b.at[1] * PPM, 2));
+    const S = { kist: ['#ffe070', '#a86838'], hendel: ['#ffffff', '#ffd860'], poort: ['#ffffff', '#ffd860'], deur: ['#70c060', '#c89060'], bord: ['#d0a070', '#8c5c34'], wortels: ['#d0a070', '#7c5434'], licht: ['#70ffe0', '#ffffff'] };
+    if (d || b) { const k = d ? d.soort : 'bord', x = d ? d.x : b.at[0] * PPM, y = d ? d.y : b.at[1] * PPM, r = k === 'poort' || k === 'deur'; g.sound.klap(`klap-${k}`); this.slag.tegen(r ? p.x + Math.cos(this.hoek) * 20 : x, y - 10, S[k]); return; }
+    for (const r of [12, 17, 22]) { const x = p.x + Math.cos(this.hoek) * r, y = p.y + Math.sin(this.hoek) * r; if (!g.floor.isWalk(x, y)) { g.sound.klap('klap-muur'); this.slag.tegen(x, y - 9, ['#ffffff', '#ffd860', '#b0a0a8'], 8); return; } }
   }
   getal(x, y, n, c) { this.g.particles.push({ x: x + (Math.random() - 0.5) * 8, y, vx: 0, vy: -22, t: 0.75, text: String(n), c }); }
   sterren(x, y, c, n = 10) { for (let i = 0; i < n; i++) this.g.particles.push({ x, y, vx: (Math.random() - 0.5) * 80, vy: -10 - Math.random() * 50, t: 0.6, c }); }
   leg(k, x, y) { this.buit.push({ k, x, y, t: 0 }); }
   dood(m) {
-    const g = this.g, t = g.state.today; if (m.k === 'barend') { this.gewonnen(m); return; } this.mobs.splice(this.mobs.indexOf(m), 1); if (m.nr) this.weg.add(m.nr); this.poef.push({ x: m.x, y: m.y - 6, t: 0 }); g.sound.sfx('plop');
+    const g = this.g, t = g.state.today; if (m.k === 'barend') { this.gewonnen(m); return; } this.mobs.splice(this.mobs.indexOf(m), 1); if (m.nr) this.weg.add(m.nr); this.slag.einde(m, this.plaat(m)); this.poef.push({ x: m.x + Math.cos(this.hoek) * 14, y: m.y - 6 + Math.sin(this.hoek) * 10, t: -0.24 });
     t.grot = (t.grot || 0) + 1; if (t.grot <= TELT) g.prog.xp(g.score.gain(2)); const r = Math.random(); if (r < 0.26) this.leg('hart', m.x, m.y); else if (r < 0.7 && t.grot <= TELT) this.leg('munt', m.x, m.y);
   }
   au(n, x, y) {
@@ -183,7 +192,7 @@ export class Caves {
   zicht(ax, ay, bx, by) { const f = this.g.floor, n = Math.ceil(Math.hypot(bx - ax, by - ay) / 6); for (let i = 1; i < n; i++) if (!f.isWalk(ax + (bx - ax) * i / n, ay + (by - ay) * i / n)) return false; return true; }
   loop(m, dx, dy) { const f = this.g.floor, r = Math.min(m.r, 9); let ok = true; if (this.past(f, m.x + dx, m.y, r)) m.x += dx; else ok = false; if (this.past(f, m.x, m.y + dy, r)) m.y += dy; else ok = false; return ok; }
   update(dt) {
-    const g = this.g; g.sound.grot(this.in && !this.neer ? 1 : 0); if (!this.in) return; this.scherm(dt); if (this.pauze) return;
+    const g = this.g; g.sound.grot(this.in && !this.neer ? 1 : 0); if (!this.in) return; this.scherm(dt); if (this.pauze || this.slag.update(dt)) return;
     const p = g.player, s = this.s, was = this.slaat; this.rust = Math.max(0, this.rust - dt); this.slaat = Math.max(0, this.slaat - dt); this.kwets = Math.max(0, this.kwets - dt);
     if (was > 0 && was < SLAG - 0.03) this.raak(); if (this.neer) return;
     if (Math.abs(this.duw[0]) + Math.abs(this.duw[1]) > 6) { g._move(this.duw[0] * dt, 0); g._move(0, this.duw[1] * dt); const q = Math.exp(-dt * 11); this.duw[0] *= q; this.duw[1] *= q; }
@@ -279,23 +288,20 @@ export class Caves {
     for (const m of this.mobs) {
       const im = this.plaat(m), wit = m.flits > 0 && m.k !== 'barend' ? this.wit(im) : im, tril = m.st === 'schraap' || m.st === 'op' ? Math.round(Math.sin(t * 60)) : 0; out.push({ base: m.y, z: 1, drawFn: (c, cx, cy) => {
         const x = Math.round(m.x) - cx, y = Math.round(m.y) - cy; if (m.k !== 'barend') { c.fillStyle = 'rgba(8,4,12,0.4)'; const r = m.z > 5 ? 5 : m.r - 1; c.fillRect(x - r, y - 1, r * 2, 3); c.fillRect(x - r + 2, y - 2, r * 2 - 4, 5); }
-        c.drawImage(wit, x - Math.round(im.width / 2) + tril, y - im.height + 3 - Math.round(m.z)); if (m.hp < m.max && m.k !== 'barend') { const y2 = y - im.height - Math.round(m.z) - 1; c.fillStyle = '#100810'; c.fillRect(x - 8, y2, 16, 4); c.fillStyle = '#e04040'; c.fillRect(x - 7, y2 + 1, Math.max(1, Math.round(14 * m.hp / m.max)), 2); }
+        { const [vx, vy, vo] = this.slag.vorm(m), w = Math.round(im.width * vx), h = Math.round(im.height * vy); c.drawImage(wit, x - Math.round(w / 2) + tril + vo, y - h + 3 - Math.round(m.z), w, h); } if (m.hp < m.max && m.k !== 'barend') { const y2 = y - im.height - Math.round(m.z) - 1; c.fillStyle = '#100810'; c.fillRect(x - 8, y2, 16, 4); c.fillStyle = '#e04040'; c.fillRect(x - 7, y2 + 1, Math.max(1, Math.round(14 * m.hp / m.max)), 2); }
       } });
     }
     for (const k of this.kruik) zet(k.img, k.x, k.y + 2); for (const b of this.buit) zet(this.img(b.k, b.k === 'hart' ? T.hartje : T.munt), b.x, b.y - Math.abs(Math.sin(b.t * 4)) * 4 - (b.t < 0.35 ? Math.sin(b.t / 0.35 * Math.PI) * 10 : 0), b.y);
-    for (const q of this.schot) zet(this.img(q.k, T[q.k]), q.x, q.y - 6, q.y); for (const q of this.poef) out.push({ base: q.y + 10, z: 2, drawFn: (c, cx, cy) => { const k = q.t / 0.45; c.fillStyle = `rgba(240,230,220,${0.8 * (1 - k)})`; for (let i = 0; i < 7; i++) { const a = i * 0.9, r = 3 + k * 13, z = Math.round(4 * (1 - k)) + 1; c.fillRect(Math.round(q.x + Math.cos(a) * r - cx - z / 2), Math.round(q.y + Math.sin(a) * r * 0.7 - cy - z / 2), z, z); } } });
+    for (const q of this.schot) zet(this.img(q.k, T[q.k]), q.x, q.y - 6, q.y); this.slag.restjes(out); for (const q of this.poef) if (q.t >= 0) out.push({ base: q.y + 10, z: 2, drawFn: (c, cx, cy) => { const k = q.t / 0.45; c.fillStyle = `rgba(240,230,220,${0.8 * (1 - k)})`; for (let i = 0; i < 7; i++) { const a = i * 0.9, r = 3 + k * 13, z = Math.round(4 * (1 - k)) + 1; c.fillRect(Math.round(q.x + Math.cos(a) * r - cx - z / 2), Math.round(q.y + Math.sin(a) * r * 0.7 - cy - z / 2), z, z); } } });
     for (const d of this.ding) {
       if (d.soort === 'zwaard') zet(s.zwaard ? this.img('leeg', () => T.steen(0)) : this.img('zwaardsteen', T.steenMetZwaard), d.x, d.y + (s.zwaard ? 0 : 4 + 0), d.y);
       else if (d.soort === 'poort') { zet(this.img(`poort${d.eis}${d.open}`, () => T.poort(d.eis, d.open)), d.x, d.y + 2, d.y); const n = this.nodig; if (n.length) { const k = n.filter((q) => this.aan(q.id)).length; zet(this.img(`lampjes${n.length}${k}`, () => T.lampjes(n.length, k)), d.x + 1, d.y - 32, d.y + 0.5); } } else if (d.soort === 'hendel') zet(this.img(`hendel${this.aan(d.id)}`, () => T.hendel(this.aan(d.id))), d.x, d.y); else if (d.soort === 'licht') zet(this.img(`licht${this.aan(d.id)}`, () => T.lichtzwam(this.aan(d.id))), d.x, d.y);
       else if (d.soort === 'kist') zet(this.img(`kist${!!s.kist[d.id]}`, () => T.kist(!!s.kist[d.id])), d.x, d.y); else if (d.soort === 'sleutel') zet(this.img('sleutel', T.sleutel), d.x, d.y - 3 + Math.sin(t * 4) * 2, d.y); else if (d.soort === 'wortels') zet(this.img('wortels', T.wortels), d.x + (d.schud ? Math.sin(t * 70) * 1.5 : 0), d.y, d.y - 18); else if (d.soort === 'deur') zet(this.img(`deur${s.baas}`, () => T.kabouterdeur(s.baas)), d.x, d.y, d.y - 6);
     }
     if (s.zwaard && !this.neer) { // het zwaard: in zijn hand, of met een zwaai
-      const S = g.S, ox = -Math.round((g.cam.x - Math.floor(g.cam.x)) * S), oy = -Math.round((g.cam.y - Math.floor(g.cam.y)) * S), px = (Math.round((p.x - g.cam.x) * S + 0.01) - ox) / S, py = (Math.round((p.y - g.cam.y) * S + 0.01) - oy) / S, slaat = this.slaat > 0;
-      const k = 1 - this.slaat / SLAG, a = slaat ? this.hoek + this.kant * (1.45 - 2.9 * Math.min(1, k * 1.15)) : { down: 2.1, up: -1.05, left: 2.6, right: 0.55 }[p.dir], [hx, hy] = slaat ? [Math.cos(this.hoek) * 6, -11 + Math.sin(this.hoek) * 5] : { down: [-7, -9], up: [7, -9], left: [-3, -8], right: [3, -8] }[p.dir], im = T.zwaard(a, !!s.kist.slijpsteen);
-      if (!(this.blink)) out.push({ base: p.y + (p.dir === 'up' || (slaat && Math.sin(a) < -0.3) ? -1 : 0.5), z: 1, drawFn: (c) => {
-        if (slaat) { const v = this.hoek + this.kant * 1.45, w = a; for (let i = 0; i < 22; i++) { const q = v + (w - v) * i / 21; c.fillStyle = `rgba(255,255,255,${0.05 + 0.4 * (i / 21) ** 2})`; for (const r of [14, 17, 20, 22]) c.fillRect(Math.round(Math.cos(q) * r) + px + hx - 1, Math.round(Math.sin(q) * r) + py + hy - 1, 3, 3); } }
-        c.drawImage(im, px + Math.round(hx) - 30, py + Math.round(hy) - 30);
-      } });
+      const S = g.S, ox = -Math.round((g.cam.x - Math.floor(g.cam.x)) * S), oy = -Math.round((g.cam.y - Math.floor(g.cam.y)) * S), px = (Math.round((p.x - g.cam.x) * S + 0.01) - ox) / S, py = (Math.round((p.y - g.cam.y) * S + 0.01) - oy) / S, slaat = this.slag.bezig;
+      const boven = slaat ? Math.sin(this.slag.stand(p.dir)[0]) < -0.3 : p.dir === 'up'; this.voet = [px, py];
+      if (!this.blink) out.push({ base: p.y + (boven && !this.slag.rond ? -1 : 0.5), z: 1, drawFn: (c) => this.slag.arm(c, px, py, p.dir, !!s.kist.slijpsteen) });
     }
     return out;
   }
@@ -304,12 +310,12 @@ export class Caves {
   light(ctx, cx, cy) {
     if (!this.in) return; const g = this.g, W = g.vw + 2, H = g.vh + 2, s = this.s, f = g.floor, p = g.player, lm = this.lm ||= canvas(8, 8); if (lm.width !== W || lm.height !== H) { lm.width = W; lm.height = H; } const x = lm.getContext('2d'), G = this.gl ||= {};
     x.globalCompositeOperation = 'source-over'; x.fillStyle = `rgb(${this.L.licht})`; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
-    const L = [[p.x, p.y - 12, s.kist.lantaarn ? 128 : 92, [255, 224, 176]], ...f.lampen]; for (const d of this.ding) { if (d.soort === 'licht') L.push([d.x, d.y - 12, this.aan(d.id) ? 84 : 26, [70, 220, 200]]); else if (d.soort === 'zwaard' && !s.zwaard) L.push([d.x, d.y - 14, 46, [255, 244, 200]]); else if (d.soort === 'sleutel') L.push([d.x, d.y, 34, [255, 220, 110]]); else if (d.soort === 'deur' && s.baas) L.push([d.x, d.y - 8, 74, [255, 190, 100]]); } for (const q of this.schot) L.push([q.x, q.y - 6, 20, q.k === 'spore' ? [70, 210, 160] : [120, 90, 60]]); if (this.baas && this.baas.st !== 'slaap') L.push([this.baas.x, this.baas.y - 16, 90, [150, 120, 130]]);
+    const L = [[p.x, p.y - 12, s.kist.lantaarn ? 128 : 92, [255, 224, 176]], ...f.lampen]; for (const d of this.ding) { if (d.soort === 'licht') L.push([d.x, d.y - 12, this.aan(d.id) ? 84 : 26, [70, 220, 200]]); else if (d.soort === 'zwaard' && !s.zwaard) L.push([d.x, d.y - 14, 46, [255, 244, 200]]); else if (d.soort === 'sleutel') L.push([d.x, d.y, 34, [255, 220, 110]]); else if (d.soort === 'deur' && s.baas) L.push([d.x, d.y - 8, 74, [255, 190, 100]]); } for (const q of this.schot) L.push([q.x, q.y - 6, 20, q.k === 'spore' ? [70, 210, 160] : [120, 90, 60]]); if (this.baas && this.baas.st !== 'slaap') L.push([this.baas.x, this.baas.y - 16, 90, [150, 120, 130]]); L.push(...this.slag.lichten(p));
     for (const [a, b, r, c, vuur] of L) { const X = a - cx, Y = b - cy; if (X < -r || Y < -r || X > W + r || Y > H + r) continue; const im = G[r + ':' + c] ||= T.gloed(r, c), q = vuur ? 1 + Math.sin(g.t * 11 + a) * 0.03 + Math.sin(g.t * 23 + b) * 0.02 : 1; x.drawImage(im, Math.round(X - r * q), Math.round(Y - r * q), r * 2 * q, r * 2 * q); }
     ctx.fillStyle = 'rgb(8,6,10)'; const l0 = Math.ceil(-cx), t0 = Math.ceil(-cy), r0 = Math.floor(f.w - cx), b0 = Math.floor(f.h - cy); if (l0 > 0) ctx.fillRect(0, 0, l0, H); if (t0 > 0) ctx.fillRect(0, 0, W, t0); if (r0 < W) ctx.fillRect(r0, 0, W - r0, H); if (b0 < H) ctx.fillRect(0, b0, W, H - b0); // buiten de kaart is het net zo donker als de rots
     ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(lm, 0, 0); ctx.globalCompositeOperation = 'source-over';
   }
-  bubble(ctx) { if (this.in) this.wijs(ctx); if (this.in && this.roep && this.baas) this.g.high.bubble(ctx, this.roep.t, this.baas.x, this.baas.y - 58, this.roep.l); }
+  bubble(ctx) { if (this.in) { this.wijs(ctx); if (this.s.zwaard && this.voet) { const cam = this.g.cam; this.slag.boven(ctx, Math.floor(cam.x), Math.floor(cam.y), ...this.voet, !!this.s.kist.slijpsteen); } } if (this.in && this.roep && this.baas) this.g.high.bubble(ctx, this.roep.t, this.baas.x, this.baas.y - 58, this.roep.l); }
 }
 export const grotCss = `
 #l2hp, #l2doel { display: none; } #l2ui.grot #l2hot, #l2ui.grot #l2quest, #l2ui.grot #l2reg, #l2ui.grot #l2patl { display: none !important; }
