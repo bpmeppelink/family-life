@@ -134,6 +134,7 @@ export class Season {
   rug() { const on = this.id === 'koningsdag' && (this.s.today.markt || 0) < 4 && this.hour < 21; this.p.kleed.alpha = on ? 1 : 0; return on; }
   kids() { const on = this.id === 'maarten' && this.hour >= 17 && this.hour < 21.5 && !this.s.today.lied; for (const e of this.p.kids) e.alpha = on ? 1 : 0; return on; }
   _dress({ e, old, seed }, nr) {
+    if (old.seizoen) return old.seizoen(nr); // bomen.js tekent elk seizoen zelf
     if (nr === 3 && e.group === 'shed' && old.height > 60) return roofed(old, 0.8, 0.27);
     if (nr === 1) return old; const big = old.width >= 40;
     if (old.leafy) { const c = remap(old, leaf(nr, seed, big)); return nr === 3 ? capped(c) : c; }

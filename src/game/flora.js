@@ -13,34 +13,6 @@ function trunk(p, cx, by, h, w, { gnarly = false, color = '#8a6a50', seed = 1 } 
     }
   }
 }
-export function tree({ rx = 26, ry = 21, th = 20, tw = 5, ramp = RAMP.leaf, seed = 1, n = 10 } = {}) {
-  const w = rx * 2 + 6, h = ry * 2 + th;
-  return makeSprite(w, h, (p) => {
-    trunk(p, w / 2, h - 1, th + 8, tw, { seed });
-    leaves(p, clump(w / 2, ry + 1, rx, ry, seed, n), ramp, seed);
-  });
-}
-// ronde boom in klassieke SNES-vorm: brede kruin met schubben van bladeren in lichtringen, en een korte stam met wortels
-export function roundTree(rx, ry, ramp = RAMP.leaf, seed = 1) {
-  const w = rx * 2 + 4, th = 13, h = ry * 2 + th;
-  return makeSprite(w, h, (p) => {
-    const cx = w / 2, cy = ry + 1, by = h - 1, W = '#a87444';
-    for (const [d, len] of [[-1, 11], [1, 11], [-1, 6], [1, 6]]) for (let i = 0; i < 9; i++) { const x = cx + d * (len * (i / 9) ** 1.6 + 2), y = by - 9 + i; p.rect(x - 2, y, 4, 2, d < 0 ? W : shade(W, -0.3)); }
-    p.rect(cx - 6, by - 14, 12, 13, W); p.rect(cx - 6, by - 14, 3, 13, shade(W, 0.25)); p.rect(cx + 2, by - 14, 4, 13, shade(W, -0.35)); p.rect(cx - 1, by - 8, 2, 7, shade(W, -0.45)); p.rect(cx - 6, by - 14, 12, 3, shade(W, -0.55));
-    const c = ramp.map(hex), lx = cx - rx * 0.12, ly = cy - ry * 0.22;
-    for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
-      const e = (x / rx) ** 2 + (y / ry) ** 2; if (e > 1) continue;
-      const X = Math.round(cx + x), Y = cy + y, d = Math.hypot((X - lx) / rx, (Y - ly) / ry);
-      // schubben: halve boogjes in rijen, om en om verspringend
-      const row = Math.floor((y + 200) / 5), u = ((x + 200 + (row & 1) * 4) % 8) - 3.5, v = (y + 200) % 5, arc = v - (u * u) / 4.2;
-      let k = d < 0.34 ? 4 : d < 0.66 ? 3 : d < 0.98 ? 2 : 1;
-      if (arc < 0) k -= 1; else if (arc < 1 && d < 0.8) k += 1;
-      if (e > 0.88) k = Math.min(k, 1);
-      p.px(X, Y, c[Math.max(0, Math.min(5, k))]);
-    }
-    const r = rng(seed); for (let i = 0; i < 5; i++) { const a = r() * 6.28, q = 0.3 + r() * 0.4; p.rect(cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q, 2, 1, c[5]); }
-  });
-}
 // laag klaverstruikje: vier ronde bladeren met een donker hart, in rijen te planten
 export function clover(ramp = RAMP.leaf) {
   return makeSprite(15, 14, (p) => {
