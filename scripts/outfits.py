@@ -32,11 +32,6 @@ def geel(s): ruit(s, ['#a86c08', '#d49414', '#f4bc24', '#ffd848'], ['#5c3c08', '
 def zwart(s):
     s.verf(s.stof, ['#0c0c12', '#181820', '#262630', '#363644', '#4c4c60'], s.plooi() * .9); s.zet(s.inkt, '#08080c'); s.verf(s.tee, ['#a8a4a0', '#d4d0c8', '#f4f0e8'], .9 - (s.yy - 150) / 90); s.naad([(97, 152), (106, 161), (120, 164), (131, 161), (138, 156)], '#8c8884', 1)
     for y in (207, 239, 274): s.bol(114, y, 2.4, 2.4, ['#50505c', '#a0a0b0', '#e8e8f0'], '#08080c')
-def zwembroek(s): # een gestreepte badhanddoek om zijn schouders
-    HU = ['#a8603c', '#cc7c54', '#eca074', '#fcc098', '#ffd8b8']; s.verf(s.lijf, HU, s.plooi()); s.mouwen(); s.vorm([(97, 150), (106, 161), (131, 161), (140, 152), (136, 180), (128, 299), (104, 299), (100, 180)], HU, .74 - (s.xx - 100) / 160, None); s.lijn(116, 190, 115, 299, '#cc7c54', 1)
-    for pts, k in (([(92, 128), (100, 154), (104, 200), (105, 299), (56, 299), (48, 200), (36, 176), (58, 152)], -1), ([(155, 128), (138, 156), (131, 200), (130, 299), (190, 299), (194, 200), (212, 170), (186, 148)], 1)):
-        m = s.vorm(pts, ['#8c94b0', '#c4ccdc', '#f0f4f8', '#ffffff']); u = (s.xx - k * (s.yy - 150) * .10 + 300) % 24; s.verf(m & (u < 11), ['#143c80', '#1c60b4', '#3890dc', '#78c0f8'], s.plooi()); s.verf(m & (u > 14) & (u < 16), ['#c02c30', '#f05048'], s.plooi())
-
 def cowboy(s):
     LEER = ['#3c1c0c', '#5c2e14', '#84481f', '#a8652f', '#cc8c4c']; HEMD = ['#a08058', '#c8aa7c', '#e8d0a0', '#f8ecc8', '#fffbe8']; s.verf(s.lijf, HEMD, s.plooi()); s.mouwen(); [s.naad([(64 + i * 9, 160), (62 + i * 9, 299)], '#d8bc88', 1) for i in range(14)]
     for x, y in ((115, 226), (115, 256), (115, 286)): s.bol(x, y, 2.8, 2.8, ['#94a0b0', '#e0e8f0', '#ffffff'], INKT)
@@ -87,7 +82,7 @@ def ruimte(s):
     s.zet(s.el(118, 160, 74, 21), INKT); s.verf(s.el(118, 159, 72, 19), CHROOM[1:], np.interp((s.xx - 46) / 144, *METAAL) + .1); s.zet(s.el(118, 155, 62, 13), INKT); d = np.hypot((s.xx - 118) / 84, (s.yy - 86) / 84); bui = (s.al == 0) & (d < 1); boven = (d < 1) & (s.yy < 161); kop = s.kop
     bin = boven & s.el(118, 86, 84, 84); achter = bin & ~kop; s.verf(achter, ['#1c3054', '#2c4c7c', '#4c78ac', '#80b0d8'], .55 - (s.yy - 10) / 330 + (s.xx - 118) / 500); s.a[kop] = s.oud[kop]; s.al[kop] = 255
     s.zet(boven & (d > .955), INKT); s.zet(boven & (d > .90) & (d <= .955), s.trap(.95 - (s.xx - 34) / 260 - (s.yy) / 400, CHROOM[2:])); g = (d < .84) & (d > .70) & (s.xx < 84) & (s.yy < 78) & (s.yy > 26); s.zet(g, '#ffffff', .62); s.zet((d < .84) & (d > .74) & (s.xx > 178) & (s.yy > 104) & (s.yy < 128), '#ffffff', .4); s.zet((d < .9) & (s.yy < 160) & (np.abs(s.xx - s.yy * -.6 - 158) < 9), '#d8f0ff', .13)
-PAKKEN = dict(rood=rood, geel=geel, zwart=zwart, zwembroek=zwembroek, cowboy=cowboy, avontuur=avontuur, kerst=kerst, ruimte=ruimte)
+PAKKEN = dict(rood=rood, geel=geel, zwart=zwart, cowboy=cowboy, avontuur=avontuur, kerst=kerst, ruimte=ruimte)
 if __name__ == '__main__':
     for n in sys.argv[1].split(',') if len(sys.argv) > 1 else PAKKEN:
         for kus, bron, kaart in (('', 'src/images/hans/los.webp', 'src/images/hans.webp'), ('-kus', 'src/images/hans/los-kus.webp', 'src/images/hans/portret-kus.webp')):

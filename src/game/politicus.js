@@ -14,54 +14,54 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 export const WAKE_UP = `${SHORT} wakker maken`;
 
 // wat hij zegt, per antwoord van Hans wat hij terugzegt (en soms de uitslag), en soms een reactie van iemand anders
-const HELLO = [`Hè? O. Goedemorgen. ${FULL}, raadslid voor de ${PARTY}. Wij willen dat alles blijft zoals het is.`, [
-  ['Wat verandert er dan?', 'De naam. Vroeger heetten we Partij voor Zo Laten. Dat was al een hele stap, hoor.'],
-  ['Dus afgekort is dat PVV?', 'Ja, daar kwam ik later ook achter. Toen waren de pennen al gedrukt. Vierhonderd stuks.']],
+const HELLO = [`Maar laat ik me even voorstellen. Ik ben ${FULL}, raadslid voor de ${PARTY}. Wij willen dat alles in het dorp blijft zoals het is.`, [
+  ['Wat verandert er dan?', 'Alleen de naam van de partij. Vroeger heetten we Partij voor Zo Laten, maar daar kregen we te weinig stemmen mee.'],
+  ['Dus afgekort is dat PVV?', 'Ja, daar kwam ik later ook achter. Maar toen hadden we al vierhonderd pennen laten drukken.']],
 `Sabine appt: Was dat ${SHORT}? Die viel ooit in slaap tijdens zijn eigen toespraak. Hij werd wakker van het applaus.`];
 const TALKS = [
-  [`Ik beslis alles zelf, Hans. Ik vraag alleen eerst even wat ${PASTOOR} ervan vindt.`, [
-    ['En als jullie het oneens zijn?', 'Dan denk ik nog eens goed na. Net zo lang tot ik het met hem eens ben.'],
-    ['Dan beslist hij toch?', 'Dat heb ik hem ook gevraagd. Hij zegt van niet. Dus dan is het zo.']],
+  [`Als raadslid neem ik mijn eigen beslissingen, Hans. Maar ik vraag altijd wel eerst even wat ${PASTOOR} ervan vindt.`, [
+    ['En als jullie het oneens zijn?', 'Dan denk ik er thuis nog eens rustig over na, net zo lang tot ik het toch met hem eens ben.'],
+    ['Dan beslist hij toch?', 'Dat heb ik hem ook gevraagd. Hij vond van niet, en toen was ik gerustgesteld.']],
   `${PASTOOR}: ${SHORT} is een trouw schaap. Hij slaapt ook als een schaap, meestal tijdens mijn preek.`],
-  ['Er zijn veel te veel regels. Daarom heb ik een nieuwe regel bedacht: er mogen geen regels meer bij.', [
-    ['Dat is toch ook een regel?', 'Ja, de laatste. Er hoort wel een uitleg bij, van negentig bladzijden.'],
-    ['Goed plan', 'Dank je. Het gaat in over vijftien jaar. Als de commissie opschiet.']]],
-  [`De zondag moet weer een rustdag worden. Geen lawaai en geen grasmaaiers. ${PASTOOR} is het helemaal met me eens.`, [
-    ['Wat doe jij op zondag?', 'Rusten. En de rest van de week oefen ik daar alvast voor.'],
-    ['En de kerkklok dan?', 'Dat is geen lawaai. Dat is traditie, met een klepel.']]],
-  ['De belasting moet omlaag. En er moet meer geld naar de dorpspomp.', [
-    ['Die pomp is toch kapot?', 'Al dertig jaar. Maar hij is van ons, en hij staat er keurig bij.'],
-    ['Waar komt dat geld vandaan?', 'Uit de reservepot. Daar zit nu elf euro in, en een briefje van mijzelf.']]],
-  ['Orde en netheid, daar begint het mee. Ik wil dat elke heg in Ezinge precies een meter twintig hoog wordt.', [
-    ['En als hij hoger is?', 'Dan komt er een brief. En helpt dat niet, dan komt er nog een brief. Met een streep eronder.'],
-    ['Hoe hoog is jouw heg?', 'Twee meter tien. Maar die stond er al voordat ik het bedacht.']]],
-  ['Zal ik mijn toespraak voorlezen? Hij duurt maar drie uur. Punt een: inleiding op de inleiding.', [
-    ['Graag!', 'Dames en heren, het verheugt mij... het verheugt mij... zzz... Hè? Waar was ik?'],
-    ['Een andere keer', 'Dat zegt iedereen. Er is al een wachtlijst voor een andere keer.']]],
-  [`${PASTOOR} zegt dat bier en wiet van de duivel zijn. Ik heb er meteen een voorstel over geschreven.`, [
-    ['Wat zit er in je thermoskan?', 'Kruidenbitter. Dat is van planten gemaakt, Hans. Dat valt onder landbouw.'],
-    ['Is het aangenomen?', 'Er was één stem voor. De rest van de raad zat in het café.']]],
-  ['Henk is boos op me. Hij vindt mijn partij te slap.', [
-    ['Klopt dat?', 'Daar wil ik geen ja op zeggen. En ook geen nee. Ik geloof dat hij dat bedoelt.'],
-    ['Werken jullie samen?', 'Dat hebben we geprobeerd. Hij schreeuwde en ik sliep. Na een uur waren we het eens.']],
+  ['Ik vind dat er veel te veel regels zijn. Daarom heb ik voorgesteld dat er geen nieuwe regels meer bij mogen komen.', [
+    ['Dat is toch ook een regel?', 'Dat zei de secretaris ook. Daar zijn we nu al een half jaar over aan het vergaderen.'],
+    ['Dat klinkt goed', 'Dank je. Je bent de eerste die dat zegt. De rest van de raad wilde eerst een rapport.']]],
+  [`Ik vind dat de zondag weer een echte rustdag moet worden, zonder grasmaaiers. ${PASTOOR} is het daar helemaal mee eens.`, [
+    ['Wat doe jij op zondag?', 'Dan ga ik naar de kerk en daarna doe ik een dutje. Soms doe ik het andersom.'],
+    ['En de kerkklok dan?', 'Die hoort erbij. En eerlijk gezegd heb ik hem nodig, want anders slaap ik door de dienst heen.']]],
+  ['Er is een beetje geld over op de begroting. Ik wil het gebruiken om de dorpspomp op te knappen.', [
+    ['Die pomp is toch kapot?', 'Al dertig jaar. Maar hij staat er zo mooi bij, en iedereen spreekt daar altijd af. Dan mag er best een likje verf op.'],
+    ['Hoeveel geld is het?', 'Elf euro. Dus het wordt een klein potje verf, en ik schilder hem zelf.']]],
+  ['Ik ben bezig met de heggen in het dorp. Het zou zo netjes staan als ze allemaal precies even hoog waren.', [
+    ['En als iemand niet wil?', 'Dan stuur ik een vriendelijke brief. En daarna nog een, maar verder durf ik eigenlijk niet te gaan.'],
+    ['Hoe hoog is die van jou?', 'Die is twee meter tien. Dat is te hoog, ik weet het. Maar er zit een merel in te broeden, dus ik kan er niet aankomen.']]],
+  ['Ik heb een toespraak geschreven voor het dorpsfeest. Hij duurt ongeveer drie uur. Zal ik hem eens voorlezen?', [
+    ['Graag, ik luister', 'Dames en heren, het doet mij veel plezier... zzz... O, neem me niet kwalijk. Dat gebeurt me nou altijd bij de eerste zin.'],
+    ['Kan hij wat korter?', 'Dat vraagt iedereen. Ik zou het stuk over de geschiedenis van de lantaarnpalen kunnen schrappen, maar dat is juist zo mooi.']]],
+  [`${PASTOOR} vindt dat er in het dorp te veel gedronken wordt. Ik heb beloofd dat ik er een voorstel over schrijf.`, [
+    ['Wat zit er in je thermoskan?', 'Kruidenbitter, voor mijn maag. Dat had ik er misschien niet bij moeten zeggen.'],
+    ['Wat vindt de raad ervan?', 'Dat weet ik nog niet. Toen ik het wilde bespreken, zaten ze allemaal in het café.']]],
+  ['Henk is boos op me. Hij vindt dat ik te voorzichtig ben en dat ik nooit eens met mijn vuist op tafel sla.', [
+    ['Klopt dat?', 'Ik ben bang van wel. Ik heb het thuis geprobeerd, maar toen viel mijn kopje om. Het past niet bij me.'],
+    ['Trek je er niets van aan', 'Dat is aardig van je. Meestal wacht ik tot hij is uitgemopperd, en dan drinken we samen koffie.']],
   `Boer Henk: Die ${SHORT}? Die is zo traag, daar groeit mos op. Aan de noordkant.`],
-  ['Vroeger was alles beter. Als het aan mij ligt, wordt het in Ezinge weer 1962.', [
-    ['Wat was er in 1962?', 'Geen idee, ik was er nog niet. Maar op de foto\'s ziet het er heerlijk rustig uit.'],
-    ['Zonder internet?', 'Nee, met internet. Je moet het ook niet overdrijven.']]],
-  ['In twaalf jaar heb ik één ding voor elkaar gekregen. Dat bankje bij de kerk.', [
-    ['Een mooi bankje!', 'Dank je. Het staat met de rug naar het uitzicht. Anders kreeg ik er geen meerderheid voor.'],
-    ['Alleen een bankje?', 'Er zou ook een prullenbak komen. Maar daar wordt nog over nagedacht. Sinds acht jaar.']]],
-  [`${PASTOOR} vindt de badjas van Patricia te kort. Ik moet er een rapport over schrijven.`, [
-    ['En, wat staat erin?', 'Dat het onderzoek nog loopt. Ik ben nu vier keer langs geweest. Voor de zekerheid.'],
-    ['Laat haar toch', 'Dat zei ze zelf ook. En toen knipoogde ze. Dat staat nu in het verslag.']],
+  ['Soms denk ik dat vroeger alles beter was. Ik heb thuis een foto van het dorp uit 1962, en daar kijk ik graag naar.', [
+    ['Wat staat erop?', 'De kerk, de pomp en een man die op een stoel voor zijn huis zit te slapen. Ik voel me erg met hem verbonden.'],
+    ['Nu is het ook mooi, hoor', 'Dat is zo. En eerlijk gezegd zou ik de verwarming niet kunnen missen.']]],
+  ['In twaalf jaar tijd heb ik één ding voor elkaar gekregen, en daar ben ik trots op. Dat is het bankje bij de kerk.', [
+    ['Het is een mooi bankje', 'Dank je. Alleen hebben ze het verkeerd om neergezet, met de rug naar het uitzicht. Dat zit me nog steeds dwars.'],
+    ['Is dat alles?', 'Er zou nog een prullenbak naast komen. Maar we werden het niet eens over de kleur, en toen is het blijven liggen.']]],
+  [`${PASTOOR} heeft geklaagd over de badjas van Patricia. Hij vindt hem te kort, en nu moet ik er iets over opschrijven.`, [
+    ['En, wat schrijf je op?', 'Dat het haar eigen badjas is, en dat de gemeente daar niet over gaat. Ik ben er best tevreden over.'],
+    ['Laat haar toch', 'Dat vind ik eigenlijk ook. Ze gaf me een kop thee en toen ben ik op haar bank in slaap gevallen.']],
   `Patricia: ${SHORT} viel op mijn bank in slaap, nog voordat ik iets kon uittrekken. Mijn regenjas, bedoel ik.`],
-  ['Eerlijk gezegd ben ik bang voor verandering. Vorige week was er andere koffie op het gemeentehuis.', [
-    ['Wat heb je toen gedaan?', 'De vergadering stilgelegd. Drie dagen lang. Toen was de oude koffie terug.'],
-    ['Waarom heet je partij dan zo?', 'Het bord was in de aanbieding. Het hing eerst bij een kapper.']]],
-  ['Het is zover, Hans. Vandaag kiest Ezinge een nieuwe dorpsraad. Er is één stoel, en daar zit ik al twaalf jaar op. Op wie stem jij?', [
-    [`Op ${SHORT}`, 'Dank je. Dat is er één. Met die van mijzelf erbij wordt het een grote overwinning.', `De uitslag in Ezinge: ${SHORT} wint met twee stemmen. Hij belooft dat er niets verandert.`],
-    ['Op boer Henk', 'Dat mag. Ik schrijf het op met potlood, dan kun je nog terug.', `De uitslag in Ezinge: Henk krijgt twee stemmen en wil een hertelling. Hij denkt dat er één van buiten komt. ${SHORT} blijft gewoon zitten.`],
-    ['Op Henny de kip', 'Die staat niet op de lijst. Al is ze in een debat wel sterker dan ik.', `De uitslag in Ezinge: kip Henny wint met 61 stemmen. Toch blijft ${SHORT} zitten. Henny ook, op een ei.`]]],
+  ['Ik moet je iets bekennen, Hans. Ik ben een beetje bang voor verandering. Vorige week hadden ze andere koffie op het gemeentehuis.', [
+    ['Was die niet lekker?', 'Hij was juist heel lekker. Dat maakte het nog moeilijker, want nu weet ik niet meer wat ik moet kiezen.'],
+    ['Waarom heet je partij dan zo?', 'Het bord was in de aanbieding, want het hing eerst bij een kapper. Pas later bedacht ik wat er eigenlijk op stond.']]],
+  ['Het is zover, Hans. Vandaag kiest Ezinge een nieuwe dorpsraad. Er is één stoel, en daar zit ik al twaalf jaar op. Op wie ga jij stemmen?', [
+    [`Op ${SHORT}`, 'Dank je wel, dat doet me goed. Met die van mijzelf erbij heb ik er dan al twee.', `De uitslag in Ezinge: ${SHORT} wint met twee stemmen. Hij belooft dat er niets verandert.`],
+    ['Op boer Henk', 'Dat mag natuurlijk, daar zijn het verkiezingen voor. Ik vind het wel jammer, maar ik kan ertegen.', `De uitslag in Ezinge: Henk krijgt twee stemmen en wil een hertelling. Hij denkt dat er één van buiten komt. ${SHORT} blijft gewoon zitten.`],
+    ['Op Henny de kip', 'Ik geloof niet dat ze op de lijst staat. Al is ze wel een stuk wakkerder dan ik.', `De uitslag in Ezinge: kip Henny wint met 61 stemmen. Toch blijft ${SHORT} zitten. Henny ook, op een ei.`]]],
 ];
 const SNORE = ['Zzz...', 'Zzz... rondvraag...', 'Zzz... bezwaar...', 'Zzz... nog koffie...', 'Zzz... zevende punt...', 'Zzz... amen...'];
 const BYE = ['Ik ga eens rustig vertrekken.', 'Ik neem het mee naar de commissie.', 'Zo. Dat was weer een drukke dag.'];

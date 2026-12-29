@@ -10,31 +10,31 @@ const hfst = (wie, n) => (m, g) => ((g.state[wie] || {}).hfst || 0) >= n;
 
 // ---------- de eerste keer achterom ----------
 export const ACHTEROM = {
-  henk: ['Zo. Ik ben maar achterom gelopen. Dat doen we hier al vier generaties. Een voordeur is voor de post en voor slecht nieuws.', k(
+  henk: ['Zo. Ik ben maar achterom gelopen. Dat doet iedereen hier, zo lang als ik leef. Een voordeur is voor de post en voor slecht nieuws.', k(
     ['Kom gerust verder', ['Ik stá al verder. Maar het is netjes dat je het zegt.']],
     ['Dit is wel mijn tuin', ['Ja, en die ligt in mijn dorp. Dus zo staan we allebei een beetje op eigen erf.']])],
   kwame: ['Sorry, ik loop zomaar je tuin in. In Utrecht belde ik eerst, dan appte ik, en dan stond ik nog een kwartier op de stoep. Hier riep Anita uit haar raam: joh, achterom!', k(
     ['Zo doen we dat hier', ['Dat dacht ik al. Het hek stond open en de hele straat zwaaide me erdoorheen.']],
     ['Ik moet er ook aan wennen', ['Gelukkig. Dan zijn we met zijn tweeën. Zullen we afspreken dat we altijd eerst even kuchen?']])],
-  politicus: ['Ik ben achterom gekomen. Aan de voorkant zit een bel, en van bellen worden mensen wakker. Het is tenslotte een dorp.', k(
-    ['Je sliep zelf anders ook', ['Ik lette op je perenboom. Met mijn ogen dicht, dan hoor je beter of hij omvalt.']],
-    ['Mag dat zomaar?', ['Er is een regeling voor achterom lopen, uit 1911. Er staat in: ja.']])],
+  politicus: ['O, goedemorgen. Neem me niet kwalijk, ik ben achterom gelopen. Dat doet iedereen hier, het is tenslotte een dorp. En toen stond ik hier zo rustig onder je boom.', k(
+    ['Je stond te slapen', ['Dat kan kloppen. Ik doe mijn ogen even dicht om na te denken, en dan loopt het weleens uit.']],
+    ['Je bent welkom, hoor', ['Dat is vriendelijk van je. Het is een prettige boom, moet ik zeggen. Hij stelt geen vragen.']])],
   pastoor: ['Schrik niet, mijn zoon. Ik loop altijd achterom. De deur van de Heer staat ook open, en die heeft niet eens een tuinhek.', k(
-    ['U bent welkom, vader', ['Dat hoor ik graag! Ik kom dus ook als je dat níét zegt.']],
+    ['U bent welkom, vader', ['Dat hoor ik graag! Al was ik anders ook wel gekomen, hoor.']],
     ['En als ik in bad zit?', ['Dan zing ik eerst een psalm. Tegen het derde couplet heeft iedereen wel een handdoek gevonden.']])],
-  activist: ['Ik ben even achterom gelopen. Hekken zijn trouwens ook maar een idee. Vooral dat van jou, want het hangt scheef.', k(
-    ['Loop gerust binnen', ['Dank je! Een dorp zonder drempels. Daar demonstreer ik al jaren voor, en hier lukt het gewoon.']],
-    ['Kloppen mag ook', ['Je hebt gelijk. Klop klop. Zo. Ik hoop dat dit met terugwerkende kracht mag.']])],
-  wong: ['Ik loop maar meteen door naar achteren. Een voordeur in Ezinge, daar hangt de verf nog van dicht. Het is een dorp, Hans. Hier komt het eten achterom.', k(
+  activist: ['Hoi buurman! Ik ben maar gewoon achterom gelopen, dat doet iedereen hier. Zo hoort het ook in een dorp, vind ik. Je hoeft toch niet voor elk praatje een afspraak te maken?', k(
+    ['Je bent altijd welkom', ['Fijn om te horen! Dan kom ik vaker langs. En ik beloof dat ik de megafoon thuislaat.']],
+    ['Volgende keer graag kloppen', ['Dat is ook wel zo netjes. Volgende keer klop ik eerst op het hek, dan schrik je niet.']])],
+  wong: ['Ik loop maar meteen door naar achteren. De voordeuren zitten hier toch allemaal vastgeverfd. Het is een dorp, dus het eten komt gewoon achterom.', k(
     ['Heerlijk, zo hoort het', ['Precies. In Rotterdam bezorgde ik op de achtste verdieping. Zonder lift. Dit is vakantie.']],
-    ['Ik schrok me rot', ['Daarom toeter ik altijd eerst. Twee keer is eten. Drie keer is dat ik de rem niet vind.']])],
+    ['Ik schrok me rot', ['Voortaan toeter ik eerst. Twee keer betekent dat je eten er is. Drie keer betekent dat ik de rem niet kan vinden.']])],
   anita: ['Joehoe, ik ben het maar! Ik loop altijd achterom, lieverd. Aan de voorkant sta je maar te wachten, en dan wordt mijn cake koud.', k(
     ['Je bent altijd welkom', ['Dat weet ik toch. Ik had al gekeken of je thuis was. En wat je at. Doe je er morgen wat groente bij?']],
     ['Hoelang sta je daar al?', ['Een minuutje of tien. Je zong zo gezellig tegen de tomaten, daar wou ik niet tussen komen.']])],
   manny: ['Hé man. Sorry, ik zocht mijn eigen tuin. Ik ben achterom gegaan en toen was het opeens jouw achterom.', k(
     ['Blijf maar even staan', ['Relaxed. Dat is het mooie aan een dorp. Als je verdwaalt, ben je gewoon op bezoek.']],
     ['Jij woont hiernaast, Manny', ['Dat dacht ik al, man. Jouw gras is ook veel korter. Bij mij wonen er dingen in.']])],
-  sem: ['Hoi! Ik ben door het hek gegaan. Dat mag toch? Bij iedereen mag dat, want het is een dorp. Alleen bij Henk moet je dan op doel... of hij, eigenlijk.', k(
+  sem: ['Hoi! Ik ben door het hek gegaan. Dat mag toch? Bij iedereen mag dat, want het is een dorp. Behalve bij Henk, want die wil dan meteen op doel staan.', k(
     ['Tuurlijk, kom erin', ['Vet! Jouw tuin is de beste. Er kunnen er wel vier in, en dan nog een keeper.']],
     ['Weet je moeder dit?', ['Zij zei: ga maar bij Hans kijken, die heeft altijd wel iets kapot.']])],
   patricia: ['Dag buurman. Ik ben eens achterom gekomen. Dat doet het hele dorp, en het is veel spannender dan de voorkant.', k(
@@ -43,7 +43,7 @@ export const ACHTEROM = {
   joost: ['Goedemiddag! Of goedenacht, voor mij dan. Ik loop altijd achterom, net als met het brood. Er is hier geen mens die zijn voordeur gebruikt.', k(
     ['Kom verder, Joost', ['Graag. Als ik ga zitten, zeg dan om de vijf minuten iets hards. Ik ben al op sinds drie uur.']],
     ['Heb je brood bij je?', ['Nee, maar ik ruik er wel altijd naar. De honden in het dorp lopen in een rij achter me aan.']])],
-  marloes: ['Hallo Hans! Ik loop maar gewoon achterom, zoals iedereen hier. In Leeuwarden belde je dan de politie. Hier zetten ze koffie.', k(
+  marloes: ['Hallo Hans! Ik loop maar gewoon achterom, zoals iedereen hier. In Leeuwarden bellen ze dan de politie, maar hier zetten ze koffie.', k(
     ['Wil je dan ook koffie?', ['Een halfje. Ik heb zes koppen op en een les over drinkwater gegeven. Dat was een lange middag.']],
     ['Moet je niet voor de klas?', ['De school is uit. Dat hoor je aan de stilte. En aan Henk, die weer durft te mopperen.']])],
 };
@@ -228,110 +228,120 @@ export const VERHAAL = {
   ],
   // Dommelstra ligt wakker van een brief over de school
   politicus: [
-    ['Ik sliep niet, Hans. Dat dacht je. Maar ik heb al drie nachten geen oog dichtgedaan.', k(
-      ['Jij? Wakker?', ['Ik schrok er zelf ook van. Weet je hoelang een nacht duurt? Dat heeft nog nooit iemand aan de orde gesteld.']],
-      ['Ik hoorde je snurken', ['Dat was zuchten. Op een lage toon. Er is iets, en ik kan er niet onderdoor slapen.']]),
-      'Er ligt een brief in mijn la. Van de provincie. Hij ligt er al vier weken. Ik dacht: als ik hem niet openmaak, is hij er niet.',
-      ['Hans', 'Maar je hebt hem toch opengemaakt.'],
-      'Mijn thee viel erover. Toen kon ik hem lezen. Er staat in dat de school dicht moet. Onze school. Er zitten te weinig kinderen op.', k(
-        ['Weet Marloes dit al?', ['Nee. Niemand. Alleen jij en ik. En de thee.']],
-        ['Daar moet je iets aan doen!', ['Iets doen. Ja. Dat zei mijn moeder vroeger ook. Ik heb het toen naar een commissie gestuurd.']]),
-      'Ik ben al twaalf jaar tegen verandering. En nu komt er een, en die is echt. En ik weet niet hoe je zoiets tegenhoudt. Ik kan alleen vergaderen.', k(
-        ['Vertel het eerst het dorp', ['Hardop? Met mensen erbij? Hm. Ik ga erover nadenken. Snel. Nog voor de herfst.'], zet('school', 'dorp', { weet: 'Je zei dat hij het dorp over de school moest vertellen.' })],
-        ['Bel de provincie', ['Bellen... Dan nemen ze misschien op. Goed. Ik zal het doen. Mag het met jouw telefoon? Dan weten ze niet dat ik het ben.'], zet('school', 'bellen', { weet: 'Je zei dat hij de provincie moest bellen over de school.' })])],
-    [koos('school', 'dorp', ['Ik heb het verteld. Aan Marloes. Ze zei eerst niks. Toen zei ze: "Vier weken, Douwe?" Ik voelde me alsof ik in de hoek stond.'], ['Ik heb gebeld. Ik stond twee uur in de wacht. Dat was het fijnste stuk. Toen kreeg ik een mevrouw die zei: "U mag komen spreken. Vijf minuten."']),
-      'Nu moet ik een toespraak houden. In de grote zaal in Groningen. Ik heb een versie van drie uur. Die past er niet in.', k(
-        ['Vijf minuten is genoeg', ['Dat is ongeveer mijn "dames en heren". Help me, Hans. Hoe begin ik?']],
-        ['Laat eens horen', ['"Geachte voorzitter, geachte ondervoorzitter, geachte notulist, geachte stoel..." Nee, hè? Ik zie het aan je gezicht. Hoe moet het dan?']]),
-      ['Hans', 'Je moet beginnen met één zin waar iedereen wakker van wordt.'],
-      'Eén zin. Kies jij hem maar. Ik schrijf hem op mijn hand.', k(
-        ['"Ik heb een raam ingeschoten"', ['Hoe... wie heeft jou... Nee. Laat maar. Het is waar. En het gaat over kinderen, en over iets kapotmaken. Goed. Die wordt het.'], zet('zin', 'raam')],
-        ['"Wie fietste er naar school?"', ['Dan steken ze allemaal hun hand op. En dan zeg ik: straks fietst hier niemand meer. O, dat is goed. Ik krijg er zelf kippenvel van.'], zet('zin', 'fiets')],
-        ['"Beste mensen: WAKKER WORDEN!"', ['Dat zeggen ze altijd tegen míj! En nu zeg ik het tegen hen. Dat heeft iets. Mag ik er een lepel bij gebruiken, op een glas?'], zet('zin', 'wakker')]),
-      'Ik ga oefenen. Tegen jouw perenboom. Die loopt tenminste niet weg.'],
-    ['Het is gebeurd, Hans. Ik heb gesproken. Zesentachtig mensen in die zaal, en ze keken allemaal.', k(
-      ['En, hoe ging het?', ['Eerst was mijn stem weg. Toen keek ik op mijn hand.']],
-      ['Viel er iemand in slaap?', ['Nee! Niemand! Ik heb het geteld. Ik weet waar ik op moet letten.']]),
-      koos('zin', 'raam', ['Ik zei: "Ik heb ooit een raam ingeschoten. Daar heb ik mijn leven lang spijt van. U staat op het punt een school in te schieten." Het was doodstil.'], [
-        koos('zin', 'fiets', ['Alle handen gingen omhoog. Ook die van de voorzitter. En toen heb ik gewoon verteld. Van de fietsen tegen het hek, elke ochtend. Tweeëntwintig stuks.'], ['Ik riep: "WAKKER WORDEN!" Er viel een man van zijn stoel. Dat bleek de voorzitter te zijn. Hij zei achteraf dat hij het nodig had.'])]),
-      'Ze geven ons een jaar. Een jaar! Als er vijf kinderen bij komen, blijft de school open.',
-      ['Hans', 'Waar haal je vijf kinderen vandaan?'],
-      'Dat vroeg ik ook aan de pastoor. Hij werd rood en zei dat hij er niet over ging.', k(
-        ['Er staan huizen leeg', ['Voor gezinnen... Hans! Dat is het! Ik heb nog nooit zo snel iets gesnapt. Voel eens aan mijn pols, hij doet het!'], zet('plan', 'huizen', { weet: 'Je bracht hem op het idee: gezinnen in de lege huizen.' })],
-        ['Vraag Feerwerd erbij', ['De kinderen uit het dorp hiernaast! Daar is ook geen school meer. Dat zijn er zes. Ik ga bellen. Vandaag. Ik! Vandaag!'], zet('plan', 'feerwerd', { weet: 'Je bracht hem op het idee om Feerwerd te vragen.' })])],
-    ['Er is een probleem. Voor ons plan moet er iets veranderen. En daar moet de raad over stemmen. En ik moet dan... vóór stemmen.', k(
-      ['Heb je dat ooit gedaan?', ['Eén keer. Voor de lunch. Daarna heb ik een week in bed gelegen.']],
-      ['Dat kun je best', ['Je zegt dat zo makkelijk. Mijn hand gaat alleen omhoog om te vragen of het raam dicht mag.']]),
-      koos('plan', 'huizen', ['Henk is tegen. Hij zegt dat er dan mensen van buiten in die huizen komen. Ik zei: "Dat is de bedoeling, Henk. Kleine mensen. Met broodtrommels."'], ['Ze zijn bang voor een schoolbusje. Dat zou te hard rijden. Ik zei: "Ik ga voorin zitten. Dan durft niemand harder dan dertig."']),
-      ['Hans', 'En wat zegt jouw eigen partij?'],
-      'Mijn partij, dat ben ik. We hebben er gisteravond over vergaderd, in de keuken. Het werd laat. Ik was verdeeld.', k(
-        ['Denk aan die fietsen', ['Aan het hek, elke ochtend. Ja. Als ik dan zenuwachtig word, tel ik gewoon fietsen. In plaats van schapen.'], { weet: 'Je gaf hem moed voor zijn eerste echte stem.' }],
-        ['Ik kom op de tribune zitten', ['Zou je dat doen? Op die harde stoeltjes? Er heeft nog nooit iemand voor mij gezeten. Alleen achter me, in de rij.'], { weet: 'Je zat op de tribune toen hij voor het eerst voor stemde.', blij: 3 }]),
-      'Morgenavond is het. Als ik omval, moet je me overeind zetten. En dan mijn hand omhoog doen.'],
-    ['Hans! Ik ben wakker! Uit mezelf! Al sinds zeven uur!',
-      ['Hans', 'Dat is niks voor jou. Wat is er gebeurd?'],
-      'We hebben gewonnen. Vier tegen drie. Mijn hand ging omhoog, en hij bléef omhoog. Ze moesten me vertellen dat hij weer naar beneden mocht.', k(
-        ['Je hebt iets veranderd!', ['Zeg het niet zo hard. Ja. Ik heb iets veranderd. En weet je wat het gekke is? Nu blijft alles zoals het was. Dat is toch prachtig?']],
-        ['Ik ben trots op je', ['Trots... Dat heb ik alleen weleens in een brief gelezen. En die was voor de buren. Dank je, Hans.']]),
-      koos('plan', 'huizen', ['Er komen twee gezinnen. Drie kinderen en een tweeling. Dat zijn er vijf! Het ene kind begon meteen te huilen toen het me zag. Dus dat past al goed.'], ['Maandag kwam het busje uit Feerwerd. Zes kinderen. Ik zat voorin. Ze hebben me een liedje geleerd over een krokodil. Het zit er nog steeds in.']),
-      'Nu zeggen ze dat ik weer op de lijst moet, bij de volgende verkiezingen. En ik denk: ik heb nu toch alles al gedaan? Eén ding is best veel.', k(
-        ['Ga door, je kunt het', ['Nog een ding dan. In de volgende twaalf jaar. Misschien draai ik dat bankje om. Naar het uitzicht. Oei. Ik word er helemaal duizelig van.'], zet('stoel', 'door', { blij: 8, weet: 'Door jou draait hij zijn bankje om, naar het uitzicht.' })],
-        ['Je hebt je rust verdiend', ['Dan ga ik elke ochtend op dat bankje zitten, bij het schoolhek. En dan tel ik de fietsen. Als ik in slaap val, dan is het van geluk.'], zet('stoel', 'rust', { blij: 8, weet: 'Je zei dat hij zijn rust verdiend had. Hij telt nu fietsen.' })]),
-      'Marloes heeft me een sticker gegeven. Een gouden. "Goed gewerkt." Ik heb hem op mijn pak geplakt. Dat gaat nooit meer in de was.'],
+    ['Goed dat je me wakker maakt, Hans, want ik moet iets met iemand bespreken. Ik slaap de laatste tijd slecht. Overdag val ik om, maar \'s nachts lig ik te piekeren.', k(
+      ['Waar pieker je over?', ['Over een brief van de provincie. Hij gaat over onze dorpsschool.']],
+      ['Vertel, ik luister', ['Dank je. Het gaat om een brief van de provincie, over onze dorpsschool.']]),
+      'Ze willen de school sluiten. Er zitten te weinig kinderen op, schrijven ze. Na de zomer zou het afgelopen zijn.',
+      ['Hans', 'De school dicht? Dat zou vreselijk zijn voor het dorp. Weet juf Marloes het al?'],
+      'Nee, nog niemand. Die brief ligt al vier weken in mijn la. Ik hoopte dat het vanzelf over zou gaan, maar dat doet het natuurlijk niet.', k(
+        ['Vier weken? Dat is lang', ['Ik weet het, en ik schaam me ervoor. Daarom vertel ik het nu aan jou.']],
+        ['Ik snap dat je schrok', ['Ja. Normaal kom ik voor rustige dingen, zoals een bankje. Hier weet ik niet goed raad mee.']]),
+      'Ik ben al twaalf jaar raadslid, maar zoiets groots heb ik nog nooit gedaan. Waar zou jij beginnen, als je mij was?', k(
+        ['Vertel het aan het dorp', ['Je hebt gelijk. De mensen moeten het weten, en Marloes als eerste. Ik ga vanmiddag nog bij haar langs.'], zet('school', 'dorp', { weet: 'Je zei dat hij het dorp over de school moest vertellen.' })],
+        ['Bel de provincie op', ['Dat is misschien wel het beste. Als ik ze aan de lijn krijg, kan ik vragen of er nog iets aan te doen is. Ik bel ze vanmiddag.'], zet('school', 'bellen', { weet: 'Je zei dat hij de provincie moest bellen over de school.' })]),
+      'Bedankt, Hans. Het lucht op dat iemand het weet. Ik laat je horen hoe het afloopt.'],
+    ['Ah, Hans. Je weet nog wel, van de school? Ik heb gedaan wat je zei.',
+      koos('school', 'dorp', ['Ik ben naar juf Marloes gegaan. Ze was eerst boos dat ik zo lang had gewacht, en daar had ze gelijk in. Maar daarna heeft ze meteen de provincie gebeld.'], ['Ik heb de provincie gebeld. Ik heb twee uur in de wacht gestaan, maar ik heb niet opgehangen. En ik ben er niet eens bij in slaap gevallen.']),
+      'En nu mag ik komen praten, in de grote zaal in Groningen. Ik krijg vijf minuten om te vertellen waarom onze school open moet blijven.', k(
+        ['Dat is goed nieuws!', ['Dat is het ook. Maar ik ben er wel zenuwachtig voor. Mijn toespraken duren meestal drie uur, en dan is iedereen weg.']],
+        ['Is vijf minuten genoeg?', ['Voor een ander wel. Mijn toespraken duren meestal drie uur, en dan is iedereen weg.']]),
+      ['Hans', 'Dan moet je beginnen met iets waardoor iedereen meteen luistert.'],
+      'Dat dacht ik ook al. Ik heb drie zinnen opgeschreven om mee te beginnen, maar ik kan niet kiezen. Welke vind jij de beste?', k(
+        ['"Als kind schoot ik een raam in"', ['Die is spannend om te vertellen, want het is echt gebeurd. Ik wil ermee zeggen dat je iets zo kapot hebt, maar niet zo weer heel. Goed, die neem ik.'], zet('zin', 'raam')],
+        ['"Wie van u fietste naar school?"', ['Ja, dan denken ze allemaal aan vroeger. En dan zeg ik dat onze kinderen dat straks niet meer kunnen. Goed, die neem ik.'], zet('zin', 'fiets')],
+        ['"Ik val vaak in slaap. Nu niet"', ['Dat durfde ik bijna niet op te schrijven, maar het is wel eerlijk. Dan weten ze meteen dat het mij menens is. Goed, die neem ik.'], zet('zin', 'wakker')]),
+      'Volgende week is het zover. Ik ga nog een paar keer oefenen, gewoon hier onder je boom, als je dat goedvindt.'],
+    ['Hans, ik ben in Groningen geweest! Ik heb mijn toespraak gehouden, voor een volle zaal.', k(
+      ['En, hoe ging het?', ['In het begin trilde mijn stem. Maar toen ik eenmaal bezig was, ging het vanzelf.']],
+      ['Bleef iedereen wakker?', ['Iedereen! Ik heb er speciaal op gelet, want meestal ben ik zelf degene die in slaap valt.']]),
+      koos('zin', 'raam', ['Ik begon met dat raam, zoals jij had gekozen. Het werd meteen stil. En ik zei: een school is net zo. Zo weg, en je krijgt hem nooit meer terug.'], [
+        koos('zin', 'fiets', ['Ik vroeg wie er vroeger op de fiets naar school ging, zoals jij had gekozen. Alle handen gingen omhoog, ook die van de voorzitter. Toen had ik ze.'], ['Ik zei dat ik vaak in slaap val, maar dat ik hier al weken van wakker lig. Eerst lachten ze. Daarna werd het heel stil, en toen luisterden ze echt.'])]),
+      'We krijgen nog een jaar de tijd. Als er in dat jaar vijf kinderen bij komen, blijft de school open.',
+      ['Hans', 'Wat goed van je! Dan moeten we dus vijf kinderen vinden.'],
+      'Precies, en daar zit ik nu mee. In Ezinge zelf wonen er niet meer. Heb jij een idee?', k(
+        ['Er staan hier huizen leeg', ['Daar kunnen gezinnen in gaan wonen, bedoel je. Dat is een heel goed idee! Ik ga uitzoeken van wie die huizen zijn.'], zet('plan', 'huizen', { weet: 'Je bracht hem op het idee: gezinnen in de lege huizen.' })],
+        ['Vraag het in Feerwerd', ['Daar is geen school meer, dus die kinderen moeten nu ver weg. Met een busje zijn ze zo hier. Wat een goed idee! Ik ga er morgen heen.'], zet('plan', 'feerwerd', { weet: 'Je bracht hem op het idee om Feerwerd te vragen.' })])],
+    [koos('plan', 'huizen', ['Goed nieuws, Hans. De eigenaars van die lege huizen willen ze aan gezinnen verhuren. Alleen moet de gemeenteraad het nog goedkeuren.'], ['Goed nieuws, Hans. De ouders in Feerwerd willen graag dat hun kinderen hier naar school gaan. Alleen moet de gemeenteraad het busje nog goedkeuren.']),
+      ['Hans', 'En jij zit in de raad. Dan stem je toch gewoon voor?'],
+      'Dat klinkt makkelijk, maar ik heb nog nooit ergens vóór gestemd. Ik zeg al twaalf jaar dat alles moet blijven zoals het is.', k(
+        ['Zo blijft de school toch?', ['Verdraaid, daar heb je gelijk in. Als er niets verandert, verdwijnt de school. Dus ik moet iets veranderen om hem te houden.']],
+        ['Waar ben je bang voor?', ['Dat het misgaat, en dat het dan mijn schuld is. Als je niets doet, krijg je ook nooit ergens de schuld van.']]),
+      koos('plan', 'huizen', ['En Henk is tegen. Hij wil geen nieuwe mensen in het dorp. Ik heb hem gezegd dat het om kinderen gaat, en toen mompelde hij dat hij er nog eens over nadenkt.'], ['En Henk is tegen. Hij vindt dat het busje te hard gaat rijden. Ik heb beloofd dat ik de eerste week zelf meerijd om erop te letten.']),
+      'Morgenavond wordt er gestemd. Het wordt spannend, want het zou weleens op mijn stem kunnen aankomen.', k(
+        ['Denk aan de kinderen', ['Dat zal ik doen. Ik denk gewoon aan al die fietsen bij het schoolhek. Daar doe ik het voor.'], { weet: 'Je gaf hem moed voor zijn eerste echte stem.' }],
+        ['Ik kom kijken', ['Zou je dat willen doen? Er is nog nooit iemand voor mij komen kijken. Dat zou me echt helpen.'], { weet: 'Je zat in de zaal toen hij voor het eerst voor stemde.', blij: 3 }]),
+      'Dank je wel, Hans. Duim je voor me?'],
+    ['Hans, daar ben je! Het is gelukt! De raad heeft voor ons plan gestemd, met vier tegen drie.',
+      ['Hans', 'Gefeliciteerd! Dus jouw stem gaf de doorslag?'],
+      'Ja, die van mij. Ik heb mijn hand opgestoken en ik heb hem niet meer laten zakken. De school blijft open.', k(
+        ['Je hebt echt iets veranderd', ['Dat is waar. En het mooie is dat daardoor alles bij het oude blijft. Eigenlijk is dat precies wat ik altijd al wilde.']],
+        ['Ik ben trots op je', ['Dank je, dat doet me echt goed. Zonder jou had die brief nu nog in mijn la gelegen.']]),
+      koos('plan', 'huizen', ['Volgende maand komen er twee gezinnen in het dorp wonen, met samen vijf kinderen. Marloes heeft de stoeltjes al klaargezet.'], ['Sinds maandag rijdt het busje. Er komen elke dag zes kinderen mee uit Feerwerd. Ze zingen de hele weg, dus ik kan er geen oog dichtdoen.']),
+      'Nu vragen ze of ik me weer verkiesbaar wil stellen. Ik twijfel nog. Wat vind jij?', k(
+        ['Ga door, je kunt het', ['Dan doe ik het. Ik weet zelfs al wat ik daarna wil doen. Dat bankje bij de kerk staat verkeerd om. Ik ga het omdraaien, naar het uitzicht.'], zet('stoel', 'door', { blij: 8, weet: 'Door jou draait hij zijn bankje om, naar het uitzicht.' })],
+        ['Je hebt je rust verdiend', ['Dat denk ik eigenlijk ook. Dan ga ik \'s ochtends op mijn bankje zitten en kijk ik hoe de kinderen naar school fietsen.'], zet('stoel', 'rust', { blij: 8, weet: 'Je zei dat hij zijn rust verdiend had.' })]),
+      'Van juf Marloes heb ik een gouden sticker gekregen, voor goed werk. Hij zit op mijn map, zodat iedereen in de raad hem kan zien.'],
   ],
   // Robin: het huis wordt verkocht, en blauwe vaten in de sloot
   activist: [
-    ['Heb je vijf minuten? Zonder dat ik iets roep? Ik heb namelijk geen bord bij me. Voor dit weet ik niet wat erop moet.', k(
-      ['Wat is er, Robin?', ['Ons huis wordt verkocht. Waar ik woon, met de anderen. De eigenaar wil er vakantieappartementen van maken.']],
-      ['Een leeg bord mag ook', ['Dat heb ik geprobeerd. Toen dacht iedereen dat ik voor wit was. Nee, het is serieus. Ons huis wordt verkocht.']]),
-      ['Hans', 'Dat is schrikken. Wanneer moeten jullie eruit?'],
-      'Over een paar maanden. We hebben er al zes keer over vergaderd. Iedereen vond het heel erg, en toen was de thee op.',
-      'Ik sta altijd vooraan voor een ander, weet je. Voor de bijen, voor de bus. En nu het over mij gaat, sta ik gewoon in de keuken met een theedoek.', k(
-        ['Nu helpen wij jou eens', ['Hè? Zo had ik het nog niet bekeken. Dan moet ik zeker ook leren om dank je te zeggen, zonder megafoon. Dank je.'], zet('huis', 'hulp', { weet: 'Je zei dat het dorp nu eens hem moest helpen.' })],
-        ['Dan ga je demonstreren', ['Voor mezelf? Dat voelt raar. Alsof je applaudisseert voor je eigen verjaardag. Maar ik ga erover nadenken.'], zet('huis', 'demo', { weet: 'Je zei dat hij ook eens voor zichzelf mocht opkomen.' })])],
-    ['Dit is groot, Hans. Heel groot. Er liggen blauwe vaten in de sloot achter de dijk. Vier stuks. Er drijft een vies laagje op het water.', k(
-      ['Dat is gevaarlijk!', ['Ja! Ik heb een dode vis gevonden. Ik heb hem een naam gegeven. Bas.']],
-      ['Heb je de politie gebeld?', ['Agent Wiersma komt morgen. Vandaag moest hij een fiets zoeken.']]),
-      'En weet je van wie dat land is? Van Henk. Ik heb hem er gezien, gisteravond laat. Met zijn trekker. En een touw.',
-      ['Hans', 'Denk je dat Henk die vaten heeft gedumpt?'],
-      'Wat moet ik anders denken? Ik heb het bord al klaar. "HENK VERGIFTIGT ONS WATER". Morgen sta ik ermee voor zijn hek.', k(
-        ['Vraag het hem eerst zelf', ['Vragen? Aan Henk? Dan krijg ik een preek over vroeger. Hm. Maar je hebt gelijk. Als je iemands naam op een bord zet, krijg je hem er niet meer af.'], zet('vaten', 'vraag', { weet: 'Je hield hem tegen toen hij Henk wilde beschuldigen.' })],
-        ['Doen! Hij moet stoppen', ['Precies! Ik wist dat ik op jou kon rekenen. Ik schrijf je naam er ook onder. Klein, hoor.'], zet('vaten', 'bord', { weet: 'Je stond achter zijn bord tegen Henk.' })])],
+    ['Hoi Hans, heb je even tijd? Ik heb vandaag geen bord bij me, want het gaat deze keer over mezelf.', k(
+      ['Natuurlijk. Wat is er?', ['Het huis waar ik woon wordt verkocht. De eigenaar wil er vakantiewoningen van maken.']],
+      ['Je kijkt zo ernstig', ['Dat klopt. Het huis waar ik woon wordt verkocht, want de eigenaar wil er vakantiewoningen van maken.']]),
+      ['Hans', 'Dat is schrikken! Dus jij en je huisgenoten moeten eruit?'],
+      'Ja, over een paar maanden al. We hebben er thuis veel over gepraat, maar we weten nog niet waar we heen moeten. In het dorp is bijna niets te huur.', k(
+        ['Wat naar voor je', ['Dank je. Ik woon hier nu vijf jaar, en ik zou het heel erg vinden om weg te moeten.']],
+        ['Kunnen jullie het kopen?', ['Dat hebben we uitgerekend. Als we alles bij elkaar leggen, kunnen we de voordeur kopen. Meer niet.']]),
+      'Het gekke is dat ik altijd meteen weet wat ik moet doen als het om een ander gaat. Maar nu het mezelf overkomt, weet ik het niet.', k(
+        ['Dan helpen wij jou nu', ['Dat is lief van je. Ik vind het best moeilijk om hulp te vragen, maar ik ga het wel proberen.'], zet('huis', 'hulp', { weet: 'Je zei dat het dorp nu eens hem moest helpen.' })],
+        ['Kom ook voor jezelf op', ['Daar heb je gelijk in. Voor de bus durf ik het wel, dus waarom niet voor mijn eigen huis? Ik ga er eens goed over nadenken.'], zet('huis', 'demo', { weet: 'Je zei dat hij ook voor zichzelf mocht opkomen.' })]),
+      'Bedankt voor het luisteren, Hans. Als je iets hoort over een kamer of een zolder, laat je het me dan weten?'],
+    ['Hans, ik moet je iets vertellen. Ik liep vanochtend langs de sloot achter de dijk, en daar liggen vier grote blauwe vaten in het water.', k(
+      ['Wat zit erin?', ['Dat weet ik niet, maar het lekt. Er ligt een vettig laagje op het water en ik zag een dode vis.']],
+      ['Heb je het gemeld?', ['Ja, agent Wiersma komt morgen kijken. Maar het lekt nu al. Er ligt een vettig laagje op het water.']]),
+      ['Hans', 'Dat is niet best. Heb je enig idee wie dat gedaan heeft?'],
+      'Ik denk het wel. Die sloot ligt naast het land van Henk. Gisteravond laat zag ik hem daar met zijn trekker, en hij had een touw bij zich.', k(
+        ['Dat bewijst nog niets', ['Nee, dat is zo. Maar wat doe je daar midden in de nacht met een touw? Het ziet er niet goed uit.']],
+        ['Dat klinkt wel verdacht', ['Dat vind ik ook. Ik wil het eigenlijk niet geloven, maar ik heb het zelf gezien.']]),
+      'Ik heb een bord gemaakt met zijn naam erop, en ik wil er morgen mee voor zijn hek gaan staan. Wat vind jij?', k(
+        ['Vraag het hem eerst zelf', ['Dat is misschien wel eerlijker. Als ik het mis heb, dan heb ik hem voor het hele dorp zwartgemaakt. Goed, ik ga eerst met hem praten.'], zet('vaten', 'vraag', { weet: 'Je zei dat hij Henk eerst zelf moest vragen hoe het zat.' })],
+        ['Goed plan, ik steun je', ['Dank je, Hans. Dan sta ik er tenminste niet helemaal alleen voor. Morgenochtend ga ik erheen.'], zet('vaten', 'bord', { weet: 'Je stond achter zijn bord tegen Henk.' })]),
+      'Ik laat je weten hoe het afloopt. Hou jij de kippen zolang bij de sloot vandaan?'],
     [koos('vaten', 'vraag', [
-      'Ik heb het hem gevraagd. Gewoon, aan de keukentafel. Dat heeft me meer gekost dan vier uur aan een schuifdeur.',
-      'Hij heeft die vaten er niet in gegooid, Hans. Hij haalde ze eruit. Elke avond een, met zijn trekker. Hij wilde niet dat iemand het zag.'], [
-      'Ik heb iets heel stoms gedaan. Ik stond met dat bord voor zijn hek. Het halve dorp kwam kijken. En toen kwam Henk naar buiten, tot zijn middel in de modder.',
-      'Hij gooide die vaten er niet in, Hans. Hij haalde ze eruit. Al een week lang, in het donker. Hij zei niks. Hij keek alleen naar het bord. En jouw naam stond er ook onder.']),
-      ['Hans', 'O nee. En waarom vertelde hij dat aan niemand?'],
-      'Hij zei: "Dan denken ze nog dat ik aardig ben."', k(
-        ['Je moet sorry zeggen', ['Dat heb ik gedaan. Zonder "maar". Weet je hoe moeilijk dat is? Er zitten normaal drie "maren" in elke zin van mij.']],
-        ['Typisch Henk', ['Ja! Hij doet stiekem goede dingen en hij schaamt zich ervoor. Ik doe goede dingen en ik neem een megafoon mee. Misschien moeten we eens middelen.']]),
-      'We hebben samen het laatste vat eruit getrokken. Hij aan het stuur, ik in de sloot. Er zat een sticker op van een bedrijf uit de stad. Die krijgen nu post.', k(
-        ['Van jullie allebei?', ['Van ons allebei! Hij wilde "Hoogachtend". Ik wilde "Schande!" Het is "Hoogachtend, schande!" geworden.'], { blij: 5, weet: 'Hij vertelde je dat Henk stiekem de sloot schoonmaakte.' }],
-        ['En hoe is het met Bas?', ['Die ligt onder de wilg. Henk heeft een kruisje gemaakt. Als je dat doorvertelt, zegt hij dat het een hekpaal is.'], { blij: 5, weet: 'Je vroeg nog hoe het met Bas ging. De vis.' }])],
-    ['Mijn ouders belden. Uit Nijmegen. Ze vragen of ik terugkom, nu het huis verkocht wordt. Er is een kamer vrij, boven de garage.', k(
-      ['Wat doen je ouders?', ['Dat vertel ik nooit aan iemand. Beloof je dat je niet lacht? Ze hebben een autobedrijf. "Van der Linden, altijd een vlotte occasion".']],
-      ['Boven de garage?', ['Ja. Ze hebben een autobedrijf. Ik, van de bus en het klimaat, ben opgegroeid tussen de tweedehands diesels. Niemand hier weet dat.']]),
-      ['Hans', 'Robin! Jij bent dus een autokind.'],
-      'Ik kan met mijn ogen dicht een uitlaat vervangen! Weet je hoe zwaar dat geheim is? Toen de trekker van Henk stilstond, hóórde ik gewoon wat het was. En ik heb niks gezegd.', k(
-        ['Dat is toch juist handig?', ['Vind je? Ik dacht altijd: dan geloven ze me niet meer. Maar misschien geloven ze me dan juist wel. Omdat ik weet waar ik over praat.'], zet('auto', 'handig', { weet: 'Je weet van de garage van zijn ouders, en je lachte niet.' })],
-        ['Ik zal zwijgen als het graf', ['Dank je. Al is het wel een opluchting. Ik had het al vijf jaar alleen aan een geit verteld.'], zet('auto', 'geheim', { weet: 'Je bewaart zijn geheim over de garage.' })]),
-      'Maar ik wil hier niet weg. Hier zwaaien ze naar me. Zelfs als ze het niet met me eens zijn. Júíst als ze het niet met me eens zijn.', k(
-        ['Vraag Kwame, bij de smederij', ['Boven de smederij is een zolder! En ik kan lassen. Dat heb ik van mijn vader. O, Hans. Dat zou kunnen.'], zet('woon', 'smederij')],
-        ['Vraag Henk, die heeft ruimte', ['Bij Henk op het erf?! In dat oude knechtenhuisje? We zouden elkaar binnen een week... Hm. Het dak is wel perfect voor zonnepanelen.'], zet('woon', 'henk')])],
-    ['Ik heb nieuws! En ik ga het níét roepen. IK BLIJF! Sorry. Dat schoot eruit.', k(
-      ['Wat goed! Waar dan?', [koos('woon', 'henk', ['Bij Henk! Hij zei: "Het staat toch leeg, en jij eet zeker niks." Ik betaal huur in wortels.'], ['Boven de smederij van Kwame! Hij heeft de trap al geschuurd. Ik help hem op zaterdag met lassen.'])]],
-      ['Niet zo hard, de kippen', ['Sorry, Henny! Maar luister. Ik heb een plek! ', koos('woon', 'henk', ['Bij Henk op het erf! In het knechtenhuisje.'], ['Boven de smederij, bij Kwame!'])]]),
+      'Hoi Hans. Ik ben bij Henk langsgegaan, zoals jij zei. Ik heb hem gewoon gevraagd wat hij bij die sloot deed.',
+      'Het zat heel anders dan ik dacht. Hij heeft die vaten er niet in gegooid. Hij was ze er juist uit aan het halen, elke avond eentje.'], [
+      'Hoi Hans. Ik heb iets doms gedaan. Ik ben met mijn bord voor het hek van Henk gaan staan, en het halve dorp kwam kijken.',
+      'Toen kwam Henk naar buiten, onder de modder. Hij had die vaten er niet in gegooid. Hij was ze er juist uit aan het halen, elke avond eentje.']),
+      ['Hans', 'Dus Henk was de sloot aan het schoonmaken? Waarom heeft hij dat niet gezegd?'],
+      'Dat vroeg ik ook. Hij zei dat het niemand iets aanging. Volgens mij vindt hij het gewoon eng als mensen merken dat hij aardig is.', k(
+        ['Heb je sorry gezegd?', ['Ja, meteen. Ik had te snel mijn oordeel klaar, en dat verwijt ik andere mensen nou juist altijd.']],
+        ['Dat is echt iets voor Henk', ['Ja, hè? Ik moest er ook om lachen. En daarna heb ik gezegd dat het me speet, want ik had het helemaal mis.']]),
+      'Het laatste vat hebben we samen uit het water getrokken. Hij reed de trekker en ik stond in de sloot. Het was koud, maar eigenlijk ook best gezellig.', k(
+        ['Van wie waren die vaten?', ['Er zat een sticker op van een bedrijf in de stad. Henk en ik hebben samen een brief geschreven. Zij moeten het opruimen betalen.'], { blij: 5, weet: 'Hij vertelde je dat Henk stiekem de sloot schoonmaakte.' }],
+        ['Zijn jullie nu vrienden?', ['Dat zou Henk nooit toegeven. Maar hij heeft wel gevraagd of ik morgen kom helpen met de bieten.'], { blij: 5, weet: 'Hij vertelde je dat hij en Henk het nu goed kunnen vinden.' }]),
+      'Vertel maar niet verder dat ik Henk aardig vind, hoor. Dat zou hij mij nooit vergeven.'],
+    ['Hans, weet je nog dat ons huis verkocht wordt? Mijn ouders hebben gebeld. Ik kan bij hen in Nijmegen komen wonen, op de kamer boven de garage.', k(
+      ['Wil je dat ook?', ['Nee, eigenlijk niet. Het is lief van ze, maar ik hoor hier. En er is nog iets met die garage, dat weet hier niemand.']],
+      ['Een eigen garage?', ['Ja, een heel grote. En dat is iets wat hier niemand van mij weet.']]),
+      'Mijn ouders hebben een autobedrijf. Ik ben opgegroeid tussen de auto\'s, en ik kan met mijn ogen dicht een uitlaat vervangen.',
+      ['Hans', 'Jij? Maar jij demonstreert toch altijd voor de bus?'],
+      'Precies! Daarom durf ik het niemand te vertellen. Ik ben bang dat ze me dan niet meer geloven als ik over het klimaat begin.', k(
+        ['Juist wel, jij kent auto\'s', ['Zo had ik het nog niet bekeken. Ik weet inderdaad waar ik over praat. Misschien moet ik het gewoon maar vertellen.'], zet('auto', 'handig', { weet: 'Je weet van de garage van zijn ouders, en je vond het juist goed.' })],
+        ['Ik vertel het niet verder', ['Dank je, dat vind ik echt fijn. Het lucht al op dat er nu één iemand is die het weet.'], zet('auto', 'geheim', { weet: 'Je bewaart zijn geheim over de garage.' })]),
+      'Maar ik moet nog steeds een plek vinden, en ik heb niet veel tijd meer. Weet jij misschien iemand met ruimte over?', k(
+        ['Kwame heeft een zolder', ['Boven de smederij? Daar heb ik nog niet aan gedacht! Dan kan ik hem ook helpen in de werkplaats, want lassen kan ik goed.'], zet('woon', 'smederij')],
+        ['Henk heeft een leeg huisje', ['Op zijn erf, bedoel je? Een maand geleden had ik je uitgelachen. Maar sinds die vaten kan het best eens goed gaan. Ik ga het hem vragen.'], zet('woon', 'henk')]),
+      'Wat goed dat ik het aan jou gevraagd heb. Ik ga er meteen achteraan.'],
+    ['Hans! Ik kom je iets moois vertellen. Ik hoef niet weg uit Ezinge. Ik heb een plek gevonden!', k(
+      ['Wat fijn! Waar?', [koos('woon', 'henk', ['Bij Henk op het erf, in het lege huisje. Dat was jouw idee! Hij zei eerst nee, maar een uur later stond hij met de sleutel voor mijn deur.'], ['Boven de smederij, bij Kwame. Dat was jouw idee! Hij vond het meteen goed, en hij had de trap al geschuurd voordat ik er was.'])]],
+      ['Ik ben blij voor je', [koos('woon', 'henk', ['Dank je! Het is bij Henk op het erf, in het lege huisje. Dat was jouw idee, en hij gaf me een uur later al de sleutel.'], ['Dank je! Het is boven de smederij, bij Kwame. Dat was jouw idee, en hij vond het meteen goed.'])]]),
       koos('woon', 'henk', [
-        'We hebben één regel. Politiek alleen buiten, en niet onder het eten. Dus nu staan we elke avond om zeven uur met ons bord op schoot in de regen te schreeuwen.',
-        'En gisteren stond er opeens een zonnepaneel op zijn dak. "Tegen de lekkage," zei hij.'], [
-        'Mijn huisgenoten komen elke woensdag eten. We hebben samen besloten dat we samen mogen beslissen dat er een wc-bril is. Er zit er nu een! Een gele.',
-        'En Henk bracht een kachel. Hij zette hem neer en zei: "Hij stond in de weg." Hij was nog warm.']),
-      ['Hans', 'En je ouders, hoe vinden die het?'],
-      koos('auto', 'handig', ['Mijn vader komt een weekend helpen. Ik heb het aan iedereen verteld, van de garage. Weet je wat ze zeiden? "Kun je dan even naar mijn auto kijken?" Ik heb nu een wachtlijst.'], ['Die sturen een pakket. Er zit een sleutelset in. Ik heb gezegd dat hij van een tante is. Alleen jij weet beter.']),
-      'Ik dacht altijd dat ik dit dorp moest redden. Maar het is ook een beetje andersom gegaan, hè?', k(
-        ['Zo hoort het ook', ['Dat schrijf ik op een bord. Nee. Dat onthoud ik gewoon. Hier, tomatensoep van woensdag. Alles van eigen grond, en de pot moet terug!'], { geef: ['tomatensoep', 1], blij: 8, weet: 'Jij hielp mee zoeken naar een plek waar hij kon blijven.' }],
-        ['Je redt nog steeds genoeg', ['Eén boom, één bushokje en één sloot. En een vis bijna. Hier, tomatensoep. De pot moet terug, die doet nog minstens dertig jaar mee.'], { geef: ['tomatensoep', 1], blij: 8, weet: 'Jij hielp mee zoeken naar een plek waar hij kon blijven.' }])],
+        'We hebben wel een afspraak gemaakt. Onder het eten praten we niet over politiek. Dat is best moeilijk, dus meestal hebben we het over bieten.'], [
+        'Op zaterdag help ik hem in de werkplaats. Ik las en hij schuurt. Hij vindt dat ik te veel praat, maar hij zet wel altijd koffie voor twee.']),
+      ['Hans', 'En je ouders, wat vonden die ervan?'],
+      koos('auto', 'handig', ['Die zijn trots. Ik heb iedereen verteld van de garage, en niemand vond het raar. Ze vroegen alleen of ik ook even naar hun auto kon kijken.'], ['Ze vinden het jammer, maar ze begrijpen het. Mijn vader heeft me zijn oude gereedschap gestuurd. Alleen jij weet waarom ik daar zo blij mee ben.']),
+      'Ik dacht altijd dat ik dit dorp moest helpen. Maar toen ik zelf hulp nodig had, stonden jullie allemaal klaar. Dat vergeet ik niet.', k(
+        ['Daar is een dorp voor', ['Ja, dat is precies wat het is. Hier, ik heb een pan tomatensoep voor je gemaakt, om je te bedanken. Eet smakelijk!'], { geef: ['tomatensoep', 1], blij: 8, weet: 'Jij hielp mee zoeken naar een plek waar hij kon blijven.' }],
+        ['Jij helpt ons ook altijd', ['Dat is lief gezegd. Hier, ik heb een pan tomatensoep voor je gemaakt, om je te bedanken. Eet smakelijk!'], { geef: ['tomatensoep', 1], blij: 8, weet: 'Jij hielp mee zoeken naar een plek waar hij kon blijven.' }])],
   ],
   // meneer Wong: wie neemt de zaak over, en gerecht nummer 57
   wong: [
@@ -347,8 +357,8 @@ export const VERHAAL = {
     ['Lees dit eens. Op internet. Mijn dochter liet het zien. "De Lachende Draak. Eén ster. De saus smaakt naar vroeger."', k(
       ['Dat is toch een compliment?', ['Dat zei mijn vrouw ook! Maar waarom dan één ster? Ik heb er de hele nacht over liggen roeren.']],
       ['Wat een zeurpiet', ['Hij heet "HB_1954". Hij schrijft ook: "Portie te groot. Moest alles opeten."']]),
-      ['Hans', 'Wacht eens. Elke vrijdag babi pangang?'],
-      'Elke vrijdag. Al dertig jaar. Door de achterdeur, met zijn kraag omhoog. En nu één ster.', k(
+      ['Hans', 'HB? Dat is Henk Boer! Die eet toch vaak bij u?'],
+      'Elke vrijdag babi pangang, al dertig jaar. Hij komt altijd door de achterdeur, met zijn kraag omhoog. En nu geeft hij me één ster.', k(
         ['Henk snapt de sterren niet', ['Je bedoelt... hij dacht dat één de beste was? Net als op een podium? Hans! Hij heeft me goud gegeven!'], zet('ster', 'goud', { blij: 4, weet: 'Jij snapte als eerste waarom Henk maar één ster gaf.' })],
         ['Vraag het hem vrijdag', ['Dan geef ik hem alleen het deksel. En als hij schrikt, zeg ik: portie te groot. Moest alles opeten.'], zet('ster', 'deksel', { weet: 'Je zei dat hij het Henk gewoon moest vragen.' })]),
       'Mijn dochter wil dat ik iets terugschrijf. Ik heb een uur nagedacht. Er staat nu: "Dank u. Vroeger smaakt ook naar mijn saus."'],
@@ -552,6 +562,22 @@ export const VERHAAL = {
   ],
 };
 
+// de overgangen in een gesprek: [van achterom lopen naar waar hij echt voor kwam, vóór de keuzes aan het eind, na een vraag]
+export const BRUG = {
+  henk: ['Maar goed, daar kom ik niet voor.', 'Zo, dat was het. Of wou jij nog wat weten?', 'Had je nog meer vragen?'],
+  kwame: ['Maar ik kwam eigenlijk ergens anders voor.', 'Zo, nu heb ik wel genoeg over mezelf gepraat. Wilde jij nog iets weten?', 'Is er nog iets wat je wilt weten?'],
+  politicus: [null, 'Ik heb nog een paar minuten voordat ik verder moet. Wilde jij nog iets weten?', 'Wilde je nog iets weten?'],
+  pastoor: ['Maar ik kwam eigenlijk ergens anders voor, mijn zoon.', 'Zo, nu ben jij aan de beurt. Kan ik nog iets voor je doen?', 'Kan ik verder nog iets voor je doen?'],
+  activist: ['Maar ik kwam eigenlijk ergens anders voor.', 'Zo, dat wilde ik even kwijt. Wilde jij nog iets weten?', 'Wilde je verder nog iets weten?'],
+  wong: ['Maar nu ik hier toch sta...', 'Zo, nu heb ik lang genoeg gepraat. Wilde jij nog iets weten, of wil je nu je eten?', 'Wilde je nog iets weten, of wil je nu je eten?'],
+  anita: ['Maar daar kwam ik niet voor, lieverd.', 'Zo, nu heb ik weer genoeg gekletst. Wilde jij nog iets weten, lieverd?', 'Wilde je nog iets weten, lieverd?'],
+  manny: ['O ja, ik wilde je nog iets vertellen, man.', 'Dat was het wel zo\'n beetje, man. Wilde jij nog iets weten?', 'Wilde je nog iets weten, man?'],
+  sem: ['Maar ik kwam eigenlijk om iets te vertellen!', 'Zo, nu mag jij. Wil je nog iets weten?', 'Wil je nog iets weten?'],
+  patricia: ['Maar ik kwam eigenlijk ergens anders voor, buurman.', 'Zo, nu weet je weer genoeg over mij. Of wilde je nog iets weten, buurman?', 'Wilde je nog iets weten, buurman?'],
+  joost: ['Maar ik wilde je eigenlijk iets vertellen, nu ik nog wakker ben.', 'Ik kan nog heel even wakker blijven. Wilde jij nog iets weten?', 'Wilde je nog iets weten?'],
+  marloes: ['Maar ik kwam eigenlijk ergens anders voor.', 'Zo, dat was mijn verhaal. Zijn er nog vragen?', 'Zijn er nog meer vragen?'],
+};
+
 // ---------- vragen van Hans; elke vraag kan één keer ----------
 export const VRAGEN = {
   kwame: [
@@ -576,21 +602,21 @@ export const VRAGEN = {
     ['Hoe is Brabant?', ['Daar gaat alles vanzelf. Je zegt "hallo" en je zit al aan tafel. Hier duurde het vier jaar voor ik een stoel kreeg.', 'Maar weet je? Van die stoel ben ik nooit meer af gekomen. Groningers nodigen je maar één keer uit, en dan is het voor altijd.']],
   ],
   politicus: [
-    ['Wat droom je eigenlijk?', ['Van een vergadering waar iedereen het eens is. En dan word ik wakker van iemand die zegt: "Punt van orde!"', ['Hans', 'Wie was dat dan?'], 'Ik zelf. Dat gebeurt best vaak.']],
-    ['Heb je hobby\'s?', ['Ik verzamel paperclips. Ik heb er elfduizend. Allemaal gewone. Er was er een keer een met een kleurtje. Die heb ik teruggegeven.']],
-    ['Mis je Garnwerd?', ['Heel erg. Het is vier kilometer, Hans. Op een heldere dag zie ik het liggen. Dan zwaai ik.', ['Hans', 'Je kunt er toch gewoon heen?'], 'Dan is het vast veranderd. Nee. Laten we het zo houden.']],
-    ['Ben je weleens verliefd?', ['Eén keer. Op een notuliste. Ze schreef alles op wat ik zei. Dat had nog nooit iemand gedaan.', 'Ze is overgeplaatst naar Delfzijl. In de laatste notulen stond: "De heer Dommelstra zucht." Ik heb ze ingelijst.']],
-    ['Hoe word ik raadslid?', ['Je gaat op een stoel zitten en je blijft zitten. Na een jaar of drie denkt iedereen dat het jouw stoel is.', 'Een beetje zoals een kat dat doet. Die zouden trouwens uitstekende raadsleden zijn.']],
+    ['Droom je weleens iets leuks?', ['Vannacht droomde ik van een vergadering waar iedereen het met elkaar eens was. Na tien minuten konden we naar huis.', ['Hans', 'Dat klinkt als een mooie droom.'], 'Dat was het ook. Daarom vond ik het zo jammer dat ik wakker werd. Ik zat namelijk in een vergadering.']],
+    ['Heb je hobby\'s?', ['Ik meet graag heggen op. Dat is rustig werk, je bent buiten en een heg loopt niet weg.', ['Hans', 'Heb je die van mij ook gemeten?'], 'Eén meter vijfendertig. Hij is iets te hoog, maar ik heb het niet opgeschreven.']],
+    ['Mis je Garnwerd?', ['Soms wel. Het is maar een paar kilometer hiervandaan, maar het voelt toch anders.', ['Hans', 'Dan kun je er toch gewoon heen fietsen?'], 'Dat doe ik elk jaar op mijn verjaardag. Dan drink ik koffie bij het water en ga ik weer naar huis.']],
+    ['Ben je weleens verliefd?', ['Eén keer. Ze schreef de verslagen van onze vergaderingen. Ze was de enige die echt naar mij luisterde.', ['Hans', 'Heb je het haar ooit verteld?'], 'Nee, dat heb ik te lang uitgesteld. Ze werkt nu in Delfzijl. Dat is misschien wel het enige waar ik echt spijt van heb.']],
+    ['Hoe word je raadslid?', ['Je zet je naam op een lijst en dan hoop je dat mensen op je stemmen. Bij mij stond er maar één naam op de lijst.', ['Hans', 'Dus je won vanzelf?'], 'Met groot verschil, ja. Maar sinds kort wil ik het ook graag goed doen.']],
   ],
   activist: [
-    ['Waarom doe je dit allemaal?', ['Mijn oma stond vroeger ook op een plein. Voor een speeltuin. Ze waren met zijn drieën, en het regende.', ['Hans', 'En is die speeltuin er gekomen?'], 'Ik heb er leren schommelen. Dus als iemand vraagt of het helpt, dan denk ik altijd aan die schommel.']],
-    ['Ben je weleens moe?', ['Best vaak. Dan ga ik in het bushokje zitten, het bushokje dat er nog staat. Er komt bijna nooit een bus. Heerlijk.']],
-    ['Wat eet je het liefst?', ['Officieel linzen. Oké. En kaassoufflés. Van de snackbar in Winsum. Zeg het tegen niemand, dan krijg jij de volgende keer een hap.']],
-    ['Heb je weleens ongelijk gehad?', ['Drie keer. Een keer over een molen, een keer over een geit, en een keer over een meisje dat Femke heette.', ['Hans', 'Wat was er met die geit?'], 'Die wilde helemaal niet bevrijd worden. Hij liep gewoon weer terug, en hij deed het hek achter zich dicht.']],
-    ['Hoe schilder je zo\'n bord?', ['Eerst de letters tellen, dan pas verven. Dat heb ik geleerd nadat ik een dag had rondgelopen met "RED DE BIJE".', 'Voor de N was geen plek meer. Er kwamen toch elf mensen helpen. Ze dachten dat het Gronings was.']],
+    ['Waarom demonstreer je zo veel?', ['Dat heb ik van mijn oma. Zij heeft vroeger actie gevoerd voor een speeltuin in haar buurt.', ['Hans', 'En is die speeltuin er gekomen?'], 'Ja, en ik heb er zelf nog leren schommelen. Daarom geloof ik dat het zin heeft, ook als je maar met een paar mensen bent.']],
+    ['Word je er nooit moe van?', ['Soms wel. Als het regent en er komt niemand opdagen, dan ga ik weleens verdrietig naar huis.', ['Hans', 'En hoe hou je het dan vol?'], 'Dan ga ik in het bushokje zitten dat ik heb gered. Er zit altijd wel iemand te wachten, en dan weet ik weer waarom ik het doe.']],
+    ['Wat eet je het liefst?', ['Linzensoep, die maak ik zelf. Maar als ik heel eerlijk ben, vind ik een kaassoufflé nog lekkerder.', ['Hans', 'Daar hoef je je toch niet voor te schamen?'], 'Nee, maar hij komt wel uit een plastic bakje. Dus eet ik hem op waar niemand het ziet.']],
+    ['Heb je weleens ongelijk gehad?', ['Zeker. Ik heb een keer een geit bevrijd die alleen in een wei stond. Ik vond dat zielig.', ['Hans', 'En hoe liep dat af?'], 'De geit liep zelf weer terug naar de wei. Hij stond daar gewoon graag. Sindsdien vraag ik eerst hoe het zit.']],
+    ['Hoe maak je zo\'n mooi bord?', ['Eerst schets je de letters met potlood, en dan pas ga je verven. Dat heb ik geleerd van mijn eerste bord.', ['Hans', 'Wat ging daar mis?'], 'Er moest "Red de bijen" op, maar ik had geen plek meer voor de laatste letter. Dus ik heb de hele dag met "Red de bije" gelopen.']],
   ],
   wong: [
-    ['Hoe hebt u uw vrouw ontmoet?', ['In een lift, in Rotterdam. Hij bleef steken. Ik had een zak loempia\'s bij me. Na twee uur waren ze op en waren wij verliefd.', ['Hans', 'En toen kwam de monteur?'], 'Die hebben we gezegd dat hij rustig aan mocht doen.']],
+    ['Hoe hebt u uw vrouw ontmoet?', ['In een lift, in Rotterdam. Hij bleef steken. Ik had een zak loempia\'s bij me. Na twee uur waren ze op en waren wij verliefd.', ['Hans', 'En toen kwam de monteur?'], 'Ja, na twee uur. We hebben tegen hem gezegd dat hij best nog even weg mocht blijven.']],
     ['Wat is het gekste verzoek ooit?', ['Een taart. Van bami. Met kaarsjes. Voor de kat van Henk, maar dat mocht ik niet weten. Er stond "Prinses" op.']],
     ['Mist u Rotterdam?', ['Ik mis de haven. Dat er altijd iets aankomt. Hier komt er niks aan, maar als er iets komt, dan zwaait het hele dorp.', 'Dat is eigenlijk precies hetzelfde gevoel. Alleen met minder containers.']],
     ['Kunt u mij leren koken?', ['Les één. Proeven. Les twee. Nog eens proeven. Les drie. Je vrouw laten proeven en dan haar gezicht goed bekijken.', ['Hans', 'En les vier?'], 'Een goede bezorger zoeken.']],

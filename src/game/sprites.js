@@ -232,7 +232,7 @@ export const CARRY = {
 // Hans op de roeitrainer, van inhaal (0) tot doorgetrokken (ROW_FRAMES - 1). Het toestel staat 14 px lager in het vak dan het losse meubel.
 export const ROW_FRAMES = 6, ROW_TOP = 14;
 export function rowFrames(messy = false, kit = 'blauw') {
-  wear(kit); const [dij, dijD] = KIT.bloot ? [SK, SKD] : [JEANS, JEANSD];
+  wear(kit); const [dij, dijD] = [JEANS, JEANSD];
   const limb = (p, x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) p.rect(Math.round(x0 + ((x1 - x0) * i) / n) - 1, Math.round(y0 + ((y1 - y0) * i) / n) - 1, 3, 3, c); };
   const frames = Array.from({ length: ROW_FRAMES }, (_, i) => makeSprite(54, 24 + ROW_TOP, (p, w, h, x) => {
     x.translate(0, ROW_TOP); MESSY = messy;

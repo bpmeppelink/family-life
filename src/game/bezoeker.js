@@ -3,7 +3,7 @@
 // doet Hans niet open, dan lopen ze alsnog achterom. Wie iemand toevoegt, maakt een klasse die hiervan erft.
 import { PPM, rng } from './pix.js';
 import { inPlot, inBed } from './garden.js';
-import { ACHTEROM, VERHAAL, VRAGEN } from './verhalen.js';
+import { ACHTEROM, BRUG, VERHAAL, VRAGEN } from './verhalen.js';
 import { vertel, knopen } from './vertel.js';
 import { nameOf } from './gesprek.js';
 import { portrait } from './portraits.js';
@@ -11,6 +11,7 @@ import { portrait } from './portraits.js';
 const POORT = [13.1, 47.4], IN = [13.1, 45]; // waar ze vandaan komen, en het eerste punt op de oprit (m)
 const ST = 4;                                // het raster om een route te zoeken (px)
 const BEL = 0.3, BEL_NAT = 0.75;             // kans dat iemand aanbelt in plaats van achterom te lopen: droog, en als het regent
+const U = ['pastoor', 'wong'];              // tegen wie Hans u zegt
 const VRAAG = 2;                             // zoveel vragen kun je per bezoek stellen
 
 // kortste weg over het erf van de oprit naar een plek, om alles heen wat in de weg staat en niet door de moestuin
@@ -76,18 +77,30 @@ export class Bezoeker {
   // ---------- praten ----------
   // Hans draait zich naar wie er praat
   kijk() { if (!this.here || this.g.floorIdx !== 0) return; const p = this.g.player, [x, y] = this.at, dx = x * PPM - p.x, dy = y * PPM - p.y; p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up'; }
-  // Het gesprek van vandaag: de eerste keer over achterom lopen, daarna om en om een hoofdstuk van zijn verhaal en een praatje
-  // waarna Hans zelf iets kan vragen. praatje = [tekst, [[keuze, antwoord], ...]], klaar(soort) = na afloop, extra = keuzes erbij
+  // Het gesprek van vandaag: de eerste keer over achterom lopen, daarna om en om een hoofdstuk van zijn verhaal en een praatje.
+  // praatje = [tekst, [[keuze, antwoord], ...]], klaar(soort) = na afloop, extra = wat Hans aan het eind nog kan doen
   bezoek({ praatje, voor = null, klaar, dag, extra = () => [] }) {
     const m = this.s, k = this.key, lijst = VERHAAL[k] || [], h = m.hfst || 0, nieuw = !m.met, wil = h < lijst.length && (m.beurt || 0) % 2 === 0;
-    const soort = nieuw ? 'nieuw' : voor ? 'voor' : wil ? 'verhaal' : 'praatje', script = [...(m.tuin ? [] : ACHTEROM[k] || []), ...(soort === 'verhaal' ? lijst[h] : knopen(voor || praatje))]; let over = VRAAG;
-    this.kijk(); this.wordT = 0;
-    const eind = () => {
+    const soort = nieuw ? 'nieuw' : voor ? 'voor' : wil ? 'verhaal' : 'praatje', brug = !nieuw && BRUG[k][0], begin = m.tuin ? [] : [...(ACHTEROM[k] || []), ...(brug ? [brug] : [])];
+    this.kijk(); this.wordT = 0; this.af = false; this.einde = { dag, extra, over: nieuw ? 0 : VRAAG };
+    vertel(this.g, this.naam, m, [...begin, ...(soort === 'verhaal' ? lijst[h] : knopen(voor || praatje))], () => {
       m.tuin = 1; if (!this.af) { this.af = true; if (!nieuw) m.beurt = (m.beurt || 0) + 1; if (soort === 'verhaal') m.hfst = h + 1; klaar(soort); }
-      const o = extra(); if (soort !== 'nieuw' && over > 0) for (const i of this.vragen().slice(0, soort === 'verhaal' || o.length > 1 ? 1 : 2)) { const [label, lijn] = VRAGEN[k][i]; o.push({ label, fn: () => { over--; (m.vr ||= []).push(i); vertel(this.g, this.naam, m, lijn, eind); } }); }
-      o.push({ label: dag, fn: () => { this.af = false; this.g.saver.soon(); this.dag(); } }); return o;
-    };
-    this.af = false; vertel(this.g, this.naam, m, script, eind);
+      return this.slot();
+    });
+  }
+  // Na het laatste antwoord komen de keuzes nooit zomaar uit de lucht vallen: eerst 'Verder', dan vraagt hij zelf of er nog iets is.
+  // Valt er niets meer te doen of te vragen, dan is er alleen het afscheid
+  slot(n = 1) { return this.einde.extra().length || this.vraagt ? [{ label: 'Verder', fn: () => this.rond(n) }] : [this.doei()]; }
+  get vraagt() { return this.einde.over > 0 && this.vragen().length > 0; }
+  doei(nee = '') { return { label: nee + this.einde.dag, fn: () => { this.af = false; this.g.saver.soon(); this.dag(); } }; }
+  brug(n) { return BRUG[this.key][n]; }
+  rond(n) {
+    const o = this.einde.extra(), u = U.includes(this.key) ? 'u' : 'je'; if (this.vraagt) o.push({ label: o.length ? `Mag ik ${u} iets vragen?` : `Ja, ik wil ${u} iets vragen`, fn: () => this.vraag() });
+    vertel(this.g, this.naam, this.s, [this.brug(n, o)], () => [...o, this.doei('Nee hoor. ')]);
+  }
+  vraag() {
+    const m = this.s, k = this.key, kies = this.vragen().slice(0, 3).map((i) => ({ label: VRAGEN[k][i][0], fn: () => { this.einde.over--; (m.vr ||= []).push(i); vertel(this.g, this.naam, m, VRAGEN[k][i][1], () => this.slot(2)); } }));
+    vertel(this.g, this.naam, m, ['Natuurlijk. Wat wil je weten?'], () => [...kies, ...(kies.length < 3 ? [{ label: 'Laat maar', fn: () => this.rond(2) }] : [])]);
   }
   get verhaal() { return VERHAAL[this.key] || []; }
   vragen() { const m = this.s; return (VRAGEN[this.key] || []).map((_, i) => i).filter((i) => !(m.vr || []).includes(i)); }

@@ -3,13 +3,16 @@ import { canvas } from './pix.js';
 import { charSheet } from './sprites.js';
 import { OUTFITS, hatOf } from './kleren.js';
 import { setPak } from './portraits.js';
-import { isWinter } from './kalender.js';
 
 const HUIS = 2, KAST = [12.8, 8.5];
 
 export class Kledingkast {
   constructor(game) { this.g = game; this.sheets = {}; }
   get s() { return this.g.state; }
+  load() { // de zwembroek bestaat niet meer als outfit: wie hem had, draagt weer zijn eigen overhemd en krijgt de munten terug
+    const s = this.s, o = s.outfits || {}; if (s.outfit && !OUTFITS[s.outfit]) s.outfit = 'blauw';
+    if (o.zwembroek) { const { zwembroek, ...rest } = o; s.outfits = rest; s.coins += 80; }
+  }
   has(k) { return k === 'blauw' || !!((this.s && this.s.outfits) || {})[k]; }
   get cur() { const k = this.s && this.s.outfit; return k && OUTFITS[k] && this.has(k) ? k : 'blauw'; }
   sheet(messy) { const k = this.cur; if (k !== this.on) { this.on = k; setPak(k); } return this.sheets[k + messy] ||= charSheet(messy, k); }
@@ -24,7 +27,6 @@ export class Kledingkast {
   }
   wear(k) {
     const g = this.g; if (!this.has(k) || k === this.cur) return; this.s.outfit = k; g.sound.sfx('dust'); g.saver.soon();
-    if (k === 'zwembroek' && isWinter()) g.hud.say('Brrr! Een zwembroek, midden in de winter. De buren kijken met open mond toe.');
   }
   actions(add) { add(HUIS, KAST, 1.1, 'Omkleden', () => this.g.hud.menus.wardrobe()); }
 }

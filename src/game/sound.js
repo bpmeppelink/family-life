@@ -123,7 +123,7 @@ Sound.prototype.sfx = function (kind) {
   else if (kind === 'done') { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.12, 'square', 0.045, i * 0.08)); }
   else if (kind === 'bad') { tone(220, 160, 0.18, 'square', 0.05); }
   else if (kind === 'sleep') { [784, 659, 523, 392].forEach((f, i) => tone(f, f * 0.99, 0.35, 'triangle', 0.06, i * 0.3)); }
-  else if (kind === 'type') tone(1250, 1100, 0.025, 'square', 0.012);   // tikje per paar letters in een tekstvenster
+  else if (kind === 'type') this.stem(0);   // tikje per paar letters in een tekstvenster zonder spreker
   else if (kind === 'quest') { [523, 523, 523, 698, 880, 1046].forEach((f, i) => { tone(f, f, i > 2 ? 0.22 : 0.09, 'square', 0.045, [0, 0.1, 0.2, 0.3, 0.45, 0.6][i]); tone(f / 2, f / 2, 0.2, 'triangle', 0.06, [0, 0.1, 0.2, 0.3, 0.45, 0.6][i]); }); }
   else if (kind === 'sizzle') { noise(1.4, 5200, 0.8, 0.22, 'highpass'); }
   else if (kind === 'eat') { for (let i = 0; i < 3; i++) noise(0.07, 900, 1.5, 0.6, 'bandpass', i * 0.16); }
@@ -133,12 +133,14 @@ Sound.prototype.sfx = function (kind) {
   else if (kind === 'burp') { tone(150, 70, 0.4, 'sawtooth', 0.07); tone(96, 60, 0.35, 'square', 0.04, 0.05); }
   else if (kind === 'wash') { noise(0.6, 400, 0.5, 0.4, 'lowpass'); }
 };
-// een lettergreepje van iemand die praat; hz = hoe hoog zijn stem is (gesprek.js)
+// Een lettergreepje van iemand die praat: een rond houten tikje, alsof je op een kleine marimba speelt. hz = hoe hoog zijn stem is
+// (gesprek.js), 0 = de verteller, wat zachter. Bewust boven de 450 Hz, want lager geluid komt niet uit de luidspreker van een telefoon.
+const WIJS = [1, 1.125, 1.25, 1, 1.5, 1.25, 0.8333, 1.125]; // tonen die bij elkaar passen, zodat een zin een wijsje wordt
 Sound.prototype.stem = function (hz) {
-  const c = this.ctx, t = c.currentTime; if (t - (this._last.stem ?? -9) < 0.03) return; this._last.stem = t;
-  const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), q = hz * (0.9 + Math.random() * 0.22); o.type = 'square'; f.type = 'lowpass'; f.frequency.value = 500 + hz * 2.4;
-  o.frequency.setValueAtTime(q * 1.06, t); o.frequency.exponentialRampToValueAtTime(q * 0.92, t + 0.05); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.045, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.055);
-  o.connect(f).connect(g).connect(this.master); o.start(t); o.stop(t + 0.06);
+  this.resume(); const c = this.ctx, t = c.currentTime + 0.002; if (t - (this._last.stem ?? -9) < 0.045) return; this._last.stem = t;
+  this._wijs = ((this._wijs || 0) + 1 + Math.floor(Math.random() * 2)) % WIJS.length; const q = (hz ? 380 + hz * 0.95 : 700) * WIJS[this._wijs], vol = hz ? 0.17 : 0.1;
+  const toon = (type, f, v, len) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f * 1.04, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.015); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0006, t + len); o.connect(g).connect(this.master); o.start(t); o.stop(t + len + 0.01); };
+  toon('triangle', q, vol, 0.085); toon('sine', q * 2, vol * 0.35, 0.05); toon('sine', q * 3.9, vol * 0.3, 0.016);
 };
 Sound.prototype.vacuum = function (on) {
   const c = this.ctx;

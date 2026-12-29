@@ -192,6 +192,7 @@ export class Game {
       const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
       const s = JSON.parse(raw.replaceAll('Frans', 'Hans').replaceAll('Regina', 'Sabine')); if (!s || !s.day) return false; // vroeger heetten ze Frans en Regina: ook bewaarde namen en berichten gaan mee
       this.state = Object.assign(newState(), s); if (!s.moes && s.eggs === 0 && !s.bag.ei) this.state.eggs = 2; if (s.helped === undefined) this.state.helped = s.quest.i >= 13 ? UNLOCK.game : s.quest.i >= 6 ? UNLOCK.piano : 0;
+      this.kast.load();
       this.farm.load(s.farm); this.land.sync(); // de gekochte grond moet er liggen voor Hans zijn plek terugkrijgt
       if (!s.lente) { this.state.lente = s.day; for (const t of this.farm.tiles.values()) if (t.crop) t.free = true; this._newCalendar = true; } // oud spel: de eerste lente begint vandaag, en wat er al staat groeit gewoon door
       setCalendar(this.state.lente, s.day);
