@@ -14,7 +14,7 @@ import { OUTFITS, OUTFIT_KEYS } from './kleren.js';
 import { season, weekDay, seasonsOf, nextFeast } from './kalender.js';
 import { SKILLS, xpFor } from './quests.js';
 import { winkel, zaadje } from './winkelart.js';
-import { MIJL } from './vaardig.js';
+import { MIJL, kaarten } from './vaardig.js';
 import { folkTab } from './dorpsboek.js';
 import { Gesprek } from './gesprek.js';
 
@@ -94,10 +94,10 @@ export class Menus {
   }
   plaatje(q) { const [t, k] = q.split(':'); return t === 'item' ? this.item[k] : t === 'wie' ? portrait(k) : k === 'loep' ? (this.ic.loep ||= url(I.loepIcon())) : this.ic[k]; }
   skills() {
-    const k = SKILLS.find((q) => q.id === this.sel), m = MIJL[k.id], xp = this.s.skills[k.id] || 0, l = this.g.prog.skill(k.id), i = Math.min(3, Math.floor(l / 3)), nu = m.stap[i - 1], straks = m.stap[i], left = (i + 1) * 3 - l;
+    const k = SKILLS.find((q) => q.id === this.sel), m = MIJL[k.id], xp = this.s.skills[k.id] || 0, l = this.g.prog.skill(k.id), { nu, straks } = kaarten(m, l), left = straks ? straks.at - l : 0;
     const kaart = (kop, q, cls) => `<div class="kt ${cls}"><small>${kop}</small><div class="kp"><img class="${q.img.startsWith('wie') ? 'wie' : ''}" src="${this.plaatje(q.img)}"></div><h3>${q.naam}</h3><p>${q.tekst}</p></div>`;
     const van = xpFor(l), tot = xpFor(l + 1), n = Math.ceil((tot - xp) / k.ev[m.werk[0]]);
-    return `<div class="vr"><div class="kts">${nu ? kaart('Dit kun je nu', nu, 'nu') : `<div class="kt leeg"><small>Dit kun je nu</small><p>Nog niets bijzonders. Verdien je eerste sterren!</p></div>`}${straks ? kaart(left === 1 ? 'Nog 1 ster' : `Nog ${left} sterren`, straks, 'straks') : `<div class="kt leeg"><p>Je hebt alles vrijgespeeld!</p></div>`}</div>
+    return `<div class="vr"><div class="kts">${nu ? kaart('Dit kun je nu', nu, 'nu') : `<div class="kt leeg"><small>Dit kun je nu</small><p>Nog niets bijzonders. Verdien ${straks && straks.at > 1 ? `${left} ${left === 1 ? 'ster' : 'sterren'}` : 'je eerste ster'}!</p></div>`}${straks ? kaart(left === 1 ? 'Nog 1 ster' : `Nog ${left} sterren`, straks, 'straks') : `<div class="kt leeg"><p>${l < 10 ? 'Extra sterren geven hier nog niets nieuws.' : 'Je hebt alle sterren!'}</p></div>`}</div>
       ${l < 10 ? `<div class="row"><img class="ic" src="${this.ic.star}">Volgende ster<div class="bar"><i style="width:${((xp - van) / (tot - van)) * 100}%"></i><span>nog ${n} ${n === 1 ? m.werk[1].replace('briefjes', 'briefje') : m.werk[1]}</span></div></div><small>${m.ook}</small>` : ''}</div>`;
   }
   // medailles: wat je bijna hebt staat bovenaan, met de volgende medaille en wat die oplevert
