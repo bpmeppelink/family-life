@@ -137,7 +137,7 @@ export class Activist {
   update(dt) {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     if (g.hud._dlgOpen || g.hud.mini.game) return; // tijdens het gesprek blijft de demonstrant staan
-    const calm = g.regina._calm() && !g.pub.in && !g.party.in; this.notice(dt, calm);
+    const calm = g.regina._calm() && !g.under && !g.party.in; this.notice(dt, calm);
     if (this.asks && calm) { this.asks = false; this.join(); return; } // pas na het verslag van de demonstratie
     if (this.due) {
       if (this.mode === 'weg') { this.plek = this.today; this.d = garden ? 0 : this.len; this.mode = 'komt'; const name = this.s.met ? P : 'Iemand'; if (garden && calm) g.hud.msg(this.plek === 'raad' ? `${name} komt de oprit op met een vlag.` : `${name} loopt met een vlag je tuin in.`, 2); }

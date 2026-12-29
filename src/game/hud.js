@@ -15,6 +15,7 @@ import { uiCss } from './ui.js';
 import { Menus } from './menus.js';
 import { MiniGames } from './minigames.js';
 import { KLEIN } from './eten.js';
+import { grotCss } from './grotten.js';
 
 // gouden sierrand als 9-delig plaatje (vier keer vergroot, zodat de pixels scherp blijven)
 function goldFrame() {
@@ -110,7 +111,7 @@ const toolImg = (k) => (k === 'seeds' ? seedIcon(CROP_KEYS[0]) : makeSprite(16, 
 export class Hud {
   constructor(game) {
     this.g = game; this._queue = [];
-    const st = document.createElement('style'); st.textContent = css() + uiCss(); document.head.appendChild(st);
+    const st = document.createElement('style'); st.textContent = css() + uiCss() + grotCss; document.head.appendChild(st);
     const ui = this.el = document.createElement('div');
     ui.id = 'l2ui'; ui.className = 'fl';
     ui.innerHTML = `

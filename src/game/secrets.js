@@ -99,7 +99,7 @@ export class Secrets {
     this.add(n);
   }
   update(dt) {
-    const g = this.g, s = this.s, st = g.state, calm = g.regina._calm() && !g.pub.in && !g.bell.away && !g.party.in && !g.regina.offer && !g.pat.offer; // nooit twee berichten tegelijk
+    const g = this.g, s = this.s, st = g.state, calm = g.regina._calm() && !g.under && !g.bell.away && !g.party.in && !g.regina.offer && !g.pat.offer; // nooit twee berichten tegelijk
     const m = s.q && calm ? s.q : null; if (m !== this._shown) { this._shown = m; if (m) { const { who, q } = this.message(m); this.el.querySelector('.wieapp').innerHTML = appBadge(who); this.el.querySelector('b span').textContent = who; this.el.querySelector('p').textContent = q; } this.el.classList.toggle('show', !!m); }
     if (!calm) return;
     if (s.next) { this.end(s.next); return; }

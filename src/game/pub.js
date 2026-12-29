@@ -153,7 +153,7 @@ export class Pub {
   actions(add) {
     const g = this.g, m = this.s;
     if (!m.open) { if ((m.map || 0) >= 5) add(TUIN, HATCH, 1.2, 'Graven', () => this.dig(), 'hoe', true); return; }
-    add(TUIN, HATCH, 1.1, 'Naar de kabouterkroeg', () => { g.sound.sfx('hoe'); g._goTo(KROEG, 9, 8.9, 'up', true); }, 'hand');
+    add(TUIN, HATCH, 1.1, 'Luik openen', () => g.caves.hatch(), 'hand'); // eerst het grottenstelsel door (grotten.js)
     add(KROEG, AT.tap, 1.0, 'Biertje drinken', () => this.beer(), 'hand'); add(KROEG, AT.rook, 1.0, 'Jointje roken', () => this.joint(), 'hand'); add(KROEG, AT.zing, 0.9, 'Meezingen', () => this.sing(), 'hand'); add(KROEG, AT.hap, 1.1, 'Bitterballen eten', () => this.snack(), 'hand');
     for (const [n, q] of Object.entries(GUESTS)) add(KROEG, q.talk || q.at, q.r, `Praten met ${n}`, () => this.talk(n), 'hand'); this.henk.actions(add);
   }
@@ -163,7 +163,7 @@ export class Pub {
   dig() {
     const g = this.g, m = this.s; g._work(0.8, 'hoe', 'hoe', () => {
       m.dig = (m.dig || 0) + 1; g._dirt(HATCH[0] - 0.5, HATCH[1] - 0.6); g.saver.soon(); if (m.dig < 3) { g.hud.msg(DIGS[m.dig - 1], 2); return; }
-      m.open = true; g.sound.sfx('quest'); g._confetti(); g._gain(40); g.hud.say('Een luik! Onder je eigen perenboom! Er komt muziek uit de grond, en het ruikt er naar bier.');
+      m.open = true; g.sound.sfx('quest'); g._confetti(); g._gain(40); g.hud.say('Een luik! Onder je eigen perenboom! Er komt muziek uit de grond, van heel diep, en het ruikt naar bier.');
     });
   }
   welcome() {
@@ -205,7 +205,7 @@ export class Pub {
     if (Math.random() < dt * 2.5) this.puff(12.65 * PPM, 4.35 * PPM); if (Math.random() < dt * 1.2) this.puff(14.0 * PPM, 4.5 * PPM, 1); if (g.busyTool === 'joint' && g.busy > 0 && Math.random() < dt * 9) this.puff(g.player.x + 5, g.player.y - 22);
     if (this.dance > 0 && Math.random() < dt * 5) { const q = pick(Object.values(GUESTS)).at, me = g.busy > 0 && Math.random() < 0.5; g.particles.push({ x: me ? g.player.x : q[0] * PPM, y: me ? g.player.y - 32 : q[1] * PPM - 22, vx: (Math.random() - 0.5) * 16, vy: -16, t: 1.3, text: Math.random() < 0.5 ? 'la' : 'laaa', c: pick(['#ffe060', '#ff90b8', '#90e8ff']) }); }
     const f = g.floors[KROEG], p = f.props; p.hearth.e.img = p.hearth.frames[Math.floor(g.t * 8) % 4]; if (p.lei.n !== (this.s.bier || 0)) { p.lei.n = this.s.bier || 0; p.lei.e.img = slate(p.lei.n % 20 || (p.lei.n ? 20 : 0)); }
-    if (g._switching || g.hud._dlgOpen || g.busy > 0) return; if (!this.s.pub || !this.s.muts) { this.welcome(); return; }
+    if (g._switching || g.hud._dlgOpen || g.busy > 0) return; if (!this.s.pub || !this.s.muts) { this.welcome(); return; } if (g.state.grot && g.state.grot.vertel) { g.state.grot.vertel = false; g.saver.soon(); this.ask('Toon', 'Helemaal door de grotten gekomen, en langs Barend! Dat is voor het laatst gelukt in 1891. Ik zet de korte weg voor je open. Bij het luik kun je voortaan kiezen.', [{ label: 'Proost, Toon!' }]); return; }
     if (this.haze > 0 && (this.deep -= dt) <= 0 && !g.hud.msgOpen()) { this.deep = 9; g.high.say(this.one(DEEP)); }
     this.next -= dt; if (this.next <= 0) { this.next = 5 + Math.random() * 4; if (this.henk.here && Math.random() < 0.45) this.henk.call(); else this.say(pick(Object.keys(GUESTS)), pick(IDLE)); }
   }

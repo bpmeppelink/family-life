@@ -57,7 +57,7 @@ export class Drama {
   knows(id) { return (this.g.state.feit || {})[id]; }
   fact(id, v = 1) { (this.g.state.feit ||= {})[id] = v; }
   later(days, key, data = null) { this.s.later.push({ day: this.g.state.day + days, key, data }); }
-  get calm() { const g = this.g; return g.regina._calm() && !g.pub.in && !g.party.in && !g.party.show && !g.bell.waiting && !g.bell.away && !g.regina.offer && !g.pat.offer && !g.secret.busy; }
+  get calm() { const g = this.g; return g.regina._calm() && !g.under && !g.party.in && !g.party.show && !g.bell.waiting && !g.bell.away && !g.regina.offer && !g.pat.offer && !g.secret.busy; }
   ring(sound = 'app') { this.g.sound.sfx(sound); }
   begin(id, live) { this.s.bezig = id; this.live = live || { id }; this.g.regina.offer = null; this.g.pat.offer = null; }
   end(id) { // klaar: weer een paar dagen rust

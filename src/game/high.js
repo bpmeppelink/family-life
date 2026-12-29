@@ -35,7 +35,7 @@ export class High {
     if (this.next <= 0 && h.t > 5 && !(g.gnome.wordT > 0)) { this.next = 9 + Math.random() * 4; const l = THINK[g.floorIdx === 0 ? 'buiten' : 'binnen'].filter((q) => q !== this.word); this.say(pick(l)); }
     if (h.t <= 0) {
       const hungry = !h.food; s.high = null; if (hungry) s.energy = Math.max(5, s.energy - 10);
-      g.hud.say(hungry ? 'Het is uitgewerkt. Hans rammelt van de honger en is gaar.' : 'Het is uitgewerkt. Gelukkig heeft Hans goed gegeten!'); if (s.today.high !== s.day) { s.today.high = s.day; g.hud.say(pick(TEXTS)); }
+      g.hud.say(hungry ? 'Het is uitgewerkt. Hans rammelt van de honger en is gaar.' : 'Het is uitgewerkt. Gelukkig heeft Hans goed gegeten!'); if (s.today.high !== s.day && !g.under) { s.today.high = s.day; g.hud.say(pick(TEXTS)); }
     }
   }
   // over het beeld: golvende stroken, zachte wisselende kleuren en een denkwolkje

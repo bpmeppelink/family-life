@@ -108,7 +108,7 @@ export class Sky {
   }
   // over alles heen: wolken, mist, licht en lampen
   over(ctx) {
-    if (this.g.pub.in) return; // de kroeg heeft zijn eigen licht
+    if (this.g.under) return; // de kroeg heeft zijn eigen licht
     const now = performance.now(), gap = now - (this.last || now); this.last = now; if (gap < 200) this.slow = (this.slow || 16) * 0.98 + gap * 0.02; if (this.slow > 30) this.low = true; // trage telefoon: de zwaarste effecten uit
     const g = this.g, w = g.weather, W = g.vw, H = g.vh, cx = Math.floor(g.cam.x), cy = Math.floor(g.cam.y), out = g.floorIdx === TUIN, h = g.state.time / 60, dark = this.dark;
     if (out && dark < 0.7 && !this.low) { ctx.globalAlpha = 0.15 * (1 - dark) * (1 - w.over * 0.5); for (const c of this.drift) { const im = this.clouds[c.c], x = Math.round(c.x - cx), y = Math.round(c.y - cy); if (x > -im.width && x < W && y > -im.height && y < H) ctx.drawImage(im, x, y); } ctx.globalAlpha = 1; }

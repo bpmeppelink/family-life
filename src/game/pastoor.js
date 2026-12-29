@@ -139,7 +139,7 @@ export class Pastoor {
   update(dt) {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     if (g.hud._dlgOpen || g.hud.mini.game) return; // tijdens het gesprek blijft hij staan
-    this.devil(dt); const calm = g.regina._calm() && !g.pub.in && !g.party.in;
+    this.devil(dt); const calm = g.regina._calm() && !g.under && !g.party.in;
     if (this.asks && calm) { this.asks = false; this.join(); return; } // pas na het verslag van de dienst
     if (this.due) {
       if (this.mode === 'weg' && calm) { this.y = garden ? FROM : SPOT[1]; this.mode = 'komt'; g.sound.sfx('klok'); g.hud.msg(`De kerkklok luidt. ${PASTOOR} komt langs in je tuin.`, garden ? 2 : 3); }
