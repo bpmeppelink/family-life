@@ -4,6 +4,7 @@ import sys
 from PIL import ImageFont
 from kunst import *
 import startdelen as los, startpaar
+from startdelen import stip, loof, kroon, stam
 W, H = 900, 420; HZ = 236; MOLEN = (140, 183);
 KOEIEN = [(196, 262, 26, 'staat', 2, False), (380, 266, 28, 'graast', 1, True), (120, 296, 44, 'graast', 2, False), (226, 294, 46, 'staat', 1, False), (310, 297, 44, 'ligt', 1, True)] # x, grond, breedte, houding, vlekken, gespiegeld
 ZON = (424, 220); rg = np.random.default_rng(4)
@@ -12,24 +13,6 @@ def leg(q, x, y, spiegel=False): # los doek erop, snel
     a, al = (q.a[:, ::-1], q.al[:, ::-1]) if spiegel else (q.a, q.al); x, y = round(x), round(y); x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + q.w), min(H, y + q.h)
     if x1 <= x0 or y1 <= y0: return
     s = (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x)); k = (al[s] / 255)[..., None]; d.a[y0:y1, x0:x1] = d.a[y0:y1, x0:x1] * (1 - k) + a[s].clip(0, 255) * k
-def stip(q, x, y, w, h, c): q.a[max(0, y):max(0, y + h), max(0, x):max(0, x + w)] = c; q.al[max(0, y):max(0, y + h), max(0, x):max(0, x + w)] = 255
-LOOF = ['#0c2026', '#123428', '#1f5230', '#357538', '#639a3c', '#a8c04c', '#f0dc7c']; LOOF = [hx(c) for c in LOOF]
-def loof(w, h, bollen, zaad=1, cols=LOOF, licht=0, bloei=None, dicht=1., bl=.07): # gebladerte van losse blaadjes, avondzon van links
-    q = Doek(w, h); g = np.random.default_rng(zaad); y0, y1 = min(b[1] - b[3] for b in bollen), max(b[1] + b[3] for b in bollen)
-    for x, y, a, b in bollen: q.ovaal(x, y, a, b, cols[0])
-    for x, y, a, b in sorted(bollen, key=lambda b: b[1] + b[3]):
-        n = int(a * b * 1.15 * dicht); t, r = g.random(n) * 2 * math.pi, np.sqrt(g.random(n)); px, py = np.cos(t) * r, np.sin(t) * r; o = np.argsort(py)
-        for u, v in zip(px[o], py[o]):
-            l = 2.7 - u * 1.35 - v * 1.25 - ((y + v * b - y0) / (y1 - y0) - .45) * 1.3 + (g.random() - .5) * 1.6 + licht; k = int(np.clip(round(l), 1, len(cols) - 1)); X, Y = int(x + u * a), int(y + v * b); s = int(g.integers(4))
-            stip(q, X + 1, Y + 1, 2, 1, cols[k - 1]); stip(q, X, Y, [3, 2, 1, 2][s], [1, 2, 2, 1][s], cols[k])
-            if bloei and g.random() < bl and l > 1.6: c = bloei[int(g.integers(len(bloei)))]; stip(q, X, Y - 1, 2, 2, hx(c)); stip(q, X, Y - 1, 1, 1, hx(c) * .5 + 127)
-    return q
-def kroon(cx, cy, rx, ry, n, zaad, maat=.42):
-    g = np.random.default_rng(zaad); l = [(cx, cy, rx * .7, ry * .7)]
-    for i in range(n): a = i / n * 2 * math.pi + g.random() * .5; r = .56 + g.random() * .14; s = maat * (.8 + g.random() * .5); l.append((cx + math.cos(a) * rx * r, cy + math.sin(a) * ry * r, rx * s, ry * s))
-    return l
-def stam(q, x, y0, y1, br): # kronkelende stam met avondlicht aan de linkerkant
-    for y in range(y0, y1): k = (y - y0) / (y1 - y0); b = br * (.8 + .5 * k ** 6 + .2 * k); m = x + math.sin(y * .05) * br * .25; r = np.arange(int(m - b), int(m + b)); u = (r - m + b) / (2 * b); l = np.interp(u, [0, .12, .5, 1], [.95, .8, .4, .08]) + np.random.default_rng((y // 3) * 7 + x).random(len(r)) * .25 - .1; c = np.array([hx(c) for c in ['#1c1018', '#3c2220', '#6c3c28', '#a8683c', '#eca85c']]); q.a[y, r] = c[np.clip((l * 5).astype(int), 0, 4)]; q.al[y, r] = 255
 
 # ---- lucht ----
 t = np.interp(yy, [0, 50, 105, 155, 195, 222, 240], [0, .16, .36, .56, .76, .92, 1]) + np.clip(1 - np.abs(xx - ZON[0]) / 520, 0, 1) * .07 * (yy / 200)
