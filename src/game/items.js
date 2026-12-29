@@ -65,11 +65,4 @@ export const DECOR = {
 };
 export const decorImg = (k) => (k === 'kabouter' ? makeSprite(...DECOR[k].size, DECOR[k].draw) : ding(k)); // zoals het in de tuin staat
 
-export const boardSprite = () => makeSprite(24, 30, (p) => {
-  p.rect(2, 4, 3, 26, '#8a5a30'); p.rect(19, 4, 3, 26, '#8a5a30'); p.rect(2, 4, 1, 26, '#b88050');
-  p.poly([[-1, 5], [12, -1], [25, 5]], '#b8402c'); p.rect(0, 5, 24, 1, '#7a2418');
-  p.rect(1, 6, 22, 15, '#a8743e'); p.rect(2, 7, 20, 13, '#d8a868');
-  p.rect(4, 8, 6, 7, '#fff8e0'); p.rect(5, 10, 4, 1, '#a0a0b0'); p.rect(5, 12, 3, 1, '#a0a0b0'); p.px(6, 8, '#e83848');
-  p.rect(12, 9, 7, 5, '#fff080'); p.rect(13, 11, 5, 1, '#b09840'); p.px(15, 9, '#3a68d8'); p.rect(11, 15, 6, 4, '#c0e8ff'); p.rect(12, 17, 4, 1, '#7098b0'); p.px(13, 15, '#e83848');
-});
 export const weedSprite = () => makeSprite(11, 10, (p) => { for (const [x, y, c] of [[1, 3, '#7a9a28'], [9, 2, '#8cb030'], [4, 0, '#a8c840'], [6, 4, '#6a8a20']]) p.line(5, 9, x, y, c); p.rect(3, 0, 3, 2, '#f8d830'); p.px(4, 0, '#fff8a0'); p.rect(8, 2, 2, 2, '#f8d830'); });

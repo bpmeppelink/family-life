@@ -105,6 +105,7 @@ export class Floor {
     const gctx = this.groundCanvas.getContext('2d');
     gctx.putImageData(this.img, 0, 0);
     for (const dc of this.decals) gctx.drawImage(dc.img, dc.x, dc.y);
+    for (const [x, y, w, h, a] of this.contact || []) { gctx.fillStyle = `rgba(28,12,36,${a})`; gctx.fillRect(x, y, w, h); } // schaduw onder de meubels
     this.img = null;
     this._bakeWalls(at);
   }
