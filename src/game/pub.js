@@ -3,12 +3,12 @@
 // Hier staat de klok stil en is er geen bereik. Bier en wiet zijn gratis, onbeperkt en zonder gevolgen.
 import { PPM, makeSprite, mix, hex, hash, canvas } from './pix.js';
 import { setup } from './house.js';
-import { wood } from './art.js';
-import { persian, mat } from './furniture.js';
-import { STUDIO_SIZE, ST } from './studio.js';
-import { gnome, PEOPLE } from './gnomeart.js';
+import { STUDIO_SIZE, ST, lampjes } from './studio.js';
 import { portrait } from './portraits.js';
 import { KroegHenk, PLEK } from './kroeghenk.js';
+import { Dames } from './kroegdames.js';
+import { PLEK as DEEL } from './kroegvel.js';
+import vel from '../images/kroeg/kroeg.webp';
 
 const TUIN = 0, STUDIO = 3; export const KROEG = 4;
 export const HATCH = [18.95, 28.3]; // links onder de perenboom (m), alleen in oude spellen
@@ -59,48 +59,14 @@ export const CREW = {
 };
 
 // ---------- tekeningen ----------
-const wall = () => makeSprite(256, 42, (p, W, H) => {
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { // rookgeel stucwerk boven, donkere lambrisering onder
-    const low = y > 19, l = low ? x % 12 : 9, n = hash(x >> (low ? 3 : 2), low ? 1 : y >> 1, 7);
-    p.px(x, y, low ? mix(hex('#5c3018'), l === 0 ? [28, 12, 8] : [190, 120, 70], l === 0 ? 0.55 : l === 1 ? 0.3 : n * 0.12) : mix(hex('#c89850'), n > 0.5 ? [240, 200, 120] : [120, 72, 36], 0.12 + (19 - y) * 0.012));
-  }
-  for (let x = 0; x < W; x++) { const d = 2 + Math.round(Math.sin(x * 0.11) * 1.5 + hash(x >> 2, 3, 9) * 2); p.rect(x, 0, 1, d, '#3c2416'); p.px(x, d, '#6c4426'); } // aarde langs het plafond
-  for (const [x, l] of [[62, 9], [66, 6], [110, 8], [148, 11], [152, 7], [204, 9], [250, 12]]) for (let i = 0; i < l; i++) p.rect(x + Math.round(Math.sin(i * 0.8 + x) * 1.5), 3 + i, i < l - 3 ? 2 : 1, 1, i % 3 ? '#8a5c34' : '#5c3a20'); // wortels
-  p.rect(0, 18, W, 2, '#8c5028'); p.rect(0, 18, W, 1, '#d08c50'); p.rect(0, H - 3, W, 3, '#30170c');
-  // twee planken vol flessen en kruiken achter de bar
-  for (const y of [17, 30]) { p.rect(4, y, 74, 2, '#a0643a'); p.rect(4, y, 74, 1, '#e0a468'); p.rect(4, y + 2, 74, 1, '#24120a'); for (let i = 0; i < 14; i++) { const c = ['#4a8c48', '#c87830', '#d8b04c', '#8c3448', '#5898b0', '#e8dcc0'][(i * 5 + y) % 6], x = 6 + i * 5, h = 5 + (i * 3 + y) % 4; if ((i + y) % 5 === 0) { p.ellipse(x + 1, y - 3, 2, 3, '#a86c40'); p.px(x, y - 4, '#e0a878'); } else { p.rect(x, y - h + 2, 3, h - 2, c); p.rect(x + 1, y - h, 1, 2, c); p.px(x, y - h + 3, '#ffffff'); } } }
-  // lijstjes met foto's van stamgasten, een dambord en een geweitje van een vliegend hert
-  for (const [x, y, w, h, c] of [[151, 6, 11, 11, '#d83028'], [165, 8, 9, 9, '#2c8c48'], [180, 5, 12, 12, '#7c5ca8']]) { p.rect(x, y, w, h, '#3c1c0c'); p.rect(x, y, w, 1, '#b87840'); p.rect(x + 1, y + 1, w - 2, h - 2, '#e8d8b0'); const m = x + (w >> 1); p.poly([[m, y + 2], [m + 3, y + 6], [m - 2, y + 6]], c); p.rect(m - 1, y + 6, 3, 2, '#f4c09a'); p.rect(m - 1, y + 7, 3, h - 9, '#ffffff'); }
-  p.rect(200, 22, 13, 13, '#e8c888'); for (let i = 0; i < 36; i++) if ((i + (i / 6 | 0)) % 2) p.rect(201 + (i % 6) * 2, 23 + (i / 6 | 0) * 2, 2, 2, '#4a2410');
-  // uithangbord met de gouden puntmuts
-  p.rect(218, 5, 26, 13, '#3c1c0c'); p.rect(219, 6, 24, 11, '#20503c'); p.rect(219, 6, 24, 1, '#58a078'); p.poly([[231, 6], [236, 15], [226, 15]], '#f8c830'); p.line(230, 9, 228, 14, '#fff4b0'); p.rect(225, 15, 12, 1, '#e8a020'); for (const x of [221, 240]) p.rect(x, 10, 2, 2, '#f8c830');
-}, { outline: false });
-const bar = () => makeSprite(82, 26, (p) => { // laag, op kabouterhoogte
-  p.rect(28, 0, 26, 3, '#e8b848'); p.rect(28, 0, 26, 1, '#fff4b8'); for (const x of [31, 40, 49]) { p.rect(x, -3, 2, 4, '#f4f0e0'); p.rect(x, 3, 2, 3, '#e8ecf4'); } p.rect(34, 2, 2, 6, '#c89838'); p.rect(46, 2, 2, 6, '#c89838');
-  wood(p, 0, 8, 82, 5, '#9c5c2c', { plank: 9 }); p.rect(0, 8, 82, 1, '#f0b878'); p.rect(0, 13, 82, 1, '#30170c');
-  for (let x = 1; x < 81; x++) p.rect(x, 14, 1, 12, x % 11 === 0 ? '#281208' : x % 11 === 1 ? '#8c5028' : '#64341a'); p.rect(0, 23, 82, 1, '#e8b848');
-  for (const [x, c] of [[8, '#f0a828'], [15, '#f0a828'], [62, '#f0a828']]) { p.rect(x, 4, 4, 5, c); p.rect(x, 3, 4, 2, '#fffdf4'); p.rect(x + 4, 5, 1, 2, '#d8e8f0'); } p.ellipse(72, 7, 4, 1, '#e8e0d0'); for (const x of [69, 72, 74]) p.rect(x, 5, 2, 2, '#b86c28');
-});
-const stool = () => makeSprite(9, 9, (p) => { p.ellipse(4, 2, 4, 2, '#7a3018'); p.ellipse(4, 1, 4, 1, '#c05c30'); p.rect(1, 3, 1, 6, '#5c3018'); p.rect(7, 3, 1, 6, '#5c3018'); p.rect(4, 4, 1, 5, '#7a4824'); });
-const table = (things) => makeSprite(34, 20, (p) => { // tafel met een pluchen kleedje, zoals het hoort
-  p.rect(3, 9, 3, 11, '#4a2410'); p.rect(28, 9, 3, 11, '#4a2410'); p.rect(0, 0, 34, 10, '#8c2830'); p.rect(0, 0, 34, 1, '#d86858'); p.rect(2, 2, 30, 6, '#5c1824'); for (let x = 4; x < 31; x += 5) { p.rect(x, 3, 3, 3, '#d8a850'); p.px(x + 1, 4, '#8c2830'); } p.rect(0, 10, 34, 4, '#701c28'); for (let x = 0; x < 34; x += 2) p.rect(x, 14, 1, 2, '#d8a850');
-  things(p);
-});
-const balls = (p) => { p.ellipse(17, 3, 7, 3, '#e8e0d0'); p.ellipse(17, 2, 6, 2, '#ffffff'); for (const [x, y] of [[12, 1], [15, 0], [18, 1], [20, 0], [14, 2], [17, 2], [16, -2]]) { p.rect(x, y, 3, 3, '#a05820'); p.px(x, y, '#e8a050'); } p.rect(27, 0, 4, 3, '#f0d040'); };
-const ashtray = (p) => { p.ellipse(16, 4, 5, 2, '#5c7c98'); p.ellipse(16, 3, 4, 1, '#20303c'); p.rect(18, 1, 6, 1, '#fff8e8'); p.rect(23, 1, 1, 1, '#ff7030'); p.rect(5, 1, 7, 4, '#4a8c38'); p.rect(6, 0, 5, 2, '#78c050'); p.rect(27, -2, 4, 5, '#f0a828'); p.rect(27, -3, 4, 2, '#fffdf4'); };
-const chair = () => makeSprite(20, 22, (p) => { p.rect(2, 0, 16, 14, '#6c4a28'); p.rect(2, 0, 16, 2, '#a87848'); p.rect(4, 3, 12, 10, '#4c6c3c'); p.rect(4, 3, 12, 1, '#80a860'); p.rect(0, 8, 4, 12, '#7c5630'); p.rect(16, 8, 4, 12, '#7c5630'); p.rect(0, 8, 4, 1, '#c09058'); p.rect(16, 8, 4, 1, '#c09058'); p.rect(4, 13, 12, 6, '#5c8048'); p.rect(4, 13, 12, 1, '#90b870'); });
-const hearth = (f) => makeSprite(34, 40, (p) => {
-  p.rect(6, 0, 22, 14, '#8c6c54'); for (let i = 0; i < 9; i++) p.rect(7 + (i * 9) % 19, 1 + i * 1.5, 5, 1, i % 2 ? '#a8886c' : '#64483a'); p.rect(0, 13, 34, 4, '#7a4420'); p.rect(0, 13, 34, 1, '#d08c50'); p.rect(2, 17, 30, 23, '#9c7c60'); for (const [x, y] of [[3, 19], [27, 21], [3, 26], [26, 29], [4, 34], [27, 36]]) { p.rect(x, y, 4, 3, '#b89878'); p.rect(x, y + 3, 4, 1, '#604838'); }
-  p.rect(8, 21, 18, 19, '#1c0c0a'); p.ellipse(17, 21, 8, 3, '#1c0c0a'); p.rect(9, 36, 16, 3, '#6a3a1c'); p.rect(11, 35, 5, 3, '#8c5028');
-  [[10, 7], [13, 11], [17, 9], [21, 6]].forEach(([x, h], i) => { const q = h + ((f * 2 + i * 3) % 4) - 1; p.rect(x, 37 - q, 4, q, '#e85018'); p.rect(x + 1, 38 - q * 0.8, 2, q * 0.8, '#ffa030'); p.rect(x + 1, 38 - q * 0.45, 2, q * 0.45, '#fff0a0'); });
-  p.rect(4, 9, 3, 4, '#e8dcc0'); p.poly([[25, 13], [31, 13], [28, 7]], '#f8c830'); p.rect(12, 8, 8, 5, '#3c1c0c'); p.ellipse(16, 10, 2, 2, '#fff4d8'); p.px(16, 9, '#201010');
-});
-const lamp = () => makeSprite(19, 17, (p) => { p.rect(9, 0, 1, 7, '#30170c'); p.poly([[5, 6], [13, 6], [18, 13], [0, 13]], '#d88c28'); for (const [x, c] of [[3, '#c83838'], [7, '#f8d860'], [11, '#48a058'], [14, '#c83838']]) p.rect(x, 9, 3, 4, c); p.rect(5, 6, 9, 1, '#fff0a0'); p.rect(0, 13, 19, 1, '#6a3a14'); p.rect(7, 14, 5, 2, '#fffce0'); });
-const podium = () => makeSprite(48, 14, (p) => { wood(p, 0, 0, 48, 10, '#a8683a', { plank: 5 }); p.rect(0, 0, 48, 1, '#f0b878'); p.rect(0, 10, 48, 4, '#4a2410'); for (let x = 3; x < 46; x += 7) p.rect(x, 11, 3, 2, x % 2 ? '#f8d860' : '#e85838'); });
-const squeeze = (f) => makeSprite(13, 8, (p) => { const w = [0, 1, 2, 1][f]; p.rect(1 - w / 2, 0, 3, 7, '#c82c3c'); p.rect(9 + w / 2, 0, 3, 7, '#c82c3c'); for (let x = 4 - w / 2; x < 9 + w / 2; x += 2) { p.rect(x, 1, 1, 6, '#fff0d0'); p.rect(x + 1, 0, 1, 7, '#502028'); } p.px(2, 2, '#ffffff'); p.px(2, 4, '#ffffff'); p.px(10, 2, '#ffe070'); });
-const shroom = (h, c) => makeSprite(11, h, (p) => { p.rect(4, 5, 4, h - 5, '#f0e4cc'); p.rect(7, 5, 1, h - 5, '#c8b898'); p.ellipse(5, 4, 5, 4, c); p.rect(0, 5, 11, 2, c); p.rect(2, 2, 2, 2, '#ffffff'); p.rect(7, 3, 2, 2, '#ffffff'); });
-const keg = () => makeSprite(18, 20, (p) => { p.ellipse(8, 10, 8, 9, '#6a3a1c'); p.ellipse(8, 10, 7, 8, '#b0743c'); for (const x of [4, 8, 12]) p.rect(x, 3, 1, 14, '#7a4824'); p.rect(1, 6, 16, 2, '#808898'); p.rect(1, 13, 16, 2, '#808898'); p.rect(7, 15, 3, 3, '#e8b848'); });
-const stairs = () => makeSprite(28, 12, (p) => { for (let i = 0; i < 3; i++) { p.rect(2 + i, i * 4, 24 - i * 2, 4, ['#c08048', '#a0683a', '#80502c'][i]); p.rect(2 + i, i * 4, 24 - i * 2, 1, '#f0c088'); } });
+// Alles in de kroeg is getekend door scripts/kroeg.py en staat samen op een vel. Een canvas is leeg tot het vel geladen is en wordt dan vanzelf gevuld.
+const VEL = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: vel }), wacht = [], klaar = {};
+if (VEL) VEL.addEventListener('load', () => wacht.splice(0).forEach((f) => f()));
+export const stuk = (k) => klaar[k] ||= (() => {
+  const [x, y, w, h] = DEEL[k], c = canvas(w, h), g = c.getContext('2d'), teken = () => g.drawImage(VEL, x, y, w, h, 0, 0, w, h);
+  if (VEL && VEL.complete && VEL.naturalWidth) teken(); else wacht.push(teken); return c;
+})();
+export const gast = (n) => Object.fromEntries(['idle', 'talk', 'wave', 'blink', 'drink'].map((k) => [k, stuk(`${n}_${k}`)]));
 const slate = (n) => makeSprite(20, 16, (p) => { p.rect(0, 0, 20, 16, '#8c5028'); p.rect(1, 1, 18, 14, '#26322e'); p.rect(3, 2, 6, 1, '#f0f0e0'); p.rect(3, 2, 1, 4, '#f0f0e0'); p.rect(3, 4, 4, 1, '#f0f0e0'); for (let i = 0; i < Math.min(n, 20); i++) { const x = 3 + Math.floor(i / 5) % 2 * 8, y = 7 + Math.floor(i / 10) * 4; if (i % 5 < 4) p.rect(x + (i % 5) * 1.5, y, 1, 3, '#f0f0e0'); else p.line(x - 1, y + 2, x + 6, y, '#ffd860'); } });
 export const joint = () => makeSprite(10, 5, (p) => { p.rect(0, 2, 7, 2, '#fff8e8'); p.rect(0, 3, 7, 1, '#d0c4a8'); p.rect(7, 2, 2, 2, '#ff7030'); p.px(8, 1, '#ffd060'); });
 // het kleedje in de studio, met een bobbel erin, en het luik dat eronder zit
@@ -124,39 +90,38 @@ const hatch = () => makeSprite(38, 30, (p) => { // open luik met een trapje, war
   p.rect(32, 13, 2, 14, '#7a4824'); p.rect(28, 5, 10, 9, '#3c1c0c'); p.rect(29, 6, 8, 7, '#20503c'); p.poly([[33, 6], [35, 11], [30, 11]], '#f8c830'); p.rect(30, 11, 6, 1, '#fff0a0');
 }, { outline: false });
 
-// slingers, een houtmand, een egel bij de haard, een mol in de vloer en een vat als tafel
-const bunting = () => makeSprite(100, 12, (p) => { for (let x = 0; x < 100; x++) { const y = Math.round(Math.sin((x % 25) / 25 * Math.PI) * 4); p.px(x, y, '#30170c'); if (x % 7 === 2) { const c = ['#d83028', '#f8c830', '#2c8c48', '#3a68b8', '#e85898'][(x / 7 | 0) % 5]; p.poly([[x, y + 1], [x + 4, y + 1], [x + 2, y + 6]], c); } } }, { outline: false });
-const basket = () => makeSprite(18, 15, (p) => { for (const [x, y] of [[2, 3], [8, 1], [12, 3], [5, 0]]) { p.rect(x, y, 4, 8, '#8c5830'); p.ellipse(x + 2, y + 1, 2, 2, '#e8b878'); p.px(x + 2, y + 1, '#a86c3c'); } p.rect(0, 6, 17, 8, '#a8743c'); for (let y = 6; y < 14; y += 2) for (let x = (y >> 1) % 2 * 2; x < 17; x += 4) p.rect(x, y, 2, 2, '#d8a058'); p.rect(0, 6, 17, 1, '#f0c880'); p.rect(0, 13, 17, 1, '#5c3818'); });
-const hedgehog = () => makeSprite(17, 10, (p) => { p.ellipse(8, 6, 8, 4, '#c8a078'); p.ellipse(7, 5, 7, 5, '#6c4c34'); for (let i = 0; i < 13; i++) p.rect(1 + i, 1 + (i * 5) % 6, 1, 2, i % 2 ? '#a88460' : '#3c281c'); p.rect(14, 6, 2, 2, '#e0b890'); p.px(16, 7, '#201418'); p.rect(12, 6, 2, 1, '#4a2c1c'); });
-const mole = () => makeSprite(20, 13, (p) => { p.ellipse(10, 9, 10, 4, '#2c140a'); p.ellipse(10, 9, 8, 3, '#140805'); p.ellipse(10, 6, 5, 5, '#4c4454'); p.rect(6, 3, 2, 5, '#6c6478'); p.rect(7, 5, 2, 1, '#181018'); p.rect(12, 5, 2, 1, '#181018'); p.rect(9, 6, 3, 2, '#f088a0'); p.px(9, 6, '#ffc0d0'); p.rect(3, 9, 4, 2, '#f0a0b0'); p.rect(14, 9, 4, 2, '#f0a0b0'); p.rect(5, 11, 11, 1, '#8c5028'); }, { outline: false });
-const cask = () => makeSprite(22, 22, (p) => { p.rect(2, 5, 18, 16, '#9c6030'); for (const x of [6, 11, 16]) p.rect(x, 5, 1, 16, '#6a3a1c'); p.rect(2, 5, 2, 16, '#c88850'); p.rect(18, 5, 2, 16, '#6a3a1c'); p.rect(1, 9, 20, 2, '#808898'); p.rect(1, 16, 20, 2, '#808898'); p.ellipse(11, 4, 10, 4, '#7a4824'); p.ellipse(11, 3, 10, 3, '#c88850'); p.rect(4, 2, 3, 3, '#ffffff'); p.px(5, 3, '#d83028'); p.rect(8, 4, 3, 2, '#ffffff'); p.rect(14, 1, 3, 4, '#f0a828'); p.rect(14, 0, 3, 2, '#fffdf4'); p.rect(10, -3, 2, 5, '#fff4d8'); p.rect(10, -5, 2, 2, '#ffb030'); });
-const seat = (c) => { const im = gnome({ c }), s = stool(); return makeSprite(12, 23, (p, w, h, x) => { x.drawImage(s, 1, 13); x.drawImage(im, 0, 0); }, { outline: false }); };
-const TWINS = [{ hat: '#3a68b8', hi: '#88b0f0', beard: '#8c5030', coat: '#a83830' }, { hat: '#a83830', hi: '#f08070', beard: '#8c5030', coat: '#3a68b8' }];
-
 // stamgasten: plek (m), sorteerlijn, hoogte in pixels, en hoever je mag staan om te praten
-const GUESTS = { Toon: { at: [2.5, 5.0], base: 5.3, up: -7, talk: [2.5, 6.3], r: 1.0 }, Bertus: { at: [5.7, 6.75], up: -6, r: 0.95 }, Knor: { at: [12.15, 5.05], base: 5.2, up: -5, r: 1.15 }, Sjaan: { at: [15.4, 5.0], base: 5.3, up: -7, talk: [15.0, 5.7], r: 1.0 }, Kees: { at: [15.95, 8.35], up: 0, r: 0.95 } };
+const GUESTS = { Toon: { at: [2.9, 5.1], base: 5.3, up: -6, talk: [2.5, 6.3], r: 1.0 }, Bertus: { at: [5.7, 6.9], up: 0, r: 0.95 }, Knor: { at: [12.15, 5.05], base: 5.2, up: -5, r: 1.15 }, Sjaan: { at: [15.4, 5.0], base: 5.3, up: -8, talk: [15.0, 5.7], r: 1.0 }, Kees: { at: [15.95, 8.45], up: 0, r: 0.95 } };
+const TWEELING = { Jip: { at: [9.9, 8.25] }, Job: { at: [12.0, 8.25] } }; // kaarten aan het vat
 const AT = { tap: [4.2, 6.2], rook: [13.7, 6.5], zing: [16.4, 5.8], hap: [6.6, 8.9] };
+// waar rook vandaan komt (m): Knor, Kees, een van de tweeling, de waterpijp en de asbak, met hoeveel wolkjes per seconde
+const ROOK = [[12.65, 3.9, 2.4], [16.45, 7.6, 1.2], [12.5, 7.3, 1.1], [13.25, 4.2, 0.9], [14.1, 4.55, 0.8]];
 
 export function buildPub(f) {
-  const { room, build, pass, put, add, decal, label } = setup(f); const r = room('De Gouden Puntmuts', [1, 3.5, 17, 10.1], 'darkwood', 'kroeg', wall()); build();
+  const { room, build, pass, put, add, label } = setup(f); const r = room('De Gouden Puntmuts', [1, 3.5, 17, 10.1], 'darkwood', 'kroeg', stuk('wand')); build();
   pass([ST.door[0], 10.1, ST.door[1], 10.6], r, 'oakPale', false); label('Naar boven', 9, 10.85); const props = f.props = { plants: [] };
-  put(bar(), 3.6, 5.85, null); f.block([1, 3.5, 6.2, 5.85]); put(keg(), 1.7, 4.7, null); put(stool(), 5.7, 6.8, 0.5, 0.25); put(stool(), 1.6, 6.8, 0.5, 0.25);
-  props.hearth = { e: put(hearth(0), 8.7, 4.0, 2.1, 0.5), frames: [0, 1, 2, 3].map(hearth) }; decal(persian(3.6, 1.7, '#8c3830', '#4a1820', '#d8b070', 5), 7.0, 4.6);
-  put(chair(), 12.15, 5.1, 1.2, 0.7); put(table(ashtray), 13.7, 5.7, 2.0, 0.7); put(podium(), 15.4, 5.05, 3, 0.8);
-  put(table(balls), 6.6, 8.4, 2.0, 0.7); put(stool(), 5.1, 8.3, 0.5, 0.25); put(table((p) => { p.rect(10, 1, 12, 7, '#e8c888'); for (let i = 0; i < 15; i++) if (i % 2) p.rect(11 + (i % 5) * 2, 2 + Math.floor(i / 5) * 2, 2, 2, '#4a2410'); p.rect(26, -2, 4, 5, '#f0a828'); p.rect(26, -3, 4, 2, '#fffdf4'); }), 14.3, 8.6, 2.0, 0.7);
-  for (const [x, y, h, c] of [[1.5, 9.8, 16, '#d83028'], [2.2, 9.95, 11, '#e8a020'], [16.5, 9.9, 15, '#7c5ca8']]) put(shroom(h, c), x, y, 0.5, 0.3);
-  props.lei = { e: add(slate(0), 7.0, 2.85, null, { base: 3.6 }), n: 0 }; for (const x of [2.4, 4.8, 11.0, 13.7]) add(lamp(), x, 2.35, null, { base: 3.7 }); decal(mat(26, 10, '#5c4a40'), 8.2, 9.4); put(stairs(), 9, 10.55, null, null, { base: 3 });
-  add(bunting(), 6.9 + 3.6, 2.35, null, { base: 3.65 }); put(basket(), 10.45, 4.0, 1.0, 0.5); decal(hedgehog(), 9.75, 4.6); put(mole(), 12.7, 9.55, 0.9, 0.3);
-  put(cask(), 10.95, 8.1, 1.2, 0.6); put(seat(TWINS[0]), 9.95, 8.15, 0.5, 0.3); put(seat(TWINS[1]), 11.95, 8.15, 0.5, 0.3);
-  // warm licht: haard, lampen en podium
-  const c = f.glow = canvas(f.w, f.h), x = c.getContext('2d'); for (const [gx, gy, rad, col, a] of [[8.7, 4.4, 4, '255,140,50', 0.34], [3.4, 5.2, 3.6, '255,190,90', 0.26], [13.7, 5, 3, '255,180,90', 0.24], [15.4, 4.4, 2.6, '255,120,130', 0.16], [6.6, 8.2, 2.4, '255,180,90', 0.14], [14.3, 8.4, 2.4, '255,180,90', 0.14], [10.95, 7.5, 2.2, '255,190,90', 0.2]]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
+  const plat = (img, x, y, base) => { const e = { img, x, y, base, group: 'in', alpha: 1, z: 0 }; f.entities.push(e); return e; };
+  plat(stuk('vloer'), 16, 56, 0); plat(stuk('balk'), 8, 6, 0); // de vloer heeft het kleed, de lichtplassen en de schaduwen al in zich
+  add(stuk('bar'), 3.65, 5.95, null); f.block([1, 3.5, 6.3, 5.85]); add(stuk('vaten'), 1.95, 4.75, null); add(stuk('kruk'), 5.7, 6.85, [5.45, 6.6, 5.95, 6.85]); add(stuk('kruk'), 1.6, 6.85, [1.35, 6.6, 1.85, 6.85]);
+  const vast = (k, x, y, w, d, opts) => add(stuk(k), x, y, [x - w / 2, y - d, x + w / 2, y], opts);
+  props.hearth = { e: vast('haard0', 8.7, 4.0, 2.8, 0.5), frames: [0, 1, 2, 3].map((i) => stuk(`haard${i}`)) }; props.egel = { e: add(stuk('egel0'), 9.75, 4.75, null), frames: [stuk('egel0'), stuk('egel1')] };
+  vast('fauteuil', 12.15, 5.1, 1.5, 0.7); vast('wiet', 13.75, 5.8, 2.2, 0.75); vast('podium', 15.35, 5.15, 3.3, 0.9);
+  vast('hap', 6.6, 8.45, 2.2, 0.75); add(stuk('kruk'), 5.05, 8.35, [4.8, 8.1, 5.3, 8.35]); vast('dam', 14.3, 8.65, 2.2, 0.75); vast('vattafel', 10.95, 8.2, 1.5, 0.6);
+  for (const { at: [x, y] } of Object.values(TWEELING)) f.block([x - 0.3, y - 0.3, x + 0.3, y]);
+  for (const [k, x, y] of [['zwam0', 1.75, 9.85], ['zwam1', 2.75, 10.0], ['zwam2', 16.35, 9.95]]) vast(k, x, y, 0.6, 0.3);
+  props.lei = { e: add(slate(0), 6.75, 2.95, null, { base: 3.6 }), n: 0 }; for (const x of [3.2, 6.7, 14.05]) add(stuk('lamp'), x, 2.0, null, { base: 20 }); add(stuk('trapje'), 9, 10.65, null, { base: 3 });
+  vast('mand', 10.75, 4.05, 1.3, 0.5); vast('mol', 12.7, 9.75, 1.2, 0.35);
+  props.lampjes = { e: plat(lampjes(0, 256), 16, 7, 3.55 * PPM), frames: Array.from({ length: 7 }, (_, i) => lampjes(i, 256)) };
+  // zachte gloed over alles heen: haard, kaarsen, lampen, podium en de paddenstoelen
+  const c = f.glow = canvas(f.w, f.h), x = c.getContext('2d'); x.beginPath(); x.rect(16, 14, 256, 148); x.clip();
+  for (const [gx, gy, rad, col, a] of [[8.7, 3.6, 4.2, '255,130,40', 0.36], [3.6, 3.4, 3.8, '255,180,80', 0.22], [3.2, 2.2, 2.2, '255,210,120', 0.2], [6.7, 2.2, 2.4, '255,210,120', 0.2], [14.05, 2.2, 2.2, '255,210,120', 0.2], [15.4, 4, 2.8, '255,110,150', 0.2], [13.2, 5.2, 1.8, '110,255,190', 0.1], [6.8, 7.8, 2.2, '255,180,90', 0.15], [14.3, 8.2, 2.2, '255,180,90', 0.13], [10.95, 7.2, 2.3, '255,190,90', 0.2], [1.8, 9.2, 1.6, '255,110,90', 0.2], [16.4, 9.3, 1.6, '180,120,255', 0.24]]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
 }
 
 export class Pub {
   constructor(game) {
     this.g = game; this.haze = 0; this.dance = 0; this.word = ''; this.wordT = 0; this.who = 'Toon'; this.next = 4; this.smoke = []; this.turn = {}; this.last = null;
-    this.img = Object.fromEntries(Object.entries(PEOPLE).map(([n, c]) => [n, { idle: gnome({ c }), talk: gnome({ c, talk: true }), wave: gnome({ c, wave: true }), blink: gnome({ c, look: 'dicht' }) }]));
-    this.acc = [0, 1, 2, 3].map(squeeze); this.ground = { rug: rug(), trap: trap(), hatch: hatch() }; this.floor = KROEG; this.henk = new KroegHenk(this);
+    this.img = Object.fromEntries([...Object.keys(GUESTS), ...Object.keys(TWEELING)].map((n) => [n, gast(n)]));
+    this.acc = [0, 1, 2, 3].map((i) => stuk(`acc${i}`)); this.ground = { rug: rug(), trap: trap(), hatch: hatch() }; this.floor = KROEG; this.henk = new KroegHenk(this); this.dames = new Dames(this);
   }
   get in() { return this.g.floorIdx === KROEG; }
   get s() { return this.g.gnome.s; }
@@ -168,7 +133,7 @@ export class Pub {
     if (!m.luik && !m.open) add(STUDIO, LUIK, 1.0, 'Onder het kleedje kijken', () => this.kleedje(), 'hand');
     else { add(STUDIO, LUIK, 1.0, 'Geheim luik openen', () => g.caves.hatch('studio'), 'hand'); if (m.open) add(TUIN, HATCH, 1.1, 'Luik openen', () => g.caves.hatch('tuin'), 'hand'); } // eerst het grottenstelsel door (grotten.js)
     add(KROEG, AT.tap, 1.0, 'Biertje drinken', () => this.beer(), 'hand'); add(KROEG, AT.rook, 1.0, 'Jointje roken', () => this.joint(), 'hand'); add(KROEG, AT.zing, 0.9, 'Meezingen', () => this.sing(), 'hand'); add(KROEG, AT.hap, 1.1, 'Bitterballen eten', () => this.snack(), 'hand');
-    for (const [n, q] of Object.entries(GUESTS)) add(KROEG, q.talk || q.at, q.r, `Praten met ${n}`, () => this.talk(n), 'hand'); this.henk.actions(add);
+    for (const [n, q] of Object.entries(GUESTS)) add(KROEG, q.talk || q.at, q.r, `Praten met ${n}`, () => this.talk(n), 'hand'); this.henk.actions(add); this.dames.actions(add);
   }
 leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.boven(); g.saver.soon(); }
   boven() { const m = this.s; if (m.open && (this.g.caves.s.via === 'tuin' || !this.g.caves.s.via)) this.g._goTo(TUIN, HATCH[0], HATCH[1] + 0.3, 'down', true); else this.g._goTo(STUDIO, LUIK[0] - 1.1, LUIK[1] + 0.2, 'down', true); } // terug door het luik waar je in ging
@@ -216,12 +181,12 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
   update(dt) {
     const g = this.g; g.sound.pub(this.in && !(g.muted) ? 0.5 : 0); this.wordT = Math.max(0, this.wordT - dt); if (!this.in) { this.smoke.length = 0; return; }
     this.haze = Math.max(0, this.haze - dt); this.dance = Math.max(0, this.dance - dt); for (const q of this.smoke) { q.t += dt; q.y -= dt * 7; q.x += Math.sin(q.t * 1.6 + q.s) * dt * 5; } this.smoke = this.smoke.filter((q) => q.t < q.l);
-    if (Math.random() < dt * 2.5) this.puff(12.65 * PPM, 4.35 * PPM); if (Math.random() < dt * 1.2) this.puff(14.0 * PPM, 4.5 * PPM, 1); if (g.busyTool === 'joint' && g.busy > 0 && Math.random() < dt * 9) this.puff(g.player.x + 5, g.player.y - 22);
+    for (const [x, y, n] of ROOK) if (Math.random() < dt * n) this.puff(x * PPM, y * PPM, n > 2 ? 2 : 1); if (g.busyTool === 'joint' && g.busy > 0 && Math.random() < dt * 9) this.puff(g.player.x + 5, g.player.y - 22);
     if (this.dance > 0 && Math.random() < dt * 5) { const q = pick(Object.values(GUESTS)).at, me = g.busy > 0 && Math.random() < 0.5; g.particles.push({ x: me ? g.player.x : q[0] * PPM, y: me ? g.player.y - 32 : q[1] * PPM - 22, vx: (Math.random() - 0.5) * 16, vy: -16, t: 1.3, text: Math.random() < 0.5 ? 'la' : 'laaa', c: pick(['#ffe060', '#ff90b8', '#90e8ff']) }); }
-    const f = g.floors[KROEG], p = f.props; p.hearth.e.img = p.hearth.frames[Math.floor(g.t * 8) % 4]; if (p.lei.n !== (this.s.bier || 0)) { p.lei.n = this.s.bier || 0; p.lei.e.img = slate(p.lei.n % 20 || (p.lei.n ? 20 : 0)); }
+    const f = g.floors[KROEG], p = f.props; p.hearth.e.img = p.hearth.frames[Math.floor(g.t * 8) % 4]; p.egel.e.img = p.egel.frames[Math.floor(g.t * 0.8) % 2]; p.lampjes.e.img = p.lampjes.frames[Math.floor(g.t * 1.6) % 7]; this.dames.update(dt); if (p.lei.n !== (this.s.bier || 0)) { p.lei.n = this.s.bier || 0; p.lei.e.img = slate(p.lei.n % 20 || (p.lei.n ? 20 : 0)); }
     if (g._switching || g.hud._dlgOpen || g.busy > 0) return; if (!this.s.pub || !this.s.muts) { this.welcome(); return; } if (g.state.grot && g.state.grot.vertel) { g.state.grot.vertel = false; g.saver.soon(); this.ask('Toon', 'Helemaal door de grotten gekomen, en langs Barend! Dat is voor het laatst gelukt in 1891. Ik zet de korte weg voor je open. Bij het luik kun je voortaan kiezen.', [{ label: 'Proost, Toon!' }]); return; }
     if (this.haze > 0 && (this.deep -= dt) <= 0 && !g.hud.msgOpen()) { this.deep = 9; g.high.say(this.one(DEEP)); }
-    this.next -= dt; if (this.next <= 0) { this.next = 5 + Math.random() * 4; if (this.henk.here && Math.random() < 0.45) this.henk.call(); else this.say(pick(Object.keys(GUESTS)), pick(IDLE)); }
+    this.next -= dt; if (this.next <= 0) { this.next = 5 + Math.random() * 4; if (this.henk.here && Math.random() < 0.45) this.henk.call(); else if (Math.random() < 0.4) this.dames.call(); else this.say(pick(Object.keys(GUESTS)), pick(IDLE)); }
   }
 
   // ---------- tekenen ----------
@@ -230,9 +195,11 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
     if (g.floorIdx === STUDIO) { const los = m.luik || m.open, im = los ? this.ground.trap : this.ground.rug, x = Math.round(LUIK[0] * PPM - 15), y = Math.round(LUIK[1] * PPM - 13); return [{ base: 4 * PPM, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }]; }
     if (g.floorIdx === TUIN) { if (!m.open) return []; const im = this.ground.hatch, x = Math.round(HATCH[0] * PPM - im.width / 2), y = Math.round(HATCH[1] * PPM - im.height / 2) - 6; return [{ base: (HATCH[1] - 1.3) * PPM, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }]; }
     if (!this.in) return [];
-    return [...this.henk.actors(this.wordT > 0 && this.who === 'Henk', this.dance > 0), ...Object.entries(GUESTS).map(([n, q], i) => {
-      const I = this.img[n], on = this.wordT > 0 && this.who === n, im = on && Math.floor(t * 7) % 2 ? I.talk : this.dance > 0 && Math.floor(t * 5 + i) % 2 ? I.wave : (t + i * 0.7) % 3.3 < 0.14 ? I.blink : I.idle, hop = this.dance > 0 ? Math.floor(Math.abs(Math.sin(t * 8 + i)) * 4) : Math.floor(t * 1.6 + i * 0.4) % 2;
-      const x = Math.round(q.at[0] * PPM - 6), y = Math.round(q.at[1] * PPM) - im.height + (q.up || 0) - hop; return { base: (q.base || q.at[1]) * PPM + 1, z: 1, drawFn: (c, cx, cy) => { c.drawImage(im, x - cx, y - cy); if (n === 'Sjaan') c.drawImage(this.acc[Math.floor(t * 5) % 4], x - 1 - cx, y + 9 - cy); if (n === 'Bertus' && !on) { c.fillStyle = '#f0a828'; c.fillRect(x + 11 - cx, y + 9 - cy, 3, 4); c.fillStyle = '#fffdf4'; c.fillRect(x + 11 - cx, y + 8 - cy, 3, 2); } } };
+    const pose = (n, i, on) => { const I = this.img[n]; return on && Math.floor(t * 7) % 2 ? I.talk : this.dance > 0 && Math.floor(t * 5 + i) % 2 ? I.wave : (t + i * 2.3) % 9 < 1.1 ? I.drink : (t + i * 0.7) % 3.3 < 0.14 ? I.blink : I.idle; };
+    const twee = Object.entries(TWEELING).map(([n, q], i) => { const im = pose(n, i + 1.5, false), hop = this.dance > 0 ? Math.floor(Math.abs(Math.sin(t * 8 + i)) * 3) : 0, x = Math.round(q.at[0] * PPM) - 13, y = Math.round(q.at[1] * PPM) - im.height - hop; return { base: q.at[1] * PPM, z: 1, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }; });
+    return [...this.henk.actors(this.wordT > 0 && this.who === 'Henk', this.dance > 0), ...this.dames.actors(), ...twee, ...Object.entries(GUESTS).map(([n, q], i) => {
+      const im = pose(n, i, this.wordT > 0 && this.who === n), hop = this.dance > 0 ? Math.floor(Math.abs(Math.sin(t * 8 + i)) * 4) : Math.floor(t * 1.6 + i * 0.4) % 2;
+      const x = Math.round(q.at[0] * PPM) - 13, y = Math.round(q.at[1] * PPM) - im.height + (q.up || 0) - hop; return { base: (q.base || q.at[1]) * PPM + 1, z: 1, drawFn: (c, cx, cy) => { c.drawImage(im, x - cx, y - cy); if (n === 'Sjaan') c.drawImage(this.acc[Math.floor(t * 5) % 4], x + 2 - cx, y + 19 - cy); } };
     })];
   }
   // schemerig, met het flakkeren van de haard en een laagje rook onder het plafond
@@ -242,5 +209,5 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
     ctx.save(); ctx.beginPath(); ctx.rect(PPM - cx, 0, 16 * PPM, H); ctx.clip(); ctx.fillStyle = 'rgba(236,224,200,0.05)'; for (let i = 0; i < 7; i++) { const w = 60 + (i * 23) % 50, x = Math.round((i * 47 + t * (3 + i % 3)) % (18 * PPM + w)) - w, y = Math.round(3.1 * PPM + (i * 13) % 34 + Math.sin(t * 0.5 + i) * 3); ctx.fillRect(x - cx, y - cy, w, 5); ctx.fillRect(x + 6 - cx, y - 2 - cy, w - 12, 9); }
     ctx.restore();
   }
-  bubble(ctx) { if (!this.in || !(this.wordT > 0)) return; const q = GUESTS[this.who] || { at: PLEK, up: -25 }; this.g.high.bubble(ctx, this.word, q.at[0] * PPM, q.at[1] * PPM + (q.up || 0) - 18, this.wordT); }
+  bubble(ctx) { if (!this.in || !(this.wordT > 0)) return; const q = GUESTS[this.who] || this.dames.wie(this.who) || { at: PLEK, up: -7 }; this.g.high.bubble(ctx, this.word, q.at[0] * PPM, q.at[1] * PPM + (q.up || 0) - 36, this.wordT); }
 }
