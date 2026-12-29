@@ -909,7 +909,7 @@ export class Game {
     if (this.activist.here && !(this.activist.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(this.activist.find); if (d) arrow(d[0], d[1] - 2.1 - brolly, '#74c850'); }
     if (this.kwame.here && !(this.kwame.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(/Kwame/); if (d) arrow(d[0], d[1] - 2.3 - brolly, '#f0c050'); }
     if (this.buur.here && !(this.buur.wordT > 0) && this.floorIdx === TUIN && !this.state.today.buurklaar) arrow(this.buur.plaats[0], this.buur.plaats[1] - 2.1 - brolly, '#f0a0c8');
-    for (const f of this.drama.finds) { const d = this._where(f); if (d) arrow(d[0], d[1] - 1.7, '#ff4838'); }
+    for (const f of this.drama.finds) { const d = Array.isArray(f) ? (this.floorIdx === 0 ? f : null) : this._where(f); if (d) arrow(d[0], d[1] - 1.7, '#ff4838'); }
     if (this.drama.hot) return;
     if (this.nacht.pijl) { const d = this._where(this.state.chores.bed ? /^Bed opmaken/ : /^Slapen/); if (d) arrow(d[0], d[1] - 1.9, '#a8c4ff'); }
     if (at) arrow(at[0], at[1] - 1.7, '#ffd840');
