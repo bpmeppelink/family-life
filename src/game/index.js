@@ -32,6 +32,7 @@ import { Caves } from './grotten.js';
 import { Doorbell, DOOR } from './doorbell.js';
 import { Patricia } from './patricia.js';
 import { Secrets, newSecret } from './secrets.js';
+import { Karakter } from './karakter.js';
 import { Drama } from './drama.js';
 import { Nacht } from './nacht.js';
 import { Dak } from './dak.js';
@@ -95,7 +96,7 @@ export class Game {
     this.tool = 'hand'; this.seedKind = 'wortel';
     this.busy = 0; this.particles = [];
     this.state = newState();
-    this.score = new Score(this); this.prog = new Progress(this); this.regina = new Sabine(this); this.weather = new Weather(this); this.bell = new Doorbell(this); this.pat = new Patricia(this); this.party = new Party(this); this.secret = new Secrets(this); this.saver = new Saver(this);
+    this.score = new Score(this); this.prog = new Progress(this); this.regina = new Sabine(this); this.weather = new Weather(this); this.bell = new Doorbell(this); this.pat = new Patricia(this); this.party = new Party(this); this.secret = new Secrets(this); this.karakter = new Karakter(this); this.saver = new Saver(this);
   }
   get maxWater() { return this.state.level >= 3 ? 40 : 20; }
 
@@ -326,7 +327,7 @@ export class Game {
       let earned = 0;
       for (const [k, n] of Object.entries(s.crate)) earned += crateValue(k, n);
       s.crate = {}; s.coins += earned;
-      const undone = this.choreList().filter((c) => !c.done).length;
+      const klus = this.choreList(), undone = klus.filter((c) => !c.done).length, lol = (s.today.lol || 0) + (s.today.joint || 0);
       const low = this.score.mood === SOMBER; s.happy = Math.max(0, s.happy - undone * 3 - 10); // elke nacht zakt je geluk wat; versiering in de tuin vangt dat op
       const alive = s.chickens.filter(Boolean).length;
       if (s.fed && s.layAt !== -1) for (let i = 0; i < alive; i++) s.eggs += Math.random() < 0.05 * this.prog.skill('dieren') ? 2 : 1;
@@ -349,7 +350,7 @@ export class Game {
       if (earned) { lines.push(`De verkoopkist bracht ${earned} munten op.`); setTimeout(() => this.sound.sfx('coin'), 500); }
       if (s.eggs) lines.push(s.eggs === 1 ? 'Er ligt een ei in het kippenhok.' : 'De kippen hebben eieren gelegd.');
       lines.push(forecast(s.day)); this.hud.msg(lines.join('\n'), 4.5);
-      for (const q of prank) this.hud.say(q);
+      for (const q of [...prank, ...this.karakter.night(1 - undone / Math.max(1, klus.length), lol)]) this.hud.say(q);
       this._sleeping = false;
       if (!passedOut) this.prog.ev('sleep');
       this._save();

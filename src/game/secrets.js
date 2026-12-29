@@ -42,7 +42,6 @@ export const ENDS = {
 };
 export const END_KEYS = Object.keys(ENDS);
 const FIRST_TIME = 40, ALL = 100; // munten: per nieuw einde, en als je ze alle zeven hebt
-const LEVELS = [[1, 'Sabine vermoedt niks.'], [35, 'Sabine begint zich dingen af te vragen.'], [65, 'Sabine vertrouwt het niet meer.'], [90, 'Sabine let nu op elk woord.'], [101, 'Sabine weet het bijna zeker!']];
 
 export const newSecret = () => ({ arg: 0, slips: 0, no: 0, ask: 0, q: null, told: null, seen: {}, next: null, sorry: 0, quiet: 0, ends: {}, nr: 0 });
 
@@ -50,9 +49,8 @@ const css = `
 #l2rq { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 44); width: calc(var(--u) * 152); box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
 #l2rq.show { transform: none; visibility: visible; pointer-events: auto; }
 #fmenu .sec { flex: 1; display: flex; gap: calc(var(--u) * 8); min-width: 0; } #fmenu .sec > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 3); }
-#fmenu .sec .bar i.arg { background: linear-gradient(#e878b8, #b02878); }
 #fmenu .sec .en { display: flex; align-items: baseline; gap: calc(var(--u) * 4); line-height: 1.05; } #fmenu .sec .en.no { opacity: 0.6; } #fmenu .sec .en b { font-weight: normal; flex: none; width: calc(var(--u) * 8); }
-#fmenu .sec .bar { flex: none; }
+#fmenu .sec .tip { margin-top: calc(var(--u) * 2); }
 #fmenu .win.talk.end { max-width: calc(var(--u) * 340); } #fmenu .talk.end img { height: min(52vh, calc(var(--u) * 105)); } #fmenu .talk.end p { margin: 0 0 calc(var(--u) * 4); line-height: 1.05; } #fmenu .talk.end .wbtn { margin: 0; }
 `;
 
@@ -74,8 +72,8 @@ export class Secrets {
     const g = this.g, s = this.s, old = s.arg; s.arg = Math.max(0, Math.min(100, s.arg + n)); if (s.arg === old) return;
     g.particles.push({ x: g.player.x, y: g.player.y - 44, vx: 0, vy: -11, t: 1.8, text: n > 0 ? 'Argwaan omhoog' : 'Argwaan omlaag', c: n > 0 ? '#ff8ad0' : '#90f0a0' }); g.saver.soon();
   }
-  slip() { const s = this.s; s.slips++; s.no = 0; s.ask = 14; this.g.state.today.did = true; this.add(SLIP); }
-  no() { const s = this.s; s.no++; this.add(NO); if (s.no >= LOYAL && !this.busy) s.next = 'trouw'; }
+  slip() { const s = this.s; s.slips++; s.no = 0; this.g.karakter.s.nee = 0; s.ask = 14; this.g.state.today.did = true; this.add(SLIP); }
+  no() { const s = this.s; s.no++; this.g.karakter.s.nee++; this.add(NO); if (s.no >= LOYAL && !this.busy) s.next = 'trouw'; }
   rumour() { const t = this.g.state.today; if (t.rumour || this.busy || this.s.ask > 0) return; t.rumour = true; this.send('rumour', this.s.nr++ % RUMOURS.length); }
   send(kind, i = 0) { this.s.q = { kind, i, t: SHOW }; this.g.sound.sfx('app'); }
 
@@ -95,7 +93,7 @@ export class Secrets {
   }
   answered(q, n, k) {
     const s = this.s, g = this.g; s.q = null; if (q.kind === 'check') s.told = null;
-    if (q.kind === 'slip') { s.told = { i: q.i, a: k, at: g.state.day * 1440 + g.state.time }; if (!s.tip) { s.tip = true; g.hud.say('Onthoud goed wat je hebt gezegd. Sabine vergeet niks.\nIn je rugzak, bij Geheimen, zie je hoeveel argwaan ze heeft.'); } }
+    if (q.kind === 'slip') { s.told = { i: q.i, a: k, at: g.state.day * 1440 + g.state.time }; if (!s.tip) { s.tip = true; g.hud.say('Onthoud goed wat je hebt gezegd. Sabine vergeet niks.\nIn je rugzak, bij Sabine, zie je wat ze van je vindt.'); } }
     this.add(n);
   }
   update(dt) {
@@ -139,6 +137,7 @@ export class Secrets {
   end(id) {
     const g = this.g, st = g.state, e = ENDS[id], old = this.s, fresh = !old.ends[id], ends = { ...old.ends, [id]: true }, n = Object.keys(ends).length, all = fresh && n === END_KEYS.length, coins = (fresh ? FIRST_TIME : 0) + (all ? ALL : 0);
     // het verhaal begint opnieuw, met wat er is blijven hangen
+    g.karakter.s.eind = id;
     st.secret = { ...newSecret(), ends, nr: old.nr, tip: old.tip, arg: e.arg || 0, sorry: id === 'trouw' ? 0 : Math.max(old.sorry, e.sorry || 0), quiet: st.day + (e.quiet || 0) };
     if (g.pat.offer) g.pat.refuse(); st.pat = null; g.bell.extra = false;
     st.happy = Math.max(0, Math.min(100, st.happy + e.happy)); st.coins += coins; g.sound.sfx(e.happy > 0 ? 'quest' : 'bad'); if (e.happy > 0) g._confetti(); g.saver.soon();
@@ -148,10 +147,10 @@ export class Secrets {
 
   // ---------- tabblad in het boek ----------
   tab(menus) {
-    const s = this.s, n = Object.keys(s.ends).length, mood = this.cross ? `Sabine is boos. Nog ${s.sorry === 1 ? 'één klusje' : `${s.sorry} klusjes`} voor haar en het is weer goed.` : LEVELS.find(([v]) => s.arg < v)[1];
+    const s = this.s, n = Object.keys(s.ends).length;
     const open = END_KEYS.find((k) => !s.ends[k]); // na je eerste einde krijg je steeds een tip voor het volgende
     const tip = n && open ? `Tip voor een nieuw einde: ${ENDS[open].hint[0].toLowerCase()}${ENDS[open].hint.slice(1)}` : s.slips ? 'Ga na een bezoekje in bad en onthoud je smoezen.' : s.no ? `Je zei ${s.no} keer achter elkaar nee tegen Patricia.` : 'Wat je tegen Patricia en Sabine zegt, heeft gevolgen.';
     const list = END_KEYS.map((k, i) => `<div class="en ${s.ends[k] ? '' : 'no'}"><b>${i + 1}</b><span>${s.ends[k] ? ENDS[k].name : '???'}</span></div>`).join('');
-    return `<div class="sec"><div><h3>Argwaan van Sabine</h3><div class="bar"><i class="arg" style="width:${s.arg}%"></i><span>${Math.round(s.arg)} / 100</span></div><p>${mood}</p><small>Bezoekjes aan Patricia en slechte smoezen maken haar argwaan groter. Rustige dagen en goede smoezen maken hem kleiner. Bij 100 wil ze de waarheid weten.</small><p class="grow">${tip}</p>${s.slips ? menus.btn('Alles opbiechten', 'confess') : ''}</div><div><h3>Eindes (${n} / ${END_KEYS.length})</h3>${list}</div></div>`;
+    return `<div class="sec">${this.g.karakter.html(s.slips ? menus.btn('Alles opbiechten', 'confess') : '')}<div><h3>Eindes (${n} / ${END_KEYS.length})</h3>${list}<small class="tip">${tip}</small></div></div>`;
   }
 }

@@ -66,9 +66,9 @@ export const FOLK = [
 const mem = (s, f) => { const l = (s.mem || {})[f.id]; return l && `Dag ${l[l.length - 1][0]}: ${l[l.length - 1][1].replace('vindt hen.', 'vindt hij.').replace('Hen heeft', 'Robin heeft')}`; }; // wat diegene het laatst van Hans onthield; oude saves hebben nog een oudere tekst over Robin
 export function folkTab(m) {
   const cur = FOLK.find((f) => f.id === m.sel) || FOLK[0], img = (f) => (f.id === 'Hans' ? m.portrait() : portrait(f.id)), story = !!m.view.story, line = (l, t) => `<p><b>${l}</b>${t}</p>`;
-  const page = story ? `<p>${(cur.later && cur.later(m.s)) || cur.bio}</p>` : line('Komt uit', cur.uit) + line('In Ezinge', typeof cur.sinds === 'function' ? cur.sinds(m.s) : cur.sinds) + line('Staat voor', cur.voor) + line('Hobby\'s', cur.hobby) + (mem(m.s, cur) ? line('Weet nog', mem(m.s, cur)) : line('Geheimpje', cur.geheim));
+  const ik = cur.id === 'Hans' && !story; const page = ik ? m.g.karakter.dorp() : story ? `<p>${(cur.later && cur.later(m.s)) || cur.bio}</p>` : line('Komt uit', cur.uit) + line('In Ezinge', typeof cur.sinds === 'function' ? cur.sinds(m.s) : cur.sinds) + line('Staat voor', cur.voor) + line('Hobby\'s', cur.hobby) + (mem(m.s, cur) ? line('Weet nog', mem(m.s, cur)) : line('Geheimpje', cur.geheim));
   return `<div class="folk scroll">${FOLK.map((f) => `<button class="sl ${f === cur ? 'on' : ''}" data-a="pick:${f.id}" aria-label="${f.name}"><img src="${img(f)}"></button>`).join('')}</div>
-    <div class="pas"><div class="wie"><img src="${img(cur)}"><div><h3>${cur.name}</h3><small>${cur.rol}</small>${m.btn(story ? 'Paspoort' : 'Levensverhaal', 'story', { go: true })}</div></div><div class="cut"></div><div class="txt scroll">${page}</div></div>`;
+    <div class="pas"><div class="wie"><img src="${img(cur)}"><div><h3>${cur.name}</h3><small${ik ? ' class="titel"' : ''}>${ik ? m.g.karakter.naam : cur.rol}</small>${m.btn(story ? 'Paspoort' : 'Levensverhaal', 'story', { go: true })}</div></div><div class="cut"></div><div class="txt scroll">${page}</div></div>`;
 }
 export const folkCss = `
 #fmenu .folk { flex: none; display: grid; grid-template-columns: repeat(5, calc(var(--u) * 27)); grid-auto-rows: calc(var(--u) * 27); gap: calc(var(--u) * 2); align-content: start; }
