@@ -29,7 +29,7 @@ export class MiniGames {
     this.el.innerHTML = `<div class="win wood"><canvas width="${W}" height="${H}"></canvas><div class="cap wood"></div><button class="wbtn x" aria-label="Stoppen" style="padding:0;width:calc(var(--u)*24);height:calc(var(--u)*24)"><span style="width:calc(var(--u)*14);display:block">${CROSS}</span></button></div>`;
     this.cv = this.el.querySelector('canvas'); this.ctx = this.cv.getContext('2d'); this.cap = this.el.querySelector('.cap');
     const at = (e) => { const r = this.cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
-    this.el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (e.target.closest('.x')) { this.leave(); return; } const [x, y] = at(e); this.ptr = [x, y]; this.down = true; this.began = true; if (this.game && this.time > 0.35 && (!this.over || this.game.slot)) this.game.tap && this.game.tap(x, y, e.timeStamp); });
+    this.el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (e.target.closest('.x')) { this.g.klik('dicht'); this.leave(); return; } const [x, y] = at(e); this.ptr = [x, y]; this.down = true; this.began = true; if (this.game && this.time > 0.35 && (!this.over || this.game.slot)) this.game.tap && this.game.tap(x, y, e.timeStamp); });
     this.el.addEventListener('pointermove', (e) => { const [x, y] = at(e); if (this.down && this.game && this.game.drag && !this.over) this.game.drag(x, y, this.ptr); this.ptr = [x, y]; });
     for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, () => { this.down = false; });
   }
