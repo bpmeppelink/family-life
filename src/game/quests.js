@@ -8,6 +8,8 @@ import { TITLE as POL } from './politicusart.js';
 import { PASTOOR } from './portraits.js';
 import { season, inSeason, isWinter } from './kalender.js';
 
+// waar je muziek kunt maken; staat de piano nog op slot, dan vertelt hij je hoe je hem vrijspeelt
+export const MUZIEK = /^(Piano spelen|Drummen|Oefenen met de band|Nog een keer spelen|Piano \(op slot\))$/;
 // Verhaallijn. ev = waar het spel op telt, find = de actie waar het pijltje naar wijst.
 export const STORY = [
   { title: 'Grond losmaken', ev: 'hoe', n: 3, coins: 10, text: 'Gefeliciteerd met je nieuwe huis! Begin met je moestuin. Loop naar het gele pijltje bij de aarde in het gras en druk op A. De schoffel pakt Hans vanzelf.' },
@@ -28,7 +30,7 @@ export const STORY = [
   { title: 'De kachel aan', who: 'Buurman Manny', ev: 'stove', n: 1, find: /Kachel|Hout pakken/, coins: 25, text: 'Er gaat niets boven een brandende kachel. Pak hout uit het houthok bij de containers en steek de kachel in de woonkamer aan.' },
   { title: 'Spic en span', who: 'Buurvrouw Patricia', ev: 'alldone', n: 1, coins: 60, text: 'Een man die al zijn klusjes op één dag doet, daar krijg ik het heet van. De mijne komt niet eens van de bank. Lukt het jou wel? Ik kijk graag.', end: 'Buurvrouw Patricia: Poeh. Ik moet even gaan liggen. Kom je mee?\nHans: Eh... ik geloof dat Sabine belt.' },
   { title: 'Het buurtfeest', who: 'De hele buurt', ev: 'cook', n: 4, fresh: true, find: /Koken/, coins: 75, text: 'We geven een feest in jouw tuin! Kook vier gerechten, dan zorgen wij voor de slingers.', decor: 'vlaggetjes', end: 'Wat een feest! De buurt heeft een vlaggenlijn aan je gevel gehangen. Nu is dit echt jouw Happy Home. ♥' },
-  { title: 'Hans in concert', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: /Piano spelen|Drummen|Gitaar spelen/, coins: 60, text: 'Dus jij hebt een geluiddichte studio, stouterd? Handig, want ik kan nogal luid zijn. Speel eens drie nummers op de piano, de gitaar of het drumstel.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Hans! Mijn man raakt nooit de juiste snaar.\nHans: Eh... biertje?' },
+  { title: 'Hans in concert', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: MUZIEK, coins: 60, text: 'Dus jij hebt een geluiddichte studio, stouterd? Handig, want ik kan nogal luid zijn. Speel eens drie nummers op de piano of het drumstel, of samen met je bandje.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Hans! Mijn man raakt nooit de juiste snaar.\nHans: Eh... biertje?' },
 ];
 
 // vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel
