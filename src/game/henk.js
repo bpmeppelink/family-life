@@ -1,13 +1,13 @@
 // Boer Henk woont ook in het dorp. Hij is tegen alles wat van buiten komt, en dus ook tegen Hans.
 // Satire: de grap gaat altijd over Henk zelf. Zijn praatjes kloppen niet, hij spreekt zichzelf tegen,
 // en Hans, de buren of de feiten prikken er doorheen. Partij en dokter zijn verzonnen.
-// Hij komt een keer per dag de oprit op. Hem laten staan kost niks.
-import { makeSprite, PPM, rng } from './pix.js';
+// Hij loopt achterom de tuin in (bezoeker.js) en heeft een doorlopend verhaal in verhalen.js. Hem laten staan kost niks.
+import { makeSprite, rng } from './pix.js';
+import { Bezoeker } from './bezoeker.js';
 import { comes, next } from './bezoek.js';
-import { portrait } from './portraits.js';
 import { DROOM } from './kroeghenk.js';
 
-const SPOT = [11.75, 43.9], FROM = 46.6, SPEED = 1.5; // waar hij staat, waar hij vandaan komt (m) en hoe snel hij loopt (m per seconde)
+const SPOT = [17.55, 30.7], SPEED = 1.7; // waar hij staat, op het gras (m), en hoe snel hij loopt (m per seconde)
 const STAY = 240, LAST = 20 * 60;                    // hij blijft vier uur op de klok staan, maar nooit na acht uur
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
@@ -111,45 +111,31 @@ export const farmer = ({ back = false, step = 0, talk = false, blink = false, mu
   R(16, 9, 2, 21, '#a87440'); R(16, 9, 1, 21, '#d0a060'); R(14, 3, 6, 6, '#98a0b0'); R(15, 1, 4, 2, '#98a0b0'); R(15, 3, 2, 5, '#d0d8e4'); R(18, 3, 2, 6, '#687088'); R(15, 16, 4, 2, SK); // schop
 });
 
-export class Henk {
+export class Henk extends Bezoeker {
   constructor(game) {
-    this.g = game; this.y = FROM; this.mode = 'weg'; this.word = ''; this.wordT = 0; this.shout = 2;
+    super(game, { key: 'henk', naam: 'Henk', plek: SPOT, speed: SPEED }); this.bellen = true; this.shout = 2;
     this.img = { sta: farmer(), praat: farmer({ talk: true }), knip: farmer({ blink: true }), heen: [farmer({ back: true, step: 1 }), farmer({ back: true, step: 2 })], terug: [farmer({ step: 1 }), farmer({ step: 2 })] };
   }
-  get s() { return (this.g.state.henk ||= {}); }
-  get here() { return this.mode === 'staat'; }
   // hoort hij er nu te zijn? Hij gaat weg als Hans met hem gepraat heeft
   get due() { const s = this.g.state, at = henkHour(s.day) * 60; return comes(s, 'henk') && !s.today.henk && s.time >= at && s.time < Math.min(at + STAY, LAST); }
-  say(t, sec = 2.4) { this.word = t; this.wordT = sec; }
-  actions(add) { if (this.here && !this.g.state.today.henk) add(0, SPOT, 1.5, 'Praten met boer Henk', () => this.talk(), 'hand', true); }
+  actions(add) { if (this.here && !this.g.state.today.henk) add(0, this.plaats, 1.5, 'Praten met boer Henk', () => this.talk(), 'hand', true); }
 
   update(dt) {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     const busy = g.hud._dlgOpen || g.hud.mini.game; if (busy) return; // tijdens het gesprek blijft hij staan
-    if (this.due) {
-      if (this.mode === 'weg') { this.y = garden ? FROM : SPOT[1]; this.mode = 'komt'; if (garden && g.regina._calm()) g.hud.msg('Boer Henk komt de oprit op.', 2); }
-      if (this.mode !== 'staat') { this.y = Math.max(SPOT[1], this.y - SPEED * dt); this.mode = this.y > SPOT[1] ? 'komt' : 'staat'; }
-    } else if (this.mode !== 'weg') { this.y += SPEED * dt; this.mode = this.y >= FROM || !garden ? 'weg' : 'gaat'; }
+    this.loop(dt, this.due, this.s.met ? 'Boer Henk loopt achterom je tuin in.' : 'Er loopt een boer met een schop zomaar je tuin in.');
     if (!this.here || !garden || !g.regina._calm()) return;
     this.shout -= dt; if (this.shout <= 0) { this.shout = 8 + Math.random() * 4; this.say(this.s.met ? pick(this.s.kroeg && this.s.kroeg.klaar ? SHOUT_NA : SHOUT) : SHOUT[0]); }
   }
-  night() { this.mode = 'weg'; this.y = FROM; this.wordT = 0; }
 
-  // elke dag het volgende gesprek, zodat je alles een keer hoort
+  // zijn verhaal gaat voor, en om en om vertelt hij over het dorp en kan Hans hem iets vragen
   talk() {
-    const g = this.g, m = this.s, n = m.n || 0, droom = m.met && m.kroeg && m.kroeg.droom && g.state.day >= m.kroeg.droom, zacht = m.met && m.kroeg && m.kroeg.klaar, list = zacht && ((m.na || 0) < NA.length || g.state.day % 2) ? NA : TALKS, [text, answers, after] = droom ? DROOM : !m.met ? HELLO : list === NA ? NA[(m.na || 0) % NA.length] : TALKS[n % TALKS.length]; this.wordT = 0;
-    this.ask(text, answers.map(([label, back]) => ({ label, fn: () => this.ask(back, [{ label: 'Dag, Henk', fn: () => {
-      const s = g.state; if (droom) m.kroeg.droom = 0; else if (list === NA) m.na = (m.na || 0) + 1; else if (m.met) next(m, n, TALKS.length, [TALKS.length - 1]); m.met = true; s.today.henk = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon();
-      this.say(pick(BYE), 3); if (after) g.hud.say(after);
-    } }]) })));
+    const g = this.g, m = this.s, n = m.n || 0, droom = m.met && m.kroeg && m.kroeg.droom && g.state.day >= m.kroeg.droom, zacht = m.met && m.kroeg && m.kroeg.klaar, list = zacht && ((m.na || 0) < NA.length || g.state.day % 2) ? NA : TALKS, praatje = !m.met ? HELLO : list === NA ? NA[(m.na || 0) % NA.length] : TALKS[n % TALKS.length];
+    this.bezoek({ praatje, voor: droom ? DROOM : null, dag: 'Dag, Henk', klaar: (soort) => {
+      const s = g.state; if (soort === 'voor') m.kroeg.droom = 0; else if (soort === 'praatje') { if (list === NA) m.na = (m.na || 0) + 1; else next(m, n, TALKS.length, [TALKS.length - 1]); }
+      m.met = true; s.today.henk = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon(); if (soort !== 'verhaal' && praatje[2] && soort !== 'voor') g.hud.say(praatje[2]);
+    } });
   }
-  ask(text, opts) { this.g.hud.menus.ask(text, opts, portrait('Henk')); }
-
-  actors() {
-    if (this.mode === 'weg' || this.g.floorIdx !== 0) return [];
-    const t = this.g.t, I = this.img, f = Math.floor(t * 5) % 2, im = this.mode === 'komt' ? I.heen[f] : this.mode === 'gaat' ? I.terug[f] : this.wordT > 0 && Math.floor(t * 7) % 2 ? I.praat : t % 3.7 < 0.15 ? I.knip : I.sta;
-    const x = Math.round(SPOT[0] * PPM) - 9, y = Math.round(this.y * PPM) - im.height;
-    return [{ base: this.y * PPM, z: 1, sh: { img: im, x, y }, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }];
-  }
-  bubble(ctx) { if (this.wordT > 0 && this.mode !== 'weg' && this.g.floorIdx === 0 && this.g.phase === 'play') this.g.high.bubble(ctx, this.word, SPOT[0] * PPM, this.y * PPM - 34, this.wordT); }
+  dag() { this.say(pick(BYE), 3); }
+  actors() { return this.zichtbaar ? [this.teken(this.beeld(this.img), 9)] : []; }
 }

@@ -14,6 +14,7 @@ import { CROP_KEYS } from './farm.js';
 import { uiCss } from './ui.js';
 import { Menus } from './menus.js';
 import { MiniGames } from './minigames.js';
+import { nameOf, wie, viaLine, split, stem } from './gesprek.js';
 import { KLEIN } from './eten.js';
 import { grotCss } from './grotten.js';
 
@@ -67,8 +68,6 @@ const css = () => `
 #l2msg { position: absolute; left: 50%; bottom: 1.5vh; transform: translateX(-50%); width: min(56vw, 620px); min-height: 19vh; box-sizing: border-box; padding: 0.6vh 2.4vh 1.2vh; font-size: clamp(18px, 6.6vh, 32px); line-height: 1.15; text-align: left; visibility: hidden; white-space: pre-line; z-index: 3; }
 #l2msg.show { visibility: visible; pointer-events: auto; }
 #l2msg .rest { opacity: 0; }
-#l2face { position: absolute; right: calc(50% + min(28vw, 310px) + 1vh); bottom: 1.5vh; height: 54vh; box-sizing: border-box; padding: 0 !important; visibility: hidden; z-index: 3; }
-#l2face.show { visibility: visible; }
 #l2msg.done::after { content: ''; position: absolute; right: 8px; bottom: 2px; border: 7px solid transparent; border-top: 9px solid #f8d868; border-bottom: 0; animation: l2next 0.7s steps(2) infinite; }
 #l2msg.tip { pointer-events: none; width: auto; max-width: 60vw; min-height: 0; bottom: 4vh; padding: 0 1.4vh; font-size: clamp(16px, 5.2vh, 25px); white-space: pre-line; text-align: center; }
 #l2msg.tip::after { display: none; }
@@ -125,7 +124,7 @@ export class Hud {
       <div id="l2room" class="wood"></div><div id="l2saved"><img src="${floppy()}" alt="">Opgeslagen</div>
       <div id="l2pop"><p></p><b>${appBadge('Sabine')}<span>Sabine ♥</span><small>nu</small></b><div><button class="wbtn go">Doe ik!</button><button class="wbtn">Straks<i>-0,5 ♥</i></button><button class="wbtn">Nee<i>-1 ♥</i></button></div></div>
       <div id="l2pat">${appBadge('Patricia')}<div class="tx"><b>Patricia<small>nu</small></b><p></p></div></div>
-      <img id="l2face" class="wood" alt=""><div id="l2call" class="fl"></div><div id="l2msg" class="panel"></div>
+      <div id="l2call" class="fl"></div><div id="l2msg" class="panel"></div>
       <div id="l2hot" class="wood"></div>
       <div id="l2act" class="off"><button class="btn">A</button><div class="lbl wood"></div></div>
       <div id="l2fade"></div>`;
@@ -147,21 +146,22 @@ export class Hud {
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.g.selectTool(t.id, true); });
       hot.appendChild(b);
     });
-    this.$('#l2msg').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (this.g.phase === 'awake') this.g._wakeTap(); else this.hideMsg(); }); // tik = wegklikken
+    this.$('#l2msg').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.g.klik('weg'); if (this.g.phase === 'awake') this.g._wakeTap(); else this.hideMsg(); }); // tik = wegklikken
     const act = this.$('#l2act .btn');
     act.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.g.action(); });
     this.$('#l2tasksBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('bag'); });
     for (const id of ['#l2hot', '#l2act', '#l2top']) this.$(id).addEventListener('pointerdown', (e) => e.stopPropagation());
     window.addEventListener('keydown', (e) => {
+      if (this.menus.praat.v) { this.menus.praat.key(e); return; }
       if (this.mini.game && this.mini.game.key) { this.mini.game.key(e.code); if (!e.repeat) e.preventDefault(); return; }
       if (e.code === 'Space' || e.code === 'KeyE' || e.code === 'Enter') { e.preventDefault(); if (this.mini.game && this.mini.game.tap) { this.mini.game.tap(...this.mini.ptr); return; } if (this._dlgOpen) return; this.g.action(); }
       const n = parseInt(e.key, 10); if (n >= 1 && n <= TOOLS.length) this.g.selectTool(TOOLS[n - 1].id, true);
     });
     const [yes, later, no] = this.$('#l2pop').querySelectorAll('button'), on = (b, fn) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
     on(this.$('#l2pop'), () => {}); on(yes, () => { this.g.sound.sfx('pop'); this.g.regina.accept(); const t = this.g.regina.cur; if (t) this.msg(t.tip, 2); }); on(later, () => this.g.regina.dismiss()); on(no, () => this.g.regina.refuse());
-    on(this.$('#l2reg'), () => { const t = this.g.regina.cur; if (t) this.menus.ask(`Sabine vroeg je of je ${t.q}. ${t.tip}${this.g.state.regina.late ? ' Je bent al te laat, dus schiet op!' : this.g.state.regina.by ? ` Het moet voor ${clock(this.g.state.regina.by)} uur klaar zijn.` : ''}`, [{ label: 'Ik ga al!' }, { label: 'Toch niet (-1 ♥)', fn: () => this.g.regina.drop() }], portrait('Sabine')); });
-    const P = () => this.g.pat; on(this.$('#l2pat'), () => P().read());
-    on(this.$('#l2patl'), () => { const t = P().cur; if (t) this.menus.ask(`Patricia: ${t.q}`, [{ label: 'Ik ga al!' }, { label: 'Toch maar niet', fn: () => P().drop() }], portrait('Patricia')); });
+    on(this.$('#l2reg'), () => { const t = this.g.regina.cur; if (t) this.g.klik('tik'); if (t) this.menus.ask(`Sabine vroeg je of je ${t.q}. ${t.tip}${this.g.state.regina.late ? ' Je bent al te laat, dus schiet op!' : this.g.state.regina.by ? ` Het moet voor ${clock(this.g.state.regina.by)} uur klaar zijn.` : ''}`, [{ label: 'Ik ga al!' }, { label: 'Toch niet (-1 ♥)', fn: () => this.g.regina.drop() }], portrait('Sabine')); });
+    const P = () => this.g.pat; on(this.$('#l2pat'), () => { this.g.klik('tik', 1); P().read(); });
+    on(this.$('#l2patl'), () => { const t = P().cur; if (t) this.g.klik('tik'); if (t) this.menus.ask(`Patricia: ${t.q}`, [{ label: 'Ik ga al!' }, { label: 'Toch maar niet', fn: () => P().drop() }], portrait('Patricia')); });
     this.$('#l2quest').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('quests'); });
     this.g.secret.mount(ui); this.g.drama.mount(ui); this.setPlaying(false);
   }
@@ -240,19 +240,23 @@ export class Hud {
     if (lbl !== this._lbl) { act.querySelector('.lbl').textContent = lbl; this._lbl = lbl; }
   }
   // bericht dat niet verloren mag gaan: wacht tot het vorige venster weg is
-  say(text) { this._queue.push(text); }
+  say(text) { this._queue.push(...split(text)); }
   // Korte aanwijzingen verschijnen klein onderin; de rest als groot tekstvenster onderin, letter voor letter.
   msg(text, sec = 0) {
     const el = this.$('#l2msg'), tip = sec > 0 && sec <= 2;
     this.hideMsg();
     el.className = `panel show${tip ? ' tip' : ''}`;
     if (tip) { el.textContent = text; this._msgT = setTimeout(() => this.hideMsg(), sec * 1000); return; }
-    const face = speaker(text), bel = /^(\w+) belt:/.exec(text), pic = this.$('#l2face'); if (face && bel) { const c = this.$('#l2call'); c.innerHTML = callPhone(bel[1], this.menus.clock()); c.classList.add('show'); } else if (face) { pic.src = face === portrait('Hans') ? this.menus.portrait() : face; pic.classList.add('show'); }
-    const a = document.createElement('span'), b = document.createElement('span'); b.className = 'rest'; el.replaceChildren(a, b);
+    const face = speaker(text), bel = /^(\w+) belt:/.exec(text), name = face && !bel && nameOf(face); let a, b, hz = 0; if (face && bel) { const c = this.$('#l2call'); c.innerHTML = callPhone(bel[1], this.menus.clock()); c.classList.add('show'); }
+    this.wie = face ? nameOf(face) : null;
+    if (name) { // iemand aan het woord: hetzelfde houten venster als bij een gesprek
+      const m = /^[A-Z][A-Za-z ]{1,30}?(?: (appt|belt))?: */.exec(text), via = m && m[1]; text = m ? text.slice(m[0].length) : text; hz = stem(name); el.className = 'pr wood show';
+      el.innerHTML = `<div class="tx">${viaLine(via)}<span></span><span class="rest"></span></div>${wie(face === portrait('Hans') ? this.menus.portrait() : face, name)}`; [a, b] = el.querySelectorAll('.tx > span:not(.via)');
+    } else { a = document.createElement('span'); b = document.createElement('span'); b.className = 'rest'; el.replaceChildren(a, b); }
     let n = 0; this._skip = false; this._step = () => { this._skip = true; step(); };
     const step = () => {
       n = Math.min(text.length, this._skip ? text.length : n + 1); a.textContent = text.slice(0, n); b.textContent = text.slice(n);
-      if (n % 3 === 1 && text[n - 1] !== ' ' && this.g.sound) this.g.sound.sfx('type');
+      if (this.g.sound && hz && n % 2 && /[a-z0-9]/i.test(text[n - 1])) this.g.sound.stem(hz); else if (!hz && n % 3 === 1 && text[n - 1] !== ' ' && this.g.sound) this.g.sound.sfx('type');
       if (n < text.length) return;
       clearInterval(this._typeT); this._step = null; el.classList.add('done');
       if (sec) this._msgT = setTimeout(() => this.hideMsg(), sec * 1000);
@@ -261,7 +265,7 @@ export class Hud {
   }
   // true als er nog letters kwamen; die staan er dan in een keer
   finishTyping() { if (!this._step) return false; this._step(); return true; }
-  hideMsg() { this._step = null; clearTimeout(this._msgT); clearInterval(this._typeT); this.$('#l2msg').className = 'panel'; this.$('#l2face').classList.remove('show'); this.$('#l2call').classList.remove('show'); }
+  hideMsg() { this._step = null; clearTimeout(this._msgT); clearInterval(this._typeT); this.$('#l2msg').className = 'panel'; this.wie = null; this.$('#l2call').classList.remove('show'); }
   room(name) {
     const el = this.$('#l2room');
     if (!name) { el.classList.remove('show'); return; }

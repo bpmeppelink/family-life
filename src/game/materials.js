@@ -4,6 +4,18 @@ import { hash, vnoise, mix } from './pix.js';
 
 const pick = (v, cols) => cols[Math.min(cols.length - 1, Math.floor(v * cols.length))];
 
+// houten vloerdelen: a = dwars op de plank, b = in de lengte
+function deel(a, b, w, seed, cols, naad, licht, lengte) {
+  const n = Math.floor(a / w), l = a - n * w, len = lengte + Math.floor(hash(n, 0, seed) * 26), off = Math.floor(hash(n, 1, seed + 1) * len), s = Math.floor((b + off) / len), t = b + off - s * len;
+  if (l === w - 1) return naad; if (t === 0) return mix(naad, cols[0], 0.25);
+  let c = pick(hash(s, n, seed + 2), cols); const g = vnoise(b, n * 19 + l * 3.7, 9, seed + 3);
+  if (g > 0.7) c = mix(c, naad, 0.24); else if (g < 0.2) c = mix(c, licht, 0.24);
+  const kx = 8 + Math.floor(hash(s, n, seed + 4) * (len - 16)), k = Math.hypot((t - kx) * 0.6, l - (w - 1) / 2 + 0.5); // noest
+  if (hash(s, n, seed + 5) < 0.2) { if (k < 0.8) return mix(naad, [40, 20, 24], 0.2); if (k < 1.7) return mix(c, naad, 0.5); }
+  if ((t === 2 || t === len - 2) && (l === 1 || l === w - 3)) c = mix(c, naad, 0.55);   // spijkers
+  return l === 0 ? mix(c, licht, 0.5) : c;
+}
+
 export const MAT = {
   grass(x, y) {
     // zonnig gazon: grote zachte vlekken, daarover losse sprietjes in lichte en donkere tinten
@@ -76,37 +88,33 @@ export const MAT = {
     const c = pick(hash(cx, cy, 42), [[214, 208, 194], [226, 221, 208], [204, 196, 180], [236, 232, 222]]);
     return ly === 0 && lx === 0 ? [250, 248, 240] : c;
   },
-  oak(x, y) { // vloer beneden: warm eiken met nerf
-    const row = Math.floor(y / 5), ly = y - row * 5, len = 34 + Math.floor(hash(row, 0, 61) * 22), off = Math.floor(hash(row, 1, 62) * len), bx = Math.floor((x + off) / len), lx = x + off - bx * len;
-    if (ly === 4) return [128, 92, 60];
-    if (lx === 0) return [134, 98, 64];
-    let c = pick(hash(bx, row, 63), [[190, 146, 100], [180, 136, 92], [200, 156, 110], [174, 132, 92]]);
-    if (vnoise(x, row * 17 + ly * 5, 8, 64) > 0.66) c = mix(c, [146, 106, 70], 0.45);
-    return ly === 0 ? mix(c, [232, 196, 146], 0.4) : c;
+  oak(x, y) { // vloer beneden: brede eiken delen met nerf, afgeronde randen en af en toe een noest
+    return deel(y, x, 6, 62, [[196, 151, 104], [188, 143, 97], [204, 160, 113], [182, 138, 95]], [140, 100, 66], [226, 188, 138], 46);
   },
-  oakPale(x, y) { return mix(MAT.oak(x, y), [226, 214, 196], 0.42); },
+  oakPale(x, y) { return mix(MAT.oak(x, y), [230, 218, 200], 0.42); },
   darkwood(x, y) { // slaapkamer: oude roodbruine delen (noord-zuid)
-    return mix(MAT.pine(x, y), [104, 58, 40], 0.48);
+    return deel(x, y, 6, 172, [[150, 86, 54], [142, 80, 50], [158, 93, 60], [136, 75, 48]], [98, 54, 38], [182, 114, 76], 54);
   },
-  pine(x, y) { // zolder: oranje vurenhout met noesten
-    const col = Math.floor(x / 6), lx = x - col * 6, seg = Math.floor((y + hash(col, 2, 70) * 60) / 52);
-    if (lx === 5) return [150, 88, 44];
-    let c = pick(hash(col, seg, 71), [[222, 148, 82], [212, 136, 72], [232, 162, 96], [204, 130, 72]]);
-    if (vnoise(col * 23 + lx * 4, y, 9, 72) > 0.68) c = mix(c, [176, 104, 54], 0.5);
-    if (lx > 0 && lx < 4 && hash(col, y >> 2, 73) < 0.035) return [138, 78, 40];
-    return lx === 0 ? mix(c, [252, 206, 142], 0.45) : c;
+  pine(x, y) { // zolder: warm vurenhout (noord-zuid) met noesten
+    return deel(x, y, 7, 70, [[214, 147, 88], [207, 139, 80], [221, 156, 97], [202, 134, 78]], [158, 98, 54], [240, 188, 126], 52);
   },
-  terracotta(x, y) { // plavuizen in ruitpatroon
-    const u = x + y, v = x - y + 4000, S = 10, tu = Math.floor(u / S), tv = Math.floor(v / S), lu = u - tu * S, lv = v - tv * S;
-    if (lu === 0 || lv === 0) return [186, 152, 128];
-    const c = pick(hash(tu, tv, 81), [[190, 108, 74], [178, 96, 66], [202, 122, 84], [168, 90, 66]]);
-    return (lu === 1 || lv === 1) ? mix(c, [236, 172, 130], 0.4) : (lu >= S - 2 && lv >= S - 2) ? mix(c, [130, 70, 52], 0.3) : c;
+  terracotta(x, y) { // oude plavuizen in ruitpatroon, elk net iets anders gebakken
+    const u = x + y, v = x - y + 4000, S = 12, tu = Math.floor(u / S), tv = Math.floor(v / S), lu = u - tu * S, lv = v - tv * S;
+    if (lu === 0 || lv === 0) return hash(x, y, 84) < 0.3 ? [148, 104, 84] : [160, 116, 94];
+    let c = pick(hash(tu, tv, 81), [[190, 112, 80], [183, 105, 74], [197, 120, 87], [177, 100, 72], [188, 108, 72]]);
+    if (vnoise(x, y, 5, 83) > 0.7) c = mix(c, [160, 88, 64], 0.3); if (hash(x, y, 85) > 0.965) c = mix(c, [226, 160, 122], 0.6);
+    if (lu === 1 || lv === 1) c = mix(c, [232, 168, 128], 0.36); else if (lu === S - 1 || lv === S - 1) c = mix(c, [118, 62, 50], 0.34);
+    return c;
   },
-  whiteTile(x, y) {
-    if (x % 6 === 5 || y % 6 === 5) return [186, 190, 192];
-    return (x % 6 === 0 || y % 6 === 0) ? [250, 250, 248] : pick(hash(Math.floor(x / 6), Math.floor(y / 6), 82), [[230, 232, 230], [236, 238, 236]]);
+  whiteTile(x, y) { // lichte tegels met een klein donker blokje op elk kruispunt
+    const S = 12, lx = ((x % S) + S) % S, ly = ((y % S) + S) % S, d = Math.min(lx, S - lx) + Math.min(ly, S - ly);
+    if (d < 3) return d === 2 ? [86, 104, 112] : (lx === 0 && ly === 0) ? [112, 134, 142] : [98, 118, 126];
+    if (lx === 0 || ly === 0) return [184, 188, 186];
+    let c = pick(hash(Math.floor(x / S), Math.floor(y / S), 82), [[228, 230, 226], [234, 236, 232], [224, 227, 224]]);
+    if (lx === 1 || ly === 1) c = [246, 247, 243]; else if (lx === S - 1 || ly === S - 1) c = mix(c, [176, 180, 180], 0.4);
+    return Math.abs(vnoise(x + y * 0.6, y * 1.4, 7, 86) - 0.5) < 0.025 ? mix(c, [190, 196, 198], 0.5) : c;
   },
-  bathWood(x, y) { return mix(MAT.oak(x, y), [236, 214, 180], 0.3); },
+  bathWood(x, y) { return mix(MAT.oak(x, y), [240, 220, 188], 0.34); },
   roofInside() { return [32, 26, 30]; },
   dark() { return [34, 28, 30]; },
 };

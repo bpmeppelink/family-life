@@ -1,4 +1,4 @@
-// Het grottenstelsel tussen het luik onder de perenboom en De Gouden Puntmuts: drie lagen met gangen, vijanden, poorten en een eindbaas.
+// Het grottenstelsel tussen het geheime luik in de studio en De Gouden Puntmuts: drie lagen met gangen, vijanden, poorten en een eindbaas.
 // Hans vindt beneden aan de eerste ladder een zwaard. Verslagen worden kost niks: je begint opnieuw bij de ladder van die laag,
 // en wat je al openmaakte blijft open. Wie er één keer door is, mag voortaan ook de korte weg naar de kroeg nemen.
 // De stand staat in state.grot. Net als in de kroeg staat de klok hier stil en is er geen bereik.
@@ -6,16 +6,16 @@ import { PPM, canvas } from './pix.js';
 import { C, CELL } from './world.js';
 import { LAGEN, bouwLaag, wandBoven } from './grotkaart.js';
 import * as T from './grotart.js';
-import { KROEG, HATCH } from './pub.js';
+import { KROEG } from './pub.js';
 import { portrait } from './portraits.js';
 
 export const GROT = 5; // verdieping van de eerste laag; daarna 6 en 7
-const TUIN = 0, MAX = 100, MUNTEN = 40, TELT = 40; // MUNTEN en TELT: hoeveel munten en verslagen vijanden per dag iets opleveren
+const MAX = 100, MUNTEN = 40, TELT = 40; // MUNTEN en TELT: hoeveel munten en verslagen vijanden per dag iets opleveren
 const SLAG = 0.24, RUST = 0.34, BEREIK = 27, KWETS = 0.95; // zwaardslag en rust (s), bereik (px), even onkwetsbaar na een klap (s)
 const HOEK = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }, RICHT = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
 const SOORT = {
-  slijm: { hp: [28, 38, 46], pijn: [10, 12, 14], r: 8, h: 14 }, vleermuis: { hp: [16, 20, 26], pijn: [7, 9, 11], r: 7, h: 24 },
-  kever: { hp: [40, 40, 50], pijn: [16, 16, 18], r: 10, h: 16 }, zwam: { hp: [30, 30, 32], pijn: [8, 8, 8], r: 9, h: 18 }, barend: { hp: [260, 260, 260], pijn: [16, 16, 16], r: 17, h: 46 },
+  slijm: { hp: [28, 36, 38], pijn: [10, 11, 12], r: 8, h: 14 }, vleermuis: { hp: [16, 20, 20], pijn: [7, 8, 9], r: 7, h: 24 },
+  kever: { hp: [40, 40, 42], pijn: [16, 15, 16], r: 10, h: 16 }, zwam: { hp: [30, 30, 32], pijn: [8, 8, 8], r: 9, h: 18 }, barend: { hp: [240, 240, 240], pijn: [14, 14, 14], r: 17, h: 46 },
 };
 const KIST = {
   lantaarn: 'Een mijnlamp! Je ziet nu een stuk verder in het donker.',
@@ -68,12 +68,12 @@ export class Caves {
   past(f, x, y, r) { return f.isWalk(x - r, y) && f.isWalk(x + r, y) && f.isWalk(x, y - r * 0.6) && f.isWalk(x, y + 1) && f.isWalk(x, y); }
 
   // elke keer dat Hans op een laag komt, en na het inladen van een spel
-  enter() {
+  enter(blijf = false) { // blijf: na een nederlaag komen verslagen vijanden niet terug
     const g = this.g, el = g.hud && g.hud.el; if (el) el.classList.toggle('grot', this.in); if (!this.in) { this.mobs = []; this.schot = []; this.buit = []; this.poef = []; this.slaat = 0; return; }
     const f = g.floor, L = this.L, s = this.s, n = this.i; for (const fn of this.los || []) fn(); this.los = [];
     if (n > s.diep) { s.diep = n; g.saver.soon(); }
     this.mobs = []; this.schot = []; this.buit = []; this.poef = []; this.ding = []; this.kwets = 1.2; this.slaat = this.rust = 0; this.duw = [0, 0]; this.baas = null; this.roep = null; s.hp = Math.max(40, Math.min(this.max, s.hp)); this.toon = s.hp;
-    for (const [k, l] of Object.entries(L.vijanden)) for (const [x, y] of l) this.maak(k, ...this.vrij(f, x, y, 7));
+    if (!blijf) this.weg = new Set(); for (const [k, l] of Object.entries(L.vijanden)) for (const [i, [x, y]] of l.entries()) if (!this.weg.has(k + i)) this.maak(k, ...this.vrij(f, x, y, 7)).nr = k + i;
     if (L.baas && !s.baas) this.baas = this.maak('barend', L.baas[0] * PPM, L.baas[1] * PPM);
     this.kruik = L.kruiken.map(([x, y]) => { const [a, b] = this.vrij(f, x, y); return { x: a, y: b, img: this.img('kruik' + n, () => T.kruik(n)) }; });
     if (L.wortels && !s.wortels) this.versper('wortels', L.wortels, 3);
@@ -92,25 +92,25 @@ export class Caves {
   eet(n) { if (this.in) { const s = this.s; s.hp = Math.min(this.max, s.hp + Math.round(n * 0.6)); } } // eten uit de rugzak helpt ook
 
   // ---------- wat kan de A-knop ----------
-  hatch() {
-    const g = this.g, s = this.s, naar = (n) => () => { s.hp = this.max; this.daal(n); }, weg = { label: 'Toch maar niet' };
-    if (s.klaar) { g.hud.menus.ask('Waar wil je heen?', [{ label: 'De korte weg naar de kroeg', fn: () => { g.sound.sfx('hoe'); g._goTo(KROEG, 9, 8.9, 'up', true); } }, { label: 'Het grottenstelsel in', fn: () => { Object.assign(s, { open: {}, sleutel: false, baas: false, aan: {} }); naar(0)(); } }, weg]); return; }
+  hatch(via) { // via: 'studio' of 'tuin' (alleen in oude spellen); daar kom je ook weer boven
+    const g = this.g, s = this.s; s.via = via; const naar = (n) => () => { s.hp = this.max; this.daal(n); }, weg = { label: 'Toch niet' };
+    if (s.klaar) { g.hud.menus.ask('Waar wil je heen?', [{ label: 'Naar de kroeg', fn: () => { g.sound.sfx('hoe'); g._goTo(KROEG, 9, 8.9, 'up', true); } }, { label: 'De grotten in', fn: () => { Object.assign(s, { open: {}, sleutel: false, baas: false, aan: {} }); naar(0)(); } }, weg]); return; }
     if (s.diep > 0) { g.hud.menus.ask('Er hangt een touw naast de ladder. Hoe diep ga je?', [...LAGEN.map((L, n) => ({ label: L.naam, fn: naar(n) })).slice(0, s.diep + 1).reverse(), weg]); return; }
     g.hud.menus.ask(g.state.gnome.pub ? 'Het trapje naar de kroeg is ingestort! Onder het luik gaapt een diep gat, met een oude ladder. Beneden beweegt iets.' : 'Een oude ladder verdwijnt in het donker. Heel in de verte hoor je een accordeon. Dichterbij hoor je iets anders.', [{ label: 'Afdalen', fn: naar(0) }, weg]);
   }
   daal(n) { const L = LAGEN[n]; this.g.sound.sfx('hoe'); this.g._goTo(GROT + n, L.start[0], L.start[1], 'down', true); }
-  klim() { const g = this.g, n = this.i; if (!n) { g._goTo(TUIN, HATCH[0], HATCH[1] + 0.3, 'down', true); return; } const u = LAGEN[n - 1].uit; g._goTo(GROT + n - 1, u[0], u[1] + 0.7, 'down', true); }
+  klim() { const g = this.g, n = this.i; if (!n) { g.pub.boven(); return; } const u = LAGEN[n - 1].uit; g._goTo(GROT + n - 1, u[0], u[1] + 0.7, 'down', true); }
   actie() {
     const g = this.g, p = g.player, s = this.s, L = this.L, f = g.floor, slag = s.zwaard ? { label: 'Slaan', fn: () => this.sla() } : null, bij = (x, y, r) => Math.hypot(x - p.x, y - p.y + 2) < r;
-    if (this.mobs.some((m) => m.st !== 'slaap' && Math.hypot(m.x - p.x, m.y - p.y) < 44)) return slag;
+    if (this.mobs.some((m) => m.st !== 'slaap' && m.st !== 'klaar' && Math.hypot(m.x - p.x, m.y - p.y) < 44 && this.zicht(p.x, p.y, m.x, m.y))) return slag;
     for (const d of this.ding) {
       if (d.soort === 'zwaard' && !s.zwaard && bij(d.x, d.y, 26)) return { label: 'Zwaard pakken', fn: () => this.pak() };
       if (d.soort === 'kist' && !s.kist[d.id] && bij(d.x, d.y, 24)) return { label: 'Kist openen', fn: () => this.kist(d.id) };
       if (d.soort === 'hendel' && !this.aan(d.id) && bij(d.x, d.y, 24)) return { label: 'Hendel omzetten', fn: () => this.zetAan(d) };
       if (d.soort === 'poort' && !d.open && Math.abs(d.x - p.x) < 26 && p.y < d.y && d.y - p.y < 34) return { label: d.eis === 'slot' && s.sleutel ? 'Poort openen' : 'Poort bekijken', fn: () => this.poort(d) };
-      if (d.soort === 'deur' && bij(d.x, d.y + 6, 24)) return s.baas ? { label: 'Naar de kabouterkroeg', fn: () => this.klaar() } : slag;
+      if (d.soort === 'deur' && Math.abs(d.x - p.x) < 28 && p.y - d.y < 44) return s.baas ? { label: 'Naar de kabouterkroeg', fn: () => this.klaar() } : slag;
     }
-    if (bij(L.ladder[0] * PPM, f.ladderY * PPM, 20)) return { label: this.i ? 'Omhoog' : 'Terug naar de tuin', fn: () => this.klim() };
+    if (bij(L.ladder[0] * PPM, f.ladderY * PPM, 20)) return { label: this.i ? 'Omhoog' : 'Naar boven', fn: () => this.klim() };
     if (L.uit && bij(L.uit[0] * PPM, L.uit[1] * PPM - 6, 24)) return { label: 'Dieper afdalen', fn: () => this.daal(this.i + 1) };
     for (const b of L.borden) if (bij(b.at[0] * PPM, b.at[1] * PPM, 24)) return { label: 'Bordje lezen', fn: () => g.hud.menus.ask(b.t, [{ label: 'Oké' }]) };
     return slag;
@@ -158,7 +158,7 @@ export class Caves {
   sterren(x, y, c, n = 10) { for (let i = 0; i < n; i++) this.g.particles.push({ x, y, vx: (Math.random() - 0.5) * 80, vy: -10 - Math.random() * 50, t: 0.6, c }); }
   leg(k, x, y) { this.buit.push({ k, x, y, t: 0 }); }
   dood(m) {
-    const g = this.g, t = g.state.today; if (m.k === 'barend') { this.gewonnen(m); return; } this.mobs.splice(this.mobs.indexOf(m), 1); this.poef.push({ x: m.x, y: m.y - 6, t: 0 }); g.sound.sfx('plop');
+    const g = this.g, t = g.state.today; if (m.k === 'barend') { this.gewonnen(m); return; } this.mobs.splice(this.mobs.indexOf(m), 1); if (m.nr) this.weg.add(m.nr); this.poef.push({ x: m.x, y: m.y - 6, t: 0 }); g.sound.sfx('plop');
     t.grot = (t.grot || 0) + 1; if (t.grot <= TELT) g.prog.xp(g.score.gain(2)); const r = Math.random(); if (r < 0.26) this.leg('hart', m.x, m.y); else if (r < 0.7 && t.grot <= TELT) this.leg('munt', m.x, m.y);
   }
   au(n, x, y) {
@@ -167,7 +167,7 @@ export class Caves {
   // verslagen: de kabouters slepen Hans terug naar de ladder van deze laag
   om() {
     const g = this.g, L = this.L; this.neer = true; g._switching = true; g.sound.sfx('sleep'); g.hud.fade(true, pick(['Hans ziet sterretjes. Kleine handjes slepen hem weg...', 'Au. Iemand trekt aan zijn schoenen...', 'Alles wordt zwart. Een stemmetje zegt: poeh, wat is hij zwaar...']));
-    setTimeout(() => { this.s.hp = this.max; g.player.x = L.start[0] * PPM; g.player.y = L.start[1] * PPM; g.player.dir = 'down'; this.enter(); this.neer = false; g.hud.fade(false); g._switching = false; g.saver.soon(); g.hud.msg('Terug bij de ladder. Wat open was, is nog open.', 2); }, 2600);
+    setTimeout(() => { this.s.hp = this.max; g.player.x = L.start[0] * PPM; g.player.y = L.start[1] * PPM; g.player.dir = 'down'; this.enter(true); this.neer = false; g.hud.fade(false); g._switching = false; g.saver.soon(); g.hud.msg('Terug bij de ladder. Wat open was, is nog open.', 2); }, 2600);
   }
   gewonnen(m) {
     const g = this.g, s = this.s; m.st = 'klaar'; m.hp = 0; this.schot = []; for (const q of [...this.mobs]) if (q !== m) { this.mobs.splice(this.mobs.indexOf(q), 1); this.poef.push({ x: q.x, y: q.y - 6, t: 0 }); }

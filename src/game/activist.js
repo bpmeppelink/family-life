@@ -3,14 +3,15 @@
 // De grap is het fanatisme (lijm, havermelk, afvalcontrole), en de demonstrant heeft ook gewoon weleens gelijk.
 // Zijn tegenstanders zijn de pastoor en de politicus. De naam staat op één plek: ACTIVIST in portraits.js.
 import { PPM } from './pix.js';
+import { Bezoeker } from './bezoeker.js';
 import { portrait, ACTIVIST, PASTOOR } from './portraits.js';
 import { comes, agenda, next } from './bezoek.js';
 import { SHORT } from './politicusart.js';
 import { activistSprite, beeSign } from './activistart.js';
 
 const P = ACTIVIST.split(' ')[0];
-// drie plekken: 's middags op het gras bij het prikbord, en soms 's ochtends tegenover de pastoor in de tuin of tegenover de politicus op de oprit
-const ROUTE = { gras: [[12.8, 36.6], [12.8, 31.6], [15.9, 29.9]], raad: [[13.3, 47], [13.3, 43.6]], tuin: [[12.8, 36.6], [12.8, 33.8], [14.6, 32.3], [14.6, 31]] };
+// drie plekken in de tuin: 's middags op het gras bij het prikbord, en soms 's ochtends tegenover de pastoor of tegenover de slapende politicus
+const PLEK = { gras: [15.1, 30.2], raad: [15.7, 29.6], tuin: [14.6, 31] };
 const HOURS = { gras: [12 * 60 + 30, 17 * 60], raad: [9 * 60, 11 * 60 + 40], tuin: [8 * 60 + 20, 10 * 60 + 40] };
 const FIRST_DAY = 2, SPEED = 1.9, REST = 3, JOIN = 3, MARCH = 45, COINS = 2; // SPEED in m per seconde; dagen tussen twee demonstraties; na hoeveel keer de demonstrant je vraagt; minuten per demonstratie; munten per goed antwoord
 const SIGN = [12.25, 28.9];
@@ -111,38 +112,27 @@ const NOTICE = {
   trash: ['Er gaat een deksel van de container open. Er zit een muts onder.', ['Netjes buiten gezet, Hans! Maar er zat een theezakje bij het papier.\nHans: Zit je daar al lang?\nSinds het ontbijt.', 'Ik heb je afval een cijfer gegeven: een acht min. Die min is voor het rietje.', 'Prachtig gescheiden! Ik heb er een foto van gemaakt voor mijn huisgenoten.']],
 };
 
-export class Activist {
+export class Activist extends Bezoeker {
   constructor(game) {
-    this.g = game; this.mode = 'weg'; this.plek = 'gras'; this.d = 0; this.word = ''; this.wordT = 0; this.shout = 1.5; this.reply = null; this.seen = null; this.note = null;
-        const two = (o) => [0, 1].map((wave) => activistSprite({ ...o, wave })); this.img = { sta: two({}), praat: two({ talk: true }), knip: two({ blink: true }), heen: [1, 2].map((step) => activistSprite({ back: true, step, wave: step - 1 })), terug: [1, 2].map((step) => activistSprite({ step, wave: step - 1 })), bord: beeSign() };
+    super(game, { key: 'activist', naam: ACTIVIST, plek: PLEK.gras, speed: SPEED, hoog: 46 }); this.plek = 'gras'; this.bellen = true; this.shout = 1.5; this.reply = null; this.seen = null; this.note = null;
+    const two = (o) => [0, 1].map((wave) => activistSprite({ ...o, wave })); this.img = { sta: two({}), praat: two({ talk: true }), knip: two({ blink: true }), heen: [1, 2].map((step) => activistSprite({ back: true, step, wave: step - 1 })), terug: [1, 2].map((step) => activistSprite({ step, wave: step - 1 })), bord: beeSign() };
   }
-  get s() { return (this.g.state.activist ||= {}); }
   get find() { return new RegExp(`^Praten met ${ACTIVIST}`); }
-  get here() { return this.mode === 'staat'; }
-  get at() { // waar op de route
-    let d = this.d; const r = ROUTE[this.plek];
-    for (let i = 1; i < r.length; i++) { const [a, b] = [r[i - 1], r[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= l) return [a[0] + (b[0] - a[0]) * d / l, a[1] + (b[1] - a[1]) * d / l]; d -= l; }
-    return r[r.length - 1];
-  }
-  get len() { const r = ROUTE[this.plek]; return r.slice(1).reduce((n, b, i) => n + Math.hypot(b[0] - r[i][0], b[1] - r[i][1]), 0); }
   // tegenover de pastoor of het raadslid (als je ze allebei kent), en anders 's middags op het gras. Eén keer per dag gekozen, zodat hij niet halverwege omdraait
   get today() {
     const s = this.g.state, w = agenda(s.day).activist, met = (k) => this.s.met && s[k] && s[k].met && !(s.weg && s.weg[k] > s.day);
     return (s.today.robin ||= w === 'tuin' && met('pastoor') ? 'tuin' : w === 'raad' && met('politicus') ? 'raad' : 'gras');
   }
   get due() { const s = this.g.state, [a, b] = HOURS[this.today]; return s.day >= FIRST_DAY && !!comes(s, 'activist') && !s.today.activist && s.time >= a && s.time < b; }
-  say(t, sec = 2.4) { this.word = t; this.wordT = sec; }
-  actions(add) { if (this.here && !this.g.state.today.activist) add(0, ROUTE[this.plek].at(-1), 1.3, `Praten met ${ACTIVIST}`, () => this.talk(), 'hand', true); }
+  kies() { this.plek = this.today; return PLEK[this.plek]; }
+  actions(add) { if (this.here && !this.g.state.today.activist) add(0, this.plaats, 1.3, `Praten met ${ACTIVIST}`, () => this.talk(), 'hand', true); }
 
   update(dt) {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     if (g.hud._dlgOpen || g.hud.mini.game) return; // tijdens het gesprek blijft de demonstrant staan
     const calm = g.regina._calm() && !g.under && !g.party.in; this.notice(dt, calm);
     if (this.asks && calm) { this.asks = false; this.join(); return; } // pas na het verslag van de demonstratie
-    if (this.due) {
-      if (this.mode === 'weg') { this.plek = this.today; this.d = garden ? 0 : this.len; this.mode = 'komt'; const name = this.s.met ? P : 'Iemand'; if (garden && calm) g.hud.msg(this.plek === 'raad' ? `${name} komt de oprit op met een vlag.` : `${name} loopt met een vlag je tuin in.`, 2); }
-      if (this.mode !== 'staat') { this.d = Math.min(this.len, this.d + SPEED * dt); this.mode = this.d < this.len ? 'komt' : 'staat'; }
-    } else if (this.mode !== 'weg') { this.d -= SPEED * dt; this.mode = this.d <= 0 || !garden ? 'weg' : 'gaat'; }
+    this.loop(dt, this.due, `${this.s.met ? P : 'Iemand'} loopt met een vlag achterom je tuin in.`);
     if (this.reply && (this.reply.t -= dt) <= 0) { const { who, text } = this.reply; this.reply = null; if (this.here && who.here) who.say(text); }
     if (!this.here || !garden || !calm) return;
     this.shout -= dt; if (this.shout > 0) return; this.shout = 7 + Math.random() * 4;
@@ -150,10 +140,10 @@ export class Activist {
   }
   // de tegenstander die er nu ook staat
   get foe() {
-    const g = this.g; if (this.plek === 'tuin' && g.pastoor.here) return { key: 'kerk', who: g.pastoor, name: PASTOOR, label: 'De pastoor', list: CHURCH, shout: SHOUT_CHURCH };
+    const g = this.g; if (!this.here) return null; if (this.plek === 'tuin' && g.pastoor.here) return { key: 'kerk', who: g.pastoor, name: PASTOOR, label: 'De pastoor', list: CHURCH, shout: SHOUT_CHURCH };
     return this.plek === 'raad' && g.politicus.here ? { key: 'raad', who: g.politicus, name: SHORT, label: SHORT, list: COUNCIL, shout: SHOUT_COUNCIL } : null;
   }
-  night() { this.mode = 'weg'; this.d = 0; this.wordT = 0; this.reply = null; this.note = null; this.asks = false; }
+  night() { super.night(); this.reply = null; this.note = null; this.asks = false; }
 
   // de kachel aan of het vuil buiten: de demonstrant ziet het. Hooguit één keer per twee dagen
   notice(dt, calm) {
@@ -169,21 +159,23 @@ export class Activist {
   ask(text, opts) { this.g.hud.menus.ask(text.replace(/\n/g, '<br>'), opts, portrait(ACTIVIST)); }
   done(happy = 3) { const s = this.g.state; s.today.activist = 1; s.happy = Math.min(100, s.happy + happy); this.g._gain(4); this.g.saver.soon(); }
   talk() {
-    if (this.s.met && this.foe) { this.fight(); return; }
-    const m = this.s, n = m.n || 0, [text, answers, after] = m.met ? TALKS[n % TALKS.length] : HELLO; this.wordT = 0;
-    this.ask(text, answers.map(([label, back]) => ({ label, fn: () => { if (m.met) next(m, n, TALKS.length); m.met = true; this.done(); this.after = after; this.menu(back); } })));
+    if (this.s.met && this.foe) { this.kijk(); this.fight(); return; }
+    const m = this.s, n = m.n || 0, praatje = m.met ? TALKS[n % TALKS.length] : HELLO;
+    this.bezoek({ praatje, dag: `Dag, ${P}`, extra: () => this.keuzes(), klaar: (soort) => { if (soort === 'praatje') next(m, n, TALKS.length); m.met = true; this.done(); this.after = soort === 'verhaal' ? null : praatje[2]; } });
   }
+  dag() { this.bye(); }
   fight() {
     const g = this.g, m = this.s, f = this.foe, n = m[f.key] || 0, [a, b, r] = f.list[n % f.list.length]; this.wordT = 0; f.who.wordT = 0; this.reply = null;
     const go = (i, happy) => () => { m[f.key] = n + 1; m.ruzie = (m.ruzie || 0) + 1; this.done(happy); if (i === 2) g._hearts(g.player.x, g.player.y - 34); this.menu(r[i]); };
     this.ask(`${P}: ${a}\n${f.name}: ${b}`, [{ label: `${P} heeft gelijk`, fn: go(0, 3) }, { label: `${f.label} heeft gelijk`, fn: go(1, 3) }, { label: 'Ik zet koffie voor jullie', fn: go(2, 5) }]);
   }
-  menu(text) {
+  keuzes() {
     const s = this.g.state, m = this.s, o = [];
-    if ((m.n || 0) + (m.ruzie || 0) > 0 && s.day - (m.demo || -9) >= REST) o.push({ label: 'Meedemonstreren', fn: () => this.march() });
+    if ((m.n || 0) + (m.ruzie || 0) + (m.hfst || 0) > 0 && s.day - (m.demo || -9) >= REST) o.push({ label: 'Meedemonstreren', fn: () => { this.af = false; this.march(); } });
     if (!s.today.afval) o.push({ label: 'Afval scheiden', fn: () => { s.today.afval = 1; this.sort(0, 0, ''); } });
-    o.push({ label: `Dag, ${P}`, fn: () => this.bye() }); this.ask(text, o);
+    return o;
   }
+  menu(text) { this.ask(text, [...this.keuzes(), { label: `Dag, ${P}`, fn: () => { this.af = false; this.bye(); } }]); }
   bye() { this.say(pick(BYE), 3); if (this.after) this.g.hud.say(this.after); this.after = null; }
 
   // drie dingen in de goede bak; per goed antwoord wat statiegeld
@@ -216,9 +208,7 @@ export class Activist {
     if (this.g.floorIdx !== 0) return [];
     const out = [], put = (im, x, y, ox) => { const X = Math.round(x * PPM) - ox, Y = Math.round(y * PPM) - im.height; out.push({ base: y * PPM, z: 1, sh: { img: im, x: X, y: Y }, drawFn: (c, cx, cy) => c.drawImage(im, X - cx, Y - cy) }); };
     if (this.s.lid) put(this.img.bord, SIGN[0], SIGN[1], 9);
-    if (this.mode === 'weg') return out;
-    const t = this.g.t, I = this.img, f = Math.floor(t * 5) % 2, w = Math.floor(t * 2.5) % 2, [x, y] = this.at;
-    put(this.mode === 'komt' ? I.heen[f] : this.mode === 'gaat' ? I.terug[f] : (this.wordT > 0 && Math.floor(t * 7) % 2 ? I.praat : t % 3.1 < 0.15 ? I.knip : I.sta)[w], x, y, 9); return out;
+    if (!this.zichtbaar) return out;
+    const I = this.img, w = Math.floor(this.g.t * 2.5) % 2; out.push(this.teken(this.beeld({ sta: I.sta[w], praat: I.praat[w], knip: I.knip[w], heen: I.heen, terug: I.terug }), 9)); return out;
   }
-  bubble(ctx) { if (this.wordT > 0 && this.mode !== 'weg' && this.g.floorIdx === 0 && this.g.phase === 'play') { const [x, y] = this.at; this.g.high.bubble(ctx, this.word, x * PPM, y * PPM - 46, this.wordT); } }
 }

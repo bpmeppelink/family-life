@@ -6,7 +6,7 @@ import { thiefCard } from './inbreker.js';
 import { churchNow } from './kerk.js';
 import { PPM } from './pix.js';
 import { SPOTS } from './garden.js';
-import { HATCH } from './pub.js';
+import { HATCH, LUIK } from './pub.js';
 import { fillWeedBed } from './weed.js';
 import { stayAway, away } from './bezoek.js';
 import { portrait } from './portraits.js';
@@ -130,7 +130,7 @@ export class Drama {
       for (const t of this.weeds()) add(TUIN, [t.tx + 0.5, t.ty + 0.4], 1.5, 'Wietplant eruit trekken', () => g._work(0.55, 'hoe', 'hand', () => { L.arm.push({ ...t }); t.crop = null; t.age = 0; for (let i = 0; i < 8; i++) g.particles.push({ x: t.tx * PPM + 8, y: t.ty * PPM, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 30, t: 0.6, c: i % 2 ? '#58a838' : '#6c4428' }); }), 'hand', true);
       if (!L.arm.length) return; const hide = (where, line) => () => g._work(0.7, 'dust', 'hand', () => { this.stash(L, where); g.hud.msg(line, 2.5); });
       add(TUIN, DOOR, 1.3, 'Wiet verstoppen in de schuur', hide('schuur', 'Achter het drumstel. Ruikt niemand. Hopelijk.'), 'hand', true);
-      if (s.gnome && s.gnome.pub) add(TUIN, HATCH, 1.2, 'Wiet verstoppen onder het luik', hide('luik', 'Toon: Geef maar hier. En doe het luik dicht, het tocht.'), 'hand', true);
+      if (s.gnome && s.gnome.pub) add(s.gnome.open ? TUIN : 3, s.gnome.open ? HATCH : LUIK, 1.2, 'Wiet verstoppen onder het luik', hide('luik', 'Toon: Geef maar hier. En doe het luik dicht, het tocht.'), 'hand', true);
       add(TUIN, HEDGE, 1.3, 'Wiet verstoppen bij Patricia', hide('patricia', 'Patricia: Gooi maar over de schutting, schat. Ik vraag er later wel iets voor terug.'), 'hand', true);
     };
     this.ask('Sem', 'Hans! De politieauto staat bij de kerk. Agent Wiersma vroeg waar jij woont. En hij vroeg naar je planten!', [

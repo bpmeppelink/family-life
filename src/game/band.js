@@ -99,7 +99,7 @@ export class Band {
     ], portrait('Manny'));
   }
   actions(add) {
-    if (!this.here) return; const g = this.g, s = this.s, talk = (id, who) => () => g.hud.msg(`${who}: ${CHAT[id][(this.say = (this.say || 0) + 1) % 4]}`, 5);
+    if (!this.here) return; const g = this.g, s = this.s, talk = (id, who) => () => { const b = (s0.buren || {})[id] || {}; if (g.buur.mode === 'weg' && s0.day - (b.laatst || 0) >= 3) { g.buur.wissel(id); g.buur.talk('studio'); } else g.hud.msg(`${who}: ${CHAT[id][(this.say = (this.say || 0) + 1) % 4]}`, 5); }, s0 = g.state;
     add(STUDIO, MIC, 1.5, s.today.band ? 'Nog een keer spelen' : 'Oefenen met de band', () => (s.today.band ? this.play(true) : this.rehearse()));
     add(STUDIO, [14.6, 6.3], 1.1, 'Praten met Manny', talk('manny', 'Manny')); add(STUDIO, [11.75, 5.2], 1, 'Praten met Anita', talk('anita', 'Anita'));
   }

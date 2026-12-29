@@ -221,30 +221,27 @@ vec3 verf(float id, vec3 p, vec3 n) {
   if (id == 70.) return keukenverf(id, p, n); return gem(id, p, n); }
 
 //= buiten-pizza k=0.50 b=3.7 h=0.44
-// de stenen pizzaoven op het terras. SOORT 0 = zonder pizza
+// de stenen pizzaoven op het terras. SOORT 0 = zonder pizza, verder de soorten uit gerechten.glsl
 #ifndef SOORT
 #define SOORT 0
 #endif
 float HEET() { return SOORT == 0 ? .35 + .65 * FASE : 1.; }
 #define ZON normalize(V(-.40, .85, .75))
 #define GLOED(p, n) (p.z < .62 && length(V(p.x / 1.42, (p.y + .1) / 1.35, 0.)) < 1.02 ? V(1.7, .66, .16) * HEET() * clamp(1.25 - .45 * length(p - V(-.85, .1, -.1)), .25, 1.2) : V(0.))
-float bodem(vec3 p) { float a = atan(p.z, p.x), r = 1. + .02 * sin(a * 5.) + .015 * sin(a * 11. + 2.); return smin(cil(p - V(0., .03, 0.), r * .95, .04, .03), ring(p - V(0., .075, 0.), r * .93, mix(.075, .105, FASE) + .025 * ns(V(a * 4., 1., 2.))), .06); }
 void map(vec3 p) { float binnen = max(length(V(p.x / 1.36, (p.y + .12) / 1.26, max(-p.z - .5, 0.) / .9)) - 1., -(p.y + .12)); float boog = length(vec2(p.x / 1.36, (p.y + .12) / 1.26));
   O(max(max(length(V(p.x / 1.95, (p.y + .3) / 2.05, (p.z + .5) / 1.6)) - 1., -(binnen - .0)), p.z - .55) * .7, 93.); O(max(max(abs(boog - 1.13) - .13, abs(p.z - .50) - .16), -(p.y + .12)) * .9, 94.); O(max(abs(binnen) - .02, p.z - .5) * .8, 95.);
   O(doos(p - V(0., -.27, .2), V(2.3, .15, 1.35), .04), 96.); O(p.z + 2.6, 98.);
   for (int i = 0; i < 4; i++) { float f = float(i); vec3 q = p - V(-.92, -.04 + .11 * mod(f, 2.), -.20 + .10 * f); q.xz *= rot(.9 * sin(f * 2.) + .3); O(cap(q, V(-.24, 0., 0.), V(.26, 0., 0.), .075, .07), 97.); }
   for (int i = 0; i < 7; i++) { float f = float(i), h = (.50 + .45 * h1(f)) * (.35 + .75 * HEET()); vec3 q = p - V(-1.10 + .085 * f, .04, .02 + .10 * sin(f * 4.)); q.x += .07 * sin(q.y * 9. + f * 2.); float u = clamp(q.y / h, 0., 1.); O((length(q.xz) - .13 * (1. - u) * (.5 + 1.2 * u)) * .5 + max(q.y - h, 0.) + max(-q.y, 0.), 99.); }
 #if SOORT > 0
-  vec3 t = (p - V(.24, -.12, .28)) / .92; float b = bodem(t); O(b * .85, 50.); float r = length(t.xz), hk = .075 + .035 * fb(t * 5.) + .012 * ns(t * 16.) + (FASE > .5 ? .03 * smoothstep(.6, .8, ns(t * 7.)) : 0.); O(max(smax(t.y - hk, r - .86 - .03 * ns(t * 7.), .04), -t.y) * .7, 51.);
-  for (int i = 0; i < 7; i++) { vec3 c = krans(float(i) + 1.6, 8.4, .74); if (length(c) < .3) c *= 1.6; O(schijf(t - c - V(0., .115, 0.), .175, .028), 60. + float(i)); }
-  vec3 e = t - V(.02, .10, .03); O(spiegelei(e, .34), 6.); dooier(e - V(0., .015, 0.), .145);
-  for (int i = 0; i < 6; i++) { float a = float(i) * 1.047 + .6; vec3 q = t - V(cos(a) * .50, .16, sin(a) * .50); q.xz *= rot(a * 2.3); O(blad(q, .15, .085, .035), 12.); }
+  vec3 t = (p - V(.24, -.12, .28)) / .92; O(pizzabodem(t, mix(.075, .105, FASE)) * .85, 50.); float hk = .075 + .035 * fb(t * 5.) + .012 * ns(t * 16.) + (FASE > .5 ? .03 * smoothstep(.6, .8, ns(t * 7.)) : 0.); O(max(smax(t.y - hk, length(t.xz) - .86 - .03 * ns(t * 7.), .04), -t.y) * .7, 51.);
+  beleg(t, SOORT, FASE);
 #endif
 }
 vec3 verf(float id, vec3 p, vec3 n) { float h; vec3 t = (p - V(.24, -.12, .28)) / .92;
   if (id == 93.) { GL = .1; return mix(V(.84, .68, .50), V(.95, .82, .64), fb(p * 4.)); } if (id == 94.) { float a = atan(p.x / 1.36, (p.y + .12) / 1.26); float s = abs(fract(a * 4.8) - .5); h = h1(floor(a * 4.8)); GL = .15; return mix(V(.50, .42, .38), mix(V(.66, .26, .15), V(.82, .42, .26), h * .6 + .4 * fb(p * 8.)), smoothstep(.48, .43, s)); }
   if (id == 95.) { float m = baksteen(vec2(atan(p.x, p.y + .2) * 1.3, p.z), h); return mix(V(.16, .10, .09), mix(V(.36, .16, .10), V(.52, .26, .16), h), m) ; } if (id == 96.) { vec2 g = p.xz * 1.9; g.x += .5 * mod(floor(g.y), 2.); vec2 f = abs(fract(g) - .5); return mix(V(.36, .33, .33), mix(V(.60, .56, .52), V(.76, .71, .64), h3(V(floor(g), 1.)) * .7 + .3 * fb(p * 9.)), smoothstep(.49, .45, max(f.x, f.y))); }
   if (id == 97.) { return mix(V(.20, .10, .07), V(.60, .24, .08), fb(p * 11.)); } if (id == 98.) { float f = fb(p * 2.6) + .35 * (ns(p * 11.) - .5); return mix(V(.10, .26, .12), V(.44, .64, .22), smoothstep(.3, .75, f)); } if (id == 99.) { GL = 0.; DS = 1.; float u = p.y / (.95 * (.35 + .75 * HEET())); return mix(V(2.6, 2.1, .9), V(2., .55, .10), smoothstep(.05, .8, u)); }
-  if (id == 50.) { float f = fb(t * 7.), v = smoothstep(.60, .74, ns(t * 9. + 4.)); GL = .15; DS = .15; vec3 k = mix(V(.80, .48, .17), V(.97, .76, .42), f + .25 * n.y - .1); return mix(V(.96, .88, .70), mix(k, V(.30, .14, .06), v * .8 * smoothstep(.0, .5, n.y)), FASE); }
-  if (id == 51.) { float f = fb(t * 5. + 3.), s = smoothstep(.47, .37, f); GL = .55; DS = .35; vec3 k = mix(V(.99, .84, .42), V(.93, .60, .18), smoothstep(.62, .8, ns(t * 11.))); vec3 r = mix(V(.86, .16, .07), V(.99, .95, .80), smoothstep(.50, .58, ns(V(t.x * 16., 1., t.z * 11.)))); return mix(r, mix(k, V(.80, .17, .06), max(s, smoothstep(.80, .86, length(t.xz)))), FASE); }
-  if (id > 59.5 && id < 67.5) { vec3 c = krans(id - 60. + 1.6, 8.4, .74); if (length(c) < .3) c *= 1.6; return kleurTomaatschijf(t, n, c.xz, .175); } if (id == 6.) { GL = .6; DS = .5; return mix(V(.84, .82, .68), V(.99, .97, .92), FASE); } return gem(id, p, n); }
+  if (id == 50.) return mix(V(.96, .88, .70), pizzakorst(t, n), FASE);
+  if (id == 51.) { vec3 k = pizzakaas(t, SOORT); return mix(mix(SOORT == 3 ? V(.46, .13, .06) : SOORT > 4 && SOORT < 8 ? V(.95, .86, .66) : V(.86, .16, .07), V(.99, .95, .80), smoothstep(.50, .58, ns(V(t.x * 16., 1., t.z * 11.)))), k, FASE); }
+  vec3 k = belegverf(id, t, n, SOORT, FASE); if (id == 12. || id == 72.) { GL *= .4; k *= .58; } return k; } // blaadjes: anders bleken ze uit in de zon

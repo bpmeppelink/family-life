@@ -39,11 +39,11 @@ const RIDDLE = [ // het eerste antwoord is goed
   ['Hoeveel kabouters passen er in een lege kist?', ['Eén', 'Drie', 'Zeven'], 'Eén! Daarna is hij niet meer leeg.'],
 ];
 const MAP = [
-  'Onder jouw tuin zit een luik. Dat weet niemand, behalve wij en de mollen.',
-  'Begin bij het huis en loop de tuin in. Niet te ver, want dan ben je er voorbij.',
-  'Zoek de boom met de peren. Hij doet alsof hij van niks weet.',
-  'Links onder die boom groeit klimop. Daar loop jij elke dag langs.',
-  'Zet je schoffel in de grond waar het kruis staat. En graaf niet te zuinig.',
+  'Er zit hier ergens een geheim luik. Dat weet niemand, behalve wij en de mollen.',
+  'Begin bij het huis en loop de tuin in. Helemaal door, tot je niet verder kunt.',
+  'Zoek de zwarte schuur. Je weet wel, waar jij altijd zo hard drumt.',
+  'Binnen ligt een kleedje met een bobbel erin. Daar loop jij elke dag overheen.',
+  'Til het kleedje op waar het kruis staat. En neem iets stevigs mee, want beneden is het niet pluis.',
 ];
 const WRONG = ['Hahaha! Zelfs de kippen wisten dit.', 'Hihihi! Nee, Hans. Maar je keek er heel slim bij.', 'Haha, fout! Ik val bijna van mijn paddenstoel. En ik heb niet eens een paddenstoel.', 'Hihi! Ik ga dit aan de egel vertellen.'];
 const RIGHT = ['Goed! Er zit dus toch iemand in dat hoofd.', 'Goed! Je hersens doen het nog. Een beetje.', 'Verdorie, goed. Wie heeft het je verteld? De egel?'];
@@ -116,10 +116,10 @@ export class Gnome {
     this.ask(q, opts);
   }
   // ---------- het geheim: elke keer dat Hans stoned is een stukje van de schatkaart ----------
-  get canTell() { const h = this.g.state.high; return !!h && !h.map && (this.s.map || 0) < MAP.length && !this.s.open; }
+  get canTell() { const h = this.g.state.high; return !!h && !h.map && (this.s.map || 0) < MAP.length && !this.s.open && !this.s.luik; }
   secret() {
     const g = this.g, m = this.s; m.map = (m.map || 0) + 1; g.state.high.map = true; g.sound.sfx('quest'); g._gain(5); g.saver.soon(); const all = m.map >= MAP.length;
-    g.hud.menus.ask(`${MAP[m.map - 1]}\n${all ? 'De schatkaart is compleet!' : `Je hebt ${m.map} van de ${MAP.length} stukken van de schatkaart.`}`, [{ label: all ? 'Ik pak mijn schep!' : 'Bijzonder...', fn: () => this.more(all ? 'Klop drie keer. En zeg dat je van mij komt.' : 'De rest weet ik even niet meer. Vraag het de volgende keer dat je zo wazig kijkt.') }], treasureMap(m.map));
+    g.hud.menus.ask(`${MAP[m.map - 1]}\n${all ? 'De schatkaart is compleet!' : `Je hebt ${m.map} van de ${MAP.length} stukken van de schatkaart.`}`, [{ label: all ? 'Naar de studio!' : 'Bijzonder...', fn: () => this.more(all ? 'Klop drie keer. En zeg dat je van mij komt.' : 'De rest weet ik even niet meer. Vraag het de volgende keer dat je zo wazig kijkt.') }], treasureMap(m.map));
   }
   showMap() { const n = this.s.map || 0; this.g.hud.menus.ask(MAP.slice(0, n).map((q) => q.split('. ')[0].replace(/\.$/, '')).slice(-3).join('.\n') + '.', [{ label: 'Oprollen' }], treasureMap(n)); }
   hungry() { this.more(this.g.state.today.cake ? 'Nee joh, ik zit nog vol. Mijn muts staat strak.' : 'Altijd! Maar alleen in spacecake. Neem een stuk voor me mee, dan doe ik vannacht iets terug.'); }

@@ -14,6 +14,7 @@ import { season, seasonNr, weekDay, year, seasonsOf, SEASONS, FEASTS, WEEK } fro
 import { levelTitle, SKILLS, skillLevel } from './quests.js';
 import { winkel, zaadje } from './winkelart.js';
 import { folkTab } from './dorpsboek.js';
+import { Gesprek } from './gesprek.js';
 
 const TABS = [['bag', 'Rugzak'], ['skills', 'Vaardigheden'], ['medals', 'Medailles'], ['quests', 'Opdrachten'], ['folk', 'Dorpsboek'], ['secrets', 'Geheimen'], ['days', 'Kalender'], ['recipes', 'Kookboek'], ['options', 'Opties']];
 const url = (c) => c.toDataURL();
@@ -21,13 +22,14 @@ const url = (c) => c.toDataURL();
 export class Menus {
   constructor(hud) {
     this.hud = hud; this.g = hud.g; this.sel = null; this.view = null;
-    this.el = document.createElement('div'); this.el.id = 'fmenu'; this.el.className = 'fl';
+    this.el = document.createElement('div'); this.el.id = 'fmenu'; this.el.className = 'fl'; this.praat = new Gesprek(this);
     this.el.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.el.addEventListener('click', (e) => {
       if (performance.now() - this._opened < 250) return;           // de tik waarmee het menu openging telt niet mee
-      if (e.target === this.el) { if (this.view && !this.view.ask) this.close(); return; }
+      if (this.praat.v && !e.target.closest('[data-a]')) { this.praat.tap(); return; }
+      if (e.target === this.el) { if (this.view && !this.view.ask) { this.g.klik('dicht'); this.close(); } return; }
       const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
-      const [a, v] = b.dataset.a.split(':'); this.act(a, v);
+      const [a, v] = b.dataset.a.split(':'); this.click(a, v, b); this.act(a, v);
     });
     this.ic = { bag: url(I.backpackIcon()), skills: url(I.star()), quests: url(I.bookIcon()), recipes: url(I.potIcon()), options: url(I.gearIcon()), star: url(I.star()), heart: url(I.heartIcon()), hout: url(I.drawIcon('hout')), house: url(I.houseIcon()), hen: url(I.henIcon()), lips: url(I.lipsIcon()), secrets: url(I.lipsIcon()), people: url(I.peopleIcon()), folk: url(I.peopleIcon()) };
     const M = [['#a89878', '#c8b898', '#dcd0b0', '#fff8e0'], ['#6a3414', '#b8682c', '#e09850', '#ffd8a8'], ['#5c6478', '#a4acc0', '#d8dcea', '#ffffff'], undefined].map((c) => url(I.star(c))); this.medal = M; this.ic.medals = url(I.cup()); this.ic.days = url(I.calendarIcon()); this.szn = [0, 1, 2, 3].map((n) => url(I.seasonIcon(n)));
@@ -39,10 +41,18 @@ export class Menus {
   get s() { return this.g.state; }
   coin(n) { return `<span class="row" style="display:inline-flex"><img class="ic" style="height:calc(var(--u)*9)" src="${this.hud.coinUrl}">${n}</span>`; }
 
-  open(view) { this.hud.hideMsg(); this.view = view; this.hud._dlgOpen = true; this.g.input.enabled = false; this._opened = performance.now(); this.draw(); this.el.classList.add('show'); }
-  close() { this.el.classList.remove('show'); this.view = null; this.hud._dlgOpen = false; this.g.input.enabled = true; }
-  click() { if (this.g.sound) this.g.sound.sfx('type'); }
-  draw() { this.el.innerHTML = this['v_' + this.view.id](this.view); }
+  open(view) { if (/^(book|shop|crate|board|kitchen|takeout)$/.test(view.id)) this.g.klik('open'); this.hud.hideMsg(); this.view = view; this.hud._dlgOpen = true; this.g.input.enabled = false; this._opened = performance.now(); this.draw(); this.el.classList.add('show'); }
+  close() { this.praat.stop(); document.body.classList.remove('inpraat'); this.el.classList.remove('show'); this.view = null; this.hud._dlgOpen = false; this.g.input.enabled = true; }
+  // elke knop zijn eigen geluidje (klik.js). Wat zelf al klinkt, zoals kopen, verkopen en eten, krijgt er geen tik bij.
+  click(a, v, b) {
+    const g = this.g, n = [...b.parentNode.children].filter((q) => q.dataset.a).indexOf(b);
+    if (/^(buy|order|sell|back|sellall|eat|give|mute|music)$/.test(a)) return;
+    if (a === 'close' || a === 'quit' || (a === 'tel' && this.view.opts[+v].end)) g.klik('dicht');
+    else if (a === 'pick') g.klik('kies', n); else if (a === 'tab' || a === 'story') g.klik('blad');
+    else if (a === 'gnome') g.klik(v === 'kaart' ? 'blad' : this.s.gnome.op ? 'uit' : 'aan'); else if (a === 'seed') g.klik('pak', 3);
+    else if (a !== 'tel') g.klik('tik', b.classList.contains('go') ? 1 : 0);
+  }
+  draw() { const p = !!this.view.praat; this.el.classList.toggle('praat', p); document.body.classList.toggle('inpraat', p); this.el.innerHTML = this['v_' + this.view.id](this.view); if (p) this.praat.start(); }
   frame(body, { tabs = null, on = '', cls = '' } = {}) {
     const t = tabs ? `<div class="tabs">${tabs.map(([k, n, im]) => `<button class="tab ${k === on ? 'on' : ''}" data-a="tab:${k}"><img src="${im || this.ic[k]}"><span>${n}</span></button>`).join('')}</div>` : '';
     return `<div class="win wood ${cls}">${t}<button class="x" data-a="close">${CROSS}</button>${body}</div>`;
@@ -54,7 +64,7 @@ export class Menus {
   bagList() {
     const s = this.s;
     return [...Object.keys(ITEMS).filter((k) => s.bag[k] > 0).map((k) => ['i', k, this.item[k], s.bag[k]]), ...CROP_KEYS.filter((k) => s.seeds[k] > 0).map((k) => ['z', k, this.seed[k], s.seeds[k]]), ...(s.wood ? [['w', 'hout', this.ic.hout, s.wood]] : []),
-      ...(s.gnome.muts ? [['m', 'muts', this.ic.muts ||= url(goldHat()), 1]] : []), ...(s.gnome.map && !s.gnome.open ? [['m', 'kaart', this.ic.kaart ||= I.mapIcon(), s.gnome.map]] : [])];
+      ...(s.gnome.muts ? [['m', 'muts', this.ic.muts ||= url(goldHat()), 1]] : []), ...(s.gnome.map && !s.gnome.open && !s.gnome.luik ? [['m', 'kaart', this.ic.kaart ||= I.mapIcon(), s.gnome.map]] : [])];
   }
 
   // ---------- boek met tabbladen ----------
@@ -67,7 +77,7 @@ export class Menus {
       const [t, k, im, n] = cur, it = ITEMS[k], food = RECIPES[k] || TAKEOUT[k]; this.sel = t + k;
       const name = t === 'z' ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : t === 'w' ? 'Brandhout' : t === 'm' ? (k === 'muts' ? 'Gouden puntmuts' : 'Schatkaart') : it.name;
       const desc = t === 'z' ? `Oogst na ${CROPS[k].days} dagen water. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : t === 'm' ? (k === 'muts' ? 'Draag je hem, dan versta je Bertus ook als je nuchter bent.' : 'Van Bertus. Elke keer dat je stoned bent, vertelt hij je er een stukje bij.') : it.desc;
-      side = `<div class="sl pic ${t === 'i' && GROOT[k] ? 'eten' : ''}"><img src="${(t === 'i' && GROOT[k]) || im}"></div><h3>${name}</h3><small>${n === 1 ? '1 stuk' : `${n} stuks`}</small><p class="grow">${desc}</p>`
+      side = `<div class="sl pic ${t === 'i' && GROOT[k] ? 'eten' : ''}" ${food ? 'style="height:calc(var(--u)*36);margin-top:calc(var(--u)*-6)"' : ''}><img src="${(t === 'i' && GROOT[k]) || im}"></div><h3>${name}</h3><small>${n === 1 ? '1 stuk' : `${n} stuks`}</small><p class="grow">${desc}</p>`
         + (food ? `<div class="row good">+${food.energy} energie <img class="ic" src="${this.ic.heart}">+${food.happy}</div>` : '') + (t === 'i' && it.price ? `<div class="row">Waarde ${this.coin(it.price)}</div>` : '')
         + (food ? this.btn('Opeten', `eat:${k}`, { go: true }) : t === 'z' ? this.btn('Zaaien', `seed:${k}`, { go: true }) : t === 'm' ? this.btn(k === 'kaart' ? 'Bekijken' : s.gnome.op ? 'Afzetten' : 'Opzetten', `gnome:${k}`, { go: true }) : '');
     }
@@ -127,8 +137,11 @@ export class Menus {
   v_kitchen({ oven }) { if (oven) return this.v_oven(); return this.frame(`<div class="body">${this.t_recipes(true)}</div>`, { tabs: [['kitchen', 'Wat ga je koken?', this.ic.recipes]], on: 'kitchen' }); }
 
   v_oven() {
-    const q = RECIPES.pizza, ok = this.can('pizza'), need = Object.entries(q.need).map(([i, n]) => { const h = this.s.bag[i] || 0; return `<div class="row"><img class="ic" style="height:calc(var(--u)*20)" src="${this.item[i]}"><span class="${h >= n ? 'good' : 'bad'}">${n} nodig, je hebt ${h}</span></div>`; }).join('');
-    return this.frame(`<div class="body"><div class="side"><div class="sl pic eten"><img src="${GROOT.pizza}"></div><h3>${q.name}</h3><p>${q.desc}</p><div class="row">${need}</div><div class="row good">+${q.energy} energie <img class="ic" src="${this.ic.heart}">+${q.happy}</div>${this.btn(ok ? 'Bakken!' : 'Te weinig', 'cook:pizza', { go: true, off: !ok })}</div></div>`, { tabs: [['oven', 'Pizzaoven', this.item.pizza]], on: 'oven' });
+    const keys = Object.keys(RECIPES).filter((k) => RECIPES[k].oven); if (!keys.includes(this.sel)) this.sel = keys.find((k) => this.can(k)) || keys[0];
+    const k = this.sel, q = RECIPES[k], ok = this.can(k), need = Object.entries(q.need).map(([i, n]) => { const h = this.s.bag[i] || 0; return `<div class="row"><img class="ic" style="height:calc(var(--u)*16)" src="${this.item[i]}"><span class="${h >= n ? 'good' : 'bad'}">${h} / ${n}</span></div>`; }).join('');
+    const cards = keys.map((r) => `<button class="sl ${r === k ? 'on' : ''} ${this.can(r) ? '' : 'poor'}" style="width:calc(var(--u)*50);height:calc(var(--u)*62);flex-direction:column;justify-content:space-evenly" data-a="pick:${r}"><img style="width:calc(var(--u)*40);height:calc(var(--u)*40)" src="${this.item[r]}"><span class="row" style="gap:0">${Object.entries(RECIPES[r].need).flatMap(([i, n]) => Array(n).fill(i)).map((i) => `<img style="width:calc(var(--u)*13);height:calc(var(--u)*13)" src="${this.item[i]}">`).join('')}</span></button>`).join('');
+    const side = `<div class="sl pic eten" style="height:calc(var(--u)*42)"><img src="${GROOT[k]}"></div><h3>${q.name}</h3><p class="grow">${q.desc}</p><div class="row">${need}</div><div class="row good">+${q.energy} energie <img class="ic" src="${this.ic.heart}">+${q.happy}</div>${this.btn(ok ? 'Bakken!' : 'Te weinig', `cook:${k}`, { go: true, off: !ok })}`;
+    return this.frame(`<div class="body"><div class="grid" style="grid-template-columns:repeat(4, calc(var(--u)*50));gap:calc(var(--u)*4)">${cards}</div><div class="side" style="gap:calc(var(--u)*1.5);padding-top:0">${side}</div></div>`, { tabs: [['oven', 'Welke pizza bak je?', this.item.pizza]], on: 'oven' });
   }
 
   // ---------- menukaart op de koelkast (wong.js) ----------
@@ -180,18 +193,19 @@ export class Menus {
     const v = this.view; if (o.end) { this.close(); o.fn && o.fn(); return; } this.chat.push({ t: o.label, at: v.at, me: true, label: v.opts.indexOf(o) && v.video ? 'nee' : '' }); v.opts = null; this.draw(); if (this.g.sound) this.g.sound.sfx('pop');
     setTimeout(() => { if (this.view !== v) return; this.chat.push({ t: o.reply, at: v.at }); v.opts = [{ label: 'Telefoon weg', end: true, fn: o.fn }]; if (this.g.sound) this.g.sound.sfx('app'); this.draw(); }, 1300);
   }
-  ask(text, opts, img = null, cls = '') { this.open({ id: 'ask', ask: true, text, opts, img, cls }); } // cls 'brief' = groot liggend plaatje
-  v_ask({ text, opts, img, cls = '' }) { // met portret: groot gezicht links, tekst en keuzes rechts
+  ask(text, opts, img = null, cls = '') { this.open((!cls && !/^\w+ belt:/.test(text) && Gesprek.view(text, opts, img)) || { id: 'ask', ask: true, text, opts, img, cls }); } // cls 'brief' = groot liggend plaatje, 'stapel' = knoppen onder elkaar
+  v_ask({ text, opts, img, cls = '', praat }) { // met plaatje: groot links, tekst en keuzes rechts
+    if (praat) return this.praat.html(this.view); // een dorpsgenoot aan het woord
     const btns = opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: !i })).join('');
     const bel = /^(\w+) belt:/.exec(text); // belt er iemand, dan zie je de telefoon
     if (img) return `<div class="win wood small talk ${cls}"><div class="body">${bel ? callPhone(bel[1], this.clock()) : `<img src="${img}">`}<div><p>${bel ? text.slice(bel[0].length) : text}</p><div class="${opts.length > 3 ? 'duo' : ''}">${btns}</div></div></div></div>`;
-    return `<div class="win wood small"><div class="body">${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${btns}</div></div></div>`;
+    return `<div class="win wood small ${cls}"><div class="body">${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${btns}</div></div></div>`;
   }
 
   v_ending({ img, title, nr, text, after, opts }) { return `<div class="win wood small talk end"><div class="body"><img src="${img}"><div><small>${nr}</small><h3>${title}</h3><p>${text}</p>${after ? `<p class="good">${after}</p>` : ''}${opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: true })).join('')}</div></div></div>`; }
 
   act(a, v) {
-    const g = this.g, s = this.s, view = this.view; this.click();
+    const g = this.g, s = this.s, view = this.view;
     if (a === 'close') return this.close();
     if (a === 'tab') { this.sel = null; if ('tab' in view) view.tab = v; return this.draw(); }
     if (a === 'pick') { this.sel = v; return this.draw(); }
@@ -208,9 +222,9 @@ export class Menus {
     if (a === 'sellall') { for (const k of Object.keys(s.bag)) g.moveCrate(k, s.bag[k]); return this.draw(); }
     if (a === 'give') { this.close(); return g.prog.give(s.orders[+v]); }
     if (a === 'confess') { this.close(); return g.secret.confess(); }
-    if (a === 'mute') { g.setMuted(!g.muted); return this.draw(); }
-    if (a === 'music') { g.music.on = !g.music.on; g.setMuted(g.muted); return this.draw(); }
-    if (a === 'quit') { g.saver.now(); location.reload(); }
+    if (a === 'mute') { g.setMuted(!g.muted); g.klik('aan'); return this.draw(); }
+    if (a === 'music') { g.music.on = !g.music.on; g.setMuted(g.muted); g.klik(g.music.on ? 'aan' : 'uit'); return this.draw(); }
+    if (a === 'quit') { g.saver.now(); setTimeout(() => location.reload(), 180); }
     return undefined;
   }
 }
