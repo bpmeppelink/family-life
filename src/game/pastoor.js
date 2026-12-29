@@ -2,6 +2,7 @@
 // Drinkt Hans bier of doet hij iets met wiet, dan weet hij dat meteen: dat is van de duivel.
 // Toon: warm. De grap gaat over zijn aandringen, nooit over het geloof zelf. Zijn naam staat op één plek: PASTOOR in portraits.js.
 import { churchNow } from './kerk.js';
+import { vertel } from './vertel.js';
 import { Bezoeker } from './bezoeker.js';
 import { canvas, makeSprite, rng } from './pix.js';
 import { comes, next } from './bezoek.js';
@@ -14,7 +15,7 @@ const BLESS = 4, REST = 3, JOIN = 3, SERMON = 60;    // plantjes per zegen, dage
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
 // wat hij zegt, en per antwoord van Hans wat hij terugzegt
-const HELLO = [`Goedemorgen, mijn zoon! Ik ben ${PASTOOR}, van de kerk hier in het dorp. Ik heb een plekje voor je vrijgehouden. Voorste rij!`, [
+const HELLO = [`Maar laat ik me eerst eens voorstellen. Ik ben ${PASTOOR}, van de kerk hier in het dorp. Ik heb een plekje voor je vrijgehouden. Voorste rij!`, [
   ['Aangenaam, ik ben Hans', 'Dat weet ik. Ik bid al voor je sinds de verhuiswagen de straat in reed. Vooral toen ik die biertap naar binnen zag gaan.'],
   ['Ik ben niet zo van de kerk', 'Dat zeggen ze allemaal. Geeft niks, ik heb geduld. En ik kom vaak langs.']]];
 const TALKS = [
@@ -55,7 +56,6 @@ const TALKS = [
     ['En als ik niet opendoe?', 'Dan zwaai ik door het raam. Ik heb een ladder.'],
     ['U volhardt wel, zeg', 'Dank je! Volharding is een deugd. En ik woon hier vlakbij, dat scheelt.']]],
 ];
-const MORE = ['Kan ik nog iets voor je ziel doen? Ik ben er nu toch.', 'Verder nog iets op je hart, mijn zoon?', 'Ik heb de hele ochtend. En ook de hele dag morgen.'];
 const SHOUT = ['Hans! Goed nieuws!', 'Psst, voorste rij!', 'Alles goed met je ziel?', 'Er is koffie na de dienst!', 'Mooie dag om te zingen!'];
 const SHOUT_LID = ['Hans! Jij schenkt zondag koffie, hè?', 'Daar is mijn koffieman!', 'Alles goed met je ziel?', 'De koek is besteld, Hans!'], BYE_LID = ['Tot zondag, mijn zoon!', 'Zet jij de kopjes vast klaar?', 'Dag! En blijf van die tap af.'];
 const BYE = ['Tot gauw, mijn zoon!', 'Ik bid voor je. Hard.', 'De voorste rij blijft vrij!', 'Dag! En blijf van die tap af.'];
@@ -177,13 +177,18 @@ export class Pastoor extends Bezoeker {
   greet() { return `${PASTOOR}: ${pick(AT_DOOR)}`; }
   get service() { return (this.s.n || 0) > 0 && this.g.state.day - (this.s.kerk || -9) >= REST; } // na de kennismaking, en niet elke dag
   keuzes() {
-    const t = this.g.state.today, o = [];
-    if (this.service) o.push({ label: 'Mee naar de kerk', fn: () => { this.af = false; this.church(); } });
-    if (!t.biecht) o.push({ label: 'Iets opbiechten', fn: () => this.confess() });
-    if (!t.zegen) o.push({ label: 'Moestuin zegenen', fn: () => this.bless() });
+    const o = []; if (this.service) o.push({ label: 'Ik ga met u mee', fn: () => { this.af = false; this.church(); } });
+    if (this.hulp().length) o.push({ label: 'Ja, kunt u me helpen?', fn: () => vertel(this.g, PASTOOR, this.s, ['Daar ben ik voor, mijn zoon. Waar kan ik je mee helpen?'], () => [...this.hulp(), { label: 'Laat maar, vader', fn: () => this.rond(2) }]) });
     return o;
   }
-  menu(text) { this.ask(text, [...this.keuzes(), { label: 'Dag, vader', fn: () => { this.af = false; this.dag(); } }]); }
+  hulp() {
+    const t = this.g.state.today, o = []; if (!t.biecht) o.push({ label: 'Ik wil iets opbiechten', fn: () => this.confess() });
+    if (!t.zegen) o.push({ label: 'Wilt u mijn moestuin zegenen?', fn: () => this.bless() });
+    if (this.g.dak.open) o.push({ label: 'Ik wil iets geven voor het dak', fn: () => { this.af = false; this.g.dak.give(); } });
+    return o;
+  }
+  brug(n, o) { return this.service ? `${n > 1 ? 'En dan nog iets.' : 'Zo.'} De dienst in de kerk begint bijna. Ga je met me mee, of kan ik hier nog iets voor je doen?` : super.brug(n, o); }
+  menu(text) { vertel(this.g, PASTOOR, this.s, [text], () => this.slot(2)); }
   confess() {
     const g = this.g, s = g.state, m = this.s, recent = (k) => m[k] && s.day - m[k] <= 1; s.today.biecht = 1; s.happy = Math.min(100, s.happy + 3); g._hearts(g.player.x, g.player.y - 34);
     const k = s.today.slip ? 'slip' : recent('bier') ? 'bier' : recent('wiet') ? 'wiet' : 'niks', l = CONFESS[k], i = m.b || 0; if (k === 'niks') m.b = i + 1; else delete m[k];
@@ -192,7 +197,7 @@ export class Pastoor extends Bezoeker {
   bless() { // wijwater werkt ook gewoon als water
     const g = this.g; let n = 0; g.state.today.zegen = 1; g.sound.sfx('water');
     for (const t of g.farm.tiles.values()) if (n < BLESS && t.crop && g.farm.water(t.tx, t.ty)) { n++; g._splash(t.tx, t.ty); }
-    this.menu(n ? `Hopla, een flinke scheut wijwater! ${n === 1 ? 'Eén plantje heeft' : `${n} plantjes hebben`} nu geen dorst meer. En ze zijn nog gezegend ook.` : `Je plantjes zijn al nat. Dan krijg jij het wijwater! ${pick(MORE)}`);
+    this.menu(n ? `Hopla, een flinke scheut wijwater! ${n === 1 ? 'Eén plantje heeft' : `${n} plantjes hebben`} nu geen dorst meer. En ze zijn nog gezegend ook.` : `Je plantjes zijn al nat. Dan krijg jij het wijwater!`);
   }
   church() {
     const g = this.g, s = g.state, m = this.s, n = m.diensten || 0; m.diensten = n + 1; m.kerk = s.day; g._switching = true; g.hud.fade(true, 'Een heel lange preek later...', churchNow(s, true)); g.sound.sfx('klok');

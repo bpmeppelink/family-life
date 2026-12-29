@@ -14,7 +14,7 @@ const OPEN = 12 * 60, CLOSE = 21 * 60, RIDE = 45;                            // 
 const FULL_CARD = 5;                                                         // elke vijfde bestelling: een extra portie
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
-const HELLO = ['Dag, nieuwe buurman! Wong, van De Lachende Draak. Ik breng nieuwe bewoners altijd zelf de menukaart. De vorige at vier jaar lang alleen nummer 39.', [
+const HELLO = ['Ik ben Wong, van restaurant De Lachende Draak. Ik breng nieuwe bewoners altijd zelf de menukaart. De vorige at vier jaar lang alleen nummer 39.', [
   ['Waar is die nu?', 'Verhuisd naar Assen. Daar hebben ze andere nummers. Hij belt me nog weleens, helemaal in de war.'],
   ['Wat is nummer 39?', 'Babi pangang. Ik heb er een keer nummer 40 van gemaakt. Toen stond het halve dorp bij me op de stoep.']]];
 const TALKS = [
@@ -25,14 +25,14 @@ const TALKS = [
     ['En welk nummer ben ik?', 'Dat moet je verdienen, zoals iedereen. Je naam weet ik alleen omdat hij op de brievenbus staat. Je staat nu nog met potlood in mijn boekje.'],
     ['En Patricia?', 'Die belt en zegt: verras me maar. Dan stuur ik mijn vrouw.']]],
   ['Weet je wat het moeilijkste is van dit vak? Een zak kroepoek heel over de klinkers van Ezinge krijgen.', [
-    ['Hoe doe je dat?', 'Heel langzaam rijden. Vorige week werd ik ingehaald door een schaap. Het keek nog om ook.'],
+    ['Hoe doet u dat?', 'Heel langzaam rijden. Vorige week werd ik ingehaald door een schaap. Het keek nog om ook.'],
     ['De mijne was gebroken', 'Dan had je dus meer stukken dan een ander. En dat voor dezelfde prijs!']]],
   ['Mijn dochter wil dat klanten met een app bestellen. Ik zei: ik heb al een apparaat. Dat heet een telefoon.', [
     ['Een app is wel handig', 'Dat zegt zij ook. Maar een app vraagt nooit hoe het met je rug gaat. Hoe gaat het met je rug?'],
     ['Ik bel liever', 'Zie je wel! Ik ga haar meteen bellen om dat te vertellen. Ze neemt alleen nooit op.']]],
   ['De spreuken in de gelukskoekjes schrijf ik zelf. Elke zondagavond, aan de keukentafel.', [
     ['Komen ze altijd uit?', 'Altijd. Je moet ze alleen vaag genoeg opschrijven. Dat doen ze bij het weerbericht ook.'],
-    ['Heb je er een voor mij?', 'Wie te lang in de tuin praat, eet koude nasi. Die verzin ik nu ter plekke.']]],
+    ['Hebt u er een voor mij?', 'Wie te lang in de tuin praat, eet koude nasi. Die verzin ik nu ter plekke.']]],
   ['Elke avond kook ik voor het hele dorp. En weet je wat ik zelf eet als ik thuiskom?', [
     ['Een rijsttafel?', 'Een boterham met pindakaas. Staand bij het aanrecht. Heerlijk! Vertel het niet verder.'],
     ['Stamppot?', 'Alleen op woensdag. Met sambal. Mijn vrouw doet dan alsof ze het niet ziet.']]],
@@ -166,7 +166,7 @@ export class Wong extends Bezoeker {
   }
   talk() {
     const m = this.s, n = m.n || 0; let soort = 'nieuw';
-    this.bezoek({ praatje: m.met ? TALKS[n % TALKS.length] : HELLO, dag: m.met ? 'Dank je, meneer Wong' : 'Aangenaam, ik ben Hans', klaar: (k) => { soort = k; }, extra: () => { this.geven = () => this.hand(n, soort); return []; } });
+    this.bezoek({ praatje: m.met ? TALKS[n % TALKS.length] : HELLO, dag: 'Dank u wel, meneer Wong', klaar: (k) => { soort = k; }, extra: () => { this.geven = () => this.hand(n, soort); return []; } });
   }
   dag() { this.geven(); }
   hand(n, soort) {
