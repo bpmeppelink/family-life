@@ -3,7 +3,8 @@
 import { makeSprite, PPM, canvas, rng } from './pix.js';
 import { Floor } from './world.js';
 import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCHEN_DOOR, LIVING_DOOR, KITCHEN_WIN, LIVING_WIN, SPOTS, BEDS, PLOT, inPlot, inBed } from './garden.js';
-import { buildStudio, studioSign, stall, ST, STUDIO_SIZE, PROGS } from './studio.js';
+import { kraam } from './winkelart.js';
+import { buildStudio, studioSign, ST, STUDIO_SIZE, PROGS } from './studio.js';
 import './studiogames.js';
 import { smaak } from './koken.js';
 import { GROOT } from './eten.js';
@@ -98,7 +99,7 @@ export class Game {
     const [bx, by] = SPOTS.board; f0.add(boardSprite(), bx, by, { solid: [bx - 0.7, by - 0.3, bx + 0.7, by] });
     this.decor = {};
     for (const [k, d] of Object.entries(DECOR)) this.decor[k] = f0.add(decorImg(k), d.at[0], d.at[1], { base: d.base || d.at[1], alpha: 0 });
-    f0.add(studioSign(), SPOTS.shedDoor[0] + 0.1, 40.0, { base: 41.76, group: 'shed' }); f0.add(stall(), SPOTS.stall[0], SPOTS.stall[1], { solid: [SPOTS.stall[0] - 1.05, SPOTS.stall[1] - 0.7, SPOTS.stall[0] + 1.05, SPOTS.stall[1]] });
+    f0.add(studioSign(), SPOTS.shedDoor[0] + 0.1, 40.0, { base: 41.76, group: 'shed' }); f0.stallEntity = f0.add(kraam(), SPOTS.stall[0], SPOTS.stall[1], { solid: [SPOTS.stall[0] - 1.45, SPOTS.stall[1] - 0.75, SPOTS.stall[0] + 1.5, SPOTS.stall[1]] }); f0.stallEntity.zone = [13.3, 42.0, 16.5, 44.4];
     this.lock = f0.add(padlock(), SPOTS.shedDoor[0] + 0.1, 41.5, { base: 41.78, group: 'shed' });
     f0.bake();
     const dark = { bg: [24, 18, 24] };
@@ -775,7 +776,7 @@ export class Game {
     const ease = (e, to) => { e.alpha += (to - e.alpha) * 0.15; };
     for (const e of f.overhead) if (e.zone) ease(e, under(e.zone) ? 0.45 : 1);
     if (garden) {
-      ease(f.shedEntity, under(f.shedEntity.zone) ? 0.4 : 1);
+      ease(f.shedEntity, under(f.shedEntity.zone) ? 0.4 : 1); ease(f.stallEntity, under(f.stallEntity.zone) ? 0.45 : 1);
       const lx = p.x / PPM - HX, near = p.y < (HY + HD + 1.3) * PPM && ph0 === 'play';
       [KITCHEN_DOOR, LIVING_DOOR].forEach((d, i) => ease(f.doors[i], near && lx > d[0] - 0.2 && lx < d[1] + 0.2 ? 1 : 0));
     }

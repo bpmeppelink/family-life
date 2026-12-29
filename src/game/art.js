@@ -79,6 +79,14 @@ export function tileAt(u, v, lit = 0, seed = 0) {
   if (h < 0.05) c = mix(c, [120, 116, 70], 0.4);
   return c;
 }
+// Bolle dakpannen van 7 bij 7 pixels met een ronde onderrand. u loopt langs de rij, v omlaag over het dak; groot = trage lichtvlekken over het hele vlak
+const GOLF = [0, 1, 2, 2, 1, 1, 0], VORM = [-0.7, 0.35, 1.15, 0.8, 0.15, -0.45, -1.05];
+export function panAt(u, v, lit = 0, seed = 0) {
+  u = Math.floor(u); const col = Math.floor(u / 7), f = u - col * 7, w = Math.floor(v) - GOLF[f], row = Math.floor(w / 7), e = w - row * 7, h = hash(col, row, 400 + seed);
+  let k = 3 + lit + VORM[f] + (e === 0 ? -1.9 : e === 1 ? -0.7 : e === 6 ? 0.55 : 0) + (h - 0.5) * 0.7 + (vnoise(u, v, 38, 410 + seed) - 0.5) * 1.3;
+  const c = hex(PAL.tile[Math.max(0, Math.min(PAL.tile.length - 1, Math.round(k)))]), m = vnoise(u, v * 1.6, 13, 420 + seed) + (hash(u >> 1, w >> 1, 421 + seed) - 0.5) * 0.24;
+  return m > 0.86 ? mix(c, e < 2 ? [58, 66, 40] : [134, 142, 68], 0.6) : c;
+}
 // veelhoek vullen met een kleurfunctie
 export function fillPoly(p, pts, fn) {
   let y0 = 1e9, y1 = -1e9;

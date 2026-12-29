@@ -9,13 +9,13 @@ export const PLANS = {
   truus: { name: 'Kip Truus', price: 300, text: 'Een derde kip. Zo krijg je elke dag een ei extra.', done: 'Tok! Truus is ingetrokken bij Henny en Kakel. Ze is nog wat verlegen.' },
   maaier: { name: 'Robotmaaier', price: 450, text: 'Rijdt overdag door de tuin en haalt zelf het onkruid weg.', done: 'De robotmaaier rijdt! De kippen vertrouwen het nog niet helemaal.' },
   disco: { name: 'Lichtshow', price: 600, text: 'Een discobol in de studio. Van muziek maken word je twee keer zo blij.', done: 'Er hangt een discobol in je studio. Zet de buren maar vast oordoppen klaar!' },
-  oven: { name: 'Pizzaoven', price: 700, text: 'Voor op het terras. Pizza geeft heel veel energie en geluk.', done: 'De pizzaoven staat op het terras. Voor een pizza heb je twee tomaten en een ei nodig.' },
+  oven: { name: 'Pizzaoven', price: 700, text: 'Voor op het terras achterin. Pizza geeft heel veel energie en geluk.', done: 'De pizzaoven staat op het terras achterin, tussen de studio en de loungebank. Voor een pizza heb je twee tomaten en een ei nodig.' },
   kas: { name: 'Kas', price: 1000, text: 'Komt over de tomatenbak. Alles groeit daar twee keer zo snel.', done: 'De kas staat over de tomatenbak. Alles groeit daar nu twee keer zo snel!' },
   keuken: { name: 'Nieuwe keuken', price: 1800, text: 'Een perfect gerecht is genoeg voor drie porties in plaats van twee.', done: 'Wat een keuken! Kook je perfect, dan heb je nu genoeg voor drie porties.' },
   hottub: { name: 'Hottub', price: 3500, text: 'Voor in de studio. Eén keer per dag word je er helemaal fit en gelukkig van.', done: 'De hottub staat in de studio en het water is al warm. Zwembroek aan!' },
 };
 export const PLAN_KEYS = Object.keys(PLANS);
-export const OVEN = [11.95, 25.6], TUB = [11.7, 9.7];
+export const OVEN = [14.35, 40.25], TUB = [11.7, 9.7];
 const GLASS = BEDS[1], inGlass = (x, y) => x >= GLASS[0] && x < GLASS[0] + 2 && y >= GLASS[1] && y < GLASS[1] + 2;
 const TUB_SAY = ['Aaah. Bubbels op precies de goede plek.', 'Hans sluit zijn ogen. Heel even bestaat er geen afwas.', 'Dit is het leven. Alleen een biertje ontbreekt nog.', 'Je vingers worden rimpelig. Dat hoort erbij.'];
 
