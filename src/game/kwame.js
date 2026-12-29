@@ -6,6 +6,7 @@ import { PPM } from './pix.js';
 import { portrait, PASTOOR, ACTIVIST } from './portraits.js';
 import { henkHour } from './henk.js';
 import { comes, next } from './bezoek.js';
+import { feast } from './kalender.js';
 import { SHORT as POL } from './politicusart.js';
 import { FULL, SHORT, kwameMan } from './kwameart.js';
 
@@ -102,7 +103,7 @@ export class Kwame {
   // met = kennisgemaakt, n = volgende gesprek, ruzie = welke ruzies met Henk er al geweest zijn
   get s() { return (this.g.state.kwame ||= {}); }
   get here() { return this.mode === 'staat'; }
-  get due() { const s = this.g.state, at = henkHour(s.day) * 60 + AFTER; return s.day >= FIRST_DAY && !!comes(s, 'kwame') && !s.today.kwame && s.time >= at && s.time < Math.min(at + STAY, LAST); }
+  get due() { const s = this.g.state, at = henkHour(s.day) * 60 + AFTER; return s.day >= FIRST_DAY && !!comes(s, 'kwame') && (feast() || {}).id !== 'koningsdag' && !s.today.kwame && s.time >= at && s.time < Math.min(at + STAY, LAST); }
   get fighting() { return !!this.s.met && this.g.henk.here && !!this.g.state.henk.met; } // eerst moet Hans ze allebei kennen
   say(t, sec = 2.6) { this.word = t; this.wordT = sec; }
   actions(add) { if (this.here && !this.g.state.today.kwame) add(0, SPOT, 1.4, this.fighting ? 'Naar Kwame en Henk luisteren' : 'Praten met Kwame', () => this.talk(), 'hand', true); }

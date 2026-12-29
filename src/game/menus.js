@@ -25,9 +25,9 @@ export class Menus {
     this.el.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.el.addEventListener('click', (e) => {
       if (performance.now() - this._opened < 250) return;           // de tik waarmee het menu openging telt niet mee
-      if (e.target === this.el) { if (this.view && !this.view.ask) this.close(); return; }
+      if (e.target === this.el) { if (this.view && !this.view.ask) { this.g.klik('dicht'); this.close(); } return; }
       const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
-      const [a, v] = b.dataset.a.split(':'); this.act(a, v);
+      const [a, v] = b.dataset.a.split(':'); this.click(a, v, b); this.act(a, v);
     });
     this.ic = { bag: url(I.backpackIcon()), skills: url(I.star()), quests: url(I.bookIcon()), recipes: url(I.potIcon()), options: url(I.gearIcon()), star: url(I.star()), heart: url(I.heartIcon()), hout: url(I.drawIcon('hout')), house: url(I.houseIcon()), hen: url(I.henIcon()), lips: url(I.lipsIcon()), secrets: url(I.lipsIcon()), people: url(I.peopleIcon()), folk: url(I.peopleIcon()) };
     const M = [['#a89878', '#c8b898', '#dcd0b0', '#fff8e0'], ['#6a3414', '#b8682c', '#e09850', '#ffd8a8'], ['#5c6478', '#a4acc0', '#d8dcea', '#ffffff'], undefined].map((c) => url(I.star(c))); this.medal = M; this.ic.medals = url(I.cup()); this.ic.days = url(I.calendarIcon()); this.szn = [0, 1, 2, 3].map((n) => url(I.seasonIcon(n)));
@@ -39,9 +39,17 @@ export class Menus {
   get s() { return this.g.state; }
   coin(n) { return `<span class="row" style="display:inline-flex"><img class="ic" style="height:calc(var(--u)*9)" src="${this.hud.coinUrl}">${n}</span>`; }
 
-  open(view) { this.hud.hideMsg(); this.view = view; this.hud._dlgOpen = true; this.g.input.enabled = false; this._opened = performance.now(); this.draw(); this.el.classList.add('show'); }
+  open(view) { if (/^(book|shop|crate|board|kitchen|takeout)$/.test(view.id)) this.g.klik('open'); this.hud.hideMsg(); this.view = view; this.hud._dlgOpen = true; this.g.input.enabled = false; this._opened = performance.now(); this.draw(); this.el.classList.add('show'); }
   close() { this.el.classList.remove('show'); this.view = null; this.hud._dlgOpen = false; this.g.input.enabled = true; }
-  click() { if (this.g.sound) this.g.sound.sfx('type'); }
+  // elke knop zijn eigen geluidje (klik.js). Wat zelf al klinkt, zoals kopen, verkopen en eten, krijgt er geen tik bij.
+  click(a, v, b) {
+    const g = this.g, n = [...b.parentNode.children].filter((q) => q.dataset.a).indexOf(b);
+    if (/^(buy|order|sell|back|sellall|eat|give|mute|music)$/.test(a)) return;
+    if (a === 'close' || a === 'quit' || (a === 'tel' && this.view.opts[+v].end)) g.klik('dicht');
+    else if (a === 'pick') g.klik('kies', n); else if (a === 'tab' || a === 'story') g.klik('blad');
+    else if (a === 'gnome') g.klik(v === 'kaart' ? 'blad' : this.s.gnome.op ? 'uit' : 'aan'); else if (a === 'seed') g.klik('pak', 3);
+    else if (a !== 'tel') g.klik('tik', b.classList.contains('go') ? 1 : 0);
+  }
   draw() { this.el.innerHTML = this['v_' + this.view.id](this.view); }
   frame(body, { tabs = null, on = '', cls = '' } = {}) {
     const t = tabs ? `<div class="tabs">${tabs.map(([k, n, im]) => `<button class="tab ${k === on ? 'on' : ''}" data-a="tab:${k}"><img src="${im || this.ic[k]}"><span>${n}</span></button>`).join('')}</div>` : '';
@@ -180,18 +188,18 @@ export class Menus {
     const v = this.view; if (o.end) { this.close(); o.fn && o.fn(); return; } this.chat.push({ t: o.label, at: v.at, me: true, label: v.opts.indexOf(o) && v.video ? 'nee' : '' }); v.opts = null; this.draw(); if (this.g.sound) this.g.sound.sfx('pop');
     setTimeout(() => { if (this.view !== v) return; this.chat.push({ t: o.reply, at: v.at }); v.opts = [{ label: 'Telefoon weg', end: true, fn: o.fn }]; if (this.g.sound) this.g.sound.sfx('app'); this.draw(); }, 1300);
   }
-  ask(text, opts, img = null, cls = '') { this.open({ id: 'ask', ask: true, text, opts, img, cls }); } // cls 'brief' = groot liggend plaatje
+  ask(text, opts, img = null, cls = '') { this.open({ id: 'ask', ask: true, text, opts, img, cls }); } // cls 'brief' = groot liggend plaatje, 'stapel' = knoppen onder elkaar
   v_ask({ text, opts, img, cls = '' }) { // met portret: groot gezicht links, tekst en keuzes rechts
     const btns = opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: !i })).join('');
     const bel = /^(\w+) belt:/.exec(text); // belt er iemand, dan zie je de telefoon
     if (img) return `<div class="win wood small talk ${cls}"><div class="body">${bel ? callPhone(bel[1], this.clock()) : `<img src="${img}">`}<div><p>${bel ? text.slice(bel[0].length) : text}</p><div class="${opts.length > 3 ? 'duo' : ''}">${btns}</div></div></div></div>`;
-    return `<div class="win wood small"><div class="body">${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${btns}</div></div></div>`;
+    return `<div class="win wood small ${cls}"><div class="body">${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${btns}</div></div></div>`;
   }
 
   v_ending({ img, title, nr, text, after, opts }) { return `<div class="win wood small talk end"><div class="body"><img src="${img}"><div><small>${nr}</small><h3>${title}</h3><p>${text}</p>${after ? `<p class="good">${after}</p>` : ''}${opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: true })).join('')}</div></div></div>`; }
 
   act(a, v) {
-    const g = this.g, s = this.s, view = this.view; this.click();
+    const g = this.g, s = this.s, view = this.view;
     if (a === 'close') return this.close();
     if (a === 'tab') { this.sel = null; if ('tab' in view) view.tab = v; return this.draw(); }
     if (a === 'pick') { this.sel = v; return this.draw(); }
@@ -208,9 +216,9 @@ export class Menus {
     if (a === 'sellall') { for (const k of Object.keys(s.bag)) g.moveCrate(k, s.bag[k]); return this.draw(); }
     if (a === 'give') { this.close(); return g.prog.give(s.orders[+v]); }
     if (a === 'confess') { this.close(); return g.secret.confess(); }
-    if (a === 'mute') { g.setMuted(!g.muted); return this.draw(); }
-    if (a === 'music') { g.music.on = !g.music.on; g.setMuted(g.muted); return this.draw(); }
-    if (a === 'quit') { g.saver.now(); location.reload(); }
+    if (a === 'mute') { g.setMuted(!g.muted); g.klik('aan'); return this.draw(); }
+    if (a === 'music') { g.music.on = !g.music.on; g.setMuted(g.muted); g.klik(g.music.on ? 'aan' : 'uit'); return this.draw(); }
+    if (a === 'quit') { g.saver.now(); setTimeout(() => location.reload(), 180); }
     return undefined;
   }
 }

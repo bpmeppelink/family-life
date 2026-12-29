@@ -5,6 +5,7 @@ import { Floor } from './world.js';
 import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCHEN_DOOR, LIVING_DOOR, KITCHEN_WIN, LIVING_WIN, SPOTS, BEDS, PLOT, inPlot, inBed } from './garden.js';
 import { buildStudio, studioSign, stall, ST, STUDIO_SIZE, PROGS } from './studio.js';
 import './studiogames.js';
+import './vingerdrum.js';
 import { smaak } from './koken.js';
 import { GROOT } from './eten.js';
 import './dance.js';
@@ -36,12 +37,13 @@ import { Outfits } from './outfit.js';
 import { umbrella, vacuumLayers, VAC, rowFrames, ROW_FRAMES, ROW_TOP, bathFrames, BATH_FRAMES, BATH_X, BATH_TOP } from './sprites.js';
 import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
 import { Sound } from './sound.js';
+import './klik.js';
 import { Farm, CROPS, CROP_KEYS } from './farm.js';
 import { ITEMS, RECIPES, TAKEOUT, DECOR, crateValue, itemIcon, decorImg, weedSprite, amount } from './items.js';
 import { Progress } from './quests.js';
 import { Chickens, RUN, COOP, FEEDER } from './chickens.js';
 import { Hud } from './hud.js';
-import { Saver, SAVE_KEY } from './save.js';
+import { Saver, SAVE_KEY, keepGame } from './save.js';
 import { Score, SOMBER } from './score.js';
 import { Projects } from './projects.js';
 import { Season } from './seizoen.js';
@@ -146,7 +148,7 @@ export class Game {
 
   // fresh = nieuw spel ; anders verder met een opgeslagen spel als dat er is
   start({ fresh = true } = {}) {
-    this.sound = new Sound(); this.sound.resume(); if (this.muted) this.sound.master.gain.value = 0;
+    this._sound();
     const saved = !fresh && this._load();
     if (saved) {
       this.phase = 'play'; this.hud.setPlaying(true);
@@ -154,7 +156,7 @@ export class Game {
       if (this.saver.restore()) this.hud.msg(`Welkom terug, Hans! Het is dag ${this.state.day}, ${at} uur.`, 3);
       else { this._placeInBed(); this.hud.msg(`Goedemorgen! Dag ${this.state.day}.`, 3); }
     } else {
-      this.saver.keep(); this.state = newState(); setCalendar(1, 1);
+      if (!fresh) keepGame(); this.state = newState(); // een spel dat niet te openen is, wordt niet overschreven setCalendar(1, 1);
       this._newDayChores(true);
       this.sound.ring(7.5);
       this.phase = 'white'; this.phaseT = 0;
@@ -165,6 +167,10 @@ export class Game {
     this._applyVisuals(); this.season.hello(); if (this._newCalendar) { this._newCalendar = false; this.hud.say('Het is lente in Ezinge! Vanaf nu is het elke week een ander seizoen, met eigen groente, weer en feestdagen. Kijk maar in de kalender in je rugzak.'); }
     this._snapCam();
   }
+
+  // het geluid begint bij de eerste tik, ook als dat een knop op het startscherm is
+  _sound() { this.sound ||= new Sound(); this.sound.master.gain.value = this.muted ? 0 : 0.9; this.sound.resume(); return this.sound; }
+  klik(soort, n) { this._sound().klik(soort, n); }
 
   get floor() { return this.floors[this.floorIdx]; }
 
@@ -335,6 +341,7 @@ export class Game {
 
   // ================= gereedschap / actie =================
   selectTool(id, fromHud) {
+    if (fromHud) this.klik('pak', ['hand', 'hoe', 'can', 'seeds', 'vacuum'].indexOf(id));
     if (id === 'seeds' && this.tool === 'seeds' && fromHud) {
       const owned = CROP_KEYS.filter((k) => this.state.seeds[k] > 0);
       const list = owned.length ? owned : CROP_KEYS;
@@ -405,7 +412,9 @@ export class Game {
     play('bier', ST.bar, 1.5, 'Biertje tappen', () => this.hud.mini.play('bier', (st) => { this._gain(1 + st); this.prog.ev('bier'); this.hud.menus.ask('Een vers getapt biertje. Wat doe je ermee?', [{ label: 'Opdrinken', fn: () => this._drink() }, { label: 'Laten staan', fn: () => this.hud.msg('Je laat het biertje staan. Sabine zou trots zijn.', 2.5) }]); }));
     play('tv', ST.tv, 1.6, 'Tv kijken', () => this._watch(() => { s.energy = Math.min(100, s.energy + 8); fun('tv', 4, 2); this.prog.ev('tv'); }));
     play('game', ST.arcade, 1.2, 'Gamen', () => this.hud.mini.play('kip', (n) => { s.record = Math.max(s.record || 0, n); fun('game', 3, Math.min(6, 1 + (n >> 2))); this.prog.ev('game'); }, { best: s.record || 0 }));
-    for (const [k, at, rad, l] of [['piano', ST.piano, 1.2, 'Piano spelen'], ['drums', ST.drums, 1.6, 'Drummen'], ['gitaar', ST.guitar, 1.5, 'Gitaar spelen']]) if (k === 'gitaar' || !this.band.here) play(k, at, rad, l, () => this.hud.mini.play('jam', (st) => { s.songs = { ...s.songs, [k]: ((s.songs || {})[k] || 0) + 1 }; fun(k, (1 + st) * (this.projects.has('disco') ? 2 : 1), 1 + st * 2); this.prog.ev('jam', 1, k); }, { kind: k, nr: (s.songs || {})[k] || 0 }));
+    for (const [k, at, rad, l] of [['piano', ST.piano, 1.2, 'Piano spelen'], ['drums', ST.drums, 1.6, 'Drummen'], ['gitaar', ST.guitar, 1.5, 'Gitaar spelen']]) if (k === 'gitaar' || !this.band.here) play(k, at, rad, l, () => { const mini = this.hud.mini, nr = (s.songs || {})[k] || 0, klaar = (st) => { s.songs = { ...s.songs, [k]: ((s.songs || {})[k] || 0) + 1 }; fun(k, (1 + st) * (this.projects.has('disco') ? 2 : 1), 1 + st * 2); this.prog.ev('jam', 1, k); };
+      if (k !== 'drums') { mini.play('jam', klaar, { kind: k, nr }); return; }
+      this.hud.menus.ask('Je kruipt achter het drumstel. Je mag met meerdere vingers tegelijk slaan.', [{ label: 'Nummer spelen', fn: () => mini.play('vingerdrum', klaar, { nr }) }, { label: 'Vrij drummen', fn: () => mini.play('vingerdrum', () => {}, { vrij: true }) }]); });
     if (s.chickens.some(Boolean) && !s.fed) add(0, [FEEDER.x, FEEDER.y - 0.1], 0.9, 'Kippen voeren', () => this._work(0.8, 'cluck', 'hand', () => { s.fed = true; s.layAt = s.time + 120; this._applyVisuals(); this._choreDone('De kippen pikken tevreden het voer op. Over twee uur ligt er een vers ei.', 'feed'); }));
     if (s.eggs > 0) add(0, [COOP.x, COOP.y + 0.15], 1.0, `Eieren rapen (${s.eggs})`, () => { s.bag.ei = (s.bag.ei || 0) + s.eggs; this.hud.msg(`${s.eggs} ${s.eggs === 1 ? 'ei' : 'eieren'} geraapt!`, 2); const n = s.eggs; s.eggs = 0; this.sound.sfx('pop'); s.happy = Math.min(100, s.happy + 3); this._applyVisuals(); this._gain(2 * n); this.prog.ev('egg', n); });
     else add(0, [COOP.x, COOP.y + 0.15], 0.9, 'Kippenhok (leeg)', () => this.hud.msg(!s.chickens.some(Boolean) ? 'Het is stil in het hok. Er wonen geen kippen meer.' : s.layAt > 0 ? 'Nog geen eieren. De kippen hebben gegeten, dus het duurt niet lang meer.' : s.fed ? 'De eieren van vandaag heb je al. Voer de kippen morgen weer.' : 'Geen eieren. Voer eerst de kippen, dan leggen ze er twee uur later een.', 4));
@@ -742,6 +751,7 @@ export class Game {
   _goTo(idx, x, y, dir, stairs = false) {
     this._switching = true;
     this.hud.fade(true);
+    if (!stairs) this.klik('deur');
     for (let i = 0; i < (stairs ? 5 : 2); i++) setTimeout(() => this.sound.step('wood'), i * 110);
     setTimeout(() => {
       this.floorIdx = idx;

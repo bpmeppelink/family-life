@@ -8,7 +8,7 @@ import { portrait } from './portraits.js';
 import { season, seasonNr, weekDay, year, feast } from './kalender.js';
 
 const TUIN = 0, HUIS = 2, pick = (l) => l[Math.floor(Math.random() * l.length)];
-const RUG = [16.3, 30.6], TREE = [16.9, 30.9], KIDS = [12.9, 46], FIRE = [17.4, 40.75], BOTTLE = [15.3, 30.6], SHOE = [15.9, 29.5];
+const RUG = [10.7, 44.5], TREE = [16.9, 30.9], KIDS = [12.9, 46], FIRE = [17.4, 40.75], BOTTLE = [15.3, 30.6], SHOE = [15.9, 29.5];
 
 // ---------- verkleuren ----------
 const lum = (r, g, b) => (r * 0.3 + g * 0.59 + b * 0.11) / 255, green = (r, g, b) => g > r * 1.04 && g > b * 1.12 && g > 40;
@@ -83,7 +83,7 @@ const egg = (i) => makeSprite(8, 9, (p) => { const [a, b] = EGGS[i % 5]; p.ellip
 
 // ---------- teksten ----------
 const OPEN = {
-  koningsdag: 'Sabine appt: Fijne Koningsdag, schat! Ik heb je oude troep op een kleedje in het gras gelegd. Verkopen jij! En die lamp van je moeder ook.',
+  koningsdag: 'Sabine appt: Fijne Koningsdag, schat! Ik heb je oude troep op een kleedje gelegd, op de oprit bij je studio. Verkopen jij! En die lamp van je moeder ook.',
   pasen: 'Buurvrouw Anita: Vrolijk Pasen, buurman! Ik heb vannacht acht eieren in je tuin verstopt. Op mijn knieën, met een zaklamp. Zoek je ze allemaal?',
   midzomer: 'Buurman Manny: Vanavond is het midzomerfeest, man. Steek na zessen de vuurkorf bij je loungebank aan. Wij nemen de marshmallows mee.',
   maarten: 'Buurvrouw Anita: Het is Sint-Maarten! Vanaf vijf uur komen de kinderen zingen op je oprit. Zorg dat je iets lekkers hebt, anders zingen ze door.',
@@ -125,9 +125,11 @@ export class Season {
       for (const q of this.items) if (q.e.img === q.now) { q[nr] ||= this._dress(q, nr); q.now = q.e.img = q[nr]; }
     }
     const s = this.s, t = s.today, id = this.id, p = this.p, show = (e, on) => { e.alpha = on ? 1 : 0; };
-    show(p.kleed, id === 'koningsdag'); show(p.oranje, id === 'koningsdag'); show(p.licht, nr === 3); show(p.boom, nr === 3); show(p.cadeau, id === 'kerst' && this.lit && !t.cadeau);
+    this.rug(); show(p.oranje, id === 'koningsdag'); show(p.licht, nr === 3); show(p.boom, nr === 3); show(p.cadeau, id === 'kerst' && this.lit && !t.cadeau);
     show(p.vuur, id === 'midzomer' && t.vuur); show(p.fles, id === 'oudjaar' && (t.pijl || 0) < 5); show(p.schoen, !!s.schoen); this.kids();
   }
+  // het kleedje ligt er alleen zolang er nog iets te verkopen is, en 's avonds is het weg
+  rug() { const on = this.id === 'koningsdag' && (this.s.today.markt || 0) < 4 && this.hour < 21; this.p.kleed.alpha = on ? 1 : 0; return on; }
   kids() { const on = this.id === 'maarten' && this.hour >= 17 && this.hour < 21.5 && !this.s.today.lied; for (const e of this.p.kids) e.alpha = on ? 1 : 0; return on; }
   _dress({ e, old, seed }, nr) {
     if (nr === 3 && e.group === 'shed' && old.height > 60) return roofed(old, 0.8, 0.27);
@@ -156,7 +158,7 @@ export class Season {
   _later(h) { this.g.sound.sfx('bad'); this.g.hud.msg(early(h), 2); }
   actions(add) {
     const g = this.g, s = this.s, t = s.today, id = this.id, h = this.hour; if (!id) return;
-    if (id === 'koningsdag' && (t.markt || 0) < 4) add(TUIN, RUG, 1.4, 'Spullen verkopen', () => this._market());
+    if (this.rug()) add(TUIN, RUG, 1.4, 'Spullen verkopen', () => this._market());
     if (id === 'pasen') for (const [i, q] of this.eggs().entries()) if (!(t.eieren || []).includes(i)) add(TUIN, [q[0] / PPM, q[1] / PPM - 0.2], 0.7, 'Paasei pakken', () => this._egg(i));
     if (id === 'midzomer' && !t.vuur) add(TUIN, FIRE, 1.4, 'Vuurkorf aansteken', () => {
       if (h < 18) { this._later(18); return; } if (!s.wood) { g.sound.sfx('bad'); g.hud.msg('Je hebt geen hout. Haal het uit het houthok bij de containers.', 3); return; }
@@ -178,7 +180,7 @@ export class Season {
   _market() {
     const g = this.g, t = this.s.today, n = t.markt || 0, r = rng(this.s.day * 131 + n * 17 + 5); r(); r(); const thing = JUNK[(this.s.day + n * 2) % JUNK.length], who = BUYERS[(this.s.day + n) % BUYERS.length], bid = 3 + Math.floor(r() * 4), more = bid + 4;
     const sell = (c, line) => { t.markt = n + 1; this.s.coins += c; g.sound.sfx('coin'); this._joy(4, 3); g.hud.msg(`${who}: ${line}\nJe krijgt ${c} munten.${n === 3 ? ' Je kleedje is leeg!' : ''}`, 3.5); };
-    g.hud.menus.ask(`${who} wil ${thing} kopen en biedt ${bid} munten.`, [{ label: `Verkocht voor ${bid}!`, fn: () => sell(bid, pick(YES)) }, { label: `Ik wil er ${more} voor`, fn: () => { if (Math.random() < 0.5) sell(more, pick(YES)); else { t.markt = n + 1; g.sound.sfx('bad'); g.hud.msg(`${who}: ${pick(NO)}${n === 3 ? '\nJe pakt je kleedje weer in.' : ''}`, 3.5); g.saver.soon(); } } }], portrait(who.split(' ').pop()));
+    g.hud.menus.ask(`${who} wil ${thing} kopen en biedt ${bid} munten.`, [{ label: `Verkocht voor ${bid}!`, fn: () => sell(bid, pick(YES)) }, { label: `Ik wil er ${more} voor`, fn: () => { if (Math.random() < 0.5) sell(more, pick(YES)); else { t.markt = n + 1; g.sound.sfx('bad'); g.hud.msg(`${who}: ${pick(NO)}${n === 3 ? '\nJe pakt je kleedje weer in.' : ''}`, 3.5); g.saver.soon(); } } }, { label: 'Ik stop ermee', fn: () => { t.markt = 4; g.hud.msg('Je pakt je kleedje weer in.', 2.5); g.saver.soon(); } }], portrait(who.split(' ').pop()));
   }
   // acht eieren op plekken waar je echt bij kunt
   eggs() {
@@ -205,7 +207,7 @@ export class Season {
     if (this.g.floorIdx === TUIN) this.g.sound.thunder(0);
   }
   update(dt) {
-    const g = this.g, s = this.s; if (g.phase !== 'play' || !s.chores) return; const id = this.id, t = g.t, p = this.p;
+    const g = this.g, s = this.s; if (g.phase !== 'play' || !s.chores) return; const id = this.id, t = g.t, p = this.p; this.rug();
     if (p.licht.alpha) p.licht.img = this.art.string[Math.floor(t * 1.5) % 4]; if (p.boom.alpha) p.boom.img = this.lit ? this.art.boom[Math.floor(t * 1.5) % 4] : this.art.kaal; if (p.vuur.alpha) p.vuur.img = this.art.flame[Math.floor(t * 9) % 4];
     if (id === 'maarten' && this.kids()) p.kids.forEach((e, i) => { e.img = this.art.kids[i][Math.floor(t * 2.4 + i * 0.6) % 2]; });
     if (id === 'oudjaar') {
