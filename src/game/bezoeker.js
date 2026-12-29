@@ -81,7 +81,7 @@ export class Bezoeker {
   // praatje = [tekst, [[keuze, antwoord], ...]], klaar(soort) = na afloop, extra = wat Hans aan het eind nog kan doen
   bezoek({ praatje, voor = null, klaar, dag, extra = () => [] }) {
     const m = this.s, k = this.key, lijst = VERHAAL[k] || [], h = m.hfst || 0, nieuw = !m.met, wil = h < lijst.length && (m.beurt || 0) % 2 === 0;
-    const soort = nieuw ? 'nieuw' : voor ? 'voor' : wil ? 'verhaal' : 'praatje', brug = !nieuw && BRUG[k][0], begin = m.tuin ? [] : [...(ACHTEROM[k] || []), ...(brug ? [brug] : [])];
+    const soort = nieuw ? 'nieuw' : voor ? 'voor' : wil ? 'verhaal' : 'praatje', brug = !nieuw && BRUG[k][0], roep = !nieuw && m.tuin && !voor ? this.g.karakter.opmerking(k) : null, begin = roep ? [...knopen(roep), ...(brug ? [brug] : [])] : m.tuin ? [] : [...(ACHTEROM[k] || []), ...(brug ? [brug] : [])];
     this.kijk(); this.wordT = 0; this.af = false; this.einde = { dag, extra, over: nieuw ? 0 : VRAAG };
     vertel(this.g, this.naam, m, [...begin, ...(soort === 'verhaal' ? lijst[h] : knopen(voor || praatje))], () => {
       m.tuin = 1; if (!this.af) { this.af = true; if (!nieuw) m.beurt = (m.beurt || 0) + 1; if (soort === 'verhaal') m.hfst = h + 1; klaar(soort); }
