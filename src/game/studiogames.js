@@ -12,6 +12,7 @@ import rijen from '../images/spel/kip-rijen.webp';
 import kipLos from '../images/spel/kip-los.webp';
 import { speel, KLEUR } from './muziekart.js';
 import { hansLoose } from './portraits.js';
+import { PIANO } from './pianosongs.js';
 
 const beeld = (src) => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src })), TAP = beeld(tap), LOS = beeld(los); // getekend door scripts/tap.py
 const MUZIEK = beeld(muziek), LUCHT = beeld(lucht), RIJEN = beeld(rijen), KIPLOS = beeld(kipLos); // scripts/spel_muziek.py en scripts/spel_kip.py
@@ -23,7 +24,7 @@ const F = { C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392, A: 440, B: 493.8
 // noten als "toonhoogte lengte" (tellen); volksliedjes en eigen loopjes
 const tune = (s) => { let t = 0; return s.trim().split(/\s+/).map((q) => { const n = { k: q[0], t }; t += +q.slice(1) || 1; return n; }).filter((n) => n.k !== '-'); };
 const SONGS = {
-  piano: [{ name: 'Vader Jacob', bpm: 126, notes: tune('C D E C C D E C E F G2 E F G2 G.5 A.5 G.5 F.5 E C G.5 A.5 G.5 F.5 E C C g C2 C g C2') }, { name: 'Ode aan de vreugde', bpm: 126, notes: tune('E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2') }],
+  piano: PIANO,
   gitaar: [{ name: 'Schuurblues', bpm: 120, notes: tune('g C E C D E C2 g C E G F E D2 G E C E D C g2 C E G A G E C2') }, { name: 'Kampvuur', bpm: 116, notes: tune('C E G E D F A F E G c G F D C2 C E G E D F A F G F E D C2 C2') }],
   drums: [{ name: 'Rock in de schuur', bpm: 112, notes: tune('k h s h k k s o k h s h k k s p k r s r k k s b k r t t f.5 f.5 s x2') }],
 };
@@ -38,11 +39,11 @@ Object.assign(MiniGames.prototype, {
   jam({ kind, nr = 0 }) {
     const snd = kind;
     const song = SONGS[kind][nr % SONGS[kind].length], beat = 60 / (song.bpm * (Math.min(1, 0.74 + nr * 0.05) + this.lvl * 0.05)), lead = 2.8; // begint rustig, elke keer iets vlotter
-    const notes = song.notes.map((n) => ({ ...n, lane: LANE[n.k], at: lead + n.t * beat }));
+    const notes = song.notes.map((n) => ({ lane: LANE[n.k], ...n, at: lead + n.t * beat }));
     const last = notes[notes.length - 1].at;
     const G = { notes, text: `${song.name}: tik mee op de maat!`, combo: 0, hit: 0, stray: 0, was: [-9, -9, -9, -9], flash: [0, 0, 0, 0], t0: this.time };
     // Alles loopt op de echte klok, niet op beeldjes: een haperend beeld kost je dan nooit een noot.
-    const play = (k, vol = 1) => { const q = this.g.sound; if (!q) return; if (snd === 'drums') q.drumstel(k, vol); else q.note(snd, F[k] || 0, k, vol); };
+    const play = (k, vol = 1, n = null) => { const q = this.g.sound; if (!q) return; if (snd === 'drums') q.drumstel(k, vol); else if (n) q.vleugel(n.m, n.c, vol); else q.note(snd, F[k] || 0, k, vol); };
     const clock = () => performance.now() / 1000, ctx = this.g.sound && this.g.sound.ctx;
     const late = Math.min(0.2, Math.max(0, (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0)); // het beeld wacht op het geluid
     let bias = Math.max(-0.12, Math.min(0.16, +localStorage.getItem(BIAS) || 0)); G.t0 = clock(); G.seen = G.t0;
@@ -54,9 +55,9 @@ Object.assign(MiniGames.prototype, {
       let n = near(l, t);
       if (!n && side < 0.4 && l > 0) n = near(l - 1, t); if (!n && side > 0.6 && l < 3) n = near(l + 1, t); // net over de rand telt ook
       G.flash[n ? n.lane : l] = 0.18;
-      if (!n) { play(snd === 'drums' ? 'kshx'[l] : LKEY[l], 0.35); if (t > lead - 0.4 && t < last + 0.3 && t - G.was[l] > 0.2) { G.stray++; G.combo = 0; } return; } // een paar keer mis is niet erg, maar rammen kost sterren
+      if (!n) { play(snd === 'drums' ? 'kshx'[l] : LKEY[l], 0.35, snd === 'piano' ? { m: [72, 74, 76, 77][l] } : null); if (t > lead - 0.4 && t < last + 0.3 && t - G.was[l] > 0.2) { G.stray++; G.combo = 0; } return; } // een paar keer mis is niet erg, maar rammen kost sterren
       const off = Math.abs(n.at - t); bias = Math.max(-0.12, Math.min(0.16, bias + (raw - n.at - bias) * 0.12)); localStorage.setItem(BIAS, bias.toFixed(3));
-      n.done = true; G.was[n.lane] = t; G.hit++; G.combo++; G.good = off < 0.11 ? 'Perfect!' : 'Goed!'; G.goodT = 0.4; G.bob = 0.14; play(n.k); this.puff(LX + n.lane * LW + LW / 2, LINE, COL[n.lane], 9, 90, 120, 2);
+      n.done = true; G.was[n.lane] = t; G.hit++; G.combo++; G.good = off < 0.11 ? 'Perfect!' : 'Goed!'; G.goodT = 0.4; G.bob = 0.14; play(n.k, 1, snd === 'piano' ? n : null); this.puff(LX + n.lane * LW + LW / 2, LINE, COL[n.lane], 9, 90, 120, 2);
     };
     G.tap = (x, y, stamp) => { const u = (x - LX) / LW; if (u < -0.6) return; const l = Math.max(0, Math.min(3, Math.floor(u))); G.press(l, u - l, stamp); };
     G.key = (c) => { const l = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(c); if (l >= 0) G.press(l); };
