@@ -31,6 +31,7 @@ import { Doorbell, DOOR } from './doorbell.js';
 import { Patricia } from './patricia.js';
 import { Secrets, newSecret } from './secrets.js';
 import { Drama } from './drama.js';
+import { Nacht } from './nacht.js';
 import { Dak } from './dak.js';
 import { Party, GATE as PARTY_GATE } from './party.js';
 import { weedPlant, fillWeedBed } from './weed.js';
@@ -109,7 +110,7 @@ export class Game {
     buildGround(f2); this.bell.build(f2); f2.bake();
     const f3 = new Floor(STUDIO_SIZE.w, STUDIO_SIZE.h, dark); buildStudio(f3); f3.bake();
     const f4 = new Floor(STUDIO_SIZE.w, STUDIO_SIZE.h, dark); buildPub(f4); f4.bake();
-    this.floors = [f0, f1, f2, f3, f4]; this.rooms = new RoomWork(this); this.projects = new Projects(this); this.band = new Band(this); this.sky = new Sky(this); this.drama = new Drama(this); this.dak = new Dak(this); { const q = f3.props; this.studioThings = { drums: q.drums, gitaar: q.gitaar, game: q.arcade.e }; } this.high = new High(this); this.gnome = new Gnome(this); this.henk = new Henk(this); this.politicus = new Politicus(this); this.pastoor = new Pastoor(this); this.activist = new Activist(this); this.kwame = new Kwame(this); this.wong = new Wong(this); this.buur = new Buur(this); this.pub = new Pub(this);
+    this.floors = [f0, f1, f2, f3, f4]; this.rooms = new RoomWork(this); this.projects = new Projects(this); this.band = new Band(this); this.sky = new Sky(this); this.drama = new Drama(this); this.nacht = new Nacht(this); this.dak = new Dak(this); { const q = f3.props; this.studioThings = { drums: q.drums, gitaar: q.gitaar, game: q.arcade.e }; } this.high = new High(this); this.gnome = new Gnome(this); this.henk = new Henk(this); this.politicus = new Politicus(this); this.pastoor = new Pastoor(this); this.activist = new Activist(this); this.kwame = new Kwame(this); this.wong = new Wong(this); this.buur = new Buur(this); this.pub = new Pub(this);
     this.farm = new Farm(f0); this.farm.sheltered = (t) => this.projects.glass(t); this.season = new Season(this);
     f0.drawUnder = (ctx, cx, cy) => this.farm.drawSoil(ctx, cx, cy);
     f2.drawUnder = (ctx, cx, cy) => this._drawDust(ctx, cx, cy);
@@ -316,7 +317,7 @@ export class Game {
       s.day += 1; s.time = 6 * 60 + 30; setCalendar(s.lente, s.day);
       this.pat.night(); this.high.night(); const prank = this.gnome.night(s.day - 1); this.henk.night(); this.politicus.night(); this.pastoor.night(); this.activist.night(); this.kwame.night(); this.buur.night(); prank.push(...this.wong.night()); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100, low ? 70 : 100); const late = s.late; s.late = false;
       s.water = this.maxWater;
-      this._newDayChores(); prank.unshift(...this.pub.night()); this.bell.morning(slip); this.season.morning();
+      this._newDayChores(); prank.push(...this.nacht.night()); prank.unshift(...this.pub.night()); this.bell.morning(slip); this.season.morning();
       if (away) { this.player.dir = 'down'; this._enterFloor(); } else this._placeInBed();
       this._applyVisuals();
       this._save();
@@ -437,7 +438,7 @@ export class Game {
   get muted() { return localStorage.getItem('family-life-stil') === '1'; }
   setMuted(on) { localStorage.setItem('family-life-stil', on ? '1' : '0'); if (this.sound) this.sound.master.gain.value = on ? 0 : 0.9; if (this.music) this.music.sync(); }
   // binnen en buiten hebben elk hun eigen muziek; niet door de feestmuziek van de buren, de radio, de tv of je eigen instrument heen
-  get wantsMusic() { return !(this.floorIdx === TUIN && (this.party.in || this.party.k > 0.05)) && !this.pub.in && !this.rooms.radio && !(this.tvOn >= 0) && !(this.hud.mini.game && /^(piano|drums|gitaar|dans|band)$/.test(this.hud.mini.key || '')) ? (this.floorIdx === TUIN ? 'buiten' : 'binnen') : ''; }
+  get wantsMusic() { return !this.nacht.stil && !(this.floorIdx === TUIN && (this.party.in || this.party.k > 0.05)) && !this.pub.in && !this.rooms.radio && !(this.tvOn >= 0) && !(this.hud.mini.game && /^(piano|drums|gitaar|dans|band)$/.test(this.hud.mini.key || '')) ? (this.floorIdx === TUIN ? 'buiten' : 'binnen') : ''; }
   // ---------- koken ----------
   _cook(k) {
     const s = this.state, q = RECIPES[k];
@@ -615,7 +616,7 @@ export class Game {
       this.prog.announce();
     }
 
-    if (this.phase === 'play' && !this._sleeping && !this.hud._dlgOpen && !this.pub.in) { // in de kabouterkroeg staat de klok stil
+    if (this.phase === 'play' && !this._sleeping && !this.hud._dlgOpen && !this.pub.in && !this.nacht.bevroren) { // in de kabouterkroeg staat de klok stil
       const before = s.time;
       s.time += dt * MIN_PER_SEC;
       if (s.layAt > 0 && s.time >= s.layAt) { s.layAt = -1; const n = s.chickens.filter(Boolean).length; for (let i = 0; i < n; i++) s.eggs += Math.random() < 0.05 * this.prog.skill('dieren') ? 2 : 1; if (n) { this._applyVisuals(); this.sound.sfx('cluck'); this.hud.say(s.eggs === 1 ? 'Tok tok! Er ligt een vers ei in het kippenhok.' : 'Tok tok! Er liggen verse eieren in het kippenhok.'); } }
@@ -639,7 +640,7 @@ export class Game {
         if (Math.abs(a - axis) < 0.26) a = axis;
         if (this.tipsy > 0) a += Math.sin(this.t * 2.3) * 0.5; // een biertje te veel: Hans slingert
         mx = Math.cos(a); my = Math.sin(a); if (Math.abs(mx) < 0.01) mx = 0; if (Math.abs(my) < 0.01) my = 0;
-        const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1) * this.score.speed * this.high.speed;
+        const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1) * this.score.speed * this.high.speed * this.nacht.speed;
         const x0 = p.x, y0 = p.y;
         if (mx) this._move(mx * sp * dt, 0); if (my) this._move(0, my * sp * dt);
         const moved = Math.hypot(p.x - x0, p.y - y0);
@@ -700,7 +701,7 @@ export class Game {
     if (this.phase === 'play' && s.chores) { this.weather.update(dt); if (!this.pub.in) this.bell.update(dt); } this.tipsy = Math.max(0, (this.tipsy || 0) - dt);
     this.rooms.update(dt); if (this.phase === 'play') { this.score.update(); this.pub.update(dt); }
     if (this.pub.in) { this.hud.regina(null, this.regina.cur); this.hud.patricia(null, this.pat.cur); } else { this.regina.update(dt); if (this.state.chores) this.pat.update(dt); } // onder de grond is geen bereik
-    if (this.state.chores) { this.drama.update(dt); this.party.update(dt); this.band.update(dt); this.secret.update(dt); }
+    if (this.state.chores) { this.drama.update(dt); this.nacht.update(dt); this.party.update(dt); this.band.update(dt); this.secret.update(dt); }
     this.hud.update(); if (this.phase === 'play') this.saver.update(dt);
   }
 
@@ -772,6 +773,7 @@ export class Game {
     // hele wereldpixels in de tekening, de rest van de camerastand als verschuiving in schermpixels
     const offX = -Math.round((this.cam.x - cx) * S), offY = -Math.round((this.cam.y - cy) * S);
     if (this.party.show) { ctx.setTransform(S, 0, 0, S, 0, 0); this.party.inside(ctx, this.vw, this.vh); return; }
+    if (this.nacht.kijk) { ctx.setTransform(S, 0, 0, S, 0, 0); this.nacht.panorama(ctx, this.vw, this.vh); return; }
     ctx.setTransform(S, 0, 0, S, offX, offY);
     // het poppetje staat op een vaste schermpixel zolang de camera meebeweegt (0,01 vangt afrondingsruis op)
     const sx = (v) => (Math.round((v - this.cam.x) * S + 0.01) - offX) / S, sy = (v) => (Math.round((v - this.cam.y) * S + 0.01) - offY) / S;
@@ -810,7 +812,7 @@ export class Game {
     const wetOn = garden && ph === 'play' && this.weather.k > 0.3 && !(this.busy > 0) && !p.carry;
     if (vacOn || wetOn) { const h = vacOn ? 4 : 3; img = p.moving ? this.sheet[p.dir + 'Hold' + h][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)] : this.sheet[p.dir + 'HoldIdle' + h]; }
     const toolImg = this.busy > 0 && !p.sit ? this.toolImgs[this.busyTool || 'hand'] : null;
-    if (!p.row) actors.push({ base: p.y, sh: ph === 'play' ? { img, x: p.x - ox, y: p.y - oy } : null, drawFn: (g) => {
+    if (!p.row) actors.push({ base: p.y, sh: ph === 'play' && !this.nacht.losseSchaduw ? { img, x: p.x - ox, y: p.y - oy } : null, drawFn: (g) => {
       if (!garden) for (const [w, h] of [[26, 8], [20, 12]]) { g.fillStyle = 'rgba(255,240,190,0.16)'; g.fillRect(sx(p.x - w / 2), sy(p.y - h / 2 - 1), w, h); }
       g.fillStyle = 'rgba(20,30,10,0.3)'; g.fillRect(sx(p.x - 5), sy(p.y - 1), 10, 2); g.fillRect(sx(p.x - 4), sy(p.y - 2), 8, 4);
       const px = sx(p.x - ox), py = sy(p.y - oy);
@@ -843,11 +845,11 @@ export class Game {
         else actors.push({ base: cr.y, drawFn: (g) => g.drawImage(cr.frames[cr.flee > 0 ? 1 + (Math.floor(cr.t * 14) % 2) : 0], Math.round(cr.x - cx - 3), Math.round(cr.y - cy - 5 - (cr.hop > 0 ? 1 : 0))) });
       }
     }
-    const outfits = this.outfits ||= new Outfits(this); outfits.start(); actors.push(...this.gnome.actors(), ...this.pub.actors(), ...this.drama.actors(), ...this.dak.actors()); for (const k of ['henk', 'politicus', 'pastoor', 'activist', 'kwame', 'wong', 'buur']) actors.push(...outfits.wear(k, this[k].actors()));
+    const outfits = this.outfits ||= new Outfits(this); outfits.start(); actors.push(...this.gnome.actors(), ...this.pub.actors(), ...this.drama.actors(), ...this.nacht.actors(), ...this.dak.actors()); for (const k of ['henk', 'politicus', 'pastoor', 'activist', 'kwame', 'wong', 'buur']) actors.push(...outfits.wear(k, this[k].actors()));
     f.draw(ctx, cx, cy, this.vw, this.vh, actors);
     if (f.glow) { ctx.globalCompositeOperation = 'screen'; ctx.drawImage(f.glow, -cx, -cy); ctx.globalCompositeOperation = 'source-over'; }
     this.projects.light(ctx, cx, cy); this.pub.light(ctx, cx, cy); if (!garden) this._zones(ctx, cx, cy);
-    this.sky.over(ctx); this.weather.draw(ctx, this.vw, this.vh);
+    this.sky.over(ctx); this.weather.draw(ctx, this.vw, this.vh); this.nacht.draw(ctx, cx, cy, this.vw, this.vh);
     if (ph === 'play') this._target(ctx, cx, cy);
     if (this.floorIdx === STUDIO) for (const [k, x, y] of [['piano', 11.75, 2.9], ['drums', 14.4, 5.6], ['game', 9.55, 3.4], ['bier', 2.7, 5.2]]) if (this.state.helped < UNLOCK[k] && !(/piano|drums/.test(k) && this.band.here)) ctx.drawImage(this.lockImg, Math.round(x * PPM - cx) - 6, Math.round(y * PPM - cy) - 7);
     // doel-tegel aangeven
@@ -908,14 +910,15 @@ export class Game {
     if (this.activist.here && !(this.activist.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(this.activist.find); if (d) arrow(d[0], d[1] - 2.1 - brolly, '#74c850'); }
     if (this.kwame.here && !(this.kwame.wordT > 0) && this.floorIdx === TUIN) { const d = this._where(/Kwame/); if (d) arrow(d[0], d[1] - 2.3 - brolly, '#f0c050'); }
     if (this.buur.here && !(this.buur.wordT > 0) && this.floorIdx === TUIN && !this.state.today.buurklaar) arrow(this.buur.plaats[0], this.buur.plaats[1] - 2.1 - brolly, '#f0a0c8');
-    for (const f of this.drama.finds) { const d = this._where(f); if (d) arrow(d[0], d[1] - 1.7, '#ff4838'); }
+    for (const f of this.drama.finds) { const d = Array.isArray(f) ? (this.floorIdx === 0 ? f : null) : this._where(f); if (d) arrow(d[0], d[1] - 1.7, '#ff4838'); }
     if (this.drama.hot) return;
+    if (this.nacht.pijl) { const d = this._where(this.state.chores.bed ? /^Bed opmaken/ : /^Slapen/); if (d) arrow(d[0], d[1] - 1.9, '#a8c4ff'); }
     if (at) arrow(at[0], at[1] - 1.7, '#ffd840');
     if (this.weather.cosy && !(q && /Kachel/.test(q.find))) { const d = this._where(this.state.wood ? /^Kachel aansteken/ : /^Hout pakken/); if (d) arrow(d[0], d[1] - 1.9, '#ff7838'); }
     ready = this.floorIdx === HUIS && this.state.orders.some((o) => this.prog.ready(o));
     if (reg && reg.find) { const w = this._where(reg.find); if (w && !(at && Math.hypot(at[0] - w[0], at[1] - w[1]) < 0.5)) arrow(w[0], w[1] - 1.9, '#ff80b8'); }
     const pat = this.pat.cur, pw = pat ? (pat.find ? this._where(pat.find) : pat.ev === 'water' ? soil('water') : null) : null; if (pw) arrow(pw[0], pw[1] - 1.9, '#ffa030');
-    if (this.floorIdx === TUIN && this.state.eggs > 0) ctx.drawImage(this.chickens.egg(), Math.round(COOP.x * PPM - cx) - 9, Math.round(COOP.y * PPM - cy - 50 + Math.sin(this.t * 3) * 1.5));
+    if (this.floorIdx === TUIN && this.state.eggs > 0 && !this.nacht.haan) ctx.drawImage(this.chickens.egg(), Math.round(COOP.x * PPM - cx) - 9, Math.round(COOP.y * PPM - cy - 50 + Math.sin(this.t * 3) * 1.5));
     if (ready && !(q && q.find && q.find.test('Prikbord'))) arrow(IN.board[0], IN.board[1] - 2.6, '#68e070');
   }
 
