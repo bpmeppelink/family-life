@@ -8,7 +8,7 @@ import { RECIPES } from './items.js';
 
 const W = 264, H = 176;
 const STAR = star(), STAR0 = star(['#5a4038', '#785848', '#907060', '#b09080']);
-export const SOORT = (k) => (k === 'pizza' ? 'pizza' : /salade/.test(k) ? 'kom' : /taart|cake/.test(k) ? 'oven' : /soep|stoof|stamp/.test(k) ? 'soep' : 'pan');
+export const SOORT = (k) => (/^pizza/.test(k) ? 'pizza' : /salade/.test(k) ? 'kom' : /taart|cake/.test(k) ? 'oven' : /soep|stoof|stamp/.test(k) ? 'soep' : 'pan');
 // per soort drie stappen: korte naam, wat je moet doen, en wat er mis is als je te vroeg of te laat tikt
 const st = (kort, zin, vroeg, laat) => ({ kort, zin, vroeg, laat });
 const PER = {
@@ -93,12 +93,12 @@ Object.assign(MiniGames.prototype, {
 
 // ---------- het decor: per stap een beeld voor en een beeld erna ----------
 // [decor, nummer]; nummer 0 is het hele beeld, de rest zijn alleen de pixels die anders zijn (scripts/eten/maak.py)
-const RIJ = { gebakkenei: 2, omelet: 4, wietomelet: 6, maiskolf: 8, wortelsoep: 2, tomatensoep: 4, wietsoep: 6, pompoensoep: 8, stoofpot: 10, stamppot: 12, perentaart: 2, aardbeientaart: 4, spacecake: 6, salade: 0, lentesalade: 1, bietensalade: 2 };
+const RIJ = { gebakkenei: 2, omelet: 4, wietomelet: 6, maiskolf: 8, wortelsoep: 2, tomatensoep: 4, wietsoep: 6, pompoensoep: 8, stoofpot: 10, stamppot: 12, perentaart: 2, aardbeientaart: 4, spacecake: 6, salade: 0, lentesalade: 1, bietensalade: 2, pizza: 2, pizzamargherita: 4, pizzakip: 6, pizzamais: 8, pizzapompoen: 10, pizzawinter: 12, pizzapeer: 14, pizzawiet: 16 };
 function beelden(k) {
   const r = RIJ[k], s = SOORT(k); if (s === 'pan' || s === 'soep') { const d = s === 'pan' ? 'pan' : 'pot'; return [[d, 0, 1], [d, r, r + 1], [d, r + 1, r + 1]]; }
   if (s === 'oven') { const b = k === 'spacecake' ? 2 : 0; return [['beslag', b, b + 1], ['oven', 0, 1], ['oven', r, r + 1]]; }
   if (s === 'kom') return [['plank', r * 2, r * 2 + 1], ['kom', r * 3, r * 3 + 1], ['kom', r * 3 + 1, r * 3 + 2]];
-  return [['plank', 6, 7], ['buiten', 0, 1], ['buiten', 2, 3]];
+  return [['plank', 6, 7], ['buiten', 0, 1], ['buiten', r, r + 1]];
 }
 const RASTER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; let maskers;
 const masker = (n) => (maskers ||= [...Array(17)].map((_, m) => { const c = canvas(4, 4), g = c.getContext('2d'); g.fillStyle = '#000'; RASTER.forEach((v, i) => { if (v < m) g.fillRect(i % 4, i >> 2, 1, 1); }); return c; }))[n];
