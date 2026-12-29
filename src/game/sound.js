@@ -138,7 +138,7 @@ Sound.prototype.sfx = function (kind) {
   else if (kind === 'burp') { tone(150, 70, 0.4, 'sawtooth', 0.07); tone(96, 60, 0.35, 'square', 0.04, 0.05); }
   else if (kind === 'wash') { noise(0.6, 400, 0.5, 0.4, 'lowpass'); }
 };
-// Een ster die op zijn plek valt: een tik en een helder klokje, per ster hoger en voller. De derde maakt het akkoord af met een glinsterend loopje.
+// Een ster die op zijn plek valt: een tik en een helder klokje, per ster hoger en voller. De laatste die je krijgt (ook als dat de eerste of tweede is) maakt het akkoord af met een glinsterend loopje.
 // Wordt los aangeroepen als hij gaat vallen (val) en als hij landt (ster), zie minigames.js. wacht = seconden later.
 Sound.prototype.val = function (i) {
   const c = this.ctx, t = c.currentTime, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); n.buffer = this.noiseBuf; f.type = 'bandpass'; f.Q.value = 1.6;
@@ -146,13 +146,13 @@ Sound.prototype.val = function (i) {
   n.connect(f).connect(g).connect(this.master); n.start(t, Math.random()); n.stop(t + 0.36);
 };
 const STERTOON = [783.99, 1046.5, 1318.51]; // G5, C6, E6
-Sound.prototype.ster = function (i, wacht = 0) {
+Sound.prototype.ster = function (i, laatste = false, wacht = 0) {
   this.resume(); const c = this.ctx, t = c.currentTime + wacht + 0.002, uit = c.createGain(), echo = c.createDelay(0.5), terug = c.createGain(); uit.gain.value = 0.5; echo.delayTime.value = 0.13; terug.gain.value = 0.26; uit.connect(this.master); uit.connect(echo); echo.connect(terug); terug.connect(this.master); terug.connect(echo);
   const toon = (f, v, len, at = 0, type = 'sine', van = f) => { const o = c.createOscillator(), g = c.createGain(), q = t + at; o.type = type; o.frequency.setValueAtTime(van, q); o.frequency.exponentialRampToValueAtTime(f, q + 0.03); g.gain.setValueAtTime(0.0001, q); g.gain.linearRampToValueAtTime(v, q + 0.003); g.gain.exponentialRampToValueAtTime(0.0005, q + len); o.connect(g).connect(uit); o.start(q); o.stop(q + len + 0.02); };
   const klok = (f, v, len, at) => { toon(f, v, len, at); toon(f * 2, v * 0.42, len * 0.6, at); toon(f * 3.01, v * 0.2, len * 0.35, at); toon(f * 5.4, v * 0.12, 0.07, at); };
   const f = STERTOON[i] || STERTOON[2]; toon(260, 0.2, 0.11, 0, 'triangle', 620); // de tik van het landen
   klok(f, 0.15 + i * 0.01, 0.75 + i * 0.2); if (i) toon(f / 2, 0.07, 0.5, 0, 'triangle');
-  if (i === 2) { klok(783.99, 0.07, 1.2, 0.01); klok(1046.5, 0.07, 1.2, 0.02); [1568, 2093, 2637, 3136].forEach((h, k) => toon(h, 0.06 - k * 0.008, 0.45, 0.1 + k * 0.065)); }
+  if (laatste) { for (const h of STERTOON) if (h !== f) klok(h, 0.07, 1.2, 0.015); [1568, 2093, 2637, 3136].forEach((h, k) => toon(h, 0.06 - k * 0.008, 0.45, 0.1 + k * 0.065)); }
   setTimeout(() => { uit.disconnect(); terug.disconnect(); echo.disconnect(); }, (wacht + 3) * 1000);
 };
 // Een lettergreepje van iemand die praat: een rond houten tikje, alsof je op een kleine marimba speelt. hz = hoe hoog zijn stem is

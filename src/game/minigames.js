@@ -56,7 +56,7 @@ export class MiniGames {
     for (const q of this.fx) { q.t -= dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; x.globalAlpha = Math.min(1, q.t * 3); if (q.spark) { x.fillStyle = q.c; const s = q.t > 0.3 ? 2 : 1; x.fillRect(Math.round(q.x) - s, Math.round(q.y), s * 2 + 1, 1); x.fillRect(Math.round(q.x), Math.round(q.y) - s, 1, s * 2 + 1); } else { x.fillStyle = q.c; x.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s); } }
     x.globalAlpha = 1; this.fx = this.fx.filter((q) => q.t > 0);
     if (this.over && !this.game.vrij && this.g.sound) { // elke ster klinkt als hij valt en als hij landt; klonk telt die momenten
-      const t = this.top - this.over + dt; while (this.klonk < this.stars * 2 && t >= (this.klonk % 2 ? LAND : VALT)(this.klonk >> 1)) { const i = this.klonk++; this.g.sound[i % 2 ? 'ster' : 'val'](i >> 1); }
+      const t = this.top - this.over + dt; while (this.klonk < this.stars * 2 && t >= (this.klonk % 2 ? LAND : VALT)(this.klonk >> 1)) { const i = this.klonk++; this.g.sound[i % 2 ? 'ster' : 'val'](i >> 1, i === this.stars * 2 - 1); }
     }
     if (this.over && this.game.slot) { this.over -= dt; this.game.slot(x, this.top - this.over); if (this.over <= 0) this.stop(this.result); } // eigen eindscherm (koken.js)
     else if (this.over) {
