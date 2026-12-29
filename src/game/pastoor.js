@@ -91,6 +91,24 @@ const DOOR = [
   ['Is dat wierook wat ik ruik, Hans? Of is het dat kruid van de duivel?', ['Wierook, natuurlijk', 'Mooi! Dan neem ik een zakje mee voor de dienst.\nHans: Nee! Eh... het is op.'], ['Dat is de soep', 'Dan bid ik voor je soep. Hard, en vanaf een veilige afstand.']],
   ['Het koor repeteert vanavond en we hebben maar één man. Hij is negentig en hij slaapt. Zing jij even iets voor?', ['Laaa!', 'Prachtig! De kippen van de buren zijn er stil van. Je hoort nog van ons.'], ['Ik ben hees', 'Dat hoorde ik gisteren in de tuin anders niet. Je zong een heel lied voor een wortel.']],
 ];
+// af en toe vraagt hij zelf om een bijdrage voor het dak: [vraag, dank, als Hans nee zegt]
+const GEEF = [
+  ['Ik begin er niet graag over, mijn zoon, maar het regent nog steeds op het orgel. Kun jij iets missen voor het dak?', 'Dank je wel, mijn zoon. Daar ben ik echt blij mee.', 'Dat geeft helemaal niets. Ik vraag het gewoon een andere keer nog eens.'],
+  ['We zijn weer aan het sparen voor het dak. Anita heeft al iets gegeven, en Henk ook, maar dat mocht ik niet zeggen. Doe jij ook mee?', 'Wat goed van je! Ik zal aan niemand vertellen hoeveel het was. Behalve aan Kwame, want die moet ermee bouwen.', 'Dat begrijp ik best. Je doet al genoeg voor het dorp.'],
+  ['Kwame heeft uitgerekend wat het volgende stuk van het dak kost. Ik moest er even bij gaan zitten. Zou jij een beetje kunnen helpen?', 'Dank je, Hans. Nu durf ik Kwame weer onder ogen te komen.', 'Geen probleem, mijn zoon. Dan ga ik eerst nog een paar andere tuinen langs.'],
+];
+// dezelfde vraag per mail, voor het mailscherm: null als er nu geen verzoek is. doe regelt de munten, uit = te weinig munten
+const MAIL = [
+  ['Het regent in de kerk', 'Beste Hans, het regent weer op het orgel. We sparen voor het dak van de kerk. Kun jij iets missen? Hartelijke groet, Vader Wijwater.'],
+  ['Mijn eerste mailtje ooit', 'Beste Hans, dit is mijn eerste mailtje! Sem heeft het me geleerd. Zou je iets willen geven voor het dak? Groet, Vader Wijwater. PS: hoe zet ik dit ding uit?'],
+  ['Sparen voor het dak', 'Beste Hans, het dorp spaart hard voor het dak. We zijn al een eind op weg. Doe jij ook mee? Groet, Vader Wijwater.'],
+];
+export function kerkmail(g) {
+  const dak = g.dak; if (!dak.vraagt('mail')) return null; const [sub, t] = MAIL[(dak.s.keer || 0) % MAIL.length];
+  const geef = (n, r) => ({ l: `Ik geef ${n} munten`, r, doe: () => { dak.gevraagd('mail'); dak.geef(n); }, uit: g.state.coins < n }), b = [25, 100].filter((n) => n <= dak.left);
+  return { van: PASTOOR, adres: 'kerk@dorp.nl', who: PASTOOR, sub, t, opts: [...(b.length ? b : [dak.left]).map((n, i) => geef(n, i ? 'Honderd munten! Ik ben er even bij gaan zitten. Dank je wel, mijn zoon!' : 'Dank je wel, mijn zoon. Daar ben ik echt blij mee.')), { l: 'Nu even niet, vader', r: 'Dat geeft helemaal niets. Fijn dat je even antwoordt.', doe: () => dak.gevraagd('mail') }],
+    weg: { r: 'Je gooit de mail van de kerk weg. Hij vraagt het vast nog weleens.', doe: () => dak.gevraagd('mail') } };
+}
 const AT_DOOR = ['Vrede zij met dit huis!', 'Joehoe! Ik ben het, met goed nieuws!', 'Klopt en u zal worden opengedaan!'];
 const KISS = 'Er zit een rode mond op je wang, mijn zoon. En je overhemd zit scheef dicht. Wil je er iets over kwijt?';
 // om de dag, en alleen op dagen dat Patricia 's ochtends al aanbelt: zo staan ze nooit samen op de stoep
@@ -168,9 +186,11 @@ export class Pastoor extends Bezoeker {
   dag() { this.say(pick(this.s.lid ? BYE_LID : BYE), 3); }
   // hij heeft aangebeld en Hans doet open (de deur zelf zit in doorbell.js)
   door() {
-    const g = this.g, s = g.state, m = this.s, i = m.deur || 0, [q, yes, no] = DOOR[i % DOOR.length], bye = (t) => { g.hud.say(`${PASTOOR}: ${t}`); g.saver.soon(); };
+    const g = this.g, s = g.state, m = this.s, dak = g.dak.s, bye = (t) => { g.hud.say(`${PASTOOR}: ${t}`); g.saver.soon(); };
     if (s.today.slip) { this.ask(KISS, [{ label: 'Dat is tomatensaus', fn: () => bye('Dan zou ik maar in bad gaan, voor de soep koud wordt. Ik heb niets gezien. Hij daarboven wel.') }, { label: 'Biechten, snel!', fn: () => { s.today.biecht = 1; s.happy = Math.min(100, s.happy + 3); bye('Dat dacht ik al. Ga in bad, mijn zoon, en vertel het aan Sabine voordat een ander het doet.'); } }]); return; }
-    m.deur = i + 1; const cost = yes[2] || 0, opts = [];
+    if (g.dak.vraagt('zelf')) { this.collecte((t) => bye(t)); return; }
+    let i = m.deur || 0; if (dak && i % DOOR.length === 0) i++; // over het dak begint hij alleen nog als er echt gespaard wordt
+    const [q, yes, no] = DOOR[i % DOOR.length]; m.deur = i + 1; const cost = yes[2] || 0, opts = [];
     if (s.coins >= cost) opts.push({ label: yes[0], fn: () => { s.coins -= cost; if (cost) g.sound.sfx('coin'); s.happy = Math.min(100, s.happy + 5); g._hearts(g.player.x, g.player.y - 34); g._gain(4); bye(yes[1]); } });
     opts.push({ label: no[0], fn: () => bye(no[1]) }); this.ask(q, opts);
   }
@@ -187,6 +207,9 @@ export class Pastoor extends Bezoeker {
     if (this.g.dak.open) o.push({ label: 'Ik wil iets geven voor het dak', fn: () => { this.af = false; this.g.dak.give(); } });
     return o;
   }
+  // de vraag om een bijdrage; daarna gaat het gesprek (of het afscheid aan de deur) gewoon verder met zijn antwoord
+  collecte(verder) { const [q, ja, nee] = GEEF[(this.g.dak.s.keer || 0) % GEEF.length]; vertel(this.g, PASTOOR, this.s, [q], () => this.g.dak.keuzes('zelf', 'Nu even niet, vader', (n, stand) => verder(n ? `${ja} ${stand}` : nee))); }
+  rond(n) { if (n === 1 && this.g.dak.vraagt('zelf')) this.collecte((t) => this.menu(t)); else super.rond(n); }
   brug(n, o) { return this.service ? `${n > 1 ? 'En dan nog iets.' : 'Zo.'} De dienst in de kerk begint bijna. Ga je met me mee, of kan ik hier nog iets voor je doen?` : super.brug(n, o); }
   menu(text) { vertel(this.g, PASTOOR, this.s, [text], () => this.slot(2)); }
   confess() {

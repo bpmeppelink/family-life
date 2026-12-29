@@ -90,7 +90,7 @@ export class RoomWork {
     if (h.douche !== false || s.today.slip) add(HUIS, [1.8, 21.1], 1.0, 'Douchen', () => g._work(1.8, 'water', 'sponge', () => { h.douche = false; s.energy = Math.min(100, s.energy + 12); s.happy = Math.min(100, s.happy + 3); g.sound.sfx('done'); hud.msg(g.bell.washed() ? 'Alle sporen zijn weg. Sabine heeft niks gemerkt.' : 'Lekker fris! Je zong het hele liedje, en best goed ook.', 2.5); g._gain(3); g.prog.ev('shower'); }));
     if (h.wc) add(HUIS, [6.6, 17.6], 1.0, 'Wc ontstoppen', () => hud.mini.play('plopper', () => { h.wc = false; ok('De wc spoelt weer door. Het badeendje mag weg.', 'plunge'); }));
     for (const i of h.speel) add(ZOLDER, [TOYS[i][0], TOYS[i][1] - 0.2], 0.75, 'Speelgoed opruimen', () => g._work(0.3, 'pop', 'hand', () => { h.speel = h.speel.filter((q) => q !== i); this.visuals(); if (h.speel.length) { g._gain(2); g.prog.ev('toy'); } else ok('Al het speelgoed is opgeruimd.', 'toy'); }));
-    if (h.post >= 0 && !g.bell.waiting) add(HUIS, [9.5, 4.1], 0.9, 'Post oprapen', () => { const t = POST[h.post]; h.post = -1; this.visuals(); g.sound.sfx('pop'); s.happy = Math.min(100, s.happy + 2); hud.msg(t, 4); g._gain(2); g.prog.ev('post'); });
+    if (h.post >= 0 && !g.bell.waiting) add(HUIS, [9.5, 4.1], 0.9, 'Post oprapen', () => { const t = POST[h.post]; h.post = -1; this.visuals(); g.sound.sfx('pop'); s.happy = Math.min(100, s.happy + 2); if (g.dak.vraagt('post')) g.dak.post(); else hud.msg(t, 4); g._gain(2); g.prog.ev('post'); });
     this._book(add, h, ok);
     // even iets voor jezelf
     add(ZOLDER, [11.0, 13.0], 1.1, 'Snack kopen (3 munten)', () => {
