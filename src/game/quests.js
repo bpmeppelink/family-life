@@ -33,15 +33,16 @@ export const STORY = [
   { title: 'Hans in concert', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: MUZIEK, coins: 60, text: 'Dus jij hebt een geluiddichte studio, stouterd? Handig, want ik kan nogal luid zijn. Speel eens drie nummers op de piano of het drumstel, of samen met je bandje.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Hans! Mijn man raakt nooit de juiste snaar.\nHans: Eh... biertje?' },
 ];
 
-// vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel. nu = wat het je op dit niveau oplevert, door = hoe het stijgt
+// vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel; wat je vrijspeelt staat in vaardig.js
 export const SKILLS = [
-  { id: 'tuin', name: 'Tuinieren', ev: { hoe: 1, plant: 1, water: 1, harvest: 4, weed: 2, pear: 4 }, perk: 'Elke ster geeft 4% meer kans op een dubbele oogst.', nu: (l) => (l ? `${l * 4}% kans op een dubbele oogst` : 'Vanaf 1: kans op dubbele oogst'), door: 'schoffelen, zaaien, water geven, wieden, oogsten en peren plukken' },
-  { id: 'koken', name: 'Koken', ev: { cook: 10, eat: 1 }, perk: 'Met elke ster wordt het groene vlak bij het koken breder.', nu: (l) => (l ? `Het groene vlak is ${Math.round(l * 4.7)}% breder` : 'Vanaf 1: breder groen vlak'), door: 'koken en eten' },
-  { id: 'huis', name: 'Huishouden', ev: { dust: 1, dishes: 5, window: 4, bed: 3, trash: 4, laundry: 6, plant2: 2, stove: 3, bed2: 2, fold: 4, mail: 3, mirror: 4, plunge: 5, toy: 1, book: 4 }, perk: 'Vanaf drie sterren kosten klusjes je geen energie meer.', nu: (l) => (l >= 3 ? 'Klusjes kosten geen energie' : 'Vanaf 3: klusjes zonder energie'), door: 'klusjes in huis, zoals stofzuigen, afwassen en ramen lappen' },
-  { id: 'dieren', name: 'Dieren', ev: { feed: 6, egg: 3, pet: 3, voer: 5, melk: 4, honing: 3, aai: 2 }, perk: 'Elke ster geeft 5% meer kans op een extra ei.', nu: (l) => (l ? `${l * 5}% kans op een extra ei` : 'Vanaf 1: kans op een extra ei'), door: 'dieren voeren en aaien, en eieren, melk en honing halen' },
-  { id: 'buurt', name: 'Burenhulp', ev: { order: 12, sell: 1 }, perk: 'Met elke ster krijg je 3% meer munten voor de briefjes.', nu: (l) => (l ? `${l * 3}% meer munten voor briefjes` : 'Vanaf 1: meer munten'), door: 'briefjes van het prikbord te doen en spullen te verkopen' },
+  { id: 'tuin', name: 'Tuinieren', ev: { hoe: 1, plant: 1, water: 1, harvest: 4, weed: 2, pear: 4 }, perk: 'Elke ster geeft 4% meer kans op een dubbele oogst.' },
+  { id: 'koken', name: 'Koken', ev: { cook: 10, eat: 1 }, perk: 'Met elke ster wordt het groene vlak bij het koken breder.' },
+  { id: 'huis', name: 'Huishouden', ev: { dust: 1, dishes: 5, window: 4, bed: 3, trash: 4, laundry: 6, plant2: 2, stove: 3, bed2: 2, fold: 4, mail: 3, mirror: 4, plunge: 5, toy: 1, book: 4 }, perk: 'Vanaf drie sterren kosten klusjes je geen energie meer.' },
+  { id: 'dieren', name: 'Dieren', ev: { feed: 6, egg: 3, pet: 3, voer: 5, melk: 4, honing: 3, aai: 2 }, perk: 'Elke ster geeft 5% meer kans op een extra ei.' },
+  { id: 'buurt', name: 'Burenhulp', ev: { order: 12, sell: 1 }, perk: 'Met elke ster krijg je 3% meer munten voor de briefjes.' },
 ];
-export const skillLevel = (x) => { let l = 0; while (l < 10 && x >= 10 * (l + 1) + 5 * l * (l + 1)) l++; return l; };
+export const xpFor = (l) => 10 * l + 5 * l * (l - 1); // zoveel punten heb je nodig voor ster l
+export const skillLevel = (x) => { let l = 0; while (l < 10 && x >= xpFor(l + 1)) l++; return l; };
 
 const NEED = (l) => 50 + l * 40;               // ervaring van niveau l naar l + 1
 const TITLES = ['Nieuwkomer', 'Klusser', 'Tuinier', 'Thuiskok', 'Goede buur', 'Tuinheld', 'Buurtheld', 'Happy Homie'];

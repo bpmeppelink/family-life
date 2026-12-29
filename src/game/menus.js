@@ -12,12 +12,13 @@ import { GAMES, MEDALS, secs } from './score.js';
 import { PLANS, PLAN_KEYS, CAVE_KEYS, ALL_KEYS } from './projects.js';
 import { OUTFITS, OUTFIT_KEYS } from './kleren.js';
 import { season, weekDay, seasonsOf, nextFeast } from './kalender.js';
-import { levelTitle, SKILLS } from './quests.js';
+import { SKILLS, xpFor } from './quests.js';
 import { winkel, zaadje } from './winkelart.js';
+import { MIJL } from './vaardig.js';
 import { folkTab } from './dorpsboek.js';
 import { Gesprek } from './gesprek.js';
 
-const TABS = [['bag', 'Rugzak'], ['quests', 'Opdrachten'], ['skills', 'Hans'], ['folk', 'Dorpsboek'], ['secrets', 'Geheimen'], ['recipes', 'Kookboek'], ['options', 'Opties']];
+const TABS = [['bag', 'Rugzak'], ['quests', 'Opdrachten'], ['skills', 'Vaardigheden'], ['folk', 'Dorpsboek'], ['secrets', 'Geheimen'], ['recipes', 'Kookboek'], ['options', 'Opties']];
 const url = (c) => c.toDataURL();
 
 export class Menus {
@@ -33,7 +34,7 @@ export class Menus {
       const [a, v] = b.dataset.a.split(':'); this.click(a, v, b); this.act(a, v);
     });
     this.ic = { bag: url(I.backpackIcon()), skills: url(I.star()), quests: url(I.bookIcon()), recipes: url(I.potIcon()), options: url(I.gearIcon()), star: url(I.star()), heart: url(I.heartIcon()), hout: url(I.drawIcon('hout')), house: url(I.houseIcon()), hen: url(I.henIcon()), lips: url(I.lipsIcon()), secrets: url(I.mouthIcon()), people: url(I.peopleIcon()), folk: url(I.peopleIcon()) };
-    const M = [['#a89878', '#c8b898', '#dcd0b0', '#fff8e0'], ['#6a3414', '#b8682c', '#e09850', '#ffd8a8'], ['#5c6478', '#a4acc0', '#d8dcea', '#ffffff'], undefined].map((c) => url(I.star(c))); this.medal = M; this.ic.medals = url(I.cup());
+    this.medal = [0, 1, 2].map((n) => url(I.medalIcon(n))); this.ic.medals = url(I.cup());
     this.item = hud.produce; this.seed = Object.fromEntries(CROP_KEYS.map((k) => [k, zaadje(k)]));
     this.decor = Object.fromEntries(Object.keys(DECOR).map((k) => [k, winkel(k)]));
     this.pins = [['#7c1420', '#c82430', '#f04838', '#ffb0a0'], ['#1c4c8c', '#3078c4', '#58a8ec', '#d0ecff'], ['#1f5a28', '#348a34', '#5cb840', '#d0f0a0']].map((c) => url(I.pin(c)));
@@ -49,7 +50,7 @@ export class Menus {
     const g = this.g, n = [...b.parentNode.children].filter((q) => q.dataset.a).indexOf(b);
     if (/^(buy|order|sell|back|sellall|eat|give|mute|music)$/.test(a)) return;
     if (a === 'close' || a === 'quit' || (a === 'tel' && this.view.opts[+v].end)) g.klik('dicht');
-    else if (a === 'pick') g.klik('kies', n); else if (a === 'tab' || a === 'story' || a === 'med') g.klik('blad');
+    else if (a === 'pick') g.klik('kies', n); else if (a === 'tab' || a === 'story' || a === 'med' || a === 'skill') g.klik('blad');
     else if (a === 'gnome') g.klik(v === 'kaart' ? 'blad' : this.s.gnome.op ? 'uit' : 'aan'); else if (a === 'seed') g.klik('pak', 3);
     else if (a !== 'tel') g.klik('tik', b.classList.contains('go') ? 1 : 0);
   }
@@ -85,23 +86,28 @@ export class Menus {
     return `<div class="grid" style="--n:9">${list.map(([t, k, im, n]) => this.slot(`pick:${t + k}`, im, n, t + k === this.sel ? 'on' : '')).join('')}${this.empty(45 - list.length)}</div><div class="side">${side}</div>`;
   }
   portrait() { return hansFace(this.g.sheet === this.g.messy); }
-  // Hans: wat hij kan en wat dat oplevert, met een knop naar de medailles
+  // links de vaardigheden en de medailles, rechts in gewone taal: wat kan ik, wat komt er en wat moet ik doen
   t_skills() {
-    const s = this.s, med = !!this.view.med, sc = this.g.score, won = Object.keys(GAMES).reduce((n, k) => n + sc.medals(k), 0);
-    return `<div class="face"><img class="pf" src="${this.portrait()}"><h3>Hans</h3><small>${levelTitle(s.level)}</small><small>${won} van ${Object.keys(GAMES).length * MEDALS.length} medailles</small>${this.btn(med ? 'Vaardigheden' : 'Medailles', 'med', { img: med ? this.ic.skills : this.ic.medals })}</div>${med ? this.medals() : this.skills()}`;
+    const med = !!this.view.med, pr = this.g.prog; if (!med && !MIJL[this.sel]) this.sel = 'tuin';
+    const list = SKILLS.map((k) => `<button class="vk ${!med && this.sel === k.id ? 'on' : ''}" data-a="skill:${k.id}"><img src="${this.skillIcon[k.id]}"><span>${k.name}</span><b>${pr.skill(k.id)}</b><img class="st" src="${this.ic.star}"></button>`).join('');
+    return `<div class="vks">${list}<button class="vk med ${med ? 'on' : ''}" data-a="med"><img src="${this.ic.medals}"><span>Medailles</span><b>${Object.keys(GAMES).reduce((n, k) => n + this.g.score.medals(k), 0)}</b><img class="st" src="${this.medal[2]}"></button></div>${med ? this.medals() : this.skills()}`;
   }
+  plaatje(q) { const [t, k] = q.split(':'); return t === 'item' ? this.item[k] : t === 'wie' ? portrait(k) : k === 'loep' ? (this.ic.loep ||= url(I.loepIcon())) : this.ic[k]; }
   skills() {
-    const s = this.s, pr = this.g.prog, cur = SKILLS.find((q) => q.id === this.sel), rec = Object.values(RECIPES).filter((q) => q.level === s.level + 1 && !q.need.vlees).length;
-    const rows = SKILLS.map((k) => { const l = pr.skill(k.id); return `<button class="sk ${cur === k ? 'on' : ''}" data-a="pick:${k.id}"><img src="${this.skillIcon[k.id]}"><span class="nm">${k.name}<small>${k.nu(l)}</small></span>${[...Array(10)].map((_, i) => `<u class="${i < l ? 'f' : ''}"></u>`).join('')}<b>${l}</b></button>`; }).join('');
-    return `<div class="skills">${rows}<div class="cut"></div><small class="uit">${cur ? `${cur.name} stijgt door ${cur.door}.` : 'Tik op een vaardigheid om te zien hoe Hans er beter in wordt.'}</small>
-      <div class="row"><img class="ic" style="height:calc(var(--u)*13)" src="${this.ic.house}">Niveau ${s.level}<div class="bar"><i style="width:${pr.xpPart() * 100}%"></i><span>${s.xp} / ${pr.xpNeed()}</span></div></div><small>Niveau ${s.level + 1} geeft 20 munten${rec ? ` en ${rec === 1 ? 'een nieuw recept' : `${rec} nieuwe recepten`}` : ''}.</small></div>`;
+    const k = SKILLS.find((q) => q.id === this.sel), m = MIJL[k.id], xp = this.s.skills[k.id] || 0, l = this.g.prog.skill(k.id), i = Math.min(3, Math.floor(l / 3)), nu = m.stap[i - 1], straks = m.stap[i], left = (i + 1) * 3 - l;
+    const kaart = (kop, q, cls) => `<div class="kt ${cls}"><small>${kop}</small><div class="kp"><img class="${q.img.startsWith('wie') ? 'wie' : ''}" src="${this.plaatje(q.img)}"></div><h3>${q.naam}</h3><p>${q.tekst}</p></div>`;
+    const van = xpFor(l), tot = xpFor(l + 1), n = Math.ceil((tot - xp) / k.ev[m.werk[0]]);
+    return `<div class="vr"><div class="kts">${nu ? kaart('Dit kun je nu', nu, 'nu') : `<div class="kt leeg"><small>Dit kun je nu</small><p>Nog niets bijzonders. Verdien je eerste sterren!</p></div>`}${straks ? kaart(left === 1 ? 'Nog 1 ster' : `Nog ${left} sterren`, straks, 'straks') : `<div class="kt leeg"><p>Je hebt alles vrijgespeeld!</p></div>`}</div>
+      ${l < 10 ? `<div class="row"><img class="ic" src="${this.ic.star}">Volgende ster<div class="bar"><i style="width:${((xp - van) / (tot - van)) * 100}%"></i><span>nog ${n} ${n === 1 ? m.werk[1].replace('briefjes', 'briefje') : m.werk[1]}</span></div></div><small>${m.ook}</small>` : ''}</div>`;
   }
+  // medailles: wat je bijna hebt staat bovenaan, met de volgende medaille en wat die oplevert
   medals() {
-    const sc = this.g.score, cur = GAMES[this.sel] ? this.sel : null;
-    const cell = (k) => { const m = sc.medals(k), next = MEDALS[m]; return `<button class="md ${k === cur ? 'on' : ''}" data-a="pick:${k}"><img src="${this.medal[m]}"><span class="nm">${GAMES[k]}</span>${next ? `<b>nog ${next.at - sc.rec(k).three}x</b>` : '<b class="good">goud!</b>'}</button>`; };
-    let text = `Haal vaak drie sterren in een spelletje: ${MEDALS.map((q) => `${q.at}x is ${q.name} (${q.coins} munten)`).join(', ')}.`;
-    if (cur) { const r = sc.rec(cur), next = MEDALS[sc.medals(cur)], n = next ? next.at - r.three : 0; text = `${GAMES[cur]}: ${next ? `haal nog ${n} keer drie sterren voor ${next.name}. Je krijgt dan ${next.coins} munten` : 'je hebt goud, beter kan niet'}.${r.pts !== undefined ? ` Je record: ${r.low ? secs(r.pts) : r.pts}.` : ''}`; }
-    return `<div class="medals"><small class="uit">${text}</small><div class="cut"></div><div class="mg">${Object.keys(GAMES).map(cell).join('')}</div></div>`;
+    const sc = this.g.score, info = (k) => { const m = sc.medals(k), next = MEDALS[m], n = sc.rec(k).three; return { k, m, next, n, left: next ? next.at - n : 99 }; };
+    const list = Object.keys(GAMES).map(info).sort((a, b) => a.left - b.left || b.n - a.n), cur = list.find((q) => q.k === this.sel) || list[0], r = sc.rec(cur.k), naam = GAMES[cur.k].toLowerCase();
+    const cell = (q) => `<button class="md ${q === cur ? 'on' : ''}" data-a="pick:${q.k}"><span class="nm">${GAMES[q.k]}<em><i style="width:${q.next ? (q.n / q.next.at) * 100 : 100}%"></i></em></span>${q.next ? `<img src="${this.medal[q.m]}">${this.coin(q.next.coins)}` : `<span class="good">klaar</span><img src="${this.medal[2]}">`}</button>`;
+    const text = (cur.next ? `Haal nog ${cur.left} keer drie sterren met ${naam} voor ${cur.next.name}: ${cur.next.coins} munten.` : `Je hebt goud voor ${naam}. Beter kan niet!`) + (r.pts !== undefined ? ` Je record is ${r.low ? secs(r.pts) : r.pts}.` : '');
+    const half = Math.ceil(list.length / 2), kol = (l) => `<div>${l.map(cell).join('')}</div>`;
+    return `<div class="medals"><div class="mt"><img src="${this.medal[Math.min(cur.m, 2)]}"><p>${text}</p></div><div class="mg">${kol(list.slice(0, half))}${kol(list.slice(half))}</div></div>`;
   }
   t_quests() {
     const g = this.g, s = this.s, pr = g.prog, q = pr.quest, line = (v, l) => `<div class="ln ${v ? 'v' : ''}"><span class="ck ${v ? 'v' : ''}"></span>${l}</div>`;
@@ -222,7 +228,8 @@ export class Menus {
     if (a === 'close') return this.close();
     if (a === 'tab') { this.sel = null; if ('tab' in view) view.tab = v; return this.draw(); }
     if (a === 'pick') { this.sel = v; return this.draw(); }
-    if (a === 'med') { this.sel = null; view.med = !view.med; return this.draw(); }
+    if (a === 'med') { this.sel = null; view.med = true; return this.draw(); }
+    if (a === 'skill') { this.sel = v; view.med = false; return this.draw(); }
     if (a === 'story') { view.story = !view.story; return this.draw(); }
     if (a === 'tel') return this.answer(view.opts[+v]);
     if (a === 'opt') { const o = view.opts[+v]; this.close(); if (o.fn) o.fn(); return undefined; }
