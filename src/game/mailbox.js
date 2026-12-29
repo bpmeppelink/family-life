@@ -3,13 +3,13 @@
 import { MiniGames } from './minigames.js';
 import { POST, WIE } from './mailpost.js';
 import { portrait, hansFace } from './portraits.js';
-import { star } from './icons.js';
+import { sterren } from './ster.js';
 import * as pastoor from './pastoor.js';
 import weiland from '../images/start/avond.webp';
 
 const files = import.meta.glob('../images/collega/*.webp', { eager: true, import: 'default' }), PIC = Object.fromEntries(Object.entries(files).map(([f, src]) => [f.split('/').pop().slice(0, -5), src])); // geschilderd door scripts/collegas.py
 if (typeof Image !== 'undefined') for (const src of Object.values(PIC)) new Image().src = src;
-const STAR = star(), STAR0 = star(['#5a4038', '#785848', '#907060', '#b09080']);
+
 const mix = (l) => l.map((q) => [Math.random(), q]).sort((a, b) => a[0] - b[0]).map((q) => q[1]);
 const svg = (w, h, d) => `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${d}</svg>`, R = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
 const BAK = svg(11, 13, R(4, 0, 3, 1, '#fff') + R(0, 1, 11, 2, '#fff') + R(1, 4, 9, 9, '#fff') + R(3, 5, 1, 7, '#c83038') + R(5, 5, 1, 7, '#c83038') + R(7, 5, 1, 7, '#c83038'));
@@ -64,7 +64,7 @@ MiniGames.prototype.mail = function () {
   const slot = () => {
     G.fase = 'eind'; for (const k of ['baas', 'henk', 'ans', 'nep']) bij[k] = ((bij[k] || 0) + 1) % POST[k].length;
     const f = G.pt / tel, st = f > 0.93 ? 3 : f > 0.68 ? 2 : f >= 0.4 ? 1 : 0; this.finish(st, '', st); this.fx = []; this.over = this.top = 4.5;
-    $('.blad').innerHTML = `<div class="eind"><div class="st">${[0, 1, 2].map((i) => `<img src="${(i < st ? STAR : STAR0).toDataURL()}" style="animation-delay:${0.1 + i * 0.18}s">`).join('')}</div><h4 class="groot">Je inbox is leeg!</h4><p>${['De baas belt straks. Neem maar niet op.', 'Dat kan beter, maar iedereen heeft antwoord.', 'Bijna iedereen is tevreden over jou.', 'Iedereen op kantoor is blij met jou.'][st]}</p>${this.win.coins ? `<small>+${this.win.coins} munten</small>` : ''}<div class="ploeg">${['baas', 'henk', 'ans'].map((k) => { const m = list.find((q) => q.soort === k); return `<img src="${foto(m, m.st)}">`; }).join('')}</div></div>`;
+    $('.blad').innerHTML = `<div class="eind"><canvas class="st" width="170" height="100"></canvas><h4 class="groot">Je inbox is leeg!</h4><p>${['De baas belt straks. Neem maar niet op.', 'Dat kan beter, maar iedereen heeft antwoord.', 'Bijna iedereen is tevreden over jou.', 'Iedereen op kantoor is blij met jou.'][st]}</p>${this.win.coins ? `<small>+${this.win.coins} munten</small>` : ''}<div class="ploeg">${['baas', 'henk', 'ans'].map((k) => { const m = list.find((q) => q.soort === k); return `<img src="${foto(m, m.st)}">`; }).join('')}</div></div>`;
     $('.lijst').innerHTML = list.map(rij).join(''); $('.bar em').textContent = teller();
   };
   el.addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (b) kies(b.dataset.o); else if (G.fase === 'typ' || G.fase === 'eind') kies(''); });
@@ -72,7 +72,7 @@ MiniGames.prototype.mail = function () {
     const b = [...el.querySelectorAll('[data-o]')].filter((q) => !q.disabled), d = /^Digit([1-4])$/.exec(c); if (G.fase === 'typ' || G.fase === 'eind') { kies(''); return; }
     if (d && b[d[1] - 1]) kies(b[d[1] - 1].dataset.o); else if (c === 'Delete' || c === 'Backspace') kies('weg'); else if (/^(Space|Enter|KeyE)$/.test(c)) { if (b[G.sel]) kies(b[G.sel].dataset.o); } else if (/^(Arrow|Key[WASD])/.test(c) && b.length) { G.sel = (G.sel + (/Down|Right|KeyS|KeyD/.test(c) ? 1 : -1) + b.length) % b.length; b.forEach((q, i) => q.classList.toggle('op', i === G.sel)); }
   };
-  G.draw = () => {}; G.slot = () => {}; G.einde = () => { clearInterval(typ); klok.forEach(clearTimeout); el.remove(); win.classList.remove('mailwin'); };
+  G.draw = () => {}; G.slot = (_, t) => { const c = $('.st'), x = c && c.getContext('2d'); if (!x) return; x.clearRect(0, 0, 170, 100); sterren(x, t, this.stars, { cx: 85, cy: 78, maat: 'midden', tussen: 42, boog: 4, licht: true }); }; G.einde = () => { clearInterval(typ); klok.forEach(clearTimeout); el.remove(); win.classList.remove('mailwin'); };
   G.quit = () => { if (!list.some((m) => m.klaar)) return false; slot(); return true; }; // wat je laat liggen, telt als fout
   teken(); return G;
 };

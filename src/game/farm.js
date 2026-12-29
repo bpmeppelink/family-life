@@ -11,7 +11,7 @@ export const CROPS = {
   pompoen: { name: 'Pompoen', seeds: 'pompoenzaadjes', sow: 'Pompoenen', days: 6, price: 32, seed: 14, regrow: 0 },
   // groente die bij een seizoen hoort (kalender.js bepaalt welk)
   radijs: { name: 'Radijs', seeds: 'radijszaadjes', sow: 'Radijzen', days: 2, price: 5, seed: 3, regrow: 0 },
-  mais: { name: 'Mais', seeds: 'maiskorrels', sow: 'Mais', days: 5, price: 20, seed: 9, regrow: 0 },
+  mais: { name: 'Mais', seeds: 'maiskorrels', sow: 'Mais', days: 5, price: 20, seed: 9, regrow: 0, veld: true },
   biet: { name: 'Biet', seeds: 'bietenzaadjes', sow: 'Bieten', days: 4, price: 14, seed: 6, regrow: 0 },
   boerenkool: { name: 'Boerenkool', seeds: 'boerenkoolzaadjes', sow: 'Boerenkool', days: 4, price: 9, seed: 12, regrow: 2 },
   spruitjes: { name: 'Spruitjes', seeds: 'spruitjeszaadjes', sow: 'Spruitjes', days: 5, price: 20, seed: 9, regrow: 0 },
@@ -22,11 +22,22 @@ export const CROPS = {
   paprika: { name: 'Paprika', seeds: 'paprikazaadjes', sow: 'Paprika\'s', days: 6, price: 26, seed: 12, regrow: 0 },
   prei: { name: 'Prei', seeds: 'preizaadjes', sow: 'Prei', days: 4, price: 13, seed: 6, regrow: 0 },
   bloemkool: { name: 'Bloemkool', seeds: 'bloemkoolzaadjes', sow: 'Bloemkool', days: 5, price: 20, seed: 9, regrow: 0 },
+  // veld: groeit net als mais alleen in een moestuin op gekochte grond (land.js)
+  tarwe: { name: 'Tarwe', seeds: 'tarwekorrels', sow: 'Tarwe', days: 4, price: 16, seed: 6, regrow: 0, veld: true },
+  gerst: { name: 'Gerst', seeds: 'gerstekorrels', sow: 'Gerst', days: 3, price: 12, seed: 5, regrow: 0, veld: true },
+  hop: { name: 'Hop', seeds: 'hopstekjes', sow: 'Hop', days: 5, price: 12, seed: 18, regrow: 2, veld: true },
 };
 // wiet groeit van water (een bui of de gieter) en is daarna pas te plukken als de zon er een paar uur op heeft geschenen
 export function growWeed(t, rain = false) {
   if (t.age >= 4) { if (!rain) return; t.big = true; } // was hij al rijp? Dan maakt een bui hem nog groter
   if (t.age !== 3) { t.age = 3; t.sun = 0; }
+}
+const randen = new Map(); // het silhouet van een plaatje, een pixel dikker, in een kleur
+function omtrek(img, kleur) {
+  let r = randen.get(img); if (!r) randen.set(img, (r = {})); if (r[kleur]) return r[kleur];
+  const c = document.createElement('canvas'); c.width = img.width + 2; c.height = img.height + 2; const g = c.getContext('2d');
+  for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(img, a, b);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = kleur; g.fillRect(0, 0, c.width, c.height); return (r[kleur] = c);
 }
 export const SUN = 1.5; // uren zon
 export const CROP_KEYS = Object.keys(CROPS);
@@ -34,8 +45,9 @@ CROPS.wiet = { name: 'Wiet', days: 4, price: 15, regrow: 2 }; // staat vast in d
 
 // ---- plantjes in 5 groeistadia (0 = zaadje ... 4 = oogstklaar) ----
 function cropSprite(kind, st) {
-  return makeSprite(20, 28, (p) => {
-    const g = '#4aa838', gd = '#2e7a28', gl = '#8ad85a', x = 10, y = 25;
+  const hoog = kind === 'hop' && st > 1 ? 14 : 0; // hop klimt langs een hoge paal
+  return makeSprite(20, 28 + hoog, (p) => {
+    const g = '#4aa838', gd = '#2e7a28', gl = '#8ad85a', x = 10, y = 25 + hoog;
     if (st === 0) { for (const [a, b] of [[4, 21], [9, 23], [14, 20], [7, 18], [13, 24]]) { p.rect(a, b, 2, 2, '#e8d8a0'); p.px(a, b, '#fff8d8'); } return; }
     if (st === 1) { for (const [a, b] of [[5, 22], [13, 23]]) { p.rect(a, b - 4, 1, 4, gd); p.rect(a - 2, b - 5, 2, 1, g); p.rect(a + 1, b - 6, 2, 1, gl); } return; }
     if (kind === 'wortel') { // twee wortels die uit de aarde steken, met veren loof
@@ -64,6 +76,17 @@ function cropSprite(kind, st) {
       const h = st === 2 ? 11 : st === 3 ? 19 : 24; p.rect(x - 1, y - h, 2, h + 1, gd); p.rect(x - 1, y - h, 1, h, g);
       for (let i = 0; i < (st === 2 ? 2 : 4); i++) { const b = y - 3 - i * (h / 5), d = i % 2 ? 1 : -1; p.line(x, b, x + d * 5, b - 4, g); p.line(x + d * 5, b - 4, x + d * 8, b, g); p.line(x, b + 1, x + d * 5, b - 3, gd); p.px(x + d * 5, b - 5, gl); }
       if (st > 2) { for (const d of [-2, 0, 2]) p.line(x, y - h, x + d, y - h - 2, '#e8d080'); for (const [a, b] of [[x + 2, y - 13], [x - 5, y - 9]]) { const c = st === 4 ? ['#c08010', '#f8d030', '#fff4a0'] : ['#4a8a30', '#8ac850', '#c8f088']; p.rect(a, b, 4, 7, c[0]); p.rect(a, b, 3, 6, c[1]); p.rect(a, b + 1, 1, 3, c[2]); p.rect(a + 1, b - 1, 2, 1, c[1]); if (st === 4) for (const [m, n] of [[1, 1], [2, 3], [1, 5]]) p.px(a + m, b + n, c[0]); p.rect(a, b + 5, 4, 2, g); } }
+    } else if (kind === 'tarwe' || kind === 'gerst') { // een vak vol halmen: tarwe staat rechtop met dikke aren, gerst buigt door en heeft lange haren
+      const T = kind === 'tarwe', K = st < 4 ? [gd, g, gl, '#c8f088'] : T ? ['#8c5414', '#c88820', '#f0bc3c', '#fff0a0'] : ['#94743c', '#c8a85c', '#ecd890', '#fffadc'], h = st === 2 ? 8 : st === 3 ? 14 : T ? 17 : 15;
+      for (const [a, b, q] of [[4, 5, 0], [9, 5, 1], [14, 5, 0], [17, 4, -2], [2, 0, -1], [6, 0, 1], [11, 0, 0], [15, 0, 1]]) {
+        const v = y - b, t = v - h - q; p.rect(a, t, 1, h + q + 1, K[b ? 0 : 1]); p.line(a, v - 3, a + (a % 2 ? 2 : -2), v - 7, K[b ? 1 : 2]); if (st === 2) { p.line(a, v - 2, a - 2, t + 2, K[1]); p.px(a, t, K[2]); continue; }
+        if (T) { p.rect(a - 1, t - 5, 3, 7, K[0]); p.rect(a - 1, t - 5, 2, 6, K[1]); for (const n of [0, 2, 4]) { p.px(a - 1, t - 5 + n, K[3]); p.px(a + 1, t - 4 + n, K[2]); } p.px(a, t - 6, K[2]); p.px(a, t - 7, K[1]); }
+        else { const d = a < 10 ? -1 : 1; for (let i = 0; i < 6; i++) { const X = a + d * (i >> 1), Y = t - 2 + (i > 3 ? i - 3 : 1 - Math.min(i, 2)); p.rect(X, Y, 2, 2, K[i % 2 ? 1 : 2]); p.px(X, Y, K[3]); p.line(X, Y, X + d * 3, Y - 4 + (i >> 1), K[i % 2 ? 2 : 1]); } }
+      }
+    } else if (kind === 'hop') { // ranken langs een paal met touwen, vol lichtgroene bellen
+      const top = 3, h = st === 2 ? 14 : st === 3 ? 27 : 35; p.rect(x - 1, top, 2, y - top + 1, '#8a5a30'); p.rect(x - 1, top, 1, y - top + 1, '#c89058'); for (const d of [-1, 1]) p.line(x, top + 2, x + d * 8, y, '#d8c498');
+      for (let i = 0; i < h; i += 3) for (const d of [-1, 1, 0]) { if (!d && i % 2) continue; const u = i / (y - top - 2), X = x + d * Math.round(8 * (1 - u)), Y = y - i - (d ? 0 : 1), r = i > h - 4 ? 1 : 2; p.ellipse(X, Y, r, r, gd); p.ellipse(X, Y - 1, r, 1, (i + d) % 2 ? g : '#3c9434'); p.px(X - 1, Y - 1, gl); }
+      if (st > 2) for (const [a, b] of [[4, 8], [15, 10], [9, 14], [4, 17], [15, 19], [10, 23], [6, 27], [13, 29], [3, 1], [16, 2]].slice(0, st === 3 ? 6 : 10)) { const X = a, Y = y - b; if (st === 3) { p.rect(X, Y, 2, 2, '#c8f088'); continue; } p.rect(X - 1, Y - 2, 4, 4, '#5c8c28'); p.rect(X, Y + 2, 2, 2, '#5c8c28'); p.rect(X - 1, Y - 2, 3, 3, '#b8dc58'); p.px(X, Y + 2, '#b8dc58'); p.px(X - 1, Y - 2, '#f4ffc0'); p.px(X + 1, Y - 1, '#f4ffc0'); p.px(X, Y, '#7cac38'); }
     } else if (kind === 'biet') { // donkerrode knol, blad met rode nerven
       for (const [a, b] of [[5, y - 3], [14, y]]) { const h = st === 2 ? 6 : 10, r = st === 4 ? 4 : st === 3 ? 2 : 0; for (const d of [-3, 0, 3]) { const T = b - r - h + Math.abs(d); p.line(a, b - r, a + d, T + 2, '#c02858'); p.ellipse(a + d, T + 2, 1, 3, d ? gd : g); p.rect(a + d, T + 1, 1, 3, '#e04870'); } if (r) { p.ellipse(a, b - r + 2, r, r - 1, '#5c1038'); p.ellipse(a, b - r + 1, r - 1, r - 2, '#9c2058'); p.rect(a - 2, b - r, 2, 1, '#e070a0'); } }
     } else if (kind === 'boerenkool') { // krullend blauwgroen blad op een stronk
@@ -178,13 +201,18 @@ export class Farm {
       if (t.watered || t.wet) { ctx.fillStyle = 'rgba(160,200,255,0.35)'; ctx.fillRect(x + 3, y + 3, 2, 1); ctx.fillRect(x + 10, y + 9, 2, 1); }
     }
   }
-  actors(cx, cy, vw, vh) {
+  // aim = het vak waar Hans naar kijkt: die wietplant krijgt een rand en komt voor de plant onder hem, zodat je ziet welke plant je plukt
+  actors(cx, cy, vw, vh, aim = null, rand = '#ffffff') {
     const out = [];
     for (const t of this.tiles.values()) {
       if (!t.crop) continue;
       const st = this.stage(t), img = this.sprites[t.crop][t.big && st > 2 ? st + 2 : st];
       const x = t.tx * PPM + 1, y = t.ty * PPM + 15 - img.height + 2;
       if (x - cx > vw || y - cy > vh || x + 20 < cx || y + img.height < cy) continue;
+      if (aim && t.crop === 'wiet' && t.tx === aim[0] && t.ty === aim[1]) {
+        const X = x - cx - ((img.width - 16) >> 1), Y = y - cy, o = omtrek(img, rand);
+        out.push({ base: t.ty * PPM + (this.get(t.tx, t.ty + 1) ? 31 : 14), sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => { ctx.drawImage(o, X - 1, Y - 1); ctx.drawImage(img, X, Y); } }); continue;
+      }
       out.push({ base: t.ty * PPM + 14, sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => ctx.drawImage(img, x - cx - ((img.width - 16) >> 1), y - cy) });
     }
     return out;

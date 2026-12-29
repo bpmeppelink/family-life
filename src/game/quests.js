@@ -33,7 +33,7 @@ export const STORY = [
   { title: 'Hans in concert', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: MUZIEK, coins: 60, text: 'Dus jij hebt een geluiddichte studio, stouterd? Handig, want ik kan nogal luid zijn. Speel eens drie nummers op de piano of het drumstel, of samen met je bandje.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Hans! Mijn man raakt nooit de juiste snaar.\nHans: Eh... biertje?' },
 ];
 
-// vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel
+// vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel; wat je vrijspeelt staat in vaardig.js
 export const SKILLS = [
   { id: 'tuin', name: 'Tuinieren', ev: { hoe: 1, plant: 1, water: 1, harvest: 4, weed: 2, pear: 4 }, perk: 'Elke ster geeft 4% meer kans op een dubbele oogst.' },
   { id: 'koken', name: 'Koken', ev: { cook: 10, eat: 1 }, perk: 'Met elke ster wordt het groene vlak bij het koken breder.' },
@@ -41,12 +41,11 @@ export const SKILLS = [
   { id: 'dieren', name: 'Dieren', ev: { feed: 6, egg: 3, pet: 3, voer: 5, melk: 4, honing: 3, aai: 2 }, perk: 'Elke ster geeft 5% meer kans op een extra ei.' },
   { id: 'buurt', name: 'Burenhulp', ev: { order: 12, sell: 1 }, perk: 'Met elke ster krijg je 3% meer munten voor de briefjes.' },
 ];
-export const skillLevel = (x) => { let l = 0; while (l < 10 && x >= 10 * (l + 1) + 5 * l * (l + 1)) l++; return l; };
+export const xpFor = (l) => 10 * l + 5 * l * (l - 1); // zoveel punten heb je nodig voor ster l
+export const skillLevel = (x) => { let l = 0; while (l < 10 && x >= xpFor(l + 1)) l++; return l; };
 
 const NEED = (l) => 50 + l * 40;               // ervaring van niveau l naar l + 1
-const TITLES = ['Nieuwkomer', 'Klusser', 'Tuinier', 'Thuiskok', 'Goede buur', 'Tuinheld', 'Buurtheld', 'Happy Homie'];
 const PERKS = { 3: 'Je krijgt een grotere gieter. Daar past twee keer zoveel water in!', 4: 'Je krijgt nieuwe schoenen. Daarmee loop je sneller.', 6: 'Je krijgt een gouden schoffel. Schoffelen kost je geen energie meer.' };
-export const levelTitle = (l) => TITLES[Math.min(TITLES.length, l) - 1];
 
 const PAT = 'Buurvrouw Patricia';
 const WHO = ['Buurvrouw Anita', 'Buurman Manny', 'Buurjongen Sem', 'Bakker Joost', 'Juf Marloes', 'Boer Henk', POL, ACTIVIST, KWA, PAT];
@@ -162,7 +161,7 @@ const JOBS = [
 ];
 
 // late soorten vragen de buren pas als je wat verder bent; en alleen wat nu ook groeit
-const LATER = ['aardbei', 'pompoen', 'mais', 'spruitjes', 'paprika', 'bloemkool'], fresh = (k) => Object.keys(RECIPES[k].need).every((i) => (CROPS[i] ? inSeason(i) : i !== 'peer' || !isWinter()));
+const LATER = ['aardbei', 'pompoen', 'mais', 'spruitjes', 'paprika', 'bloemkool'], fresh = (k, akker) => Object.keys(RECIPES[k].need).every((i) => (CROPS[i] ? inSeason(i) && (akker || !CROPS[i].veld) : i !== 'peer' || !isWinter()));
 const topic = (o) => (o.ev === 'water:wiet' || (RECIPES[o.item] && RECIPES[o.item].high) ? 'wiet' : o.ev === 'pear' ? 'peer' : o.ev === 'cook' || RECIPES[o.item] ? 'koken' : o.item || o.ev); // waar gaat het briefje over?
 
 const worth = (k, n) => (k === 'wiet' ? 25 * n : Math.round((ITEMS[k].price * n * 1.5) / 5) * 5 + 5); // een briefje betaalt beter dan de verkoopkist
@@ -181,10 +180,10 @@ export class Progress {
     for (const k of keys) s.today[k] = (s.today[k] || 0) + n;
     for (const k of SKILLS) if (k.ev[kind]) {
       const old = this.skill(k.id); s.skills[k.id] = (s.skills[k.id] || 0) + k.ev[kind] * n;
-      if (this.skill(k.id) > old) this.g.hud.say(`Je krijgt een ster voor ${k.name.toLowerCase()}! Dat is ster ${this.skill(k.id)} van de 10.\n${k.perk}`);
+      if (this.skill(k.id) > old) { this.g._ster(); this.g.hud.say(`Je krijgt een ster voor ${k.name.toLowerCase()}! Dat is ster ${this.skill(k.id)} van de 10.\n${k.perk}`); }
     }
     for (const o of s.orders) if (o.ev && keys.includes(o.ev) && o.have < o.n) { o.have = Math.min(o.n, o.have + n); if (o.have === o.n) this.g.hud.say(`Klaar: ${o.title}!\n${o.who} heeft je beloning op het prikbord gehangen.`); }
-    this.g.regina.ev(kind, n); this.g.pat.ev(kind, n);
+    this.g.regina.ev(kind, n); this.g.karakter.ev(kind); this.g.pat.ev(kind, n);
     const q = this.quest;
     if (q && keys.includes(q.ev)) { s.quest.n += n; this._check(); }
   }
@@ -215,7 +214,7 @@ export class Progress {
     while (s.xp >= NEED(s.level)) {
       s.xp -= NEED(s.level); s.level++; s.coins += 20;
       const rec = Object.values(RECIPES).filter((r) => r.level === s.level && !r.need.vlees).map((r) => r.name.toLowerCase());
-      const lines = [`Niveau ${s.level}: ${levelTitle(s.level)}! Je krijgt 20 munten.`];
+      const lines = [`Je bent nu niveau ${s.level}! Je krijgt 20 munten.`];
       if (PERKS[s.level]) lines.push(PERKS[s.level]);
       if (rec.length) lines.push(`${rec.length > 1 ? 'Nieuwe recepten' : 'Nieuw recept'}: ${rec.join(' en ')}.`);
       this.g.klik('niveau'); this.g.hud.say(lines.join('\n'));
@@ -240,8 +239,8 @@ export class Progress {
       if (who === MAN) { const n = 1 + Math.floor(r() * 2), dish = Object.keys(RECIPES).filter((k) => RECIPES[k].high && RECIPES[k].level <= s.level && (!RECIPES[k].oven || (s.plan && s.plan.oven))); o = dish.length && r() < 0.35 ? this._mannyDish(dish[Math.floor(r() * dish.length)]) : r() < 0.6 ? { item: 'wiet', n, title: cap(amount(n, 'wiet')), coins: 25 * n } : { ev: 'water:wiet', n: 4, title: 'Wietplanten water geven', coins: 15, have: 0 }; }
       else if (r() < 0.4) { const jobs = JOBS.filter((q) => !isWinter() || (q.ev !== 'pear' && q.ev !== 'water')), j = jobs[Math.floor(r() * jobs.length)]; o = { ...j, have: 0 }; }
       else {
-        const dishes = Object.keys(RECIPES).filter((k) => RECIPES[k].level <= s.level && k !== 'stoofpot' && !RECIPES[k].high && !RECIPES[k].oven && fresh(k)); // wietgerechten zijn alleen voor Manny
-        const pool = r() < 0.35 ? dishes : [...season().crops.filter((k) => s.level > 3 || !LATER.includes(k)), 'ei', ...(isWinter() ? [] : ['peer'])];
+        const dishes = Object.keys(RECIPES).filter((k) => RECIPES[k].level <= s.level && k !== 'stoofpot' && !RECIPES[k].high && !RECIPES[k].oven && fresh(k, this.g.land.akker)); // wietgerechten zijn alleen voor Manny
+        const pool = r() < 0.35 ? dishes : [...season().crops.filter((k) => (s.level > 3 || !LATER.includes(k)) && (!CROPS[k].veld || this.g.land.akker)), 'ei', ...(isWinter() ? [] : ['peer'])];
         const item = pool[Math.floor(r() * pool.length)], n = RECIPES[item] || /pompoen|mais|spruitjes|paprika|bloemkool/.test(item) ? 1 : 2 + Math.floor(r() * 3);
         o = { item, n, title: cap(amount(n, item)), coins: worth(item, n) };
       }
