@@ -1,5 +1,5 @@
 // Grote aankopen om voor te sparen. Alles wat je koopt, zie je meteen staan en verandert ook echt iets in het spel.
-import { canvas, PPM, hex, mix } from './pix.js';
+import { canvas, PPM } from './pix.js';
 import { ding } from './winkelart.js';
 import { PLOT, BEDS, inPlot } from './garden.js';
 
@@ -9,29 +9,15 @@ export const PLANS = {
   truus: { name: 'Kip Truus', price: 300, text: 'Een derde kip. Zo krijg je elke dag een ei extra.', done: 'Tok! Truus is ingetrokken bij Henny en Kakel. Ze is nog wat verlegen.' },
   maaier: { name: 'Robotmaaier', price: 450, text: 'Rijdt overdag door de tuin en haalt zelf het onkruid weg.', done: 'De robotmaaier rijdt! De kippen vertrouwen het nog niet helemaal.' },
   disco: { name: 'Lichtshow', price: 600, text: 'Een discobol in de studio. Van muziek maken word je twee keer zo blij.', done: 'Er hangt een discobol in je studio. Zet de buren maar vast oordoppen klaar!' },
-  oven: { name: 'Pizzaoven', price: 700, text: 'Voor op het terras. Pizza geeft heel veel energie en geluk.', done: 'De pizzaoven staat op het terras. Voor een pizza heb je twee tomaten en een ei nodig.' },
+  oven: { name: 'Pizzaoven', price: 700, text: 'Voor op het terras achterin. Pizza geeft heel veel energie en geluk.', done: 'De pizzaoven staat op het terras achterin, tussen de studio en de loungebank. Je kunt er acht soorten pizza in bakken.' },
   kas: { name: 'Kas', price: 1000, text: 'Komt over de tomatenbak. Alles groeit daar twee keer zo snel.', done: 'De kas staat over de tomatenbak. Alles groeit daar nu twee keer zo snel!' },
   keuken: { name: 'Nieuwe keuken', price: 1800, text: 'Een perfect gerecht is genoeg voor drie porties in plaats van twee.', done: 'Wat een keuken! Kook je perfect, dan heb je nu genoeg voor drie porties.' },
   hottub: { name: 'Hottub', price: 3500, text: 'Voor in de studio. Eén keer per dag word je er helemaal fit en gelukkig van.', done: 'De hottub staat in de studio en het water is al warm. Zwembroek aan!' },
 };
 export const PLAN_KEYS = Object.keys(PLANS);
-export const OVEN = [11.95, 25.6], TUB = [11.7, 9.7];
+export const OVEN = [14.35, 40.25], TUB = [11.7, 9.7];
 const GLASS = BEDS[1], inGlass = (x, y) => x >= GLASS[0] && x < GLASS[0] + 2 && y >= GLASS[1] && y < GLASS[1] + 2;
 const TUB_SAY = ['Aaah. Bubbels op precies de goede plek.', 'Hans sluit zijn ogen. Heel even bestaat er geen afwas.', 'Dit is het leven. Alleen een biertje ontbreekt nog.', 'Je vingers worden rimpelig. Dat hoort erbij.'];
-
-// ---------- tekeningen (de spullen zelf: winkelart.js) ----------
-// nieuwe kleuren over de bestaande kasten: donkergroene deurtjes, marmeren blad, messing knopjes en een stalen koelkast
-const lum = (c) => (c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11) / 255;
-const ramp = (list, v) => { const q = Math.max(0, Math.min(0.999, v)) * (list.length - 1), i = Math.floor(q); return mix(hex(list[i]), hex(list[i + 1]), Math.round((q - i) * 3) / 3); };
-const GREEN = ['#143c34', '#1c5448', '#28705c', '#3c8c70'], STONE = ['#d0ccc8', '#ece8e4', '#ffffff'], STEEL = ['#5c6878', '#94a0b0', '#c8d4e0', '#f4faff'];
-const LOOK = {
-  kast: (c, l) => (Math.max(...c) - Math.min(...c) > 40 ? null : l > 0.6 ? ramp(GREEN, (l - 0.6) / 0.36) : l > 0.13 ? ramp(STONE, l * 2) : null),
-  fornuis: (c, l) => (c[2] > c[0] * 1.5 || l > 0.6 ? null : l > 0.1 ? ramp(['#7c1c20', '#b43430', '#e86850'], (l - 0.1) * 3) : null),
-  koelkast: (c, l) => (l > 0.2 ? ramp(STEEL, (l - 0.3) / 0.7) : null),
-  buffet: (c, l) => (c[0] > c[1] * 1.45 && c[2] > c[1] ? ramp(GREEN, l * 2.4) : null),
-  muur: (c) => (c[0] > c[1] + 24 && c[0] < 200 && Math.abs(c[1] - c[2]) < 14 ? mix(c, [232, 216, 176], 0.7) : null),
-};
-function paint(img, fn) { const c = canvas(img.width, img.height), g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3] > 200) { const q = [a[i], a[i + 1], a[i + 2]], n = fn(q, lum(q)); if (n) [a[i], a[i + 1], a[i + 2]] = n; } g.putImageData(d, 0, 0); return c; }
 
 export class Projects {
   constructor(game) {
@@ -45,16 +31,14 @@ export class Projects {
       hottub: [['kuipA', -1.4], ['water0', -1.39], ['eend', -1.38], ['kuipV', 0]].map(([k, b]) => (k === 'eend' ? f3.add(ding(k), TUB[0] + 0.85, TUB[1] - 1.35, { base: TUB[1] + b, alpha: 0 }) : f3.add(ding(k), TUB[0], TUB[1], { base: TUB[1] + b, alpha: 0 }))),
       disco: [f3.addOverhead(this.balls[0], 8.62, 3.5, { alpha: 0 })],
     };
-    // de keukenkasten staan al op de kaart: zoek ze op en maak er een tweede versie van
-    const near = (x, y) => f2.entities.find((q) => Math.abs(q.x + q.img.width / 2 - x * PPM) < 3 && Math.abs(q.y + q.img.height - y * PPM) < 3);
-    this.kitchen = [['kast', 3.3, 28.6], ['fornuis', 2.9, 28.65], ['kast', 1.35, 30.7], ['kast', 1.35, 31.4], ['koelkast', 6.2, 28.5], ['buffet', 7.4, 28.45], ['muur', 5.375, 27.625]].map(([k, x, y]) => ({ k, e: near(x, y) })).filter((q) => q.e).map((q) => ({ e: q.e, old: q.e.img, look: LOOK[q.k] }));
+    this.kitchen = f2.entities.filter((e) => e.nieuw); // de nieuwe keuken: zelfde plek, andere tekening (house.js)
   }
   get s() { return this.g.state; }
   has(k) { return !!(this.s.plan && this.s.plan[k]); }
   glass(t) { return this.has('kas') && inGlass(t.tx, t.ty); } // in de kas is het altijd het goede seizoen
   visuals() {
     for (const [k, l] of Object.entries(this.e)) for (const e of l) e.alpha = this.has(k) ? 1 : 0;
-    for (const q of this.kitchen) q.e.img = this.has('keuken') ? (q.nieuw ||= paint(q.old, q.look)) : q.old;
+    for (const e of this.kitchen) e.img = this.has('keuken') ? e.nieuw : e.oud;
     const [f0, , , f3] = this.g.floors;
     if (this.has('oven') && !this.solidOven) { this.solidOven = true; f0.block([OVEN[0] - 0.7, OVEN[1] - 0.55, OVEN[0] + 0.7, OVEN[1]]); }
     if (this.has('hottub') && !this.solidTub) { this.solidTub = true; f3.block([TUB[0] - 1.55, TUB[1] - 1.5, TUB[0] + 1.55, TUB[1]]); }

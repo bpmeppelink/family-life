@@ -75,9 +75,9 @@ export class Sound {
   update(dt, indoor) {
     this.indoor += (indoor - this.indoor) * Math.min(1, dt * 3);
     this.outLp.frequency.value = 12000 - this.indoor * 10800;
-    this.outGain.gain.value = 1 - this.indoor * 0.45;
+    this.outGain.gain.value = this.diep ? 0 : 1 - this.indoor * 0.45;
     this._birdT -= dt;
-    if (this._birdT <= 0 && this.wet > 0.3) this._birdT = 1; // vogels schuilen voor de regen
+    if (this._birdT <= 0 && (this.wet > 0.3 || this.donker)) this._birdT = 1; // vogels schuilen voor de regen en slapen 's nachts
     if (this._birdT <= 0) { this.chirp(); this._birdT = 0.4 + Math.random() * (Math.random() < 0.3 ? 4 : 1.6); }
   }
 }
@@ -98,6 +98,15 @@ Sound.prototype.sfx = function (kind) {
     const g = c.createGain(); g.gain.setValueAtTime(vol, t + delay); g.gain.exponentialRampToValueAtTime(0.001, t + delay + len);
     n.connect(f).connect(g).connect(this.master); n.start(t + delay, Math.random()); n.stop(t + delay + len + 0.02);
   };
+  // het grottenstelsel
+  if (kind === 'zwiep') noise(0.13, 2600, 0.9, 0.55);
+  if (kind === 'raak') { noise(0.09, 700, 0.8, 1.3); tone(240, 90, 0.1, 'square', 0.07); }
+  if (kind === 'klonk') { tone(1320, 1240, 0.16, 'square', 0.035); tone(2090, 2010, 0.22, 'triangle', 0.05); noise(0.04, 3200, 1, 0.5); }
+  if (kind === 'plop') { tone(520, 120, 0.16, 'triangle', 0.14); noise(0.12, 500, 0.8, 0.6); }
+  if (kind === 'piep') { tone(2700, 3500, 0.07, 'triangle', 0.035); tone(3300, 2500, 0.08, 'triangle', 0.03, 0.08); }
+  if (kind === 'au') { tone(330, 120, 0.2, 'sawtooth', 0.08); noise(0.1, 400, 0.8, 1); }
+  if (kind === 'breek') { noise(0.18, 1900, 0.7, 0.9); noise(0.1, 480, 1, 1.1); tone(900, 300, 0.08, 'square', 0.03); }
+  if (kind === 'hek') { for (let i = 0; i < 7; i++) { noise(0.05, 1500 + (i % 2) * 700, 3, 0.6, 'bandpass', i * 0.09); tone(150 - i * 6, 110, 0.06, 'square', 0.04, i * 0.09); } noise(0.2, 200, 0.8, 1.6, 'lowpass', 0.66); }
   if (kind === 'toet') { for (const d of [0, 0.2]) { tone(440, 436, 0.13, 'square', 0.05, d); tone(554, 550, 0.13, 'square', 0.04, d); } }
   if (kind === 'hoe') { noise(0.12, 300, 1, 1.4); tone(140, 70, 0.1, 'triangle', 0.12); }
   else if (kind === 'water') { for (let i = 0; i < 5; i++) noise(0.08, 1800 + Math.random() * 1500, 2, 0.5, 'bandpass', i * 0.05); }
@@ -123,6 +132,13 @@ Sound.prototype.sfx = function (kind) {
   else if (kind === 'app') { for (const q of [0, 0.16]) { tone(92, 90, 0.11, 'square', 0.035, q); } tone(1175, 1170, 0.12, 'sine', 0.07, 0.3); tone(1568, 1560, 0.22, 'sine', 0.07, 0.4); }
   else if (kind === 'burp') { tone(150, 70, 0.4, 'sawtooth', 0.07); tone(96, 60, 0.35, 'square', 0.04, 0.05); }
   else if (kind === 'wash') { noise(0.6, 400, 0.5, 0.4, 'lowpass'); }
+};
+// een lettergreepje van iemand die praat; hz = hoe hoog zijn stem is (gesprek.js)
+Sound.prototype.stem = function (hz) {
+  const c = this.ctx, t = c.currentTime; if (t - (this._last.stem ?? -9) < 0.03) return; this._last.stem = t;
+  const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain(), q = hz * (0.9 + Math.random() * 0.22); o.type = 'square'; f.type = 'lowpass'; f.frequency.value = 500 + hz * 2.4;
+  o.frequency.setValueAtTime(q * 1.06, t); o.frequency.exponentialRampToValueAtTime(q * 0.92, t + 0.05); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.045, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.055);
+  o.connect(f).connect(g).connect(this.master); o.start(t); o.stop(t + 0.06);
 };
 Sound.prototype.vacuum = function (on) {
   const c = this.ctx;
@@ -217,4 +233,10 @@ Sound.prototype.party = function (k, indoor) {
   const p = this._pt, t = c.currentTime; p.g.gain.setTargetAtTime(k * 0.5, t, 0.4); p.f.frequency.setTargetAtTime(indoor ? 150 : 520, t, 0.4); if (k <= 0) return; if (p.at < t) p.at = t + 0.05;
   while (p.at < t + 0.25) { const e = 60 / 116 / 2, i = p.i++, at = p.at, tone = (type, a, b, len, v) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + len); g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(0.001, at + len); o.connect(g).connect(p.f); o.start(at); o.stop(at + len + 0.02); };
     if (i % 2 === 0) tone('sine', 130, 44, 0.2, 0.9); const n = [55, 55, 65.4, 49][(i >> 3) % 4]; if (i % 2 || i % 8 === 6) tone('sawtooth', n * (i % 4 === 3 ? 2 : 1), n, 0.18, 0.28); if (i % 16 > 11) tone('square', n * 6, n * 6, 0.1, 0.1); p.at += e; }
+};
+// ambience van het grottenstelsel: een eigen opname van een minuut (scripts/grotgeluid.py) die naadloos rondgaat
+const GROTGELUID = new URL('../music/grot.m4a', import.meta.url).href, KOP = 1, LUS = 64; // een seconde voorloop, dan 64 seconden lus
+Sound.prototype.grot = function (k) {
+  const c = this.ctx; if (!this._gr) { if (k <= 0) return; const g = c.createGain(); g.gain.value = 0; g.connect(this.master); this._gr = { g, k: 0 }; const q = this._gr; fetch(GROTGELUID).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)).then((b) => { const n = c.createBufferSource(); n.buffer = b; n.loop = true; n.loopStart = KOP; n.loopEnd = KOP + LUS; n.connect(g); n.start(0, KOP); }).catch(() => {}); }
+  if (this._gr.k !== k) { this._gr.k = k; this._gr.g.gain.setTargetAtTime(k * 0.8, c.currentTime, k ? 1.2 : 0.4); }
 };

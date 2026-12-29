@@ -44,7 +44,7 @@ export class Weather {
     this.wind = Math.min(1, m.wind * (0.72 + 0.28 * Math.sin(g.t * 0.35) + 0.2 * Math.sin(g.t * 0.9 + 1)) + this.k * 0.25);
     this._life(h, b, m);
     this.k += Math.max(-dt * 0.3, Math.min(dt * 0.3, (on ? 1 : 0) - this.k)); // trekt rustig op en weg
-    g.sound.rain(b && b.snow ? 0 : this.k, g.floorIdx === 0 ? 0 : 1);
+    g.sound.rain((b && b.snow) || g.caves.in ? 0 : this.k, g.floorIdx === 0 ? 0 : 1);
     if (this.raining && s.rained !== s.day) { for (const t of g.farm.tiles.values()) if (t.crop === 'wiet') growWeed(t, true); s.rained = s.day; s.grown = 0; g.hud.say(b && b.snow ? 'Het sneeuwt! De sneeuw smelt op je planten, dus water geven hoeft niet.' : b && b.storm ? 'Het gaat onweren! Je planten krijgen vanzelf water.' : 'Het regent. Je planten krijgen vanzelf water!'); if (!s.stove) g.hud.say(`Tip: ${g.floorIdx === 0 ? 'ga lekker naar binnen' : 'blijf lekker binnen'} en steek het haardvuur aan.${s.wood ? '' : ' Hout ligt in het houthok bij de containers.'}`); }
     if (this.raining) for (const t of g.farm.tiles.values()) t.wet = true;
     if (this.k < 0.1 && h > 7 && h < 20) { // zon op de wietplanten
@@ -57,7 +57,7 @@ export class Weather {
       else { s.chores.weeds = s.chores.weeds.concat(g._makeWeeds(9, s.day * 13 + 5)); g.regina.weedy(); g.hud.say('De bui is over. Kijk nou, het onkruid schiet de grond uit! De wiet is ook flink gegroeid. Nu nog wat zon.'); }
     }
     this.flash = Math.max(0, this.flash - dt * 2.6);
-    if (this.k > 0.7 && b && b.storm) { this.next -= dt; if (this.next <= 0) { this.next = 7 + Math.random() * 9; this.flash = 1; this.bolt = null; const far = 0.4 + Math.random() * 1.6; g.sound.thunder(far); } }
+    if (this.k > 0.7 && b && b.storm && !g.caves.in) { this.next -= dt; if (this.next <= 0) { this.next = 7 + Math.random() * 9; this.flash = 1; this.bolt = null; const far = 0.4 + Math.random() * 1.6; g.sound.thunder(far); } }
     for (const q of this.rings) q.t -= dt; this.rings = this.rings.filter((q) => q.t > 0);
     if (this.k > 0.2 && g.floorIdx === 0 && !(b && b.snow)) for (let i = 0; i < 4; i++) if (Math.random() < this.k * 0.8) this.rings.push({ x: g.cam.x + Math.random() * g.vw, y: g.cam.y + Math.random() * g.vh, t: 0.22 });
   }

@@ -3,13 +3,13 @@
 // Toon: warm en gevat, hij maakt zelf de grappen. Geen grappen over accent of afkomst.
 // Balans: een bestelling per dag, duurder dan zelf koken, en je kunt het eten niet verkopen of aan de buren geven.
 import { makeSprite, PPM } from './pix.js';
+import { Bezoeker } from './bezoeker.js';
 import { next } from './bezoek.js';
-import { portrait } from './portraits.js';
 import { TAKEOUT } from './items.js';
 import { GROOT } from './eten.js';
 
-const HUIS = 2, FRIDGE = [6.2, 28.75], FACE = () => portrait('Wong');
-const SPOT = [12.75, 45.9], BIKE = [11.0, 46.3], FROM = 47.4, SPEED = 2.4; // waar hij staat, waar zijn scooter staat, waar hij vandaan komt (m)
+const HUIS = 2, FRIDGE = [6.2, 28.75];
+const SPOT = [13.0, 32.6], BIKE = [11.0, 45.1], FROM = 47.4, RIJ = 2.4; // waar hij staat op het pad, waar zijn scooter op de oprit staat, waar hij vandaan komt (m), en hoe hard hij rijdt
 const OPEN = 12 * 60, CLOSE = 21 * 60, RIDE = 45;                            // keuken open van 12 tot 21 uur; onderweg: 45 minuten op de klok
 const FULL_CARD = 5;                                                         // elke vijfde bestelling: een extra portie
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
@@ -32,7 +32,7 @@ const TALKS = [
     ['Ik bel liever', 'Zie je wel! Ik ga haar meteen bellen om dat te vertellen. Ze neemt alleen nooit op.']]],
   ['De spreuken in de gelukskoekjes schrijf ik zelf. Elke zondagavond, aan de keukentafel.', [
     ['Komen ze altijd uit?', 'Altijd. Je moet ze alleen vaag genoeg opschrijven. Dat doen ze bij het weerbericht ook.'],
-    ['Heb je er een voor mij?', 'Wie te lang op de oprit praat, eet koude nasi. Die verzin ik nu ter plekke.']]],
+    ['Heb je er een voor mij?', 'Wie te lang in de tuin praat, eet koude nasi. Die verzin ik nu ter plekke.']]],
   ['Elke avond kook ik voor het hele dorp. En weet je wat ik zelf eet als ik thuiskom?', [
     ['Een rijsttafel?', 'Een boterham met pindakaas. Staand bij het aanrecht. Heerlijk! Vertel het niet verder.'],
     ['Stamppot?', 'Alleen op woensdag. Met sambal. Mijn vrouw doet dan alsof ze het niet ziet.']]],
@@ -48,9 +48,6 @@ const TALKS = [
   ['Ik heb het uitgerekend, Hans. Ik heb meer saus geroerd dan er water in het Reitdiep zit.', [
     ['Klopt dat wel?', 'Nee. Maar je keek heel even onder de indruk. Daar doe ik het voor.'],
     ['Wat zit er in die saus?', 'Dat recept ligt in een kluis. Nou ja, in een koektrommel. Maar dat weten de dieven niet.']]],
-  ['Ik heb lang over je nummer nagedacht, Hans. Jij wordt nummer 57. Met pen!', [
-    ['Wat is nummer 57?', 'Dat gerecht bestaat nog niet. Ik moet het nog verzinnen, en het moet wel bij je passen. Dat duurt even.'],
-    ['Wat een eer!', 'Zeker. Je staat nu tussen de tjap tjoy en de gebakken banaan. Het hele dorp wil daar wel staan.']]],
 ];
 // zelfgeschreven spreuken; de helft is stiekem een tip
 const LUCK = [
@@ -66,15 +63,16 @@ const BYE = ['Eet smakelijk!', 'Tot het volgende nummer!', 'Niet te veel sambal,
 const SK = '#eca880', SKD = '#c87c58', SKL = '#fccca8', HAIR = '#34343c', HAIRL = '#74747e', JAS = '#6c5c50', JASL = '#8c7a6a', JASD = '#483c36', VEST = '#24405c', RED = '#d83028', REDL = '#ff7058', REDD = '#941c20', GOLD = '#f8c840', JEANS = '#3c4458', JEANSD = '#2a3044', SHOE = '#28242c', TIRE = '#24222c', STEEL = '#b0b8c8';
 const dragon = (p, x, y) => { p.rect(x, y + 1, 7, 4, GOLD); p.px(x, y, GOLD); p.px(x + 6, y, GOLD); p.px(x + 1, y + 2, REDD); p.px(x + 5, y + 2, REDD); p.rect(x + 2, y + 4, 3, 1, '#ffffff'); }; // lachend drakenkopje, 7 x 5
 // staand, van voren, met een tasje eten in zijn hand
-const man = ({ talk = false, blink = false, bag = true } = {}) => makeSprite(20, 30, (p) => {
+const man = ({ talk = false, blink = false, bag = true, step = 0, back = false } = {}) => makeSprite(20, 30, (p) => {
   const R = (x, y, w, h, c) => p.rect(x, y, w, h, c);
-  R(4, 21, 4, 7, JEANS); R(8, 21, 4, 7, JEANSD); R(3, 28, 5, 2, SHOE); R(8, 28, 5, 2, SHOE);
+  const l = step === 1 ? 2 : 0, r = step === 2 ? 2 : 0; R(4, 21, 4, 7 - l, JEANS); R(8, 21, 4, 7 - r, JEANSD); R(3, 28 - l, 5, 2, SHOE); R(8, 28 - r, 5, 2, SHOE);
   R(2, 12, 12, 10, JAS); R(2, 12, 2, 9, JASL); R(12, 13, 2, 9, JASD); R(5, 12, 6, 9, VEST); R(6, 12, 4, 2, RED); R(7, 14, 2, 1, RED); R(7, 12, 2, 1, SKD); p.px(8, 17, STEEL);
   R(1, 13, 2, 6, JASL); R(1, 19, 2, 2, SK); R(13, 13, 2, 6, JASD); R(13, 19, 2, 2, SKD);
   R(3, 2, 10, 10, SK); R(4, 1, 8, 2, SK); R(5, 2, 5, 2, SKL); R(11, 4, 2, 8, SKD); R(2, 6, 1, 3, SK); R(13, 6, 1, 3, SKD);
   R(4, 1, 8, 2, SK); R(5, 1, 5, 2, SKL); R(3, 2, 1, 4, HAIR); R(12, 2, 1, 4, HAIR); R(3, 1, 2, 1, HAIR); R(11, 1, 2, 1, HAIR); R(2, 3, 1, 3, HAIRL); R(13, 3, 1, 3, HAIRL); // kaal van boven, donkergrijs haar opzij
   R(5, 4, 2, 1, HAIR); R(9, 4, 2, 1, HAIR); if (blink) { R(5, 6, 2, 1, SKD); R(9, 6, 2, 1, SKD); } else { R(5, 6, 2, 1, '#2a2030'); R(9, 6, 2, 1, '#2a2030'); } R(7, 7, 2, 1, SKD); // lachogen
   R(5, 9, 6, 1, '#ffffff'); if (talk) R(6, 10, 4, 1, '#702830'); else R(6, 10, 4, 1, '#b05840'); // brede lach
+  if (back) { R(5, 12, 6, 9, JAS); R(5, 12, 1, 8, JASL); R(3, 4, 10, 6, SK); R(11, 4, 2, 6, SKD); R(3, 6, 10, 4, HAIR); R(4, 6, 4, 1, HAIRL); R(5, 10, 6, 2, SKD); } // zijn rug
   if (bag) { R(13, 21, 1, 2, '#e8e8f0'); R(16, 21, 1, 2, '#e8e8f0'); R(12, 23, 7, 6, '#ffffff'); R(17, 23, 2, 6, '#c8ccd8'); R(14, 25, 3, 2, RED); }
 });
 // geparkeerde scooter, van opzij, met de bezorgdoos achterop
@@ -106,39 +104,36 @@ const front = () => makeSprite(150, 38, (p) => {
   p.rect(0, 36, 150, 2, '#787080');
 }, { outline: false }).toDataURL();
 
-export class Wong {
+// Hij parkeert zijn scooter op de oprit (rit) en loopt met het eten achterom de tuin in, net als iedereen
+export class Wong extends Bezoeker {
   constructor(game) {
-    this.g = game; this.mode = 'weg'; this.y = FROM; this.word = ''; this.wordT = 0; this.shout = 1;
-    this.img = { sta: man(), praat: man({ talk: true }), knip: man({ blink: true }), scooter: scooter(), heen: [ride(true, 0), ride(true, 1)], terug: [ride(false, 0), ride(false, 1)] };
+    super(game, { key: 'wong', naam: 'Wong', plek: SPOT, speed: 2.1, hoog: 41 }); this.rit = 'weg'; this.y = FROM; this.shout = 1;
+    this.img = { sta: man(), praat: man({ talk: true }), knip: man({ blink: true }), heenL: [man({ back: true, step: 1 }), man({ back: true, step: 2 })], terugL: [man({ step: 1, bag: false }), man({ step: 2, bag: false })], scooter: scooter(), heen: [ride(true, 0), ride(true, 1)], terug: [ride(false, 0), ride(false, 1)] };
   }
   // met = kennisgemaakt, n = volgende gesprek, count = aantal bestellingen, due = wat er onderweg is
-  get s() { return (this.g.state.wong ||= {}); }
-  get here() { return this.mode === 'staat'; }
   get due() {
     const g = this.g.state, d = this.s.due; if (d) return g.time >= d.at;
     return !this.s.met && g.day > 1 && g.time >= OPEN + 30 && g.time < 20 * 60;
   }
-  say(t, sec = 2.6) { this.word = t; this.wordT = sec; }
   actions(add) {
-    if (this.here && this.due) add(0, SPOT, 1.5, this.s.due ? 'Eten aannemen' : 'Praten met meneer Wong', () => this.talk(), 'hand', true);
+    if (this.here && this.due) add(0, this.plaats, 1.5, this.s.due ? 'Eten aannemen' : 'Praten met meneer Wong', () => this.talk(), 'hand', true);
     if (this.s.met) add(HUIS, FRIDGE, 0.9, 'Eten bestellen', () => this.g.hud.menus.takeout());
   }
   update(dt) {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     if (g.hud._dlgOpen || g.hud.mini.game) return;
     if (this.hush > 0) { this.hush -= dt; if (this.hush <= 0 && g.henk.here) { this.wordT = 0; g.henk.say('Ssst! Niet hier!', 3); } }
-    if (this.due) {
-      if (this.mode === 'weg') { this.y = garden ? FROM : BIKE[1]; this.mode = 'komt'; g.sound.sfx('toet'); g.hud.say(this.s.due ? 'Toet toet! Meneer Wong staat op de oprit met je eten.' : 'Toet toet! Er rijdt een rode scooter de oprit op.'); }
-      if (this.mode === 'gaat') this.mode = 'komt';
-      if (this.mode === 'komt') { this.y = Math.max(BIKE[1], this.y - SPEED * dt); if (this.y <= BIKE[1]) { this.mode = 'staat'; this.shout = 1; } }
-    } else if (this.mode !== 'weg') { this.wait = Math.max(0, (this.wait || 0) - dt); if (this.wait) return; this.mode = 'gaat'; this.y += SPEED * dt; if (this.y >= FROM || !garden) this.mode = 'weg'; }
+    if (this.due && this.rit === 'weg') { this.rit = 'komt'; this.y = garden ? FROM : BIKE[1]; g.sound.sfx('toet'); g.hud.say(this.s.due ? 'Toet toet! Meneer Wong parkeert zijn scooter en komt met je eten de tuin in.' : 'Toet toet! Er stopt een rode scooter op je oprit. De bestuurder loopt zomaar de tuin in.'); }
+    if (this.rit === 'komt') { this.y = Math.max(BIKE[1], this.y - RIJ * dt); if (this.y <= BIKE[1]) this.rit = 'staat'; }
+    else if (this.rit === 'staat') { const was = this.mode; this.loop(dt, this.due && !(this.wait > 0), ''); if (this.here && was !== 'staat') this.shout = 1; this.wait = Math.max(0, (this.wait || 0) - dt); if (this.mode === 'weg' && !this.due) this.rit = 'gaat'; }
+    else if (this.rit === 'gaat') { this.y += RIJ * dt; if (this.y >= FROM || !garden) this.rit = 'weg'; }
     if (!this.here || !this.due || !garden || !g.regina._calm()) return;
     this.shout -= dt; if (this.shout > 0 || g.henk.wordT > 0) return; this.shout = 8 + Math.random() * 4;
     if (g.henk.here && !this.teased) { this.teased = true; this.say('Dag Henk! Vrijdag weer babi pangang?', 3); this.hush = 2.6; } else this.say(this.s.due ? pick(SHOUT) : 'Goedemiddag!');
   }
   // ging Hans slapen voordat hij het eten aannam? Dan hangt het aan de deur
   night() {
-    const d = this.s.due; this.mode = 'weg'; this.y = FROM; this.wordT = 0; this.teased = false; if (!d) return [];
+    const d = this.s.due; super.night(); this.rit = 'weg'; this.y = FROM; this.teased = false; if (!d) return [];
     this.s.due = null; this._give(d.k); return [`Je ${TAKEOUT[d.k].name.toLowerCase()} hing vanochtend aan de deurklink. Koud, maar nog prima te eten.`, ...this._stamp()];
   }
 
@@ -151,7 +146,7 @@ export class Wong {
   order(k) {
     const g = this.g, s = g.state, q = TAKEOUT[k]; if (!q || this.why() || s.coins < q.cost) return;
     s.coins -= q.cost; s.today.wong = k; this.s.due = { k, at: s.time + RIDE }; g.sound.sfx('coin'); g.hud.menus.close(); g.saver.soon();
-    g.hud.say(`Meneer Wong: Nummer ${q.nr}, komt eraan! ${pick(['Over drie kwartier sta ik op je oprit.', 'Zet de borden maar klaar. Drie kwartier!', 'Drie kwartier, Hans. Met de kroepoek op schoot.'])}`);
+    g.hud.say(`Meneer Wong: Nummer ${q.nr}, komt eraan! ${pick(['Over drie kwartier sta ik in je tuin.', 'Zet de borden maar klaar. Drie kwartier!', 'Drie kwartier, Hans. Met de kroepoek op schoot.'])}`);
     const re = { rijsttafel: 'Sabine appt: Een rijsttafel voor twee? Met wie eet jij, Hans?\nHans: Met mezelf. Twee keer.' }[k] || (this.s.count ? null : 'Sabine appt: Eten van De Lachende Draak, zonder mij? Bewaar een loempia voor me, schat.');
     if (re && !this.s[`re_${k}`]) { this.s[`re_${k}`] = 1; g.hud.say(re); }
   }
@@ -170,25 +165,24 @@ export class Wong {
     this._give('babipangang'); return ['Meneer Wong: Je spaarkaart is vol! Je krijgt een babi pangang van het huis. Die zit al in je rugzak.'];
   }
   talk() {
-    const g = this.g, m = this.s, n = m.n || 0, [text, answers] = m.met ? TALKS[n % TALKS.length] : HELLO; this.wordT = 0;
-    this.ask(text, answers.map(([label, back]) => ({ label, fn: () => this.ask(back, [{ label: m.met ? 'Dank je, meneer Wong' : 'Aangenaam, ik ben Hans', fn: () => this.hand(n) }]) })));
+    const m = this.s, n = m.n || 0; let soort = 'nieuw';
+    this.bezoek({ praatje: m.met ? TALKS[n % TALKS.length] : HELLO, dag: m.met ? 'Dank je, meneer Wong' : 'Aangenaam, ik ben Hans', klaar: (k) => { soort = k; }, extra: () => { this.geven = () => this.hand(n, soort); return []; } });
   }
-  hand(n) {
+  dag() { this.geven(); }
+  hand(n, soort) {
     const g = this.g, m = this.s, s = g.state, first = !m.met, k = first ? 'loempia' : m.due.k, more = first ? [] : this._stamp();
-    this._give(k); if (first) m.met = true; else { next(m, n, TALKS.length, [1, 8, 10]); m.due = null; }
+    this._give(k); if (first) m.met = true; else { if (soort === 'praatje') next(m, n, TALKS.length, [1, 8]); m.due = null; }
     s.happy = Math.min(100, s.happy + 2); g.sound.sfx('done'); g._gain(3); g.saver.soon(); this.say(pick(BYE), 3); this.wait = 1.5;
     if (first) more.push('De menukaart van De Lachende Draak hangt nu op je koelkast. Daar kun je elke dag eten bestellen, van 12 tot 9 uur.');
     else more.push(`In je gelukskoekje zit een briefje:\n"${LUCK[(m.count - 1) % LUCK.length]}"`);
     const end = () => { for (const t of more) g.hud.say(t); };
     g.hud.menus.ask(first ? 'Je krijgt een loempia van het huis!\nWil je hem nu opeten of bewaren?' : `${TAKEOUT[k].name}, nog lekker warm, met gratis kroepoek.\nWil je het nu opeten of bewaren?`, [{ label: 'Opeten', fn: () => { g._eat(k); end(); } }, { label: 'Bewaren', fn: end }], GROOT[k]);
   }
-  ask(text, opts) { this.g.hud.menus.ask(text, opts, FACE()); }
 
   actors() {
-    if (this.mode === 'weg' || this.g.floorIdx !== 0) return [];
+    if (this.rit === 'weg' || this.g.floorIdx !== 0) return [];
     const t = this.g.t, I = this.img, at = (im, [x, y]) => { const px = Math.round(x * PPM) - (im.width >> 1), py = Math.round(y * PPM) - im.height; return { base: y * PPM, z: 1, sh: { img: im, x: px, y: py }, drawFn: (c, cx, cy) => c.drawImage(im, px - cx, py - cy) }; };
-    if (!this.here) return [at((this.mode === 'komt' ? I.heen : I.terug)[Math.floor(t * 10) % 2], [BIKE[0], this.y])];
-    return [at(I.scooter, BIKE), at(this.wordT > 0 && Math.floor(t * 7) % 2 ? I.praat : t % 3.7 < 0.15 ? I.knip : I.sta, SPOT)];
+    if (this.rit !== 'staat') return [at((this.rit === 'komt' ? I.heen : I.terug)[Math.floor(t * 10) % 2], [BIKE[0], this.y])];
+    return [at(I.scooter, BIKE), ...(this.zichtbaar ? [this.teken(this.beeld({ ...I, heen: I.heenL, terug: I.terugL }), 10)] : [])];
   }
-  bubble(ctx) { if (this.wordT > 0 && this.here && this.g.floorIdx === 0 && this.g.phase === 'play') this.g.high.bubble(ctx, this.word, SPOT[0] * PPM, SPOT[1] * PPM - 41, this.wordT); }
 }

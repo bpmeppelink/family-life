@@ -4,6 +4,7 @@ import sys
 from PIL import ImageFont
 from kunst import *
 import startdelen as los, startpaar
+from startdelen import stip, loof, kroon, stam
 W, H = 900, 420; HZ = 236; MOLEN = (140, 183);
 KOEIEN = [(196, 262, 26, 'staat', 2, False), (380, 266, 28, 'graast', 1, True), (120, 296, 44, 'graast', 2, False), (226, 294, 46, 'staat', 1, False), (310, 297, 44, 'ligt', 1, True)] # x, grond, breedte, houding, vlekken, gespiegeld
 ZON = (424, 220); rg = np.random.default_rng(4)
@@ -12,24 +13,6 @@ def leg(q, x, y, spiegel=False): # los doek erop, snel
     a, al = (q.a[:, ::-1], q.al[:, ::-1]) if spiegel else (q.a, q.al); x, y = round(x), round(y); x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + q.w), min(H, y + q.h)
     if x1 <= x0 or y1 <= y0: return
     s = (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x)); k = (al[s] / 255)[..., None]; d.a[y0:y1, x0:x1] = d.a[y0:y1, x0:x1] * (1 - k) + a[s].clip(0, 255) * k
-def stip(q, x, y, w, h, c): q.a[max(0, y):max(0, y + h), max(0, x):max(0, x + w)] = c; q.al[max(0, y):max(0, y + h), max(0, x):max(0, x + w)] = 255
-LOOF = ['#0c2026', '#123428', '#1f5230', '#357538', '#639a3c', '#a8c04c', '#f0dc7c']; LOOF = [hx(c) for c in LOOF]
-def loof(w, h, bollen, zaad=1, cols=LOOF, licht=0, bloei=None, dicht=1., bl=.07): # gebladerte van losse blaadjes, avondzon van links
-    q = Doek(w, h); g = np.random.default_rng(zaad); y0, y1 = min(b[1] - b[3] for b in bollen), max(b[1] + b[3] for b in bollen)
-    for x, y, a, b in bollen: q.ovaal(x, y, a, b, cols[0])
-    for x, y, a, b in sorted(bollen, key=lambda b: b[1] + b[3]):
-        n = int(a * b * 1.15 * dicht); t, r = g.random(n) * 2 * math.pi, np.sqrt(g.random(n)); px, py = np.cos(t) * r, np.sin(t) * r; o = np.argsort(py)
-        for u, v in zip(px[o], py[o]):
-            l = 2.7 - u * 1.35 - v * 1.25 - ((y + v * b - y0) / (y1 - y0) - .45) * 1.3 + (g.random() - .5) * 1.6 + licht; k = int(np.clip(round(l), 1, len(cols) - 1)); X, Y = int(x + u * a), int(y + v * b); s = int(g.integers(4))
-            stip(q, X + 1, Y + 1, 2, 1, cols[k - 1]); stip(q, X, Y, [3, 2, 1, 2][s], [1, 2, 2, 1][s], cols[k])
-            if bloei and g.random() < bl and l > 1.6: c = bloei[int(g.integers(len(bloei)))]; stip(q, X, Y - 1, 2, 2, hx(c)); stip(q, X, Y - 1, 1, 1, hx(c) * .5 + 127)
-    return q
-def kroon(cx, cy, rx, ry, n, zaad, maat=.42):
-    g = np.random.default_rng(zaad); l = [(cx, cy, rx * .7, ry * .7)]
-    for i in range(n): a = i / n * 2 * math.pi + g.random() * .5; r = .56 + g.random() * .14; s = maat * (.8 + g.random() * .5); l.append((cx + math.cos(a) * rx * r, cy + math.sin(a) * ry * r, rx * s, ry * s))
-    return l
-def stam(q, x, y0, y1, br): # kronkelende stam met avondlicht aan de linkerkant
-    for y in range(y0, y1): k = (y - y0) / (y1 - y0); b = br * (.8 + .5 * k ** 6 + .2 * k); m = x + math.sin(y * .05) * br * .25; r = np.arange(int(m - b), int(m + b)); u = (r - m + b) / (2 * b); l = np.interp(u, [0, .12, .5, 1], [.95, .8, .4, .08]) + np.random.default_rng((y // 3) * 7 + x).random(len(r)) * .25 - .1; c = np.array([hx(c) for c in ['#1c1018', '#3c2220', '#6c3c28', '#a8683c', '#eca85c']]); q.a[y, r] = c[np.clip((l * 5).astype(int), 0, 4)]; q.al[y, r] = 255
 
 # ---- lucht ----
 t = np.interp(yy, [0, 50, 105, 155, 195, 222, 240], [0, .16, .36, .56, .76, .92, 1]) + np.clip(1 - np.abs(xx - ZON[0]) / 520, 0, 1) * .07 * (yy / 200)
@@ -85,21 +68,36 @@ d.a[HZ + 2:HZ + 30] += (np.clip(1 - np.abs(yy - HZ - 12) / 15, 0, 1) * (d.ruis(8
 
 # ---- huis ----
 hL, hR, hB = 560, 886, 372; cx = (hL + hR) / 2; EL, EH, NOK = hB - 78, hB - 150, 78; SCH = 52; PAN = ['#481830', '#7c2830', '#ac3e2c', '#d85e30', '#f4883c', '#ffb85c', '#ffe090']
-def pannen(m, u, v, l): # golvende pannen: u langs de rij, v langs het dak omlaag
-    kol, rij = np.floor(u / 7), np.floor(v / 8); r = np.random.default_rng(6).random((90, 160))[np.clip(rij, 0, 89).astype(int), np.clip(kol, 0, 159).astype(int)]; f, e = u / 7 - kol, v / 8 - rij; d.zet(m, d.trap(l + (np.sin(f * 2 * math.pi + .5) * .17) + (r - .5) * .16 - (e < .16) * .28 + (e > .8) * .1, PAN, .6)); d.zet(m & (r > .975), d.trap(l * .6, ['#3c3430', '#6c6c3c', '#a89c4c']), .55)
+MOS = ['#2c2c28', '#4c5030', '#74783c', '#a8a44c', '#dcc868']
+def pannen(m, u, v, l, breed=9, hoog=10, k=1., zaad=6): # oud-Hollandse pannen: elke pan een bolle golf met een ronde onderrand, die over de rij eronder valt
+    kol = np.floor(u / breed); f = u / breed - kol; golf = np.interp(f, [0, .2, .45, .75, 1], [0, 1.6, 2.4, .8, 0]); v = v - golf + 900 * hoog; rij = np.floor(v / hoog); e = v / hoog - rij
+    g = np.random.default_rng(zaad); r = g.random((60, 120))[(rij % 60).astype(int), (kol % 120).astype(int)]; r2 = g.random((60, 120))[(rij % 60).astype(int), (kol % 120).astype(int)]
+    vorm = np.interp(f, [0, .1, .28, .42, .62, .82, 1], [-.3, -.02, .2, .22, .02, -.16, -.3]) # licht op de bolling, donker in de goot ernaast
+    rug = np.where(e < .14, -.5, np.where(e < .28, -.24, np.where(e > .87, .16, .06 - (e - .28) * .1))) # schaduw van de rij erboven, licht op de onderrand
+    licht = l + (vorm + rug) * k + (r - .5) * .13 + (d.ruis(46, 30, zaad + 4, 2) - .5) * .24
+    d.zet(m, d.trap(licht, PAN, .3)); mos = m & (d.ruis(17, 9, zaad + 8, 2) + (r2 - .5) * .3 + (e < .3) * .06 > .8); d.zet(mos, d.trap(licht * .9, MOS, .3), .8)
+def vorst(x, y, rx, ry, aan): # een ronde vorstpan
+    d.ovaal(x, y, rx + 1, ry + 1, '#30101c'); d.zet(d.el(x, y, rx, ry), d.trap(aan - np.hypot((xx - x) / rx + .4, (yy - y) / ry + .5) * .42, PAN[1:], .3))
 apex = (cx, NOK + 52)
 # schoorsteen, rook, zijvlakken
 d.rect(cx + 46, 74, 26, 92, '#30101c'); m = (xx >= cx + 47) & (xx < cx + 71) & (yy >= 75) & (yy < 166); d.zet(m, d.trap(np.interp(xx, [cx + 47, cx + 52, cx + 62, cx + 63], [1, .7, .5, .2]) - ((yy % 6 == 0) | ((xx + (yy // 6 % 2) * 5) % 10 < 1)) * .2, ['#501c2c', '#8c3434', '#c45840', '#f49458'])); d.rect(cx + 43, 71, 32, 5, '#30101c'); d.rect(cx + 44, 72, 30, 3, '#e8b088'); d.rect(cx + 53, 63, 8, 8, '#a04838'); d.rect(cx + 53, 63, 2, 8, '#f8a868')
 dak = [(hL - 14, EL + 10), (hL - 14, EL - 6), (cx, NOK), (hR + 14, EL - 6), (hR + 14, EL + 10), (hR - SCH, EH), (hL + SCH, EH)]; d.poly([(a + (4 if a > cx else -3), b + 3) for a, b in dak], '#28101c'); m = d.vlak(dak); sl = (EL - 6 - NOK) / (cx - hL + 14); li = xx < cx
-pannen(m & li, yy + 60, (yy - NOK - (cx - xx) * sl) * .7 + (cx - xx) * 1.05, .66 - (yy - NOK) / 1400); pannen(m & ~li, yy + 60, (xx - cx) * 1.05 + (yy - NOK - (xx - cx) * sl) * .7, .3)
-for i in range(0, 52, 9): d.rect(cx - 4, NOK - 3 + i, 8, 9, '#5c2030'); d.rect(cx - 3, NOK - 3 + i, 4, 7, '#ffb868'); d.rect(cx + 1, NOK - 3 + i, 2, 7, '#b44c30')
+# zijvlakken in perspectief: de rijen lopen met de nok mee naar achteren, de pannen worden naar achteren smaller
+ver = np.abs(xx - cx); achter = NOK + ver * sl; voor = np.interp(ver, [0, cx - hL - SCH, cx - hL + 14], [apex[1], EH, EL + 10]); diep = np.clip((voor - yy) / np.maximum(voor - achter, 1), 0, 1); diep = diep ** 1.18
+for vl, l0, z in ((m & li, .68, 6), (m & ~li, .3, 16)):
+    pannen(vl, diep * 5.6 * 9, ver * 1.02, l0 - diep * .1 - ver / 1500, 9, 11, np.clip((voor - achter) / 52, .55, 1) * (1 if z == 6 else .62), z)
+    rand_ = vl & (yy < achter + 2.5); d.zet(rand_, '#ffe0a0' if z == 6 else '#c06850') # de achterste rij vangt het laatste licht
+for i in range(9): t = i / 8; y = NOK + 1 + t * 47; vorst(cx, y, 4 + t * 2.4, 4.6, 1.02)
+d.rect(cx - 1, NOK - 15, 3, 13, '#30101c'); d.rect(cx, NOK - 14, 1, 12, '#ffd890'); d.bol(cx + .5, NOK - 8, 3, 3, ['#8c4818', '#d89838', '#ffe080', '#fffbd0'], '#30101c', 1.1)
 # gevel: rode baksteen, onderaan geel
 gevel = d.vlak([(hL, hB), (hL, EL), (hL + SCH, EH), (hR - SCH, EH), (hR, EL), (hR, hB)]); j = (yy // 5).astype(int); x2 = xx + (j % 2) * 6; r = rg.random((90, 90))[j, (x2 // 12).astype(int)]; voeg = (yy % 5 == 4) | (x2 % 12 == 11); lg = .62 - (xx - hL) / (hR - hL) * .24 + (r - .5) * .34 + (yy % 5 == 0) * .1; geel = (hB - yy) < 44 + np.sin(xx * .06) * 7 + (r - .5) * 22
 d.zet(gevel, d.trap(lg, ['#4c1c30', '#7c2c38', '#a8423c', '#cc6044', '#ec8c54', '#ffc078'], .5)); d.zet(gevel & geel, d.trap(lg, ['#6c4040', '#94603c', '#bc8848', '#dcb060', '#f8d47c', '#fff0ac'], .5)); d.zet(gevel & voeg, d.trap(lg, ['#5c3440', '#9c6458', '#d09878', '#ecc094'], .4), .75); d.a[gevel & (yy < EH + 14)] *= .68; d.a[gevel & (yy > hB - 5)] *= .6
 # schildkap
-kap = d.vlak([(hL + SCH - 9, EH), (hR - SCH + 9, EH), apex]); pannen(kap, xx, yy, .8 - (xx - hL) / (hR - hL) * .3)
-for s in (-1, 1):
-    for i in range(0, 121): t = i / 120; x, y = cx + s * t * (cx - hL - SCH + 9), apex[1] + t * (EH - apex[1]); d.rect(x - 3, y - 2, 6, 4, '#38243c' if i % 9 == 0 else '#a88084' if s < 0 else '#6c4c60'); i % 9 and d.rect(x - 3, y - 2, 3, 1, '#ffd8a8' if s < 0 else '#a07c80')
+kap = d.vlak([(hL + SCH - 9, EH), (hR - SCH + 9, EH), apex]); pannen(kap, xx - cx + 450, yy - EH - 1, .66 - (xx - hL) / (hR - hL) * .3 + (yy - apex[1]) / 900)
+for s in (-1, 1): d.zet(kap & (np.abs((xx - cx) * s - (yy - apex[1]) * (cx - hL - SCH + 9) / (EH - apex[1])) < 9), '#38101c', .34) # schaduw langs de hoekkepers
+for s in (1, -1):
+    for i in range(17, -1, -1): t = i / 17; vorst(cx + s * t * (cx - hL - SCH + 9), apex[1] + t * (EH - apex[1]) - 1, 6.4, 4.2, 1.02 if s < 0 else .72)
+vorst(cx, apex[1] - 2, 7.4, 5, 1.06)
 d.rect(hL + SCH - 16, EH - 1, hR - hL - 2 * SCH + 32, 8, '#30182c'); d.rect(hL + SCH - 15, EH, hR - hL - 2 * SCH + 30, 5, '#f8e4c4'); d.rect(hL + SCH - 15, EH, hR - hL - 2 * SCH + 30, 1, '#ffffff'); d.rect(hL + SCH - 15, EH + 4, hR - hL - 2 * SCH + 30, 1, '#b89098')
 for a, b, s in ((hL - 14, hL + SCH + 2, 1), (hR + 14, hR - SCH - 2, -1)):
     for i in range(abs(b - a) + 1): t = i / abs(b - a); y = EL + 8 + t * (EH - EL - 8); d.rect(a + s * i, y - 1, 1, 10, '#30182c'); d.rect(a + s * i, y, 1, 7, '#fce8c8' if s > 0 else '#c8a0a4'); d.rect(a + s * i, y, 1, 1, '#ffffff' if s > 0 else '#ecc8c0')

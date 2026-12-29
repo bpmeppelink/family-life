@@ -1,6 +1,6 @@
 // Bouwsels en tuinmeubels buiten: achtergevel met pannendak, schuur, veranda, pergola, kweekkassen, loungebanken.
 import { PPM, hash, hex, makeSprite, mix, rng, shade } from './pix.js';
-import { PAL, RAMP, brickAt, clump, fillPoly, glass, leaves, tileAt, wood } from './art.js';
+import { PAL, RAMP, brickAt, clump, fillPoly, glass, leaves, panAt, wood } from './art.js';
 import { grassTuft } from './flora.js';
 
 const M = (m) => Math.round(m * PPM);
@@ -18,15 +18,24 @@ export function houseExterior(HW, HD, { kitchenDoor, livingDoor, kitchenWin, liv
     const y = (z, d = 0) => B - z - d, hipD = 12, back = D - 10;
     // zijvlakken van het dak: linker in de zon, rechter in de schaduw
     const apex = [cx, y(RIDGE - 6, hipD)], end = [cx, y(RIDGE - 6, back - 16)];
-    fillPoly(p, [[Lx - 5, y(EAVE_LO - 5)], [Lx + SHOULDER - 2, y(EAVE_HI)], apex, end, [Lx - 5, y(EAVE_LO - 5, back)]], (x, yy) => tileAt(yy + sl * (x - Lx) + 900, x + 3, 0.1, 1));
-    fillPoly(p, [[Rx + 5, y(EAVE_LO - 5)], [Rx - SHOULDER + 2, y(EAVE_HI)], apex, end, [Rx + 5, y(EAVE_LO - 5, back)]], (x, yy) => { const c = tileAt(yy + sl * (Rx - x) + 900, Rx - x + 7, -0.95, 2); return mix(c, [70, 34, 56], 0.16); });
-    // nok + dakramen + schoorsteen
-    for (let yy = Math.round(end[1]); yy < apex[1]; yy++) { const s = (yy % 6 === 0) ? -0.35 : 0; p.px(cx - 2, yy, shade('#c9603a', s)); p.px(cx - 1, yy, shade('#ef9058', s)); p.px(cx, yy, shade('#d26a3e', s)); p.px(cx + 1, yy, shade('#8c3626', s)); }
-    const sky = (x, yy) => { p.rect(x, yy, 13, 15, '#2c2f36'); p.rect(x + 1, yy + 1, 11, 13, '#5b616c'); glass(p, x + 2, yy + 2, 9, 11); p.rect(x + 2, yy + 7, 9, 1, '#474c56'); };
-    sky(Lx + 22, y(EAVE_HI + 30, 96)); sky(Rx - 34, y(EAVE_HI + 30, 80)); sky(Rx - 34, y(EAVE_HI + 30, 140));
-    const chx = cx - 6, chy = Math.round(end[1]) + 52;
-    for (let i = 0; i < 13; i++) for (let j = 0; j < 22; j++) p.px(chx + i, chy + j, shade(brickAt(i, j, PAL.redBrick, '#c79a84'), i > 8 ? -0.3 : 0));
-    p.rect(chx - 1, chy - 2, 15, 3, '#6a5a54'); p.rect(chx - 1, chy - 2, 15, 1, '#94827a'); p.rect(chx + 3, chy - 6, 3, 5, '#a4583e'); p.rect(chx + 8, chy - 6, 3, 5, '#8c4630');
+    // de rijen pannen lopen evenwijdig aan de nok; naar de goot toe wordt het vlak iets donkerder, onder de nok vangt het licht
+    const vlak = (u, v, lit, seed) => panAt(u, v, lit + (v < 9 ? 0.5 : 0) - (v / (W / 2)) * 0.5, seed);
+    fillPoly(p, [[Lx - 5, y(EAVE_LO - 5)], [Lx + SHOULDER - 2, y(EAVE_HI)], apex, end, [Lx - 5, y(EAVE_LO - 5, back)]], (x, yy) => vlak(yy + 900, cx - x, 0.35, 1));
+    fillPoly(p, [[Rx + 5, y(EAVE_LO - 5)], [Rx - SHOULDER + 2, y(EAVE_HI)], apex, end, [Rx + 5, y(EAVE_LO - 5, back)]], (x, yy) => mix(vlak(yy + 903, x - cx, -0.75, 2), [70, 34, 56], 0.14));
+    // zinken goten langs de zijkanten, met beugels
+    for (const [gx, a, b, c] of [[Lx - 6, '#c8d0d4', '#8c989e', '#4c565c'], [Rx + 3, '#a8b2b8', '#78848a', '#3c444a']]) { const g0 = Math.round(y(EAVE_LO - 5, back)) + 3, g1 = Math.round(y(EAVE_LO - 5)); p.rect(gx, g0, 1, g1 - g0, a); p.rect(gx + 1, g0, 1, g1 - g0, b); p.rect(gx + 2, g0, 1, g1 - g0, c); for (let q = g0 + 6; q < g1; q += 22) p.rect(gx, q, 3, 1, '#2c3238'); }
+    // nok van ronde vorstpannen
+    for (let yy = Math.round(end[1]) - 1, i = 0; yy < apex[1]; yy++, i++) { const q = i % 8, L = q === 0 ? ['#4a1c20', '#5e2420', '#5e2420', '#5e2420', '#4a1c20', '#3c161c'] : q === 1 ? ['#d2602f', '#ffc088', '#ffd8a8', '#f6a262', '#d2602f', '#8c3626'] : ['#b54a2c', '#f08c50', '#fbb478', '#e87f42', '#b54a2c', '#7a2e24']; L.forEach((c, n) => p.px(cx - 3 + n, yy, c)); p.px(cx + 3, yy, 'rgba(40,14,24,0.45)'); p.px(cx + 4, yy, 'rgba(40,14,24,0.25)'); }
+    // dakramen: loden gootstukken, houten rand en een weerspiegeling van de lucht
+    const sky = (x, yy) => { p.rect(x - 1, yy - 1, 17, 20, '#50585e'); p.rect(x - 1, yy - 1, 17, 1, '#98a4aa'); p.rect(x - 1, yy + 17, 17, 2, '#7c888e'); p.rect(x, yy, 15, 17, '#241c20'); p.rect(x + 1, yy + 1, 13, 15, '#f1ead8'); p.rect(x + 1, yy + 15, 13, 1, '#b8a890'); p.rect(x + 2, yy + 2, 11, 12, '#3c7ca8'); for (let j = 0; j < 12; j++) for (let i = 0; i < 11; i++) { const d2 = i + j; if (d2 < 7) p.px(x + 2 + i, yy + 2 + j, '#64a8cc'); if (d2 === 9 || d2 === 10 || d2 === 13) p.px(x + 2 + i, yy + 2 + j, '#d0f0fc'); } p.rect(x + 7, yy + 2, 1, 12, '#f1ead8'); p.rect(x, yy + 19, 15, 2, 'rgba(40,14,24,0.35)'); };
+    sky(Lx + 22, y(EAVE_HI + 30, 96)); sky(Rx - 36, y(EAVE_HI + 30, 80)); sky(Rx - 36, y(EAVE_HI + 30, 140));
+    // schoorsteen: twee kanten, een betonnen kap, twee potten en een schaduw over de pannen
+    const chx = cx - 8, chy = Math.round(end[1]) + 46;
+    for (let j = 0; j < 20; j++) p.rect(chx + 16 + (j >> 2), chy + 12 + j, 13, 1, 'rgba(40,14,24,0.34)');
+    for (let i = 0; i < 17; i++) for (let j = 0; j < 26; j++) p.px(chx + i, chy + j, shade(brickAt(i, j, PAL.redBrick, '#c79a84'), i > 11 ? -0.42 : i < 1 ? 0.2 : j < 3 ? -0.3 : 0));
+    p.rect(chx - 1, chy + 25, 19, 2, '#7c888e'); p.rect(chx - 1, chy + 25, 12, 1, '#b0bcc0');
+    p.rect(chx - 2, chy - 3, 21, 5, '#3c3234'); p.rect(chx - 1, chy - 3, 19, 3, '#a89c90'); p.rect(chx - 1, chy - 3, 19, 1, '#d8ccbc'); p.rect(chx + 13, chy - 2, 5, 2, '#7c7068');
+    for (const o of [2, 10]) { p.rect(chx + o, chy - 9, 5, 7, '#a4502e'); p.rect(chx + o, chy - 9, 1, 7, '#e08858'); p.rect(chx + o + 4, chy - 9, 1, 7, '#6c2c20'); p.rect(chx + o - 1, chy - 10, 7, 2, '#c4683c'); p.rect(chx + o, chy - 10, 5, 1, '#2c1418'); }
 
     // gevel: rode baksteen boven, gele onder, met een rafelige overgang
     const gevel = [[Lx, B + 1], [Lx, y(EAVE_LO)], [Lx + SHOULDER, y(EAVE_HI)], [Rx - SHOULDER, y(EAVE_HI)], [Rx, y(EAVE_LO)], [Rx, B + 1]];
@@ -40,12 +49,12 @@ export function houseExterior(HW, HD, { kitchenDoor, livingDoor, kitchenWin, liv
     });
     // schildkap aan de tuinkant: de driehoek die je op de foto meteen ziet
     const hy = y(EAVE_HI);
-    fillPoly(p, [[Lx + SHOULDER - 4, hy], [Rx - SHOULDER + 4, hy], [cx + 1, apex[1] - 1], [cx - 1, apex[1] - 1]], (x, yy) => tileAt(x + 400, yy + 400 + (hy % 5), 0.75 - (yy < apex[1] + 6 ? 0.8 : 0), 3));
-    for (const s of [-1, 1]) for (let i = 0; i <= 60; i++) { // hoekkepers met ronde vorsten
-      const t = i / 60, x = cx + s * t * (W / 2 - SHOULDER + 4), yy = apex[1] + t * (hy - apex[1]);
-      p.rect(x - 1, yy - 1, 3, 2, i % 5 === 0 ? '#5a4a4c' : '#8d7e7a'); p.px(x - 1, yy - 1, '#c2b4aa');
+    fillPoly(p, [[Lx + SHOULDER - 4, hy], [Rx - SHOULDER + 4, hy], [cx + 1, apex[1] - 1], [cx - 1, apex[1] - 1]], (x, yy) => { const naad = Math.abs(x - cx) - ((yy - apex[1]) / (hy - apex[1])) * (W / 2 - SHOULDER + 4); return panAt(x - cx + 704, yy - hy + 700, 0.75 - (naad > -5 ? 0.9 : 0) - ((x - cx) / W) * 0.6, 3); });
+    for (const s of [-1, 1]) for (let i = 16; i >= 0; i--) { // hoekkepers van ronde vorstpannen
+      const t = i / 16, x = Math.round(cx + s * t * (W / 2 - SHOULDER + 4)), yy = Math.round(apex[1] + t * (hy - apex[1])) - 1, L = s < 0 ? ['#fbb478', '#e87f42', '#b54a2c'] : ['#e87f42', '#c05630', '#8c3626'];
+      p.rect(x - 3, yy - 2, 7, 5, '#5e2420'); p.rect(x - 2, yy - 2, 5, 4, L[1]); p.rect(x - 2, yy - 2, 4, 1, L[0]); p.rect(x - 1, yy - 1, 1, 1, L[0]); p.rect(x - 1, yy + 1, 4, 1, L[2]);
     }
-    p.rect(cx - 2, apex[1] - 3, 5, 3, '#a89a92');
+    p.ellipse(cx, apex[1] - 2, 4, 3, '#5e2420'); p.ellipse(cx, apex[1] - 2, 3, 2, '#e87f42'); p.rect(cx - 2, apex[1] - 4, 3, 1, '#ffd8a8');
     // goot met zwarte klossen
     p.rect(Lx + SHOULDER - 7, hy, W - SHOULDER * 2 + 14, 3, CREAM); p.rect(Lx + SHOULDER - 7, hy + 3, W - SHOULDER * 2 + 14, 1, CREAMD); p.rect(Lx + SHOULDER - 7, hy - 1, W - SHOULDER * 2 + 14, 1, '#7a8084');
     for (let x = Lx + SHOULDER + 1; x < Rx - SHOULDER; x += 9) p.rect(x, hy + 4, 2, 3, '#22262a');
@@ -109,7 +118,7 @@ export function neighbourHouse(wM, dM, roofKind = 'orange') {
   return makeSprite(w, d + wall + rise, (p) => {
     const top = 0, eave = d + rise;
     for (let y = top; y < eave; y++) for (let x = 0; x < w; x++) {
-      let c = tileAt(x + 50, y + 3, 0.4 - (y / eave) * 0.2 + (y < 8 ? 0.5 : 0), 7);
+      let c = panAt(x + 50, y - eave + 700, 0.3 - (y / eave) * 0.2 + (y < 8 ? 0.5 : 0), 7);
       if (roofKind === 'slate') { const l = (c[0] + c[1] + c[2]) / 3; c = [l * 0.72, l * 0.76, l * 0.92]; } else c = mix(c, [236, 150, 92], 0.18);
       p.px(x, y, c);
     }
