@@ -2,12 +2,12 @@
 // De eerste keer dat je iets maakt, zie je eerst een voorbeeld. Aan het eind staat per stap hoe het ging, zodat je weet waar je sterren vandaan komen.
 import { MiniGames } from './minigames.js';
 import { canvas, Pen, mix } from './pix.js';
-import { orb, star } from './icons.js';
+import { orb } from './icons.js';
+import { sterren as toonSterren } from './ster.js';
 import { plaat, klaar, KLEIN, GROOT, DECOR } from './eten.js';
 import { RECIPES } from './items.js';
 
 const W = 264, H = 176;
-const STAR = star(), STAR0 = star(['#5a4038', '#785848', '#907060', '#b09080']);
 export const SOORT = (k) => (/^pizza/.test(k) ? 'pizza' : /salade/.test(k) ? 'kom' : /taart|cake/.test(k) ? 'oven' : /soep|stoof|stamp/.test(k) ? 'soep' : 'pan');
 // per soort drie stappen: korte naam, wat je moet doen, en wat er mis is als je te vroeg of te laat tikt
 const st = (kort, zin, vroeg, laat) => ({ kort, zin, vroeg, laat });
@@ -103,10 +103,10 @@ Object.assign(MiniGames.prototype, {
     // eindscherm: de sterren, en per stap hoe het ging
     G.slot = (x, t) => {
       const P = new Pen(x), w = this.win; x.fillStyle = 'rgba(30,14,24,0.5)'; x.fillRect(0, 0, W, H); bordje(P, 34, 22, 196, 144);
-      for (let i = 0; i < 3; i++) { const k = Math.min(1, Math.max(0, (t - 0.1 - i * 0.16) * 6)), z = k < 1 ? 4 - 2 * k : 2, im = i < this.stars ? STAR : STAR0; if (k > 0) x.drawImage(im, Math.round(132 + (i - 1) * 38 - (im.width * z) / 2), Math.round(44 - (im.height * z) / 2), im.width * z, im.height * z); }
-      STAPPEN.forEach((s, i) => { if (t < 0.5 + i * 0.12) return; const v = G.marks[i], y = 76 + i * 17; bolletje(P, 48, y - 5, v, 5); tekst(x, s.kort, 60, y, 15, '#5a2410', 'left', null); tekst(x, v ? `${PUNTEN[v]}  +${v}` : G.fout[i].toLowerCase().replace('!', ''), 220, y, 15, v === 2 ? '#a86400' : v ? '#2c7828' : '#b83018', 'right', null); });
-      if (t < 0.9) return; P.rect(44, 116, 176, 1, '#c88848'); const n = tel(), st = this.stars; tekst(x, `${n} ${n === 1 ? 'punt' : 'punten'}`, 48, 129, 15, '#5a2410', 'left', null);
-      tekst(x, st === 3 ? (w.coins ? `+${w.coins} ${w.coins === 1 ? 'munt' : 'munten'}` : 'Mooier kan niet') : `Bij ${[1, 3, 5][st]} ${st ? 'punten' : 'punt'}: ${st + 1} ${st ? 'sterren' : 'ster'}`, 220, 129, 15, st === 3 ? '#a86400' : '#8c4c28', 'right', null);
+      toonSterren(x, t, this.stars, { cx: 132, cy: 47, maat: 'midden', tussen: 42, boog: 4, licht: true });
+      STAPPEN.forEach((s, i) => { if (t < 0.9 + i * 0.12) return; const v = G.marks[i], y = 76 + i * 17; bolletje(P, 48, y - 5, v, 5); tekst(x, s.kort, 60, y, 15, '#5a2410', 'left', null); tekst(x, v ? `${PUNTEN[v]}  +${v}` : G.fout[i].toLowerCase().replace('!', ''), 220, y, 15, v === 2 ? '#a86400' : v ? '#2c7828' : '#b83018', 'right', null); });
+      if (t < 1.3) return; P.rect(44, 116, 176, 1, '#c88848'); const n = tel(), st = this.stars; tekst(x, `${n} ${n === 1 ? 'punt' : 'punten'}`, 48, 129, 15, '#5a2410', 'left', null);
+      tekst(x, st === 3 ? (w.coins ? `+${w.coins} ${w.coins === 1 ? 'munt' : 'munten'}` : 'Mooier kan niet') : `Bij ${[1, 3, 5][st]} ${st ? 'punten' : 'punt'}: ${st + 1} ${st ? 'sterren' : 'ster'}`, 220, 129, st === 3 ? 15 : 13, st === 3 ? '#a86400' : '#8c4c28', 'right', null);
       if (t % 1 < 0.7) tekst(x, 'Tik om verder te gaan', 132, 153, 16, '#b83018', 'center', null);
     };
     return G;

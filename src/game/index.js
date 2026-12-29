@@ -1,5 +1,6 @@
 // Family Life: Happy Home. 16-bit pixel-art van bovenaf: tuinieren, kippen en klusjes in huis.
 // Begint met verblindend zonlicht dat wegtrekt; je wordt wakker op het gras in de tuin van je nieuwe huis.
+import { ster, vonk } from './ster.js';
 import { makeSprite, PPM, canvas, rng } from './pix.js';
 import { Floor } from './world.js';
 import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCHEN_DOOR, LIVING_DOOR, KITCHEN_WIN, LIVING_WIN, SPOTS, BEDS, PLOT, inPlot, inBed } from './garden.js';
@@ -298,6 +299,7 @@ export class Game {
 
   // ervaring verdienen, met een klein '+5' dat boven je hoofd opstijgt
   _gain(xp) { const p = this.player; this.particles.push({ x: p.x, y: p.y - 36, vx: 0, vy: -14, t: 1.1, text: `+${this.score.gain(xp)}` }); this.prog.xp(xp); }
+  _ster() { const p = this.player; this.particles.push({ x: p.x, y: p.y - 38, vx: 0, vy: -9, t: 2.2, ster: true }); this._sound().ster(1, 0.85); } // een vaardigheid krijgt er een ster bij
   _confetti() { const p = this.player, c = ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff']; for (let i = 0; i < 26; i++) this.particles.push({ x: p.x + (Math.random() - 0.5) * 20, y: p.y - 34, vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 50, t: 1 + Math.random() * 0.5, c: c[i % 5] }); }
 
   // slapen kan in elk bed: je wordt wakker naast het bed waar je in stapte
@@ -587,6 +589,7 @@ export class Game {
   _dirt(tx, ty) { for (let i = 0; i < 6; i++) this.particles.push({ x: tx * PPM + 8, y: ty * PPM + 8, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 30, t: 0.5, c: '#8a5a34' }); }
   _splash(tx, ty) { for (let i = 0; i < 8; i++) this.particles.push({ x: tx * PPM + 4 + Math.random() * 8, y: ty * PPM + 2, vx: (Math.random() - 0.5) * 10, vy: 30 + Math.random() * 20, t: 0.4, c: '#8ac8ff' }); }
   _pop(tx, ty, k) { this.particles.push({ x: tx * PPM + 2, y: ty * PPM - 4, vx: 0, vy: -24, t: 0.8, img: this.prodImgs[k] }); }
+  _drawSter(ctx, x, y, t) { ctx.globalAlpha = Math.min(1, (2.2 - t) * 3); ster(ctx, 'klein', t < 0.9 ? Math.floor(t * 18) % 8 : 0, x, y, Math.min(1, t * 6)); if (t > 0.9) for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.785, d = 8 + (t - 0.9) * 12; if (t < 1.6) vonk(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, t < 1.25 ? 2 : 1, '#ffe868'); } ctx.globalAlpha = 1; }
   _hearts(x, y) { for (let i = 0; i < 3; i++) this.particles.push({ x: x + (i - 1) * 5, y, vx: (i - 1) * 6, vy: -18, t: 1.0, heart: true }); }
 
   _drawDust(ctx, cx, cy) {
@@ -715,7 +718,7 @@ export class Game {
       }
     }
     this.sky.update(dt); this.high.update(dt); this.joint.update(dt); if (this.phase === 'play') { this.gnome.update(dt); this.henk.update(dt); this.politicus.update(dt); this.pastoor.update(dt); this.activist.update(dt); this.kwame.update(dt); this.wong.update(dt); this.buur.update(dt); }
-    for (const q of this.particles) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.img && !q.heart && !q.text) q.vy += 120 * dt; }
+    for (const q of this.particles) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.img && !q.heart && !q.text && !q.ster) q.vy += 120 * dt; }
     this.particles = this.particles.filter((q) => q.t > 0);
 
     // tijdens het wakker worden ligt het poppetje wat hoger in beeld, boven het tekstvenster
@@ -891,6 +894,7 @@ export class Game {
     for (const q of this.particles) {
       const x = Math.round(q.x - cx), y = Math.round(q.y - cy);
       if (q.img) { ctx.globalAlpha = Math.min(1, q.t * 2); ctx.drawImage(q.img, x, y); ctx.globalAlpha = 1; }
+      else if (q.ster) this._drawSter(ctx, x, y, 2.2 - q.t);
       else if (q.text) { ctx.font = '10px "Jersey 15", monospace'; ctx.textAlign = 'center'; ctx.globalAlpha = Math.min(1, q.t * 2); ctx.fillStyle = '#100c18'; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) ctx.fillText(q.text, x + a, y + b); ctx.fillStyle = q.c || '#ffe860'; ctx.fillText(q.text, x, y); ctx.globalAlpha = 1; }
       else if (q.heart) { ctx.fillStyle = '#ff5a8a'; ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 3, y, 2, 2); ctx.fillRect(x, y + 1, 5, 2); ctx.fillRect(x + 1, y + 3, 3, 1); ctx.fillRect(x + 2, y + 4, 1, 1); }
       else { ctx.fillStyle = q.c; ctx.fillRect(x, y, 2, 2); }

@@ -1,6 +1,6 @@
 // Minigames in een eigen houten lijst: afwassen, ramen lappen en peren vangen. Koken staat in koken.js. Tekening van 264 x 176 pixels.
 import { canvas, Pen, hash, rgb } from './pix.js';
-import { star } from './icons.js';
+import { ster, sterren, kuil, STERTIJD, VALT, LAND } from './ster.js';
 import { RECIPES } from './items.js';
 import { CROSS } from './ui.js';
 import { keyOf, secs } from './score.js';
@@ -20,7 +20,6 @@ const DEEL = { spons: [0, 0, 42, 36], b0: [42, 0, 106, 106], b1: [148, 0, 106, 1
 const PD = { peer: [0, 0, 20, 24], rot: [20, 0, 20, 24], achter: [40, 0, 62, 46], voor: [0, 46, 62, 46], bord: [62, 46, 50, 27] }, fruit = (g, n, x, y) => { const d = PD[n]; g.drawImage(PLOS, ...d, Math.round(x), Math.round(y), d[2], d[3]); };
 const deel = (g, n, x, y, z = 1) => { const [a, b, w, h] = DEEL[n]; g.drawImage(LOS, a, b, w, h, Math.round(x), Math.round(y), Math.round(w * z), Math.round(h * z)); };
 const spons = () => { const c = canvas(42, 36); deel(c.getContext('2d'), 'spons', 0, 0); return c; };
-const STAR = star(), STAR0 = star(['#5a4038', '#785848', '#907060', '#b09080']);
 
 export class MiniGames {
   constructor(hud) {
@@ -49,20 +48,23 @@ export class MiniGames {
   // par = [seconden voor drie sterren, voor twee]; elke medaille maakt de tijd wat krapper
   parStars() { const [a, b] = this.game.par, k = 1 - this.lvl * 0.12; return this.used <= a * k ? 3 : this.used <= b * k ? 2 : 1; }
   finish(result, text, stars, pts = null) { if (this.over) return; if (this.game.par) { stars = this.parStars(); pts = Math.round(this.used * 10) / 10; this.low = true; }
-    this.pts = pts; this.win = this.game.vrij ? {} : this.g.score.look(this.key, stars, pts, this.low); this.over = 2; this.top = 2; this.result = result; this.cap.textContent = text; this.stars = stars; this.sfx(stars || (this.game.vrij && result) ? 'quest' : 'bad'); for (let i = 0; i < 30; i++) this.fx.push({ x: W / 2, y: 70, vx: (Math.random() - 0.5) * 190, vy: -60 - Math.random() * 110, g: 210, t: 1.6, c: ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff'][i % 5], s: 3 }); }
+    this.pts = pts; this.win = this.game.vrij ? {} : this.g.score.look(this.key, stars, pts, this.low); this.over = this.top = this.game.vrij ? 2 : 2.6; this.result = result; this.cap.textContent = text; this.stars = stars; this.klonk = 0; if (this.game.vrij || !stars) this.sfx(this.game.vrij && result ? 'quest' : 'bad'); /* sterren hebben hun eigen geluid */ for (let i = 0; i < 30; i++) this.fx.push({ x: W / 2, y: 70, vx: (Math.random() - 0.5) * 190, vy: -60 - Math.random() * 110, g: 210, t: 1.6, c: ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff'][i % 5], s: 3 }); }
   puff(x, y, c, n = 6, sp = 40, g = 0, s = 2, t = 0.7) { for (let i = 0; i < n; i++) this.fx.push({ x, y, vx: (Math.random() - 0.5) * sp, vy: (Math.random() - 0.7) * sp, g, t: t * (0.6 + Math.random() * 0.6), c: Array.isArray(c) ? c[i % c.length] : c, s }); }
   frame(dt) {
     const x = this.ctx; x.imageSmoothingEnabled = false; x.globalAlpha = 1; this.time += dt; if (this.game.par && this.began && !this.over) this.used += dt; this.game.draw(x, dt);
-    if (this.game.par && !this.over) for (let i = 0, n = this.parStars(); i < 3; i++) x.drawImage(i < n ? STAR : STAR0, 5 + i * 16, H - 18); // zo zie je hoeveel sterren je nog kunt halen
+    if (this.game.par && !this.over) for (let i = 0, n = this.parStars(); i < 3; i++) i < n ? ster(x, 'klein', 0, 13 + i * 17, H - 11) : kuil(x, 'klein', 13 + i * 17, H - 11); // zo zie je hoeveel sterren je nog kunt halen
     for (const q of this.fx) { q.t -= dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; x.globalAlpha = Math.min(1, q.t * 3); if (q.spark) { x.fillStyle = q.c; const s = q.t > 0.3 ? 2 : 1; x.fillRect(Math.round(q.x) - s, Math.round(q.y), s * 2 + 1, 1); x.fillRect(Math.round(q.x), Math.round(q.y) - s, 1, s * 2 + 1); } else { x.fillStyle = q.c; x.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s); } }
     x.globalAlpha = 1; this.fx = this.fx.filter((q) => q.t > 0);
+    if (this.over && !this.game.vrij && this.g.sound) { // elke ster klinkt als hij valt en als hij landt; klonk telt die momenten
+      const t = this.top - this.over + dt; while (this.klonk < this.stars * 2 && t >= (this.klonk % 2 ? LAND : VALT)(this.klonk >> 1)) { const i = this.klonk++; this.g.sound[i % 2 ? 'ster' : 'val'](i >> 1); }
+    }
     if (this.over && this.game.slot) { this.over -= dt; this.game.slot(x, this.top - this.over); if (this.over <= 0) this.stop(this.result); } // eigen eindscherm (koken.js)
     else if (this.over) {
       this.over -= dt; const t = this.top - this.over;
-      if (!this.game.vrij) for (let i = 0; i < 3; i++) { const k = Math.min(1, Math.max(0, (t - 0.12 - i * 0.18) * 6)), z = k < 1 ? 5 - 2 * k : 3, im = i < this.stars ? STAR : STAR0; if (k > 0) x.drawImage(im, Math.round(W / 2 + (i - 1) * 54 - (im.width * z) / 2), Math.round(76 - (i === 1 ? 10 : 0) - (im.height * z) / 2), im.width * z, im.height * z); }
-      if (t > 0.7) {
-        const w = this.win, l = [w.record ? 'Nieuw record!' : '', this.low ? secs(this.pts) : '', w.coins ? `+${w.coins} munten` : ''].filter(Boolean).join('   '); x.font = '19px "Jersey 15"'; x.textAlign = 'center';
-        x.fillStyle = '#2a1410'; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 2]]) x.fillText(l, W / 2 + a, 122 + b); x.fillStyle = w.record ? '#ffe858' : '#ffffff'; x.fillText(l, W / 2, 122);
+      if (!this.game.vrij) { x.fillStyle = `rgba(30,14,24,${Math.min(0.5, t * 2.5)})`; x.fillRect(0, 0, W, H); sterren(x, t, this.stars, { cx: W / 2, cy: 80, straal: 190 }); }
+      if (t > (this.game.vrij ? 0.7 : STERTIJD)) {
+        const w = this.win, l = [w.record ? 'Nieuw record!' : '', this.low ? secs(this.pts) : '', w.coins ? `+${w.coins} ${w.coins === 1 ? 'munt' : 'munten'}` : ''].filter(Boolean).join('   '); x.font = '19px "Jersey 15"'; x.textAlign = 'center';
+        x.fillStyle = '#2a1410'; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 2]]) x.fillText(l, W / 2 + a, 130 + b); x.fillStyle = w.record ? '#ffe858' : '#ffffff'; x.fillText(l, W / 2, 130);
       }
       if (this.over <= 0) this.stop(this.result);
     }
