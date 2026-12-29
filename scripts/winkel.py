@@ -43,7 +43,32 @@ def boerenkool(d):
         d.bol(x, y, r, r * .9, K, K[0]); [d.bol(x + math.cos(a) * r * .9, y + math.sin(a) * r * .8, 1.5, 1.4, K[2:], None) for a in np.arange(0, 6.2, .8)]; d.lijn(x, y + r * .6, x, y - r * .5, K[5], .5)
 def spruitjes(d):
     for x, y in ((10, 24), (26, 24), (18, 12)): d.bol(x, y, 8, 7.6, GROEN); [(d.zet(d.el(x + q, y + 1.5, 6.2, 6.4) & d.el(x, y, 8, 7.6), GROEN[1]), d.zet(d.el(x + q * 1.12, y + 1.9, 6.2, 6.4) & d.el(x, y, 7.8, 7.4), d.trap(1 - np.hypot(d.X - x + 3, d.Y - y + 3) / 12, GROEN[1:]))) for q in (4.4, -4.4)]; d.lijn(x - 2, y - 6, x - 5.4, y + 1, GROEN[5], .6); d.rect(x - 1.5, y + 6, 3, 2, '#e0f0b8')
-KLEUR = dict(wortel=ORANJE, sla=GROEN, tomaat=ROOD, aardbei=['#4c0c28', '#8c1c44', '#cc3868', '#f06c94', '#ffb0c4', '#fff0f4'], pompoen=['#4c2404', '#844808', '#bc7010', '#e89c28', '#ffd068', '#fff4c0'], radijs=['#500828', '#8c1848', '#c83870', '#f06ca0', '#ffb0cc', '#fff0f8'], mais=GEEL, biet=PAARS, boerenkool=['#0c2838', '#184c5c', '#2c7884', '#50a8a8', '#98dcd0', '#ecfff4'], spruitjes=['#1c3810', '#38601c', '#5c8c2c', '#8cbc48', '#c4e880', '#f8ffd8'])
+SPIN = ['#0c2c1c', '#17502c', '#2a7a3c', '#4ca450', '#84d074', '#dcffc0']; PREI = ['#0c302c', '#1c5448', '#34806c', '#6cb898', '#a8e0c0', '#ecfff0']
+def spinazie(d):
+    for x, y, a in ((9, 13, -.5), (27, 13, .5), (18, 10, 0), (12, 20, -.25), (24, 20, .25)): d.bol(x, y, 6, 8, SPIN, SPIN[0]); d.lijn(18, 30, x, y - 5, SPIN[4], .8); [d.lijn(x - a * 2, y + q, x + s * 3.6 - a * 2, y + q - 2.4, SPIN[4], .4) for q in (-2, 2) for s in (-1, 1)]
+    d.buis(15, 25, 6, 9, ['#8c3058', '#d86890', '#ffc0d4'], MAT); d.rect(12.5, 26, 11, 2.4, HOUT[4]); d.rect(12.5, 26, 11, .8, HOUT[5])
+def erwt(d):
+    for dx, dy, o in ((-1, -7, 0), (0, 5, 1)):
+        m = d.vlak([(3 + dx, 13 + dy), (9 + dx, 10 + dy), (20 + dx, 13 + dy), (31 + dx, 20 + dy), (33 + dx, 24 + dy), (24 + dx, 25 + dy), (12 + dx, 21 + dy)]); d.zet(m, d.trap(.8 - (d.Y - 10 - dy) / 24, GROEN))
+        if o: d.lijn(5 + dx, 14 + dy, 31 + dx, 23 + dy, GROEN[1], 5); [d.bol(9 + dx + i * 5, 14.6 + dy + i * 1.9, 3, 3, ['#2c7018', '#54a828', '#90dc48', '#ccff88', '#ffffe0'], GROEN[0]) for i in range(5)]
+        else: d.lijn(6 + dx, 13 + dy, 30 + dx, 21 + dy, GROEN[5], .7)
+        d.lijn(3 + dx, 13 + dy, 1 + dx, 9 + dy, GROEN[2], 1.4)
+def courgette(d):
+    for i in range(40): t = i / 39; d.bol(7 + t * 20, 28 - t * 18 - math.sin(t * 3.1) * 2, 5.4 - t * 1.6, 5.4 - t * 1.6, SPIN[1:], SPIN[0] if i in (0, 39) else None, 1.0)
+    for q in (-2.6, 0, 2.4): d.lijn(6 + q * .6, 25 + q, 25 + q * .4, 9 + q, SPIN[4], .6)
+    r = np.random.default_rng(5); [d.rect(8 + t * 18 + a, 26 - t * 17 + b, .8, .8, SPIN[5]) for t, a, b in zip(r.random(16), r.random(16) * 5 - 2, r.random(16) * 5 - 2)]
+    d.poly([(25, 6), (29, 3), (33, 6), (31, 10), (28, 12)], '#8ca048'); d.lijn(27, 6, 31, 8, '#d8e890', .9)
+def paprika(d):
+    for x, r in ((9, 7), (27, 7), (18, 8)): d.bol(x, 21, r, 12, ROOD, ROOD[0], 1.02)
+    d.ovaal(7, 15, 1.6, 3.4, ROOD[5]); d.ovaal(17, 14, 1.2, 2.6, ROOD[4]); d.ovaal(18, 10.6, 8, 2.4, GROEN[1]); d.ovaal(17, 10, 6, 1.5, GROEN[3]); d.lijn(18, 10, 20, 3, GROEN[2], 2.6); d.lijn(17.4, 9, 19, 3, GROEN[4], .8)
+def prei(d):
+    for a, k in ((22, 1), (34, 1), (26, 2), (32, 3)): d.poly([(16, 20), (21, 21), (a + 2, 3 + abs(a - 28) * .5), (a - 3, 1 + abs(a - 28) * .5)], PREI[k]); d.lijn(18, 20, a, 3 + abs(a - 28) * .5, PREI[min(5, k + 2)], .5)
+    for i in range(30): t = i / 29; d.bol(20 - t * 12, 17 + t * 13, 3.8, 3.8, ['#94b070', '#c4dc9c', '#e8f4cc', '#ffffff'] if t < .45 else ['#b8ac88', '#e4dcc0', '#fffaf0', '#ffffff'], None, 1.0)
+    for a in (-3, -1, 1, 3): d.lijn(8, 31, 6 + a, 35, '#e8dcb0', .6)
+def bloemkool(d):
+    for x, y, r in ((6, 22, 6.5), (30, 22, 6.5), (11, 29, 6), (25, 29, 6), (18, 30, 6)): d.bol(x, y, r, r * 1.05, GROEN, GROEN[0]); d.lijn(18, 32, x, y - 4, GROEN[5], .7)
+    for x, y in ((10, 12), (26, 12), (18, 8), (9, 19), (27, 19), (14, 15), (22, 15), (18, 21), (18, 14)): d.bol(x, y, 5, 4.6, ['#94805c', '#c8b88c', '#ece0bc', '#fffaec', '#ffffff'], '#a89468', 1.0); [d.rect(x + math.cos(a) * 2.6, y + math.sin(a) * 2.2, .9, .9, '#ffffff' if a > 3 else '#d4c498') for a in (1, 2.4, 3.8, 5)]
+KLEUR = dict(wortel=ORANJE, sla=GROEN, tomaat=ROOD, aardbei=['#4c0c28', '#8c1c44', '#cc3868', '#f06c94', '#ffb0c4', '#fff0f4'], pompoen=['#4c2404', '#844808', '#bc7010', '#e89c28', '#ffd068', '#fff4c0'], radijs=['#500828', '#8c1848', '#c83870', '#f06ca0', '#ffb0cc', '#fff0f8'], mais=GEEL, biet=PAARS, boerenkool=['#0c2838', '#184c5c', '#2c7884', '#50a8a8', '#98dcd0', '#ecfff4'], spruitjes=['#1c3810', '#38601c', '#5c8c2c', '#8cbc48', '#c4e880', '#f8ffd8'], spinazie=SPIN, erwt=['#2c4c08', '#4c7c10', '#7cb020', '#acd848', '#dcf890', '#fcffe0'], courgette=['#4c4808', '#807c10', '#b4ac20', '#dcd448', '#f4f090', '#fffee0'], paprika=ROOD, prei=PREI, bloemkool=BLAUW)
 def zakje(k): # papieren zakje met een gekleurde band, een venster met de groente en een ribbelrand boven
     d = Maat(56, 72, 1); C = KLEUR[k]; m = (d.X > 3) & (d.X < 53) & (d.Y > 5) & (d.Y < 70); pl = np.interp(d.X, [3, 6, 14, 40, 50, 53], [.55, .95, .86, .76, .56, .35]); d.zet(m, d.trap(pl + d.ruis(5, 9, 3) * .1 - .06, ['#8c6c48', '#b89468', '#dcbc8c', '#f4dcb0', '#fff4d8']))
     kop = m & (d.Y < 17); d.zet(kop, d.trap(pl - .12 + (d.Y < 7) * .2, C)); d.zet(m & (d.Y >= 17) & (d.Y < 18), RAND); d.zet(m & (d.Y >= 18) & (d.Y < 19), '#fff8e0'); [d.rect(x, 8, 1, 5, C[1]) for x in range(6, 52, 3)]; [d.rect(x + 1, 8, 1, 5, C[4]) for x in range(6, 52, 3)]; d.zet(m & (d.Y >= 62), d.trap(pl - .2, C)); d.zet(m & (d.Y >= 61) & (d.Y < 62), RAND)

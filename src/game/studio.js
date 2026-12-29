@@ -6,6 +6,7 @@ import { persian, mat } from './furniture.js';
 import { houseplant } from './flora.js';
 
 export const STUDIO_SIZE = { w: 18, h: 11.6 };
+export const CAVE_W = 26.5; // de studio zelf is breder: rechts is de speelhoek met de grote aankopen (mancave.js)
 export const ST = { door: [8.2, 9.8], exitY: 10.4, bar: [2.7, 6.0], seat: [6.7, 7.35], tv: [6.7, 7.2], arcade: [9.55, 4.7], piano: [11.75, 4.7], drums: [14.4, 6.3], guitar: [16.4, 7.0] };
 
 const GLYPH = { S: '111100111001111', T: '111010010010010', U: '101101101101111', D: '110101101101110', I: '111010010010111', O: '111101101101111', B: '110101110101110', E: '111100110100111', R: '110101110101101', C: '111100100100111', F: '111100110100100' };
@@ -18,7 +19,7 @@ export function guitar(p, x, y, body, hi, { bass = false, acoustic = false } = {
   if (acoustic) { p.ellipse(x + 4, b + 5, 2, 2, '#3a2010'); p.rect(x + 2, b + 10, 5, 1, '#5a3018'); } else { p.rect(x + 3, b + 2, 4, 6, '#f0ece0'); p.rect(x + 3, b + 3, 4, 1, '#30303a'); p.rect(x + 3, b + 6, 4, 1, '#30303a'); p.rect(x + 3, b + 10, 4, 1, '#d8dce8'); }
   p.rect(x + 4, y + 4, 1, b + 6 - y, 'rgba(255,255,240,0.35)');
 }
-const wall = () => makeSprite(256, 42, (p, W, H) => {
+const wall = () => makeSprite(392, 42, (p, W, H) => {
   for (let y = 4; y < H; y++) for (let x = 0; x < W; x++) { // donkerblauwe planken met houten lambrisering
     const low = y > 27, l = low ? x % 8 : (y - 4) % 6, n = hash(low ? x >> 3 : x >> 5, low ? 1 : (y - 4) / 6 | 0, 5) * 0.16;
     p.px(x, y, mix(hex(low ? '#8a5834' : '#3f5068'), l === 0 ? [16, 16, 28] : [220, 220, 210], l === 0 ? 0.4 : l === 1 ? 0.12 + n * 0.4 : n * 0.5));
@@ -33,6 +34,7 @@ const wall = () => makeSprite(256, 42, (p, W, H) => {
   neon(p, 'STUDIO', 159, 8, '#a02878', '#ffa8e0');
   // gitaren aan de muur
   for (const [x, a, b, o] of [[190, '#c82c2c', '#ff7860', {}], [206, '#d88828', '#ffd070', {}], [222, '#e8e4d8', '#ffffff', {}], [238, '#2c68b0', '#78b8f0', { bass: true }]]) { p.rect(x + 2, 5, 5, 2, '#1c1a20'); guitar(p, x, 7 - (o.bass ? 1 : 0), a, b, o); }
+  neon(p, 'SCORE', 326, 8, '#1868a0', '#a0f0ff'); // boven de speelhoek
 }, { outline: false });
 export const PROGS = 4;
 export function tvPic(p, k, f, w, h) { // wat er op tv is: voetbal, natuurfilm, kookprogramma, weerbericht (w x h pixels)
@@ -83,7 +85,7 @@ const mic = () => makeSprite(10, 28, (p) => { p.rect(4, 5, 1, 21, '#a0a8b8'); p.
 
 export function buildStudio(f) {
   const { room, build, pass, put, add, decal, label } = setup(f);
-  const r = room('Studio', [1, 3.5, 17, 10.1], 'darkwood', 'studio', wall()); build();
+  const r = room('Studio', [1, 3.5, 25.5, 10.1], 'darkwood', 'studio', wall()); build();
   pass([ST.door[0], 10.1, ST.door[1], 10.6], r, 'oakPale', false); label('Tuin', 9, 10.85);
   const props = f.props = { plants: [] };
   // bar links
@@ -99,9 +101,10 @@ export function buildStudio(f) {
   put(piano(), 11.75, 4.3, 2.4, 0.8); put(amp(), 13.75, 4.3, 1.2, 0.8); put(amp('#4c3024'), 15.7, 4.3, 1.2, 0.8);
   props.drums = put(drums(), 14.4, 6.4, 2.8, 1.5); props.gitaar = put(stand('#c82c2c', '#ff7860', {}), 16.4, 6.6, 0.6, 0.35); put(stand('#d89848', '#ffd890', { acoustic: true }), 16.4, 8.3, 0.6, 0.35); put(mic(), 13.1, 7.5, 0.4, 0.25);
   put(houseplant('tall', 41, 1.0), 1.7, 9.8, 0.6, 0.35); decal(mat(26, 10, '#5c4a40'), 8.2, 9.4);
+  decal(persian(5.6, 3.4, '#4c5c8c', '#28305c', '#d8c8a0', 9), 20.2, 6.9); // hier komt de pooltafel
   // warm licht van de bar en roze gloed van het neon op de vloer
   const c = document.createElement('canvas'); c.width = f.w; c.height = f.h; f.glow = c; const x = c.getContext('2d');
-  for (const [gx, gy, rad, col] of [[2.7, 6.2, 3, '255,190,80'], [11.8, 5.2, 3, '255,110,200'], [15.2, 6.4, 3, '255,200,130'], [6.7, 6.2, 3, '110,180,255']]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},0.22)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
+  for (const [gx, gy, rad, col] of [[2.7, 6.2, 3, '255,190,80'], [11.8, 5.2, 3, '255,110,200'], [15.2, 6.4, 3, '255,200,130'], [6.7, 6.2, 3, '110,180,255'], [20.2, 6.8, 3.6, '255,214,140']]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},0.22)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
 }
 
 // kraampje met gestreepte luifel op de oprit: hier zit nu de winkel

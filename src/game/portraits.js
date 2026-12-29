@@ -17,9 +17,15 @@ export const ACTIVIST = 'Robin van der Linden'; // de demonstrant; hij en zijn. 
 for (const n of [ACTIVIST, ACTIVIST.split(' ')[0], ACTIVIST.split(' ').pop()]) FACES[n] = FACES.Activist; // ook de losse voornaam en achternaam
 export const addPortrait = (who, src) => { FACES[who] ||= src; }; // eigen tekening, zolang er geen plaatje in src/images staat
 // Hans zelf (scripts/hans.py): gewoon, of met wild haar en een kus op zijn wang; 'los' is zonder achtergrond, voor in de spiegel
-export const hansFace = (messy) => (messy ? hansKus : FACES.Hans);
+// Draagt hij iets anders (scripts/outfits.py), dan geldt dat meteen overal: setPak() wordt aangeroepen door kledingkast.js.
+const PAK = import.meta.glob('../images/hans/pak/*.webp', { eager: true, import: 'default' }); let pak = 'blauw';
+const inPak = (messy, los) => PAK[`../images/hans/pak/${pak}${messy ? '-kus' : ''}${los ? '-los' : ''}.webp`];
+export const pakFace = (k) => PAK[`../images/hans/pak/${k}.webp`] || FACES.Hans;
+export const setPak = (k) => { pak = k; };
+export const hansFace = (messy) => inPak(messy) || (messy ? hansKus : FACES.Hans);
 const load = (src) => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src })), LOS = [load(hansLos), load(hansLosKus)]; load(hansKus);
-export const hansLoose = (messy) => LOS[messy ? 1 : 0];
+const los = {};
+export const hansLoose = (messy) => { const src = inPak(messy, true); return src ? los[src] ||= load(src) : LOS[messy ? 1 : 0]; };
 export const portrait = (who) => FACES[who];
 export const faceOf = (who) => FACES[String(who).split(' ').pop()] || null; // 'Buurvrouw Anita' geeft het plaatje van Anita
 // wie praat er? "Sabine appt: ..." telt ook; "Patricia: ..." krijgt haar gezicht naast de tekst

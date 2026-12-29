@@ -1,6 +1,7 @@
 // Alle objecten en het poppetje als 16-bit pixel-art, in code getekend (eigen ontwerp, 16 px = 1 m).
 // makeSprite zet er automatisch een donkere contour omheen.
 import { makeSprite, shade, canvas, Pen } from './pix.js';
+import { KITS } from './kleren.js';
 
 export function crate(open = false) {
   return makeSprite(18, 14, (p) => {
@@ -37,14 +38,23 @@ export function birdFrames() {
 // ---------- personage (16x30) ----------
 // Hans zoals op het plaatje van de maker (src/images/hans): bruine krullen met grijs aan de slapen, baard met grijs, blauw geruit
 // overhemd met opgerolde mouwen dat over de broek hangt, zwart T-shirt, spijkerbroek, bruine schoenen en een horloge om zijn linkerpols.
-const SK = '#f4c09a', SKD = '#d4906e', HAIR = '#4a3428', HAIRL = '#7a5a42', HAIRD = '#32221c', GREY = '#b4b0ac', GREYD = '#8a8684', BEARD = '#5e4436', BEARDG = '#948a82', BEARDD = '#746a64', BROW = '#3a2820',
-  BLUE = '#34509a', BLUED = '#22346c', LINE = '#b8465c', CROSS = '#f4dce4', TEE = '#24222c', JEANS = '#3f78ac', JEANSD = '#2a5684', SHOE = '#7c4826', SHOEL = '#a8683a', SOLE = '#4a2c1a', WATCH = '#7a5020', DIAL = '#1c1820', OUT = '#1c1626';
+const SK = '#f4c09a', SKD = '#d4906e', HAIR = '#4a3428', HAIRL = '#7a5a42', HAIRD = '#32221c', GREY = '#b4b0ac', GREYD = '#8a8684', BEARD = '#5e4436', BEARDG = '#948a82', BEARDD = '#746a64', BROW = '#3a2820', WATCH = '#7a5020', DIAL = '#1c1820', OUT = '#1c1626';
+// de kleren (kleren.js); wear() zet ze klaar voor de tekening die volgt
+let KIT, BLUE, BLUED, LINE, CROSS, TEE, JEANS, JEANSD, SHOE, SHOEL, SOLE, ARM, ARMD, HAND, HANDD;
+function wear(id) {
+  KIT = KITS[id] || KITS.blauw; [BLUE, BLUED, LINE, CROSS] = KIT.stof; TEE = KIT.shirt; [JEANS, JEANSD] = KIT.broek; [SHOE, SHOEL, SOLE] = KIT.schoen;
+  [HAND, HANDD] = KIT.hand || [SK, SKD]; [ARM, ARMD] = KIT.lang ? [BLUE, shade(BLUE, -0.24)] : [SK, SKD];
+}
+wear('blauw');
+// broekspijp van rij y tot y + h (de heup zit op rij 20); onder KIT.knip begint de blote kuit of de laars
+const legC = (y, dark) => (KIT.knip && y >= KIT.knip ? KIT.onder : [JEANS, JEANSD])[dark ? 1 : 0];
+function leg(rect, x, y, w, h, dark) { for (let j = y; j < y + h; j++) rect(x, j, w, 1, legC(j, dark)); }
 
-// Blauwe ruit: om de vier pixels een rode baan, en waar twee banen kruisen een licht blokje.
+// Ruit: om de vier pixels een baan (of een brede baan, KIT.breed), en waar twee banen kruisen een ander blokje. KIT.effen = zonder ruit.
 // rect tekent (eventueel gespiegeld); oy laat de ruit meebewegen met het lijf, dark is de schaduwkant.
 function plaid(rect, x, y, w, h, oy, dark = false) {
   for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
-    const n = (i % 4 === 1 ? 1 : 0) + ((j - oy) % 4 === 2 ? 1 : 0), c = [BLUE, LINE, CROSS][n];
+    const u = i & 3, v = (j - oy) & 3, n = KIT.effen ? 0 : (u === 1 || (KIT.breed && u === 2) ? 1 : 0) + (v === 2 || (KIT.breed && v === 3) ? 1 : 0), c = [BLUE, LINE, CROSS][n];
     rect(i, j, 1, 1, dark ? shade(c, -0.24) : c);
   }
 }
@@ -56,21 +66,22 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
   const idle = !walk, o = walk ? walk.dip : 0, sw = walk && hold !== 2 ? walk.swing : 0;
   if (dir === 'down' || dir === 'up') {
     const P = (x, y, w, h, c) => p.rect(x, y, w, h, c);
-    if (idle) for (const [x, c] of dir === 'down' ? [[4, JEANS], [8, JEANSD]] : [[4, JEANSD], [8, JEANS]]) { P(x, 20, 4, 8, c); P(x, 28, 4, 2, SHOE); P(x, 28, 4, 1, SHOEL); }
+    if (idle) for (const [x, c] of dir === 'down' ? [[4, 0], [8, 1]] : [[4, 1], [8, 0]]) { leg(P, x, 20, 4, 8, c); P(x, 28, 4, 2, SHOE); P(x, 28, 4, 1, SHOEL); }
     let aL = Math.trunc(sw * 0.67), aR = -aL; if (hold === 1 || hold === 4) { if (dir === 'down') aL = 0; else aR = 0; }
     // hangende arm: mouw tot de elleboog met een omslag, dan de blote onderarm; het horloge zit om zijn linkerpols
     const arm = (x, a, dark, watch) => {
-      const n = 8 + a - armUp, m = Math.max(2, n - 4), y = 13 + o; plaid(P, x, y, 2, m, o, dark); P(x, y + m - 1, 2, 1, BLUED); P(x, y + m, 2, n - m, dark ? SKD : SK);
-      if (watch && n - m > 2) { P(x, y + n - 3, 2, 1, WATCH); P(x + (x > 8 ? 1 : 0), y + n - 3, 1, 1, DIAL); }
+      const n = 8 + a - armUp, m = Math.max(2, n - 4), y = 13 + o; plaid(P, x, y, 2, m, o, dark); P(x, y + m, 2, n - m, dark ? ARMD : ARM); if (KIT.lang) P(x, y + n - 2, 2, 2, dark ? HANDD : HAND); P(x, KIT.lang ? y + n - 3 : y + m - 1, 2, 1, BLUED);
+      if (watch && !KIT.lang && n - m > 2) { P(x, y + n - 3, 2, 1, WATCH); P(x + (x > 8 ? 1 : 0), y + n - 3, 1, 1, DIAL); }
     };
     if (hold === 2) { plaid(P, 2, 13 + o, 2, 4, o); plaid(P, 12, 13 + o, 2, 4, o, true); } else {
       arm(2, aL, false, dir === 'up');
-      if (hold === 3) { plaid(P, 12, 13 + o, 2, 4, o, true); P(13, 14 + o, 2, 3, BLUED); P(14, 12 + o, 2, 3, SKD); P(14, 12 + o, 1, 2, SK); }
+      if (hold === 3) { plaid(P, 12, 13 + o, 2, 4, o, true); P(13, 14 + o, 2, 3, BLUED); P(14, 12 + o, 2, 3, HANDD); P(14, 12 + o, 1, 2, HAND); }
       else arm(12, aR, true, dir === 'down');
     }
     plaid(P, 4, 12 + o, 8, 9, o); plaid(P, 10, 13 + o, 2, 8, o, true); P(4, 20 + o, 1, 1, dir === 'down' ? JEANS : JEANSD); P(11, 20 + o, 1, 1, dir === 'down' ? JEANSD : JEANS); // de zoom loopt rond
-    if (hold === 2 && dir === 'down') { P(2, 16 + o, 2, 2, BLUED); P(12, 16 + o, 2, 2, BLUED); P(3, 17 + o, 2, 2, SK); P(11, 17 + o, 2, 2, SKD); }
-    if (dir === 'down') { P(5, 12 + o, 6, 1, SKD); P(6, 13 + o, 4, 1, TEE); P(7, 14 + o, 2, 1, TEE); P(4, 12 + o, 1, 2, BLUED); P(5, 13 + o, 1, 1, BLUE); P(11, 12 + o, 1, 2, BLUED); P(10, 13 + o, 1, 1, BLUE); P(8, 15 + o, 1, 5, BLUED); }
+    if (KIT.romp) KIT.romp(P, dir, o);
+    if (hold === 2 && dir === 'down') { P(2, 16 + o, 2, 2, BLUED); P(12, 16 + o, 2, 2, BLUED); P(3, 17 + o, 2, 2, HAND); P(11, 17 + o, 2, 2, HANDD); }
+    if (dir === 'down' && !KIT.romp) { P(5, 12 + o, 6, 1, SKD); P(6, 13 + o, 4, 1, TEE); P(7, 14 + o, 2, 1, TEE); P(4, 12 + o, 1, 2, BLUED); P(5, 13 + o, 1, 1, BLUE); P(11, 12 + o, 1, 2, BLUED); P(10, 13 + o, 1, 1, BLUE); P(8, 15 + o, 1, 5, BLUED); }
     P(3, 2 + o, 10, 10, SK); P(11, 3 + o, 2, 9, SKD);
     if (dir === 'down') {
       // volle krullen met een scheiding, grijs aan de slapen
@@ -89,23 +100,23 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
       P(4, 0 + o, 8, 1, HAIR); P(3, 1 + o, 10, 1, HAIR); P(2, 2 + o, 12, 8, HAIR); P(1, 3 + o, 14, 5, HAIR); P(3, 10 + o, 10, 1, HAIRD); P(13, 3 + o, 2, 5, HAIRD); P(13, 8 + o, 1, 2, HAIRD);
       for (const [x, y] of [[5, 0], [10, 0], [3, 2], [8, 1], [6, 3], [11, 3], [2, 5], [9, 5], [4, 7], [12, 6], [7, 7], [10, 8], [3, 9]]) { P(x, y + o, 2, 1, HAIRL); P(x - 1, y + 1 + o, 1, 1, HAIRL); P(x + 1, y + 1 + o, 1, 1, HAIRD); } // krullen
       P(14, 5 + o, 1, 2, GREYD); P(1, 6 + o, 1, 1, GREYD);
-      P(4, 11 + o, 8, 1, SKD); P(4, 12 + o, 8, 1, BLUED);
+      P(4, 11 + o, 8, 1, SKD); if (!KIT.romp) P(4, 12 + o, 8, 1, BLUED);
     }
   } else {
     const flip = dir === 'right';
     const R = (x, y, w, h, c) => p.rect(flip ? 16 - x - w : x, y, w, h, c);
-    if (idle) { R(6, 20, 4, 8, JEANS); R(5, 28, 5, 2, SHOE); R(5, 28, 5, 1, SHOEL); }
-    else if (hold !== 2) for (let y = 0; y < 7; y++) { const x = 7 + Math.round((sw * 1.3 * y) / 6); if (y > 3) R(x, 13 + o + y, 2, 1, SKD); else plaid(R, x, 13 + o + y, 2, 1, o, true); } // verste arm zwaait tegengesteld
-    plaid(R, 5, 12 + o, 7, 9, o); plaid(R, 10, 13 + o, 2, 8, o, true); R(5, 20 + o, 1, 1, JEANS); R(5, 12 + o, 4, 1, BLUED);
+    if (idle) { leg(R, 6, 20, 4, 8, 0); R(5, 28, 5, 2, SHOE); R(5, 28, 5, 1, SHOEL); }
+    else if (hold !== 2) for (let y = 0; y < 7; y++) { const x = 7 + Math.round((sw * 1.3 * y) / 6); if (y > (KIT.lang ? 4 : 3)) R(x, 13 + o + y, 2, 1, HANDD); else plaid(R, x, 13 + o + y, 2, 1, o, true); } // verste arm zwaait tegengesteld
+    plaid(R, 5, 12 + o, 7, 9, o); plaid(R, 10, 13 + o, 2, 8, o, true); R(5, 20 + o, 1, 1, JEANS); if (KIT.romp) KIT.romp(R, 'left', o); else R(5, 12 + o, 4, 1, BLUED);
     // mouw met een omslag bij de elleboog; naar links zie je zijn linkerarm, en dus het horloge
-    if (armUp) { plaid(R, 4, 13, 3, 5 - armUp + 1, 0); R(4, 19 - armUp, 3, 1, BLUED); R(4, 20 - armUp, 3, 2, SK); }
-    else if (hold === 2) { R(5, 13 + o, 4, 3, BLUE); R(5, 15 + o, 4, 1, LINE); R(4, 15 + o, 3, 3, BLUE); R(3, 15 + o, 1, 3, BLUED); R(-1, 15 + o, 4, 3, SK); R(-1, 17 + o, 4, 1, SKD); if (!flip) R(1, 15 + o, 1, 3, WATCH); }
-    else if (hold === 3) { R(6, 13 + o, 3, 4, BLUE); R(6, 16 + o, 3, 1, LINE); R(5, 14 + o, 1, 3, BLUED); R(1, 13 + o, 4, 3, SK); R(3, 15 + o, 2, 1, SKD); if (!flip) R(3, 13 + o, 1, 3, WATCH); }
-    else if (hold === 4) { for (let y = 0; y < 6; y++) { const x = 6 - Math.round(y * 0.7); R(x, 13 + o + y, 3, 1, y > 3 ? SK : y === 3 ? BLUED : y === 1 ? LINE : BLUE); } R(1, 18 + o, 3, 3, SK); R(1, 20 + o, 3, 1, SKD); }
+    if (armUp) { plaid(R, 4, 13, 3, 5 - armUp + 1, 0); R(4, 19 - armUp, 3, 1, BLUED); R(4, 20 - armUp, 3, 2, HAND); }
+    else if (hold === 2) { R(5, 13 + o, 4, 3, BLUE); R(5, 15 + o, 4, 1, LINE); R(4, 15 + o, 3, 3, BLUE); R(3, 15 + o, 1, 3, BLUED); R(-1, 15 + o, 4, 3, ARM); R(-1, 17 + o, 4, 1, ARMD); if (KIT.lang) R(-1, 15 + o, 2, 3, HAND); else if (!flip) R(1, 15 + o, 1, 3, WATCH); }
+    else if (hold === 3) { R(6, 13 + o, 3, 4, BLUE); R(6, 16 + o, 3, 1, LINE); R(5, 14 + o, 1, 3, BLUED); R(1, 13 + o, 4, 3, ARM); R(3, 15 + o, 2, 1, ARMD); if (KIT.lang) R(1, 13 + o, 2, 3, HAND); else if (!flip) R(3, 13 + o, 1, 3, WATCH); }
+    else if (hold === 4) { for (let y = 0; y < 6; y++) { const x = 6 - Math.round(y * 0.7); R(x, 13 + o + y, 3, 1, y > 3 ? ARM : y === 3 ? BLUED : y === 1 ? LINE : BLUE); } R(1, 18 + o, 3, 3, HAND); R(1, 20 + o, 3, 1, HANDD); }
     // de mouw heeft een donker randje, zodat de arm loskomt van de ruit op het lijf
     else for (let y = 0; y < 8; y++) { // elleboog: de onderarm buigt iets extra naar voren
-      const x = 7 - Math.round(((hold === 1 ? 0 : sw) * 1.25 * y) / 7 + (walk && y > 4 ? 0.6 : 0)), skin = y > 3, watch = !flip && y === 5;
-      R(x - 1, 13 + o + y, 1, 1, skin ? OUT : BLUED); R(x, 13 + o + y, 3, 1, watch ? WATCH : skin ? SK : y === 3 ? BLUED : y === 1 ? LINE : BLUE); if (skin || y === 1) R(x + (y === 1 ? 1 : 2), 13 + o + y, 1, 1, watch ? DIAL : skin ? SKD : CROSS); R(x + 3, 13 + o + y, 1, 1, skin ? OUT : BLUED);
+      const x = 7 - Math.round(((hold === 1 ? 0 : sw) * 1.25 * y) / 7 + (walk && y > 4 ? 0.6 : 0)), skin = y > (KIT.lang ? 5 : 3), cuff = KIT.lang ? 5 : 3, watch = !flip && !KIT.lang && y === 5;
+      R(x - 1, 13 + o + y, 1, 1, skin ? OUT : BLUED); R(x, 13 + o + y, 3, 1, watch ? WATCH : skin ? HAND : y === cuff ? BLUED : y === 1 ? LINE : BLUE); if (skin || y === 1) R(x + (y === 1 ? 1 : 2), 13 + o + y, 1, 1, watch ? DIAL : skin ? HANDD : CROSS); R(x + 3, 13 + o + y, 1, 1, skin ? OUT : BLUED);
     }
     R(3, 2 + o, 10, 10, SK); R(2, 7 + o, 1, 2, SK);
     // krullen tot in de nek, met een grijze pluk boven het oor
@@ -118,13 +129,15 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
     if (eyesClosed) R(4, 7 + o, 2, 1, BROW); else { R(4, 6 + o, 2, 2, '#2a2030'); R(4, 6 + o, 1, 1, '#ffffff'); }
     R(8, 8 + o, 2, 2, BEARDG); R(3, 10 + o, 6, 1, BEARDG); R(3, 11 + o, 6, 1, BEARDD); R(3, 9 + o, 4, 1, BEARD); R(5, 10 + o, 1, 1, BEARD); R(3, 10 + o, 1, 1, '#d08470');
   }
+  if (KIT.hoofd) KIT.hoofd((x, y, w, h, c) => p.rect(dir === 'right' ? 16 - x - w : x, y, w, h, c), dir === 'right' ? 'left' : dir, o); // baard of halsdoek
   if (MESSY) mess(p, dir, o);
 }
 let MESSY = false;
 function mess(p, dir, o) { // haar in de war, overhemd scheef dicht, slip uit de broek en een kus op de wang
   const flip = dir === 'right', R = (x, y, w, h, c) => p.rect(flip ? 16 - x - w : x, y, w, h, c), LIP = '#ff2868';
   for (const [x, y, w, h] of [[1, 1, 2, 1], [3, 0, 1, 1], [0, 4, 1, 2], [13, 0, 2, 1], [14, 2, 1, 1], [15, 5, 1, 2], [6, 0, 1, 1], [0, 2, 1, 1]]) R(x, y + o, w, h, HAIR);
-  if (dir === 'up') { plaid(R, 8, 21 + o, 4, 2, o, true); return; }
+  if (dir === 'up') { if (!KIT.romp) plaid(R, 8, 21 + o, 4, 2, o, true); return; }
+  if (KIT.romp) { R(3, 8 + o, 3, 1, LIP); R(3, 9 + o, 1, 1, LIP); R(5, 9 + o, 1, 1, LIP); return; }
   if (dir === 'down') { R(3, 8 + o, 3, 1, LIP); R(3, 9 + o, 1, 1, LIP); R(5, 9 + o, 1, 1, LIP); R(4, 10 + o, 1, 1, LIP); R(10, 12 + o, 2, 1, LIP); R(6, 14 + o, 3, 3, SK); R(6, 17 + o, 2, 3, TEE); plaid(R, 4, 20 + o, 4, 3, o); R(4, 23 + o, 3, 1, BLUED); }
   else { R(6, 8 + o, 3, 1, LIP); R(6, 9 + o, 1, 1, LIP); R(8, 9 + o, 1, 1, LIP); plaid(R, 5, 20 + o, 4, 3, o); }
 }
@@ -150,10 +163,10 @@ function walkLegs(p, dir, f) {
   if (dir === 'left' || dir === 'right') {
     const R = (x, y, w, h, c) => p.rect(dir === 'right' ? x : 16 - x - w, y, w, h, c);
     for (const near of [false, true]) {
-      const q = SIDE_LEG[(f + (near ? 0 : 2)) % 4], c = near ? JEANS : JEANSD, x0 = near ? 6 : 7;
+      const q = SIDE_LEG[(f + (near ? 0 : 2)) % 4], x0 = near ? 6 : 7;
       const n = q.shoe[1] - 20; // aantal rijen tot de schoen
-      for (let j = 0; j < n; j++) R(x0 + q.rows[Math.min(q.rows.length - 1, j)], 20 + j, j < 2 ? 4 : 3, 1, c);
-      if (near) for (let j = 1; j < n; j++) R(x0 + q.rows[Math.min(q.rows.length - 1, j)], 20 + j, 1, 1, JEANSD);
+      for (let j = 0; j < n; j++) R(x0 + q.rows[Math.min(q.rows.length - 1, j)], 20 + j, j < 2 ? 4 : 3, 1, legC(20 + j, !near));
+      if (near) for (let j = 1; j < n; j++) R(x0 + q.rows[Math.min(q.rows.length - 1, j)], 20 + j, 1, 1, legC(20 + j, true));
       R(x0 + q.shoe[0], q.shoe[1], q.shoe[2], 2, near ? SHOE : SOLE); if (near) R(x0 + q.shoe[0], q.shoe[1], q.shoe[2], 1, SHOEL);
       if (q.toe) R(x0 + q.toe[0], q.toe[1], q.toe[2], 1, near ? SHOE : SOLE);
     }
@@ -162,7 +175,7 @@ function walkLegs(p, dir, f) {
   const down = dir === 'down', legs = [0, 1].map((i) => { const [k, lift] = VERT_LEG[(f + i * 2) % 4]; return { x: i ? 8 : 4, y: 28 + (down ? k : -k) - lift, lift, back: k < 0 }; });
   legs.sort((a, b) => a.y - b.y);
   legs.forEach((l, i) => { // het been dat het dichtst bij de camera is, is lichter
-    p.rect(l.x, 20, 4, l.y - 20, i ? JEANS : JEANSD); p.rect(l.x === 4 ? 7 : 8, 20, 1, l.y - 20, JEANSD);
+    const P = (x, y, w, h, c) => p.rect(x, y, w, h, c); leg(P, l.x, 20, 4, l.y - 20, !i); leg(P, l.x === 4 ? 7 : 8, 20, 1, l.y - 20, true);
     if (!down && l.back && l.lift) { p.rect(l.x, l.y, 4, 2, '#38200f'); p.rect(l.x + 1, l.y, 2, 1, '#6a4428'); } // je ziet de zool
     else { p.rect(l.x, l.y, 4, 2, SHOE); p.rect(l.x, l.y, 4, 1, SHOEL); }
   });
@@ -170,8 +183,8 @@ function walkLegs(p, dir, f) {
 
 // armen zwaaien tegen de benen in
 const ARM_SWING = [-3, 0, 3, 0];
-export function charSheet(messy = false) {
-  MESSY = messy;
+export function charSheet(messy = false, kit = 'blauw') {
+  MESSY = messy; wear(kit);
   const sheet = {};
   for (const d of ['down', 'up', 'left', 'right']) {
     sheet[d] = Array.from({ length: WALK_FRAMES }, (_, f) => makeSprite(16, 32, (p) => { walkLegs(p, d, f); drawChar(p, d, { swing: ARM_SWING[f], dip: walkDip(f) }); }));
@@ -189,8 +202,8 @@ export function charSheet(messy = false) {
     ctx.translate(0, src.width); ctx.rotate(-Math.PI / 2); ctx.drawImage(src, 0, 0);
     return c;
   };
-  sheet.lie = lie(true); sheet.lieOpen = lie(false);
-  MESSY = false; return sheet;
+  sheet.lie = lie(true); sheet.lieOpen = lie(false); sheet.kit = kit;
+  MESSY = false; wear('blauw'); return sheet;
 }
 
 // ---------- gereedschap (pictogrammen; ook klein in de hand) ----------
@@ -218,7 +231,8 @@ export const CARRY = {
 
 // Hans op de roeitrainer, van inhaal (0) tot doorgetrokken (ROW_FRAMES - 1). Het toestel staat 14 px lager in het vak dan het losse meubel.
 export const ROW_FRAMES = 6, ROW_TOP = 14;
-export function rowFrames(messy = false) {
+export function rowFrames(messy = false, kit = 'blauw') {
+  wear(kit); const [dij, dijD] = KIT.bloot ? [SK, SKD] : [JEANS, JEANSD];
   const limb = (p, x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) p.rect(Math.round(x0 + ((x1 - x0) * i) / n) - 1, Math.round(y0 + ((y1 - y0) * i) / n) - 1, 3, 3, c); };
   const frames = Array.from({ length: ROW_FRAMES }, (_, i) => makeSprite(54, 24 + ROW_TOP, (p, w, h, x) => {
     x.translate(0, ROW_TOP); MESSY = messy;
@@ -230,14 +244,14 @@ export function rowFrames(messy = false) {
     p.rect(hip - 5, 12, 10, 3, '#1f2025'); p.rect(hip - 5, 12, 10, 1, '#5c606a'); p.rect(hip - 3, 15, 6, 1, '#26282d');
     // benen: voeten vast op de plaat, de knie zakt als hij naar achteren schuift
     const fx = 20, fy = 13, hy = 11, d = Math.hypot(hip - fx, hy - fy), up = Math.sqrt(Math.max(0, 8.6 * 8.6 - (d / 2) ** 2)), kx = (hip + fx) / 2 - up * 0.1, ky = (hy + fy) / 2 - up;
-    limb(p, hip + 1, hy, kx + 2, ky, JEANSD); limb(p, kx + 2, ky, fx + 2, fy, JEANSD);
+    limb(p, hip + 1, hy, kx + 2, ky, dijD); limb(p, kx + 2, ky, fx + 2, fy, dijD);
     // bovenlijf: kijkt naar het scherm, armen gestrekt of tegen de borst
     const hx = pull ? bx + 5 + lean : bx + lean, hv = pull ? by + 17 : by + 16; p.line(14, 10, hx, hv, '#b8bcc8');
     for (const [y, n, s] of [[-2, 14, lean], [12, 5, Math.round(lean / 2)], [17, 5, 0]]) { x.save(); x.beginPath(); x.rect(bx + s - 4, by + y, 26, n); x.clip(); x.translate(bx + s, by); drawChar(p, 'left', null, pull ? { armUp: 4 } : { hold: 2 }); x.restore(); }
-    limb(p, hip, hy, kx, ky, JEANS); limb(p, kx, ky, fx, fy, JEANS); p.rect(fx - 3, fy - 2, 3, 6, SHOE); p.rect(fx - 3, fy - 2, 1, 6, SHOEL); p.rect(fx - 4, fy + 2, 7, 2, SHOE); p.rect(fx - 5, fy - 3, 1, 8, '#26282d');
+    limb(p, hip, hy, kx, ky, JEANS); limb(p, kx, ky, fx, fy, dij); p.rect(fx - 3, fy - 2, 3, 6, SHOE); p.rect(fx - 3, fy - 2, 1, 6, SHOEL); p.rect(fx - 4, fy + 2, 7, 2, SHOE); p.rect(fx - 5, fy - 3, 1, 8, '#26282d');
     p.rect(hx - 1, hv - 2, 2, 5, '#3a2a20'); p.rect(hx - 1, hv - 2, 1, 4, '#8c6040');
   }));
-  MESSY = false; return frames;
+  MESSY = false; wear('blauw'); return frames;
 }
 
 // Hans in bad: hoofd op de rand, een arm over de rand, schuim op het water en zijn tenen erbovenuit. tub = het lege bad;
