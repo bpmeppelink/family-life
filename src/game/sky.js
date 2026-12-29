@@ -1,5 +1,6 @@
 // Licht en lucht boven de tuin: slagschaduwen die met de zon meedraaien, wolkenschaduwen, avondlicht met lampen, plassen, mist, blaadjes en vuurvliegjes.
 // Alles in hele pixels en met rasters in plaats van vloeiende overgangen, zodat het 16-bit blijft.
+import { waai } from './wind.js';
 import { PPM, canvas, hash, makeSprite, rng, vnoise } from './pix.js';
 import { HX, HY, HD } from './garden.js';
 import { DECOR } from './items.js';
@@ -54,7 +55,7 @@ export class Sky {
     this.motes = Array.from({ length: 34 }, () => ({ x: r(), y: r(), z: 0.5 + r() * 0.8, o: r() * 9, c: Math.floor(r() * 4) }));
     this.puddles = this._puddles(r);
     this.win = game.floors[TUIN].add(litWindows(), 0, 0, { base: HY + HD + 0.011, group: 'roof', alpha: 0 }); this.win.x = HOUSE_X; this.win.y = FOOT - 66;
-    for (const e of game.floors[TUIN].entities) if (e.img.leafy) { e.bend = 0; e.phase = e.x * 0.05 + e.y * 0.03; }
+    for (const e of game.floors[TUIN].entities) if (e.img.leafy) e.stil = e.img.leafy;
     game.floors[TUIN].cast = (ctx, cx, cy, list) => this.ground(ctx, cx, cy, list);
   }
   _puddles(r) {
@@ -101,7 +102,8 @@ export class Sky {
   // bewegende dingen: wind in de bomen
   update(dt) {
     const g = this.g, w = g.weather; for (const c of this.drift) { c.x += dt * (6 + w.wind * 22) * c.z; if (c.x > 720) { c.x = -230; c.y = Math.random() * 700; } }
-    if (g.floorIdx !== TUIN) return; const a = 0.35 + w.wind * 2.6, v = 1.1 + w.wind * 1.6; for (const e of g.floors[TUIN].entities) if (e.phase !== undefined) e.bend = Math.sin(g.t * v + e.phase) * a + Math.sin(g.t * v * 2.3 + e.phase * 3) * a * 0.35 * w.wind + w.wind * 0.9;
+    if (g.floorIdx !== TUIN) return; this.golf = (this.golf || 0) + dt * (0.8 + w.wind * 1.1); // optellen, niet t * snelheid: anders springt alles zodra de wind verandert
+    for (const e of g.floors[TUIN].entities) if (e.stil) e.waai = waai(e.img, e.stil, e.x, e.y, this.golf, w.wind, this.low);
     this.win.alpha = this.dark > 0.25 ? 1 : 0;
     // voeten in een plas
     if (w.wet > 0.2 && g.player.moving && g.phase === 'play') for (const q of this.puddles) if ((w.wet - q.need) * 2.6 > 0 && Math.abs(g.player.x - q.x) < q.w && Math.abs(g.player.y - q.y) < q.h + 1 && Math.random() < dt * 14) for (let i = 0; i < 3; i++) g.particles.push({ x: g.player.x + (Math.random() - 0.5) * 8, y: g.player.y - 1, vx: (Math.random() - 0.5) * 46, vy: -26 - Math.random() * 20, t: 0.35, c: '#bfe0f8' });

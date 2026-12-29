@@ -2,6 +2,7 @@
 import { canvas, hex, mix, rgb, shade, hash, PPM } from './pix.js';
 import { paint, MAT } from './materials.js';
 import { brickAt, PAL } from './art.js';
+import { PAD } from './wind.js';
 
 export const CELL = 2;           // rooster: 2 px = 12,5 cm
 export const WALL_H = 12;        // hoogte van afgezaagde binnenmuren in px
@@ -169,12 +170,8 @@ export class Floor {
     if (this.drawUnder) this.drawUnder(ctx, cx, cy, vw, vh);
     if (this.sunCanvas && this.sunK > 0.02) { ctx.globalAlpha = this.sunK; ctx.drawImage(this.sunCanvas, cx, cy, vw, vh, 0, 0, vw, vh); ctx.globalAlpha = 1; }
     const list = [];
-    // planten buigen: de top schuift het meest, de voet blijft staan
-    const put = (e) => {
-      const x = Math.round(e.x + (e.dx || 0) - cx), y = Math.round(e.y + (e.dy || 0) - cy), top = Math.round(e.bend || 0); if (!top) { ctx.drawImage(e.img, x, y); return; }
-      const w = e.img.width, h = e.img.height, n = Math.abs(top), s = Math.sign(top); let from = 0; // stroken: elke strook een pixel minder ver
-      for (let i = n; i >= 0; i--) { const to = i ? Math.round(h * 0.72 * (1 - (i - 0.5) / (n + 0.5)) + 1) : h; if (to > from) ctx.drawImage(e.img, 0, from, w, to - from, x + s * i, y + from, w, to - from); from = Math.max(from, to); }
-    };
+    // planten in de wind hebben een eigen beeld (wind.js), met PAD pixels extra ruimte links en rechts
+    const put = (e) => { const w = e.waai; ctx.drawImage(w || e.img, Math.round(e.x + (e.dx || 0) - cx) - (w ? PAD : 0), Math.round(e.y + (e.dy || 0) - cy)); };
     const inView = (e) => e.x < cx + vw && e.x + e.img.width > cx && e.y < cy + vh && e.y + e.img.height > cy;
     for (const e of this.entities) if (inView(e)) list.push(e);
     for (const e of this.strips) if (inView(e)) list.push(e);
