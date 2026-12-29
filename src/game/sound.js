@@ -77,7 +77,7 @@ export class Sound {
     this.outLp.frequency.value = 12000 - this.indoor * 10800;
     this.outGain.gain.value = this.diep ? 0 : 1 - this.indoor * 0.45;
     this._birdT -= dt;
-    if (this._birdT <= 0 && this.wet > 0.3) this._birdT = 1; // vogels schuilen voor de regen
+    if (this._birdT <= 0 && (this.wet > 0.3 || this.donker)) this._birdT = 1; // vogels schuilen voor de regen en slapen 's nachts
     if (this._birdT <= 0) { this.chirp(); this._birdT = 0.4 + Math.random() * (Math.random() < 0.3 ? 4 : 1.6); }
   }
 }

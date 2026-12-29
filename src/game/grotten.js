@@ -51,7 +51,7 @@ export class Caves {
     f.vuur = vuur; for (const b of L.borden) vast(T.bord(), b.at[0], b.at[1], 0.45);
     // losse stenen, druipstenen en kristallen langs de kanten; nooit in de weg
     const S = T.steen(n), K = n === 2 ? T.kristal(['#6a3c98', '#b070d8', '#f4d0ff']) : T.kristal(), D = T.druip(); let z = 77 + n; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
-    const bezet = [L.start, L.uit, L.zwaard, L.baas, L.sleutel, ...L.borden.map((b) => b.at), ...L.kisten.map((k) => k.at), ...(L.hendels || L.zwammen || []).map((k) => k.at), ...L.poorten.map((k) => k.at)].filter(Boolean);
+    const bezet = [L.start, L.ladder, [L.ladder[0], (L.ladder[1] + L.start[1]) / 2], L.deur, L.uit, L.zwaard, L.baas, L.sleutel, ...L.borden.map((b) => b.at), ...L.kisten.map((k) => k.at), ...(L.hendels || L.zwammen || []).map((k) => k.at), ...L.poorten.map((k) => k.at)].filter(Boolean);
     for (const [cx, cy, rx, ry] of L.holen) for (let k = 0; k < 7; k++) {
       const a = rnd() * 6.28, x = cx + Math.cos(a) * rx * 0.86, y = cy + Math.sin(a) * ry * 0.82, sd = f.sd[Math.round(y * PPM) * f.w + Math.round(x * PPM)]; if (sd > -5 || sd < -17 || bezet.some((q) => Math.hypot(q[0] - x, q[1] - y) < 1.8) || L.gangen.some(([, ...p]) => p.some((v, i) => i % 2 === 0 && Math.hypot(v - x, p[i + 1] - y) < 2))) continue;
       if (n && k % 3 === 0) { vast(k % 2 ? D : K, x, y, 0.4); if (!(k % 2)) f.lampen.push([x * PPM, y * PPM - 8, 34, n === 2 ? [170, 90, 230] : [70, 150, 230]]); } else vast(S, x, y, 0.4);
@@ -280,6 +280,7 @@ export class Caves {
     x.globalCompositeOperation = 'source-over'; x.fillStyle = `rgb(${this.L.licht})`; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';
     const L = [[p.x, p.y - 12, s.kist.lantaarn ? 128 : 92, [255, 224, 176]], ...f.lampen]; for (const d of this.ding) { if (d.soort === 'licht') L.push([d.x, d.y - 12, this.aan(d.id) ? 84 : 26, [70, 220, 200]]); else if (d.soort === 'zwaard' && !s.zwaard) L.push([d.x, d.y - 14, 46, [255, 244, 200]]); else if (d.soort === 'sleutel') L.push([d.x, d.y, 34, [255, 220, 110]]); else if (d.soort === 'deur' && s.baas) L.push([d.x, d.y - 8, 74, [255, 190, 100]]); } for (const q of this.schot) L.push([q.x, q.y - 6, 20, q.k === 'spore' ? [70, 210, 160] : [120, 90, 60]]); if (this.baas && this.baas.st !== 'slaap') L.push([this.baas.x, this.baas.y - 16, 90, [150, 120, 130]]);
     for (const [a, b, r, c, vuur] of L) { const X = a - cx, Y = b - cy; if (X < -r || Y < -r || X > W + r || Y > H + r) continue; const im = G[r + ':' + c] ||= T.gloed(r, c), q = vuur ? 1 + Math.sin(g.t * 11 + a) * 0.03 + Math.sin(g.t * 23 + b) * 0.02 : 1; x.drawImage(im, Math.round(X - r * q), Math.round(Y - r * q), r * 2 * q, r * 2 * q); }
+    ctx.fillStyle = 'rgb(8,6,10)'; const l0 = Math.ceil(-cx), t0 = Math.ceil(-cy), r0 = Math.floor(f.w - cx), b0 = Math.floor(f.h - cy); if (l0 > 0) ctx.fillRect(0, 0, l0, H); if (t0 > 0) ctx.fillRect(0, 0, W, t0); if (r0 < W) ctx.fillRect(r0, 0, W - r0, H); if (b0 < H) ctx.fillRect(0, b0, W, H - b0); // buiten de kaart is het net zo donker als de rots
     ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(lm, 0, 0); ctx.globalCompositeOperation = 'source-over';
   }
   bubble(ctx) { if (this.in && this.roep && this.baas) this.g.high.bubble(ctx, this.roep.t, this.baas.x, this.baas.y - 58, this.roep.l); }

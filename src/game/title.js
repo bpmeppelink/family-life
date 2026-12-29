@@ -25,6 +25,7 @@ export class Title {
     }
     c.globalAlpha = 0.1 + 0.05 * Math.sin(t * 5) * Math.sin(t * 3.1); c.fillStyle = '#ffe890'; for (const [a, b] of LAMPS) for (const r of [6, 12, 18]) c.fillRect(x + a - r, y + b - r, r * 2, r * 2);
     for (const [a, b, p] of DOTS) { const k = Math.sin(t * 1.3 + p * 2); if (k < 0) continue; const u = Math.round(x + a + Math.sin(t * 0.4 + p) * 14), v = Math.round(y + b + Math.sin(t * 0.7 + p * 3) * 7); c.globalAlpha = k * 0.35; c.fillStyle = '#e8f870'; c.fillRect(u - 1, v - 1, 4, 4); c.globalAlpha = k; c.fillStyle = '#ffffd0'; c.fillRect(u, v, 2, 2); }
+    if (this.wacht) return;
     c.globalAlpha = 1; // het logo valt naar binnen en veert even na
     const z = Math.min(1, (w - 60) / 720) * 0.92, k = Math.min(1, t / 0.9), f = k < 1 ? 1 - Math.abs(Math.cos(k * k * Math.PI * 1.5)) * (1 - k) : 1;
     c.drawImage(LOGO, Math.round(Math.max(4, (w - 276 - LOGO.width * z) / 2)), Math.round(-160 + 168 * f), LOGO.width * z, LOGO.height * z);

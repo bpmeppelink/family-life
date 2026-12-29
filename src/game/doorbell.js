@@ -70,7 +70,7 @@ export class Doorbell {
   }
   // iemand uit het dorp belt aan in plaats van achterom te lopen; false = het komt nu niet uit
   bezoek(v) {
-    const g = this.g, s = g.state; if (this.ring > 0 || this.away || this.gap || s.time - (s.today.bellAt ?? -999) < APART || s.time > 21 * 60 || !g.regina._calm() || g.regina.offer || g.pat.offer || g.secret.busy || g.party.in || g.pub.in) return false;
+    const g = this.g, s = g.state; if (this.ring > 0 || this.away || this.gap || s.time - (s.today.bellAt ?? -999) < APART || s.time > 21 * 60 || !g.regina._calm() || g.regina.offer || g.pat.offer || g.secret.busy || g.party.in || g.under) return false;
     const im = v.img.sta; this.imgs[v.key] = opStoep(Array.isArray(im) ? im[0] : im, v.ox); this.chime(v.key, v); return true;
   }
   chime(who, wie = null) { const g = this.g; this.who = who; this.wie = wie; this.prop.img = this.imgs[who]; g.state.today.bellAt = g.state.time; this.gap = 60; this.ring = 80; this.again = 14; g.sound.sfx('bel'); g.hud.say('Ding dong! Er staat iemand voor de deur. Loop naar de voordeur, achter in de gang.'); }

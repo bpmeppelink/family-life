@@ -71,7 +71,7 @@ export class Sky {
   // hoe laag staat de zon: scheefte en lengte van de schaduw, en hoe fel
   sun() {
     const w = this.g.weather, h = sunHour(this.g.state.time / 60), day = h > 6.5 && h < 20.2;
-    if (!day) return { sx: -0.45, sq: 0.38, a: 0.13 };
+    if (!day) { const m = this.g.nacht ? this.g.nacht.k : 0, u = Math.round(Math.max(0, Math.min(6, this.g.state.time / 60 - 20)) * 2) / 12; return { sx: Math.round((0.75 - 1.4 * u) * 20) / 20, sq: 0.42, a: 0.13 + 0.25 * m }; } // de maan trekt langzaam over en geeft lange schaduwen
     const u = Math.max(-1, Math.min(1, (h - 13) / 6.4)); return { sx: Math.round(u * 1.25 * 20) / 20, sq: Math.round((0.3 + 0.3 * u * u) * 20) / 20, a: 0.42 * Math.min(1, (h - 6.5) * 1.2, (20.2 - h) * 1.1) * (1 - 0.8 * w.over) };
   }
   // silhouet van een plaatje, plat op de grond gelegd
@@ -89,6 +89,7 @@ export class Sky {
       ctx.fillStyle = `rgba(20,34,70,${0.17 * Math.min(1, w.wet)})`; ctx.fillRect(0, 0, W, H);
       for (const q of this.puddles) { const v = (w.wet - q.need) * 2.6; if (v <= 0) continue; const im = q.imgs[Math.min(2, Math.floor(v * 1.6))], x = q.x - im.width / 2 - cx, y = q.y - im.height / 2 - cy; if (x < -40 || y < -20 || x > W || y > H) continue; ctx.drawImage(im, Math.round(x), Math.round(y)); const t = Math.floor(g.t * 2 + q.x) % 7; ctx.fillStyle = 'rgba(236,248,255,0.8)'; ctx.fillRect(q.x - cx - 5 + t, q.y - cy - 1, 3, 1); ctx.fillRect(q.x - cx + 2 - t, q.y - cy + 1, 2, 1); }
     }
+    if (g.nacht) g.nacht.ground(ctx, cx, cy, W, H);
     const S = this.sun(); if (S.a > 0.02) {
       // alles wat stilstaat zit in een vast vel, dat alleen opnieuw wordt gemaakt als de zon verschuift of er iets verandert
       const f = g.floors[TUIN]; let key = `${S.sx}/${S.sq}`, n = 0; for (const e of f.entities) if (e.alpha > 0.5 && !e.group) n += e.img.width * 7 + e.x; key += n;
@@ -117,12 +118,12 @@ export class Sky {
     if (out) this._air(ctx, cx, cy, W, H, h, dark);
     // licht: eerst de kleur van het uur, daarna de lampen erbij, en dat over de tekening
     const lm = (this.lm ||= canvas(8, 8)); if (lm.width !== W + 2 || lm.height !== H + 2) { lm.width = W + 2; lm.height = H + 2; } const x = lm.getContext('2d');
-    let c = lightAt(h); const k = Math.max(w.k, w.over * 0.6) * 0.62; c = c.map((v, i) => v * lerp(1, [0.52, 0.62, 0.8][i], out ? k : k * 0.35)); if (!out) c = c.map((v, i) => lerp(v, [255, 236, 206][i], 0.8)); // binnen brandt overal licht: egaal en warm if (g.floorIdx === 3) c = [255, 255, 255].map((v, i) => lerp(v, c[i], 0.35));
+    let c = lightAt(h); if (out && g.nacht && g.nacht.k > 0) c = c.map((v, i) => Math.min(255, v + [10, 20, 34][i] * g.nacht.k)); const k = Math.max(w.k, w.over * 0.6) * 0.62; c = c.map((v, i) => v * lerp(1, [0.52, 0.62, 0.8][i], out ? k : k * 0.35)); if (!out) c = c.map((v, i) => lerp(v, [255, 236, 206][i], 0.8)); // binnen brandt overal licht: egaal en warm if (g.floorIdx === 3) c = [255, 255, 255].map((v, i) => lerp(v, c[i], 0.35));
     if (c[0] > 252 && c[1] > 248 && c[2] > 236) { if (w.mist > 0.02 && out) this._mist(ctx, cx, cy, W, H); return; }
     x.globalCompositeOperation = 'source-over'; x.fillStyle = `rgb(${c.map((v) => Math.round(v)).join()})`; x.fillRect(0, 0, W + 2, H + 2);
     const need = Math.max(dark, out ? Math.max(0, w.k - 0.5) * 0.7 : w.k * 0.6); const L = [];
     if (need > 0.05) {
-      if (out) { L.push(...OUT); if (g.state.decor.lampionnen) for (const [dx, dy, col] of [[-1.05, -0.95, [255, 120, 100]], [-0.15, -0.55, [255, 206, 100]], [0.7, -1.05, [120, 204, 255]]]) L.push([(DECOR.lampionnen.at[0] + dx) * PPM, (DECOR.lampionnen.at[1] + dy) * PPM, 34, col]); L.push(...g.season.lamps()); for (const [a, b] of g.drama.lamps) L.push([a, b, 52, AMBER]); if (g.outfits) for (const [a, b] of g.outfits.lamps) L.push([a, b, 34, AMBER]); if (g.state.gnome.open) L.push([18.95 * PPM, 28.2 * PPM, 30, AMBER]); L.push([g.player.x, g.player.y - 12, 44, MOON]); }
+      if (out) { L.push(...OUT); if (g.state.decor.lampionnen) for (const [dx, dy, col] of [[-1.05, -0.95, [255, 120, 100]], [-0.15, -0.55, [255, 206, 100]], [0.7, -1.05, [120, 204, 255]]]) L.push([(DECOR.lampionnen.at[0] + dx) * PPM, (DECOR.lampionnen.at[1] + dy) * PPM, 34, col]); L.push(...g.season.lamps(), ...g.nacht.lampen); for (const [a, b] of g.drama.lamps) L.push([a, b, 52, AMBER]); if (g.outfits) for (const [a, b] of g.outfits.lamps) L.push([a, b, 34, AMBER]); if (g.state.gnome.open) L.push([18.95 * PPM, 28.2 * PPM, 30, AMBER]); L.push([g.player.x, g.player.y - 12, 44, MOON]); }
       else if (g.floorIdx === HUIS) { for (const [a, b, r, q] of IN_HOUSE) L.push([a * PPM, b * PPM, r, q]); if (g.state.stove) L.push([16.7 * PPM, 29.4 * PPM, 62 + Math.round(Math.sin(g.t * 9) * 2 + Math.sin(g.t * 23)) * 2, AMBER]); }
       else if (g.floorIdx === ZOLDER) for (const [a, b, r, q] of IN_LOFT) L.push([a * PPM, b * PPM, r, q]);
       if (!out && g.floorIdx !== 3) L.push([g.player.x, g.player.y - 16, 110, ROOM]); // de kamer waar je bent is altijd goed te zien

@@ -10,3 +10,7 @@ const VEL = typeof Image === 'undefined' ? null : Object.assign(new Image(), { s
 if (VEL) VEL.addEventListener('load', () => wacht.splice(0).forEach((f) => f()));
 // een canvas op de goede maat; zolang het plaatje nog laadt is het leeg en daarna wordt het vanzelf gevuld
 export const ding = (k) => made[k] ||= (() => { const [x, y, w, h] = PLEK[k], c = canvas(w, h), teken = () => c.getContext('2d').drawImage(VEL, x, y, w, h, 0, 0, w, h); if (VEL && VEL.complete && VEL.naturalWidth) teken(); else wacht.push(teken); return c; })();
+
+// het kraampje op de oprit (scripts/kraam.py)
+import kraampje from '../images/winkel/kraam.webp';
+export const kraam = () => { const c = canvas(50, 50), im = new Image(); im.onload = () => c.getContext('2d').drawImage(im, 0, 0); im.src = kraampje; return c; };

@@ -10,7 +10,7 @@ import { ACTIVIST, PASTOOR } from './portraits.js';
 import { box, cock } from './dramaart.js';
 import { churchPic, churchNow } from './kerk.js';
 
-const TUIN = 0, BUS = [15.75, 28.55], FORGE = [9.75, 44.9], COCK = [9.95, 38.9];
+const TUIN = 0, BUS = [9.2, 44.3], FORGE = [9.75, 44.9], COCK = [9.95, 38.9];
 export const PARTS = [{ name: 'de balken', goal: 400, meer: 1 }, { name: 'de dakpannen', goal: 600, meer: 1 }, { name: 'het lood', goal: 800 }, { name: 'de klok', goal: 1000 }, { name: 'het torendak', goal: 1200 }];
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 
@@ -38,8 +38,8 @@ export class Dak {
   begin() {
     const s = this.g.state, pot = s.dakpot || 0; this.d.ring('klok'); s.dak = { i: 0, fund: 0, day: s.day, keus: {}, eten: 0 };
     this.d.scene([[PASTOOR, 'Hans, het regent op het orgel. Bij het laatste lied spoot er water uit de lage tonen. De eerste rij had handdoeken om.'], [KWAME, 'De balken zijn rot, Hans. Nog één winter, en dan ligt het dak in de kerk. Het kost vierduizend munten.'], [PASTOOR, 'Er zitten vier munten in de bus. En een knoop. Wil jij ons helpen, mijn zoon?']], [
-      { label: 'Ik help mee', fn: () => { this.d.happy(5); this.d.say(`Op het gras achter je huis staat nu een collectebus voor het kerkdak. Elke munt telt, en het dorp spaart een beetje mee.${pot ? `\nEr zitten al ${pot} munten in. In een envelop met krantenletters.` : ''}`); if (pot) { this.add(pot); s.dakpot = 0; } this.g.saver.soon(); } },
-      { label: 'Vierduizend?!', fn: () => { this.d.say('Vader Wijwater: Rustig, het hoeft niet vandaag. God heeft de tijd. Het dak iets minder.\nOp het gras achter je huis staat nu een collectebus.'); if (pot) { this.add(pot); s.dakpot = 0; } this.g.saver.soon(); } }]);
+      { label: 'Ik help mee', fn: () => { this.d.happy(5); this.d.say(`Op de oprit, naast je studio, staat nu een collectebus voor het kerkdak. Elke munt telt, en het dorp spaart een beetje mee.${pot ? `\nEr zitten al ${pot} munten in. In een envelop met krantenletters.` : ''}`); if (pot) { this.add(pot); s.dakpot = 0; } this.g.saver.soon(); } },
+      { label: 'Vierduizend?!', fn: () => { this.d.say('Vader Wijwater: Rustig, het hoeft niet vandaag. God heeft de tijd. Het dak iets minder.\nOp de oprit, naast je studio, staat nu een collectebus.'); if (pot) { this.add(pot); s.dakpot = 0; } this.g.saver.soon(); } }]);
   }
   actions(add) {
     const s = this.g.state; if (this.s && !this.s.klaar) add(TUIN, BUS, 0.95, 'Geld voor het kerkdak', () => this.give(), 'hand');
@@ -76,7 +76,7 @@ export class Dak {
   // regel voor in het opdrachtenboek
   book() {
     const s = this.s; if (!s) return ''; if (s.klaar) return '<div class="cut"></div><h3>Het dak van de kerk</h3><p>Klaar! De gouden haan staat op je schuur en kijkt naar de toren.</p>';
-    return `<div class="cut"></div><h3>Het dak van de kerk</h3><p>Deel ${s.i + 1} van 5: ${this.part.name}. Geld geven kan bij de collectebus op het gras.</p><div class="bar"><i style="width:${Math.max(0, (s.fund / this.part.goal) * 100)}%"></i><span>${s.fund} / ${this.part.goal} munten</span></div>`;
+    return `<div class="cut"></div><h3>Het dak van de kerk</h3><p>Deel ${s.i + 1} van 5: ${this.part.name}. Geld geven kan bij de collectebus op de oprit.</p><div class="bar"><i style="width:${Math.max(0, (s.fund / this.part.goal) * 100)}%"></i><span>${s.fund} / ${this.part.goal} munten</span></div>`;
   }
 }
 

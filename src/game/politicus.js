@@ -8,7 +8,7 @@ import { agenda, away, next } from './bezoek.js';
 import { PASTOOR } from './portraits.js';
 import { FULL, SHORT, TITLE, PARTY, politician, sign } from './politicusart.js';
 
-const SPOT = [17.0, 28.9], SPEED = 1.2, SIGN = [8.2, 45.2]; // waar hij staat, waar zijn bord staat (m), en hoe langzaam hij loopt (m per seconde)
+const SPOT = [17.0, 28.9], SPEED = 1.2, SIGN = [16.95, 46.1]; // waar hij staat, waar zijn bord staat (m), en hoe langzaam hij loopt (m per seconde)
 const STAY = 180;                                                       // drie uur op de klok
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 export const WAKE_UP = `${SHORT} wakker maken`;
