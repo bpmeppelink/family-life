@@ -4,6 +4,7 @@ import vel from '../images/spel/ster.webp';
 const VEL = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: vel });
 const MAAT = { groot: [52, 0], midden: [34, 52], klein: [16, 86] }, STANDEN = 8, KUIL = 8;
 const WACHT = 0.3, VAL = 0.34, START = 0.15;  // seconden tussen de sterren, hoe lang een ster valt, en tot de eerste
+export const VALT = (i) => START + i * WACHT; // dan begint hij te vallen
 export const LAND = (i) => START + i * WACHT + VAL; // dan ligt ster i op zijn plek
 export const STERTIJD = LAND(2) + 0.1;
 const FONKEL = ['#ffffff', '#fff8b8', '#ffe868', '#fcc830'];

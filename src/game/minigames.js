@@ -1,6 +1,6 @@
 // Minigames in een eigen houten lijst: afwassen, ramen lappen en peren vangen. Koken staat in koken.js. Tekening van 264 x 176 pixels.
 import { canvas, Pen, hash, rgb } from './pix.js';
-import { ster, sterren, kuil, STERTIJD } from './ster.js';
+import { ster, sterren, kuil, STERTIJD, VALT, LAND } from './ster.js';
 import { RECIPES } from './items.js';
 import { CROSS } from './ui.js';
 import { keyOf, secs } from './score.js';
@@ -48,13 +48,16 @@ export class MiniGames {
   // par = [seconden voor drie sterren, voor twee]; elke medaille maakt de tijd wat krapper
   parStars() { const [a, b] = this.game.par, k = 1 - this.lvl * 0.12; return this.used <= a * k ? 3 : this.used <= b * k ? 2 : 1; }
   finish(result, text, stars, pts = null) { if (this.over) return; if (this.game.par) { stars = this.parStars(); pts = Math.round(this.used * 10) / 10; this.low = true; }
-    this.pts = pts; this.win = this.game.vrij ? {} : this.g.score.look(this.key, stars, pts, this.low); this.over = this.top = this.game.vrij ? 2 : 2.6; this.result = result; this.cap.textContent = text; this.stars = stars; this.sfx(stars || (this.game.vrij && result) ? 'quest' : 'bad'); for (let i = 0; i < 30; i++) this.fx.push({ x: W / 2, y: 70, vx: (Math.random() - 0.5) * 190, vy: -60 - Math.random() * 110, g: 210, t: 1.6, c: ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff'][i % 5], s: 3 }); }
+    this.pts = pts; this.win = this.game.vrij ? {} : this.g.score.look(this.key, stars, pts, this.low); this.over = this.top = this.game.vrij ? 2 : 2.6; this.result = result; this.cap.textContent = text; this.stars = stars; this.klonk = 0; if (this.game.vrij || !stars) this.sfx(this.game.vrij && result ? 'quest' : 'bad'); /* sterren hebben hun eigen geluid */ for (let i = 0; i < 30; i++) this.fx.push({ x: W / 2, y: 70, vx: (Math.random() - 0.5) * 190, vy: -60 - Math.random() * 110, g: 210, t: 1.6, c: ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff'][i % 5], s: 3 }); }
   puff(x, y, c, n = 6, sp = 40, g = 0, s = 2, t = 0.7) { for (let i = 0; i < n; i++) this.fx.push({ x, y, vx: (Math.random() - 0.5) * sp, vy: (Math.random() - 0.7) * sp, g, t: t * (0.6 + Math.random() * 0.6), c: Array.isArray(c) ? c[i % c.length] : c, s }); }
   frame(dt) {
     const x = this.ctx; x.imageSmoothingEnabled = false; x.globalAlpha = 1; this.time += dt; if (this.game.par && this.began && !this.over) this.used += dt; this.game.draw(x, dt);
     if (this.game.par && !this.over) for (let i = 0, n = this.parStars(); i < 3; i++) i < n ? ster(x, 'klein', 0, 13 + i * 17, H - 11) : kuil(x, 'klein', 13 + i * 17, H - 11); // zo zie je hoeveel sterren je nog kunt halen
     for (const q of this.fx) { q.t -= dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; x.globalAlpha = Math.min(1, q.t * 3); if (q.spark) { x.fillStyle = q.c; const s = q.t > 0.3 ? 2 : 1; x.fillRect(Math.round(q.x) - s, Math.round(q.y), s * 2 + 1, 1); x.fillRect(Math.round(q.x), Math.round(q.y) - s, 1, s * 2 + 1); } else { x.fillStyle = q.c; x.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s); } }
     x.globalAlpha = 1; this.fx = this.fx.filter((q) => q.t > 0);
+    if (this.over && !this.game.vrij && this.g.sound) { // elke ster klinkt als hij valt en als hij landt; klonk telt die momenten
+      const t = this.top - this.over + dt; while (this.klonk < this.stars * 2 && t >= (this.klonk % 2 ? LAND : VALT)(this.klonk >> 1)) { const i = this.klonk++; this.g.sound[i % 2 ? 'ster' : 'val'](i >> 1); }
+    }
     if (this.over && this.game.slot) { this.over -= dt; this.game.slot(x, this.top - this.over); if (this.over <= 0) this.stop(this.result); } // eigen eindscherm (koken.js)
     else if (this.over) {
       this.over -= dt; const t = this.top - this.over;

@@ -299,7 +299,7 @@ export class Game {
 
   // ervaring verdienen, met een klein '+5' dat boven je hoofd opstijgt
   _gain(xp) { const p = this.player; this.particles.push({ x: p.x, y: p.y - 36, vx: 0, vy: -14, t: 1.1, text: `+${this.score.gain(xp)}` }); this.prog.xp(xp); }
-  _ster() { const p = this.player; this.particles.push({ x: p.x, y: p.y - 38, vx: 0, vy: -9, t: 2.2, ster: true }); } // een vaardigheid krijgt er een ster bij
+  _ster() { const p = this.player; this.particles.push({ x: p.x, y: p.y - 38, vx: 0, vy: -9, t: 2.2, ster: true }); this._sound().ster(1, 0.85); } // een vaardigheid krijgt er een ster bij
   _confetti() { const p = this.player, c = ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff']; for (let i = 0; i < 26; i++) this.particles.push({ x: p.x + (Math.random() - 0.5) * 20, y: p.y - 34, vx: (Math.random() - 0.5) * 90, vy: -40 - Math.random() * 50, t: 1 + Math.random() * 0.5, c: c[i % 5] }); }
 
   // slapen kan in elk bed: je wordt wakker naast het bed waar je in stapte
