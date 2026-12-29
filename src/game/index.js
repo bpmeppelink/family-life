@@ -449,7 +449,7 @@ export class Game {
     s.coins -= price; s.decor[k] = true; this.sound.sfx('coin'); this._applyVisuals();
     this.hud.say(`${d.name} gekocht! Kijk maar eens in je tuin. Daar word je elke dag een beetje gelukkiger van.`); this._gain(10); this.prog.ev('decor');
   }
-  buySeed(k) { const s = this.state; const price = this.score.price(CROPS[k].seed); if (s.coins < price) return; s.coins -= price; s.seeds[k] = (s.seeds[k] || 0) + 1; this.sound.sfx('coin'); this.seedKind = k; }
+  buySeed(k) { const s = this.state; if (CROPS[k].veld && !this.land.akker) return; const price = this.score.price(CROPS[k].seed); if (s.coins < price) return; s.coins -= price; s.seeds[k] = (s.seeds[k] || 0) + 1; this.sound.sfx('coin'); this.seedKind = k; }
   // n > 0: van rugzak naar verkoopkist, n < 0: terug
   moveCrate(k, n) {
     const s = this.state, [from, to] = n > 0 ? [s.bag, s.crate] : [s.crate, s.bag], m = Math.min(Math.abs(n), from[k] || 0); if (!m || !ITEMS[k].price) return; // eten van de Chinees verkoop je niet door
@@ -482,6 +482,7 @@ export class Game {
 
   // wat doet de A-knop nu?
   // sta je bij een plantje of een moestuin, dan pakt Hans vanzelf wat hij daar nodig heeft
+  _magHier(k, tx, ty) { return !CROPS[k].veld || this.land.bed(tx, ty); } // mais, hop, tarwe en gerst: alleen op gekochte grond
   _toolFor(t, tx, ty) {
     const s = this.state, cur = this.tool, seed = CROP_KEYS.some((k) => s.seeds[k] > 0);
     if (!t) return cur !== 'hoe' && (inBed(tx, ty) || this.land.bed(tx, ty)) && this.farm.farmable(tx, ty) ? 'hoe' : cur;
@@ -506,7 +507,7 @@ export class Game {
     if (this.floorIdx !== TUIN) return null;
     const s = this.state;
     const [tx, ty] = this._tile(), t = this.farm.get(tx, ty), tool = this._toolFor(t, tx, ty);
-    if (tool === 'seeds' && t && !t.crop && !(s.seeds[this.seedKind] > 0)) this.seedKind = CROP_KEYS.find((k) => s.seeds[k] > 0) || this.seedKind;
+    if (tool === 'seeds' && t && !t.crop && !(s.seeds[this.seedKind] > 0 && this._magHier(this.seedKind, tx, ty))) this.seedKind = CROP_KEYS.find((k) => s.seeds[k] > 0 && this._magHier(k, tx, ty)) || CROP_KEYS.find((k) => s.seeds[k] > 0) || this.seedKind;
     if (this.farm.ready(tx, ty)) return { label: t.crop === 'wiet' ? 'Wiet oogsten' : 'Oogsten', tile: true, fn: () => this._work(0.35, 'pop', 'hand', () => { const big = t.big, k = this.farm.harvest(tx, ty); this._applyVisuals(); s.bag[k] = (s.bag[k] || 0) + (big ? 1 : 0) + (Math.random() < 0.04 * this.prog.skill('tuin') ? 2 : 1); s.happy = Math.min(100, s.happy + 2); this._pop(tx, ty, k); this._gain(4); this.prog.ev('harvest', 1, k); if (k === 'wiet' && !s.sniff) { s.sniff = true; this.hud.say('Sabine appt: Wat staan er voor tomatenplanten op je foto, Hans? Zulke bladeren heb ik nog nooit gezien.\nHans: Eh... een oud ras.'); } if (k === 'wiet' && !s.jointTip) { s.jointTip = 1; this.hud.say('Van je eigen wiet kun je een joint draaien. Tik in je rugzak op Wiet.'); } }) };
     if (t && t.crop === 'wiet' && !(tool === 'can' && !t.watered)) return { label: 'Wiet bekijken', tile: true, fn: () => this.hud.msg(t.age === 3 ? 'Wat is deze plant gegroeid! Maar plukken kan pas als de zon er een paar uur op heeft geschenen.' : 'Deze plant is nog klein. Geef hem water of wacht op een bui, daarna moet de zon erop schijnen.', 5) };
     if (tool === 'hoe' && !t && !this._inRun(tx, ty) && this.farm.farmable(tx, ty)) return { tool, label: 'Schoffelen', tile: true, fn: () => this._work(0.4, 'hoe', 'hoe', () => { this.farm.till(tx, ty); if (s.level < 6) s.energy = Math.max(0, s.energy - 2); this._dirt(tx, ty); this._gain(1); this.prog.ev('hoe'); }) };
@@ -516,6 +517,7 @@ export class Game {
     } };
     if (tool === 'seeds' && t && !t.crop) return { tool, label: (s.seeds[this.seedKind] || 0) > 0 ? `${CROPS[this.seedKind].sow} zaaien` : `Geen ${CROPS[this.seedKind].seeds}`, tile: true, fn: () => {
       if (!(s.seeds[this.seedKind] > 0)) { this.sound.sfx('bad'); this.hud.msg('Deze zaadjes zijn op. Koop nieuwe bij het kraampje op de oprit.', 2.5); return; }
+      if (!this._magHier(this.seedKind, tx, ty)) { this.sound.sfx('bad'); this.hud.msg(`${CROPS[this.seedKind].name} groeit alleen in een moestuin op de grond naast je tuin.`, 3.5); return; }
       this._work(0.3, 'plant', 'seeds', () => { this.farm.plant(tx, ty, this.seedKind); s.seeds[this.seedKind]--; this._gain(1); this._applyVisuals(); this.prog.ev('plant'); });
     } };
     if (t && t.crop && !this.chickens.near(fx, fy + 4, 13)) return { label: `${CROPS[t.crop].name} bekijken`, tile: true, fn: () => { const n = this.farm.nights(t), slow = this.farm.slow(t); this.hud.msg(`${slow ? 'Dit is niet het goede seizoen, dus dit groeit maar half zo snel.' : 'Dit groeit \'s nachts, als het water heeft gehad.'} ${n === 1 ? 'Morgen kun je oogsten!' : `Nog ${n} nachtjes slapen, dan kun je oogsten.`}`, 4); } };

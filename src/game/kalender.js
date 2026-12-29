@@ -1,11 +1,11 @@
 // De kalender: elke week een ander seizoen, met eigen groente en feestdagen. Alleen gegevens en rekenwerk, geen tekeningen.
 export const WEEK = 7;
 export const SEASONS = [
-  { id: 'lente', name: 'Lente', crops: ['radijs', 'wortel', 'sla', 'tomaat', 'aardbei', 'spinazie', 'erwt'], dry: 0.6, storm: 0.3, wind: 0.3, mist: 0.34, hot: 0.2, dusk: 0,
+  { id: 'lente', name: 'Lente', crops: ['radijs', 'wortel', 'sla', 'tomaat', 'aardbei', 'spinazie', 'erwt', 'tarwe', 'gerst', 'hop'], dry: 0.6, storm: 0.3, wind: 0.3, mist: 0.34, hot: 0.2, dusk: 0,
     hello: 'Het is lente! De bomen staan in bloei en bij het kraampje liggen radijszaadjes.' },
-  { id: 'zomer', name: 'Zomer', crops: ['mais', 'tomaat', 'aardbei', 'sla', 'wortel', 'boon', 'courgette', 'paprika'], dry: 0.75, storm: 0.75, wind: 0.2, mist: 0.12, hot: 0.85, dusk: -1,
-    hello: 'Het is zomer! De avonden zijn lang en licht. Tijd om mais te zaaien.' },
-  { id: 'herfst', name: 'Herfst', crops: ['pompoen', 'biet', 'wortel', 'spinazie', 'prei', 'bloemkool'], dry: 0.35, storm: 0.5, wind: 0.65, mist: 0.6, hot: 0, dusk: 1,
+  { id: 'zomer', name: 'Zomer', crops: ['tomaat', 'aardbei', 'sla', 'wortel', 'boon', 'courgette', 'paprika', 'mais', 'tarwe', 'hop'], dry: 0.75, storm: 0.75, wind: 0.2, mist: 0.12, hot: 0.85, dusk: -1,
+    hello: 'Het is zomer! De avonden zijn lang en licht. Tijd voor tomaten, courgettes en paprika\'s.' },
+  { id: 'herfst', name: 'Herfst', crops: ['pompoen', 'biet', 'wortel', 'spinazie', 'prei', 'bloemkool', 'gerst'], dry: 0.35, storm: 0.5, wind: 0.65, mist: 0.6, hot: 0, dusk: 1,
     hello: 'Het is herfst! De bladeren kleuren en het waait flink. Nu groeien pompoenen en bieten het best.' },
   { id: 'winter', name: 'Winter', crops: ['boerenkool', 'spruitjes', 'wortel', 'prei'], dry: 0.45, storm: 0, wind: 0.3, mist: 0.3, hot: 0, dusk: 2.6,
     hello: 'Het is winter! De tuin is wit en het is vroeg donker. Boerenkool en spruitjes houden wel van kou.' },
