@@ -27,17 +27,17 @@ export const DOEL = {
   vijver: { name: 'Vijver', price: 900, text: 'Met waterlelies en een steiger. Eén keer per dag kom je er helemaal tot rust.', done: 'De vijver is klaar. Ga maar eens lekker op de steiger zitten.' },
 };
 export const DIER = {
-  koe: { name: 'Koe', price: 1200, text: 'Goed gevoerd geeft een koe elke ochtend twee flessen melk.', namen: ['Klaartje', 'Bella', 'Geertje', 'Roza', 'Margriet', 'Dina', 'Truida', 'Liesje'], geeft: 'melk', n: 2, dagen: 1, doe: 'melken', w: 20 },
-  geit: { name: 'Geit', price: 700, text: 'Goed gevoerd geeft een geit elke ochtend een fles melk.', namen: ['Mekkie', 'Sikkie', 'Hupje', 'Gijsje', 'Belle', 'Snoes', 'Pukkie', 'Trien'], geeft: 'melk', n: 1, dagen: 1, doe: 'melken', w: 15 },
-  schaap: { name: 'Schaap', price: 550, text: 'Heeft na drie dagen voer een dikke vacht. Dan kun je het scheren voor wol.', namen: ['Wolletje', 'Dotje', 'Krulletje', 'Pluis', 'Mientje', 'Bolletje', 'Sokje', 'Wattie'], geeft: 'wol', n: 1, dagen: 3, doe: 'scheren', w: 15 },
-  varken: { name: 'Varken', price: 450, text: 'Snuffelt in de grond en vindt na elke twee dagen voer een truffel.', namen: ['Snuitje', 'Rozemarijn', 'Modder', 'Babs', 'Krulstaart', 'Pietje', 'Toos', 'Gerrit'], geeft: 'truffel', n: 1, dagen: 2, doe: 'truffel', w: 16 },
+  koe: { name: 'Koe', price: 1200, text: 'Goed gevoerd geeft een koe elke ochtend twee flessen melk.', namen: ['Klaartje', 'Bella', 'Geertje', 'Roza', 'Margriet', 'Dina', 'Truida', 'Liesje'], geeft: 'melk', n: 2, dagen: 1, doe: 'melken', w: 16 },
+  geit: { name: 'Geit', price: 700, text: 'Goed gevoerd geeft een geit elke ochtend een fles melk.', namen: ['Mekkie', 'Sikkie', 'Hupje', 'Gijsje', 'Belle', 'Snoes', 'Pukkie', 'Trien'], geeft: 'melk', n: 1, dagen: 1, doe: 'melken', w: 11 },
+  schaap: { name: 'Schaap', price: 550, text: 'Heeft na drie dagen voer een dikke vacht. Dan kun je het scheren voor wol.', namen: ['Wolletje', 'Dotje', 'Krulletje', 'Pluis', 'Mientje', 'Bolletje', 'Sokje', 'Wattie'], geeft: 'wol', n: 1, dagen: 3, doe: 'scheren', w: 11 },
+  varken: { name: 'Varken', price: 450, text: 'Snuffelt in de grond en vindt na elke twee dagen voer een truffel.', namen: ['Snuitje', 'Rozemarijn', 'Modder', 'Babs', 'Krulstaart', 'Pietje', 'Toos', 'Gerrit'], geeft: 'truffel', n: 1, dagen: 2, doe: 'truffel', w: 12 },
 };
 const ZEGT = { koe: 'loeit tevreden', geit: 'mekkert en eet bijna je mouw op', schaap: 'duwt een zachte neus in je hand', varken: 'knort en laat zich op een zij vallen' };
 const STEIGER = ['Een kikker springt van een lelieblad. Verder gebeurt er niets. Heerlijk.', 'Hans laat zijn voeten in het water bungelen. Koud! Maar lekker.', 'De wolken drijven door de vijver. Je vergeet even dat er een afwas bestaat.', 'Een libel gaat op je knie zitten. Hans houdt zijn adem in.'];
 export const nieuwLand = () => ({ own: [0, 0, 0, 0], use: ['', '', '', ''], vol: [0, 0, 0, 0], honing: [0, 0, 0, 0], dieren: [] });
 
 // ---------- tekeningen ----------
-const PLEK = { 'koe-sta': [0, 0, 46, 36], 'koe-loop0': [46, 0, 46, 36], 'koe-loop1': [92, 0, 46, 36], 'koe-loop2': [138, 0, 46, 36], 'koe-eet': [184, 0, 46, 36], 'koe-lig': [230, 0, 46, 36], 'geit-sta': [0, 36, 36, 33], 'geit-loop0': [36, 36, 36, 33], 'geit-loop1': [72, 36, 36, 33], 'geit-loop2': [108, 36, 36, 33], 'geit-eet': [144, 36, 36, 33], 'geit-lig': [180, 36, 36, 33], 'schaap-sta': [216, 36, 36, 30], 'schaap-loop0': [0, 69, 36, 30], 'schaap-loop1': [36, 69, 36, 30], 'schaap-loop2': [72, 69, 36, 30], 'schaap-eet': [108, 69, 36, 30], 'schaap-lig': [144, 69, 36, 30], 'varken-sta': [180, 69, 38, 27], 'varken-loop0': [218, 69, 38, 27], 'varken-loop1': [0, 99, 38, 27], 'varken-loop2': [38, 99, 38, 27], 'varken-eet': [76, 99, 38, 27], 'varken-lig': [114, 99, 38, 27], 'kaal-sta': [152, 99, 36, 30], 'kaal-loop0': [188, 99, 36, 30], 'kaal-loop1': [224, 99, 36, 30], 'kaal-loop2': [0, 129, 36, 30], 'kaal-eet': [36, 129, 36, 30], 'kaal-lig': [72, 129, 36, 30], 'bijenkast': [108, 129, 22, 28], 'bak0': [130, 129, 26, 14], 'bak1': [156, 129, 26, 14], 'emmer': [182, 129, 13, 14], 'bord': [195, 129, 22, 26], 'vijver': [0, 159, 60, 46], 'steiger': [60, 159, 18, 26] };
+const PLEK = { 'koe-sta': [0, 0, 37, 29], 'koe-loop0': [37, 0, 37, 29], 'koe-loop1': [74, 0, 37, 29], 'koe-loop2': [111, 0, 37, 29], 'koe-eet': [148, 0, 37, 29], 'koe-lig': [185, 0, 37, 29], 'geit-sta': [222, 0, 25, 23], 'geit-loop0': [247, 0, 25, 23], 'geit-loop1': [0, 29, 25, 23], 'geit-loop2': [25, 29, 25, 23], 'geit-eet': [50, 29, 25, 23], 'geit-lig': [75, 29, 25, 23], 'schaap-sta': [100, 29, 25, 21], 'schaap-loop0': [125, 29, 25, 21], 'schaap-loop1': [150, 29, 25, 21], 'schaap-loop2': [175, 29, 25, 21], 'schaap-eet': [200, 29, 25, 21], 'schaap-lig': [225, 29, 25, 21], 'varken-sta': [250, 29, 26, 19], 'varken-loop0': [0, 52, 26, 19], 'varken-loop1': [26, 52, 26, 19], 'varken-loop2': [52, 52, 26, 19], 'varken-eet': [78, 52, 26, 19], 'varken-lig': [104, 52, 26, 19], 'kaal-sta': [130, 52, 25, 21], 'kaal-loop0': [155, 52, 25, 21], 'kaal-loop1': [180, 52, 25, 21], 'kaal-loop2': [205, 52, 25, 21], 'kaal-eet': [230, 52, 25, 21], 'kaal-lig': [0, 73, 25, 21], 'bijenkast': [25, 73, 22, 28], 'bak0': [47, 73, 26, 14], 'bak1': [73, 73, 26, 14], 'emmer': [99, 73, 13, 14], 'bord': [112, 73, 22, 26], 'vijver': [134, 73, 60, 46], 'steiger': [194, 73, 18, 26] };
 const VEL = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: vel }), wacht = [];
 if (VEL) VEL.addEventListener('load', () => wacht.splice(0).forEach((f) => f()));
 const snij = (k, om = false) => { const [x, y, w, h] = PLEK[k], c = canvas(w, h), t = () => { const g = c.getContext('2d'); if (om) { g.translate(w, 0); g.scale(-1, 1); } g.drawImage(VEL, x, y, w, h, 0, 0, w, h); }; if (VEL && VEL.complete && VEL.naturalWidth) t(); else wacht.push(t); return c; };
@@ -199,7 +199,7 @@ export class Land {
     }
   }
   // ---------- rondlopen in de wei ----------
-  plek(d) { let a = this.loop.get(d); if (!a) { const q = this.stuk[d.p], n = this.bij(d.p).indexOf(d); a = { x: (q.mx + (n ? 0.5 : -0.5)) * PPM, y: (q.r[1] + (n ? 4.1 : 2.6)) * PPM, tx: 0, ty: 0, p: d.p, t: Math.random() * 9, wait: 1 + Math.random() * 3, eet: 0, om: !!n, u: 0 }; this.loop.set(d, a); } return a; }
+  plek(d) { let a = this.loop.get(d); if (!a) { const q = this.stuk[d.p], n = this.bij(d.p).indexOf(d); a = { x: (q.mx + (n ? 0.5 : -0.5)) * PPM, y: (q.r[1] + (n ? 3.9 : 2.4)) * PPM, tx: 0, ty: 0, p: d.p, t: Math.random() * 9, wait: 1 + Math.random() * 3, eet: 0, om: !!n, u: 0 }; this.loop.set(d, a); } return a; }
   update(dt) {
     const g = this.g, l = this.l, p = g.player, h = this.s.time / 60; if (g.phase !== 'play') return; this._vertel(dt);
     if (this.peer && this.any) { const x = p.x / PPM, y = p.y / PPM, onder = g.floorIdx === TUIN && x > 18.4 && x < 23.2 && y > 21 && y < 26.9; this.peer.alpha += ((onder ? 0.55 : 1) - this.peer.alpha) * Math.min(1, dt * 8); }
@@ -213,15 +213,15 @@ export class Land {
       if (!a.tx) this._doel(d, a, w);
       const dx = a.tx - a.x, dy = a.ty - a.y, m = Math.hypot(dx, dy); if (m < 2) { a.tx = 0; a.wait = 1.5 + Math.random() * 4; continue; } a.x += (dx / m) * 9 * dt; a.y += (dy / m) * 9 * dt; a.u += dt; a.gaat = true; if (Math.abs(dx) > 3) a.om = dx < 0;
     }
-    if (this.bezig && this.bezig.melk && g.busy > 0) { const a = this.plek(this.bezig.d); this.tik = (this.tik || 0) - dt; if (this.tik <= 0) { this.tik = 0.42; g.sound.sfx('melk'); for (let i = 0; i < 3; i++) g.particles.push({ x: a.x - 3 + i, y: a.y - 9, vx: 0, vy: 26, t: 0.14, c: '#ffffff' }); } }
+    if (this.bezig && this.bezig.melk && g.busy > 0) { const a = this.plek(this.bezig.d); this.tik = (this.tik || 0) - dt; if (this.tik <= 0) { this.tik = 0.42; g.sound.sfx('melk'); for (let i = 0; i < 3; i++) g.particles.push({ x: a.x - 3 + i, y: a.y - 8, vx: 0, vy: 26, t: 0.14, c: '#ffffff' }); } }
   }
   // een nieuw plekje om heen te lopen: in dit stuk wei of in een stuk dat ertegenaan ligt, en liever niet bovenop een ander dier
   _doel(d, a, w) {
     const buren = BUREN[a.p].filter((n) => this.l.use[n] === 'hek'), anders = this.l.dieren.filter((o) => o !== d).map((o) => this.plek(o));
     for (let k = 0; k < 8; k++) {
-      const n = buren.length && Math.random() < 0.45 ? buren[Math.floor(Math.random() * buren.length)] : a.p, r = this.stuk[n].r, hoog = this.bak(n) === n ? 2.4 : 1.2;
-      const x = r[0] * PPM + w + 5 + Math.random() * ((r[2] - r[0]) * PPM - 2 * w - 10), y = (r[1] + hoog + Math.random() * (4.6 - hoog)) * PPM;
-      if (k < 7 && anders.some((o) => (Math.abs(o.x - x) < 34 && Math.abs(o.y - y) < 18) || (o.tx && Math.abs(o.tx - x) < 34 && Math.abs(o.ty - y) < 18))) continue;
+      const n = buren.length && Math.random() < 0.45 ? buren[Math.floor(Math.random() * buren.length)] : a.p, r = this.stuk[n].r, hoog = this.bak(n) === n ? 2.1 : 1, laag = n < 2 && this.l.use[n + 2] === 'hek' ? 4.7 : 4.1; // niet verstopt achter het hek aan de voorkant
+      const x = r[0] * PPM + w + 5 + Math.random() * ((r[2] - r[0]) * PPM - 2 * w - 10), y = (r[1] + hoog + Math.random() * (laag - hoog)) * PPM;
+      if (k < 7 && anders.some((o) => (Math.abs(o.x - x) < 28 && Math.abs(o.y - y) < 14) || (o.tx && Math.abs(o.tx - x) < 28 && Math.abs(o.ty - y) < 14))) continue;
       if (k === 7 && anders.some((o) => Math.abs(o.x - x) < 20 && Math.abs(o.y - y) < 10)) { a.wait = 2; a.tx = a.x; a.ty = a.y; return; }
       a.tx = x; a.ty = y; a.p = n; return;
     }
@@ -236,10 +236,10 @@ export class Land {
     for (const d of this.l.dieren) {
       const a = this.plek(d), stand = this.nacht ? 'lig' : a.eet > 0 ? 'eet' : a.gaat ? ['loop0', 'loop1', 'loop2', 'loop1'][Math.floor(a.u * 5) % 4] : 'sta', img = this.beeld[`${d.k === 'schaap' && !d.r && d.d < 2 ? 'kaal' : d.k}-${stand}`][a.om ? 1 : 0], x = Math.round(a.x - img.width / 2), y = Math.round(a.y - img.height + 1);
       out.push({ base: a.y, sh: { img, x, y }, drawFn: (c) => {
-        c.fillStyle = 'rgba(20,30,10,0.28)'; c.fillRect(x + 6 - cx, Math.round(a.y) - 2 - cy, img.width - 14, 3); c.drawImage(img, x - cx, y - cy);
+        c.fillStyle = 'rgba(20,30,10,0.28)'; c.fillRect(x + 6 - cx, Math.round(a.y) - 2 - cy, img.width - 12, 2); c.drawImage(img, x - cx, y - cy);
         if (d.r && !this.nacht && !(this.bezig && this.bezig.d === d)) { const bx = Math.round(a.x) - 12 - cx, by = y - 21 - cy + Math.round(Math.sin(g.t * 3 + a.x) * 1.5); c.drawImage(this.wolkje, bx, by); c.drawImage(g.prodImgs[DIER[d.k].geeft], bx + 3, by + 2); }
       } });
-      if (this.bezig && this.bezig.d === d && this.bezig.melk) { const e = this.beeld.emmer[0]; out.push({ base: a.y + 1, drawFn: (c) => c.drawImage(e, Math.round(a.x) - (a.om ? -1 : 11) - cx, Math.round(a.y) - 10 - cy) }); }
+      if (this.bezig && this.bezig.d === d && this.bezig.melk) { const e = this.beeld.emmer[0]; out.push({ base: a.y + 1, drawFn: (c) => c.drawImage(e, Math.round(a.x) - (a.om ? -1 : 10) - cx, Math.round(a.y) - 10 - cy) }); }
     }
     this.stuk.forEach((q, i) => { if (this.l.use[i] !== 'bijen') return; const x = q.mx * PPM - cx, y = q.my * PPM - cy;
       if (!isWinter() && !this.nacht) out.push({ base: q.my * PPM + 30, drawFn: (c) => { for (let k = 0; k < 7; k++) { const t = g.t * (0.7 + k * 0.11) + k * 2.3, bx = Math.round(x + Math.sin(t) * (12 + k * 3)), by = Math.round(y - 8 + Math.cos(t * 1.7) * 11 + k); c.fillStyle = '#f8c838'; c.fillRect(bx, by, 2, 1); c.fillStyle = '#1c1626'; c.fillRect(bx + 1, by, 1, 1); if (Math.floor(g.t * 20 + k) % 2) { c.fillStyle = '#eef6ff'; c.fillRect(bx, by - 1, 1, 1); } } } });
