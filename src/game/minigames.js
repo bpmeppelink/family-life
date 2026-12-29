@@ -1,8 +1,7 @@
 // Minigames in een eigen houten lijst: afwassen, ramen lappen en peren vangen. Koken staat in koken.js. Tekening van 264 x 176 pixels.
-import { canvas, makeSprite, Pen, hash, mix, rgb } from './pix.js';
-import { drawIcon, star } from './icons.js';
+import { canvas, Pen, hash, rgb } from './pix.js';
+import { star } from './icons.js';
 import { RECIPES } from './items.js';
-import { RAMP, leaves, clump } from './art.js';
 import { CROSS } from './ui.js';
 import { keyOf, secs } from './score.js';
 import { lightAt } from './sky.js';
@@ -11,12 +10,14 @@ import raamVoor from '../images/spel/raam-voor.webp';
 import raamVuil from '../images/spel/raam-vuil.webp';
 import bak from '../images/spel/afwas.webp';
 import huisLos from '../images/spel/huis-los.webp';
+import peren from '../images/spel/peren.webp';
+import perenLos from '../images/spel/peren-los.webp';
 
 const W = 264, H = 176;
-const layer = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d')), c.getContext('2d')); return c; };
 const beeld = (src) => (typeof Image === 'undefined' ? null : Object.assign(new Image(), { src })); // scripts/spel_huis.py
-const RAAM = beeld(raam), VOOR = beeld(raamVoor), VUIL = beeld(raamVuil), BAK = beeld(bak), LOS = beeld(huisLos);
+const RAAM = beeld(raam), VOOR = beeld(raamVoor), VUIL = beeld(raamVuil), BAK = beeld(bak), LOS = beeld(huisLos), PEREN = beeld(peren), PLOS = beeld(perenLos); // de peren: scripts/spel_rest.py
 const DEEL = { spons: [0, 0, 42, 36], b0: [42, 0, 106, 106], b1: [148, 0, 106, 106], b2: [0, 106, 106, 106], v0: [106, 106, 98, 94], v1: [204, 106, 98, 94], v2: [0, 212, 98, 94], bel0: [98, 212, 18, 18], bel1: [116, 212, 18, 18], bel2: [134, 212, 18, 18] };
+const PD = { peer: [0, 0, 20, 24], rot: [20, 0, 20, 24], achter: [40, 0, 62, 46], voor: [0, 46, 62, 46], bord: [62, 46, 50, 27] }, fruit = (g, n, x, y) => { const d = PD[n]; g.drawImage(PLOS, ...d, Math.round(x), Math.round(y), d[2], d[3]); };
 const deel = (g, n, x, y, z = 1) => { const [a, b, w, h] = DEEL[n]; g.drawImage(LOS, a, b, w, h, Math.round(x), Math.round(y), Math.round(w * z), Math.round(h * z)); };
 const spons = () => { const c = canvas(42, 36); deel(c.getContext('2d'), 'spons', 0, 0); return c; };
 const STAR = star(), STAR0 = star(['#5a4038', '#785848', '#907060', '#b09080']);
@@ -121,32 +122,20 @@ export class MiniGames {
 
   // ---------- peren vangen: schuif de mand heen en weer ----------
   peren() {
-    const pear = drawIcon('peer'), bad = canvas(18, 18); { const g = bad.getContext('2d'); g.drawImage(pear, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(90,50,20,0.65)'; g.fillRect(0, 0, 18, 18); }
-    const bg = layer((p, g) => {
-      for (let y = 0; y < 128; y++) for (let x = 0; x < W; x++) p.px(x, y, mix([88, 176, 232], [214, 240, 248], Math.min(1, Math.floor(y / 8 + hash(x, y) * 0.8) / 15)));
-      for (const [x, y, s] of [[34, 78, 12], [48, 74, 9], [218, 88, 13], [234, 84, 9]]) p.ellipse(x, y, s, s * 0.6, '#ffffff'); for (let x = 0; x < W; x++) { const h = 24 + Math.sin(x * 0.07) * 5 + Math.sin(x * 0.23) * 3; p.rect(x, 128 - h, 1, h, '#3c9058'); p.rect(x, 128 - h, 1, 2, '#68b868'); }
-      for (let y = 128; y < H; y++) for (let x = 0; x < W; x++) { const k = hash(x, y, 4); p.px(x, y, k > 0.94 ? '#b0e868' : k < 0.05 ? '#48943c' : (y >> 3) % 2 ? '#68b044' : '#74bc4c'); } for (let x = 0; x < W; x += 17) { p.rect(x + 4, 104, 6, 26, '#5a3018'); p.rect(x + 5, 104, 4, 25, '#c8905c'); p.rect(x + 5, 104, 1, 25, '#f0c088'); } p.rect(0, 110, W, 4, '#a06838'); p.rect(0, 110, W, 1, '#e0a868');
-      p.ellipse(134, 150, 70, 7, '#4c9038'); const bark = ['#4a2c1c', '#74482c', '#946440', '#b88858'];
-      for (let y = 20; y < 154; y++) { const half = 9 + (y > 132 ? (y - 132) * 0.45 : 0) + (y < 60 ? (60 - y) * 0.12 : 0), mid = 132 + Math.sin(y * 0.04) * 3; for (let x = Math.round(mid - half); x <= mid + half; x++) { const k = (x - mid) / half, n = hash(x >> 1, y >> 3, 6) * 0.5; p.px(x, y, Math.abs(k) > 0.88 ? '#2c1a14' : bark[Math.max(0, Math.min(3, Math.floor((0.75 - k) * 1.7 + n)))]); } }
-      const crown = makeSprite(W + 20, 72, (q) => leaves(q, [...clump(45, 24, 46, 26, 3, 14, 0.42), ...clump(140, 22, 60, 30, 5, 18, 0.4), ...clump(238, 24, 46, 27, 8, 14, 0.42)], RAMP.leaf, 7)); g.drawImage(crown, -11, -8);
-      for (const [x, y] of [[22, 30], [50, 38], [92, 34], [158, 40], [186, 30], [214, 40], [242, 28], [122, 36]]) g.drawImage(pear, x - 9, y - 9);
-      for (let i = 0; i < 26; i++) { const x = (i * 71) % W, y = 134 + (i * 29) % 38; p.rect(x, y, 3, 1, i % 3 ? '#ffffff' : '#f8d848'); p.rect(x + 1, y - 1, 1, 3, i % 3 ? '#ffffff' : '#f8d848'); }
-    });
-    const basket = (p, x, y) => { p.ellipse(x, y, 25, 6, '#3a2010'); p.ellipse(x, y, 23, 4, '#6a4020'); return () => { p.poly([[x - 25, y + 1], [x + 25, y + 1], [x + 19, y + 21], [x - 19, y + 21]], '#3a2010'); for (let j = 0; j < 18; j++) { const w = 23 - j * 0.32; for (let i = -Math.floor(w); i < w; i++) p.px(x + i, y + 2 + j, ((i + 40) >> 2) % 2 === (j >> 1) % 2 ? '#d89c54' : '#a86c30'); } p.rect(x - 25, y, 51, 3, '#e8b468'); p.rect(x - 25, y, 51, 1, '#ffe0a0'); }; };
     const w = this.g.weather, rain = w.raining, wind = w.wind > 0.5 ? w.wind : 0, N = wind ? 17 : 14; // wind schudt er meer peren uit, maar ze waaien weg; regen maakt de mand glad
     const G = { text: wind ? 'Harde wind: meer peren, maar ze zwaaien!' : rain ? 'Je mand is glad van de regen. Vang de rijpe peren!' : 'Vang de rijpe peren! Laat de bruine vallen.', got: 0, x: 132, fall: [], next: 0.5, made: 0, bounce: 0 };
     G.drag = (x) => { G.to = x; }; G.tap = (x) => { G.to = x; };
     G.draw = (x, dt) => {
       const t = this.time, P = new Pen(x); if (G.to != null) G.x += (Math.max(26, Math.min(W - 26, G.to)) - G.x) * Math.min(1, dt * (rain ? 7 : 16));
-      x.drawImage(bg, 0, 0);
+      x.drawImage(PEREN, 0, 0);
       if (!this.over) { G.next -= dt; if (G.next <= 0 && G.made < N) { G.made++; G.next = (0.72 - G.made * 0.018) * (1 - this.lvl * 0.08); G.fall.push({ x: 40 + Math.random() * 184, y: 38 + Math.random() * 12, vy: 0, wait: 0.45, bad: G.made > 2 && Math.random() < 0.24, r: Math.random() * 6 }); } }
       for (const f of G.fall) { if (f.wait > 0) { f.wait -= dt; f.sh = Math.round(Math.sin(t * 40) * 1.5); if (f.wait <= 0) this.puff(f.x, f.y, ['#58a838', '#90d050'], 4, 30, 60); } else { f.sh = 0; f.vy += 135 * (1 + this.lvl * 0.25) * dt; f.y += f.vy * dt; if (wind) f.x = Math.max(16, Math.min(W - 16, f.x + (14 + 30 * Math.sin(t * 1.7)) * wind * dt)); }
         if (!f.done && f.y > 138 && f.y < 152 && Math.abs(f.x - G.x) < 25) { f.done = true; f.gone = true; G.bounce = 0.15; if (f.bad) { G.got = Math.max(0, G.got - 1); this.sfx('bad'); this.puff(f.x, 140, ['#6a4020', '#4a2c18'], 8, 60, 90); } else { G.got++; this.sfx('pop'); this.puff(f.x, 138, ['#ffffff', '#fff090', '#e4e450'], 9, 70, 60); } }
         if (f.y > 164 && !f.gone) { f.gone = true; this.puff(f.x, 164, f.bad ? '#6a4020' : '#d8d848', 6, 46, 100); } }
-      G.bounce = Math.max(0, G.bounce - dt); const by = 146 + (G.bounce > 0 ? 3 : 0), fr = basket(P, Math.round(G.x), by);
-      for (let i = 0; i < Math.min(5, G.got); i++) x.drawImage(pear, Math.round(G.x) - 22 + i * 7, by - 11 + (i % 2) * 2); fr();
-      for (const f of G.fall) if (!f.gone) x.drawImage(f.bad ? bad : pear, Math.round(f.x - 9 + f.sh), Math.round(f.y - 9)); G.fall = G.fall.filter((f) => !f.gone); this._weather(x, { rain: rain ? 1 : 0, wind, lean: 0.15 + w.wind * 0.4 }, dt);
-      P.rect(6, 148, 48, 22, '#4a1c10'); P.rect(7, 149, 46, 20, '#e88c34'); P.rect(9, 151, 42, 16, '#fcd494'); x.drawImage(pear, 10, 150); x.font = '15px "Jersey 15"'; x.textAlign = 'left'; x.fillStyle = '#5a2410'; x.fillText(`${G.got}`, 32, 164);
+      G.bounce = Math.max(0, G.bounce - dt); const by = 146 + (G.bounce > 0 ? 3 : 0), bx = Math.round(G.x) - 31; fruit(x, 'achter', bx, by - 20);
+      for (let i = 0; i < Math.min(7, G.got); i++) fruit(x, 'peer', bx + 21 + [-13, 13, 0, -7, 7, -3, 4][i], by - [11, 11, 12, 15, 15, 20, 19][i]); fruit(x, 'voor', bx, by - 20);
+      for (const f of G.fall) if (!f.gone) fruit(x, f.bad ? 'rot' : 'peer', f.x - 10 + f.sh, f.y - 13); G.fall = G.fall.filter((f) => !f.gone); this._weather(x, { rain: rain ? 1 : 0, wind, lean: 0.15 + w.wind * 0.4 }, dt);
+      fruit(x, 'bord', 5, 146); fruit(x, 'peer', 10, 146); x.font = '15px "Jersey 15"'; x.textAlign = 'left'; x.fillStyle = '#30140c'; x.fillText(`${G.got}`, 33, 165); x.fillStyle = '#ffe8b0'; x.fillText(`${G.got}`, 33, 164);
       if (G.made >= N && !G.fall.length) end();
     };
     const end = () => { const s = G.got >= 9 ? 3 : G.got >= 6 ? 2 : G.got >= 4 ? 1 : 0; this.finish(Math.max(1, Math.ceil(G.got / 2)), G.got ? G.got === 1 ? 'Eén peer gevangen!' : `${G.got} peren gevangen!` : 'Er lag er nog één in het gras.', s, G.got); };
