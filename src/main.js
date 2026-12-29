@@ -3,8 +3,8 @@ import { Game } from './game/index.js';
 import { Title } from './game/title.js';
 import { Music } from './game/music.js';
 import { setCalendar } from './game/kalender.js';
-import { lastSave } from './game/save.js';
-import { homeHeart, seedIcon } from './game/icons.js';
+import { lastSave, oldGames, dropOld, keepGame, swapGame, MAX_OLD } from './game/save.js';
+import { homeHeart, seedIcon, bookIcon } from './game/icons.js';
 
 const sprout = () => seedIcon('wortel').toDataURL();
 
@@ -24,9 +24,20 @@ const title = new Title(cv), btns = document.createElement('div'); btns.classNam
 startEl.append(cv, btns);
 const size = () => { const d = Math.min(window.devicePixelRatio || 1, 3), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d); cv.width = W; cv.height = H; title.resize(W, H); };
 size(); window.addEventListener('resize', () => { if (!running) size(); });
-const button = (label, go, fn, sub = '') => { const b = document.createElement('button'); b.className = `wbtn ${go ? 'go' : ''}`; const im = new Image(), tx = document.createElement('span'); im.src = go && hasSave ? homeHeart() : sprout(); tx.textContent = label; if (sub) { const i = document.createElement('small'); i.textContent = sub; tx.append(i); } b.append(im, tx); b.addEventListener('click', () => { game.klik('tik', go ? 1 : 0); fn(); }); btns.append(b); };
+const button = (label, go, fn, sub = '', old = false) => { const b = document.createElement('button'); b.className = `wbtn ${go ? 'go' : ''} ${old ? 'oud' : ''}`; const im = new Image(), tx = document.createElement('span'); im.src = old ? bookIcon().toDataURL() : go && hasSave ? homeHeart() : sprout(); tx.textContent = label; if (sub) { const i = document.createElement('small'); i.textContent = sub; tx.append(i); } b.append(im, tx); b.addEventListener('click', () => { game.klik('tik', go ? 1 : 0); fn(); }); btns.append(b); };
 if (hasSave) button('Verder spelen', true, () => begin(false), lastSave());
-button('Nieuw spel', !hasSave, () => (hasSave ? game.hud.menus.ask('Opnieuw beginnen? Je huidige spel wordt dan gewist.', [{ label: 'Verder spelen', fn: () => begin(false) }, { label: 'Ja, opnieuw', fn: () => begin(true) }, { label: 'Terug' }]) : begin(true)));
+button('Nieuw spel', !hasSave, () => (hasSave ? newGame() : begin(true)));
+const olds = oldGames(), menus = game.hud.menus;
+if (olds.length) button(olds.length > 1 ? 'Oude spellen' : 'Oud spel', false, pickOld, olds.length > 1 ? `${olds.length} bewaard` : olds[0].label, true);
+
+// een nieuw spel wist niets: het huidige gaat naar de oude spellen. Is het daar vol, dan kies je zelf wat er weg mag.
+function newGame() {
+  if (olds.length < MAX_OLD) { menus.ask(`Een nieuw spel beginnen? Je huidige spel (${lastSave()}) blijft bewaard. Je vindt het terug op het startscherm.`, [{ label: 'Ja, nieuw spel', fn: () => begin(true) }, { label: 'Terug' }]); return; }
+  menus.ask(`Er zijn al ${olds.length} oude spellen bewaard. Welk spel mag weg? Je huidige spel blijft bewaard.`, [{ label: 'Terug' }, ...olds.map((q) => ({ label: q.more, fn: () => menus.ask(`Dit spel voorgoed wissen?\n${q.more}`, [{ label: 'Terug', fn: newGame }, { label: 'Wissen en nieuw spel beginnen', fn: () => begin(true, null, q.raw) }]) }))], null, 'stapel');
+}
+function pickOld() {
+  menus.ask(`Met welk spel wil je verder?${hasSave ? ` Je huidige spel (${lastSave()}) blijft bewaard.` : ''}`, [...olds.map((q) => ({ label: q.more, fn: () => begin(false, q.raw) })), { label: 'Terug' }], null, 'stapel');
+}
 
 // Het startscherm verschijnt samen met de muziek. Een browser speelt pas geluid na een tik: mag het meteen, dan is het startscherm er
 // direct; anders staat er eerst een klein openingsscherm waar je op tikt.
@@ -52,10 +63,13 @@ async function goFullscreenLandscape() {
   } catch { /* niet elke browser ondersteunt dit; dan speelt het gewoon in het venster */ }
 }
 
-async function begin(fresh) {
+// old = met dit oude spel verder; drop = dit oude spel mag weg
+async function begin(fresh, old = null, drop = null) {
   if (starting) return;
   starting = true;
   await goFullscreenLandscape();
+  if (old ? !swapGame(old) : fresh && !keepGame() && hasSave) { starting = false; menus.ask('Je huidige spel kon niet bewaard worden. Er is niets veranderd.', [{ label: 'Terug' }]); return; }
+  if (drop) dropOld(drop);
   game.start({ fresh }); if (fresh) game._save();
   running = true;
   startEl.classList.add('hidden');

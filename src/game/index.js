@@ -42,7 +42,7 @@ import { ITEMS, RECIPES, TAKEOUT, DECOR, crateValue, itemIcon, decorImg, boardSp
 import { Progress } from './quests.js';
 import { Chickens, RUN, COOP, FEEDER } from './chickens.js';
 import { Hud } from './hud.js';
-import { Saver, SAVE_KEY } from './save.js';
+import { Saver, SAVE_KEY, keepGame } from './save.js';
 import { Score, SOMBER } from './score.js';
 import { Projects } from './projects.js';
 import { Season } from './seizoen.js';
@@ -156,7 +156,7 @@ export class Game {
       if (this.saver.restore()) this.hud.msg(`Welkom terug, Hans! Het is dag ${this.state.day}, ${at} uur.`, 3);
       else { this._placeInBed(); this.hud.msg(`Goedemorgen! Dag ${this.state.day}.`, 3); }
     } else {
-      this.saver.keep(); this.state = newState(); setCalendar(1, 1);
+      if (!fresh) keepGame(); this.state = newState(); // een spel dat niet te openen is, wordt niet overschreven setCalendar(1, 1);
       this._newDayChores(true);
       this.sound.ring(7.5);
       this.phase = 'white'; this.phaseT = 0;

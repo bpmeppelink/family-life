@@ -188,12 +188,12 @@ export class Menus {
     const v = this.view; if (o.end) { this.close(); o.fn && o.fn(); return; } this.chat.push({ t: o.label, at: v.at, me: true, label: v.opts.indexOf(o) && v.video ? 'nee' : '' }); v.opts = null; this.draw(); if (this.g.sound) this.g.sound.sfx('pop');
     setTimeout(() => { if (this.view !== v) return; this.chat.push({ t: o.reply, at: v.at }); v.opts = [{ label: 'Telefoon weg', end: true, fn: o.fn }]; if (this.g.sound) this.g.sound.sfx('app'); this.draw(); }, 1300);
   }
-  ask(text, opts, img = null, cls = '') { this.open({ id: 'ask', ask: true, text, opts, img, cls }); } // cls 'brief' = groot liggend plaatje
+  ask(text, opts, img = null, cls = '') { this.open({ id: 'ask', ask: true, text, opts, img, cls }); } // cls 'brief' = groot liggend plaatje, 'stapel' = knoppen onder elkaar
   v_ask({ text, opts, img, cls = '' }) { // met portret: groot gezicht links, tekst en keuzes rechts
     const btns = opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: !i })).join('');
     const bel = /^(\w+) belt:/.exec(text); // belt er iemand, dan zie je de telefoon
     if (img) return `<div class="win wood small talk ${cls}"><div class="body">${bel ? callPhone(bel[1], this.clock()) : `<img src="${img}">`}<div><p>${bel ? text.slice(bel[0].length) : text}</p><div class="${opts.length > 3 ? 'duo' : ''}">${btns}</div></div></div></div>`;
-    return `<div class="win wood small"><div class="body">${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${btns}</div></div></div>`;
+    return `<div class="win wood small ${cls}"><div class="body">${text}<div class="row" style="justify-content:center;margin-top:calc(var(--u)*6)">${btns}</div></div></div>`;
   }
 
   v_ending({ img, title, nr, text, after, opts }) { return `<div class="win wood small talk end"><div class="body"><img src="${img}"><div><small>${nr}</small><h3>${title}</h3><p>${text}</p>${after ? `<p class="good">${after}</p>` : ''}${opts.map((o, i) => this.btn(o.label, `opt:${i}`, { go: true })).join('')}</div></div></div>`; }
