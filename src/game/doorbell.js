@@ -1,6 +1,7 @@
+// Ook dorpsgenoten die Hans al kent bellen weleens aan in plaats van achterom te lopen (bezoek(), aangeroepen vanuit bezoeker.js).
 // Af en toe gaat de deurbel en staat buurvrouw Patricia voor de deur. Jij kiest: nee zeggen, een smoesje of toch meegaan.
 // Alles blijft bij toespelingen: gaat Hans mee, dan wordt het beeld zwart en zie je alleen hoe hij terugkomt.
-import { makeSprite, PPM, rng } from './pix.js';
+import { canvas, makeSprite, PPM, rng } from './pix.js';
 import { portrait, PASTOOR } from './portraits.js';
 import { churchBell, priestAtDoor } from './pastoor.js';
 
@@ -41,17 +42,25 @@ const open = () => makeSprite(16, 37, (p) => {
 // ze belt een keer per dag aan, om en om 's ochtends en 's middags, elke dag op een ander moment. Al vanaf dag 1.
 export const bellHours = (day) => { const r = rng(day * 7717 + 3); for (let i = 0; i < 5; i++) r(); const early = 10.8 + r() * 2.2, late = 15.5 + r() * 3; return [day % 2 ? early : late]; };
 
+// de open voordeur met iemand anders op de stoep: zijn eigen poppetje uit de tuin
+const opStoep = (im, ox) => {
+  const c = makeSprite(16, 37, (p) => { p.rect(0, 0, 16, 37, '#ffffff'); p.rect(1, 1, 14, 36, '#a8dcf0'); p.rect(1, 15, 14, 22, '#6cb050'); p.rect(4, 26, 8, 11, '#c8b49c'); p.rect(1, 1, 2, 36, '#245244'); }, { outline: false }), x = c.getContext('2d');
+  x.beginPath(); x.rect(1, 1, 14, 36); x.clip(); x.drawImage(im, 8 - ox, 37 - im.height); return c;
+};
+const HOI = { henk: 'Ja, doe eens open! Ik heb niet de hele dag!', kwame: 'Goedemiddag! Ik dacht: ik bel netjes aan.', activist: 'Hoi! Ik klop liever, want bellen kost stroom.', anita: 'Joehoe, lieverd! Ik kom even aan de voorkant.', manny: 'Hé man. Is dit een deur?', sem: 'Hans! Ik ben het! Sem! Ik!', patricia: 'Joehoe, buurman! Dit keer kom ik om te praten.', joost: 'Goedemorgen! Middag? Goedendag!', marloes: 'Dag Hans! Ik heb drie keer gebeld. Netjes, hè?' };
+
 export class Doorbell {
   constructor(game) { this.g = game; this.ring = 0; this.again = 0; this.img = null; this.who = 'patricia'; }
   build(floor) { this.imgs = { patricia: open(), pastoor: priestAtDoor() }; this.prop = floor.add(this.imgs.patricia, DOOR[0], 3.5, { base: 3.55, group: 'in' }); this.prop.alpha = 0; }
+  get name() { return this.who === 'pastoor' ? PASTOOR : this.wie ? this.wie.naam : 'Patricia'; }
   get waiting() { return this.ring > 0; }
   update(dt) {
     const g = this.g, s = g.state, h = s.time / 60, n = s.today.bell || 0, at = this.extra ? 0 : bellHours(s.day)[n];
     if (this.away) return;
-    if (this.prop.alpha && !g._switching && !g.hud.menus.view && !g.hud._queue.length && !(g.hud.msgOpen() && ['Patricia', 'Hans', PASTOOR].some((n) => g.hud.$('#l2msg').textContent.startsWith(n)))) this.prop.alpha = 0; // de deur gaat pas dicht als ze is uitgepraat
+    if (this.prop.alpha && !g._switching && !g.hud.menus.view && !g.hud._queue.length && !(g.hud.msgOpen() && [this.name, 'Hans'].includes(g.hud.wie))) this.prop.alpha = 0; // de deur gaat pas dicht als ze is uitgepraat
     if (this.ring > 0) {
       this.ring -= dt; this.again -= dt; if (this.again <= 0 && !g.hud.mini.game) { this.again = 14; g.sound.sfx('bel'); }
-      if (this.ring <= 0 && !g.hud.mini.game) g.hud.say(this.who === 'pastoor' ? `${PASTOOR}: Niemand thuis? Dan schuif ik een foldertje door de brievenbus. Of twaalf.` : 'Patricia: Niemand thuis? Dan kom ik een andere keer wel... klaar staan.');
+      if (this.ring <= 0 && !g.hud.mini.game) g.hud.say(this.wie ? `${this.wie.naam}: Niemand thuis? Dan loop ik wel achterom!` : this.who === 'pastoor' ? `${PASTOOR}: Niemand thuis? Dan schuif ik een foldertje door de brievenbus. Of twaalf.` : 'Patricia: Niemand thuis? Dan kom ik een andere keer wel... klaar staan.');
       return;
     }
     this.gap = Math.max(0, (this.gap || 0) - dt); if (s.time - (s.today.bellAt ?? -999) < APART) return;
@@ -59,10 +68,16 @@ export class Doorbell {
     if (at === undefined || h < at || h > 21 || this.gap || g.floorIdx === 3 || !g.regina._calm() || g.regina.offer || g.pat.offer || g.secret.busy || g.secret.quiet) return;
     if (this.extra) this.extra = false; else s.today.bell = n + 1; this.chime('patricia');
   }
-  chime(who) { const g = this.g; this.who = who; this.prop.img = this.imgs[who]; g.state.today.bellAt = g.state.time; this.gap = 60; this.ring = 80; this.again = 14; g.sound.sfx('bel'); g.hud.say('Ding dong! Er staat iemand voor de deur. Loop naar de voordeur, achter in de gang.'); }
+  // iemand uit het dorp belt aan in plaats van achterom te lopen; false = het komt nu niet uit
+  bezoek(v) {
+    const g = this.g, s = g.state; if (this.ring > 0 || this.away || this.gap || s.time - (s.today.bellAt ?? -999) < APART || s.time > 21 * 60 || !g.regina._calm() || g.regina.offer || g.pat.offer || g.secret.busy || g.party.in || g.pub.in) return false;
+    const im = v.img.sta; this.imgs[v.key] = opStoep(Array.isArray(im) ? im[0] : im, v.ox); this.chime(v.key, v); return true;
+  }
+  chime(who, wie = null) { const g = this.g; this.who = who; this.wie = wie; this.prop.img = this.imgs[who]; g.state.today.bellAt = g.state.time; this.gap = 60; this.ring = 80; this.again = 14; g.sound.sfx('bel'); g.hud.say('Ding dong! Er staat iemand voor de deur. Loop naar de voordeur, achter in de gang.'); }
   // na een klusje komt ze soms zelf even bedanken, hooguit een keer per dag
   thanks() { const s = this.g.state; if (this.g.secret.quiet || s.today.thanked || this.waiting || s.time > 20 * 60 || this.g.floorIdx === 3) return false; s.today.thanked = true; this.extra = true; this.gap = 4; return true; }
   open() {
+    if (this.wie) { this.laatBinnen(this.wie); return; }
     if (this.who === 'pastoor') { this.church(); return; }
     const g = this.g, s = g.state, v = VISITS[(s.visits || 0) % VISITS.length]; s.visits = (s.visits || 0) + 1; this.ring = 0; this.prop.alpha = 1; g.sound.sfx('pop');
     g._switching = true; g.player.x = DOOR[0] * PPM; g.player.y = 5 * PPM; g.player.dir = 'up'; g.hud.msg('Patricia: Joehoe, buurman!', 3); // eerst zie je haar in de deuropening staan
@@ -71,6 +86,10 @@ export class Doorbell {
       { label: 'Smoesje', fn: () => g.hud.say(pick(EXCUSE)) },
       { label: v.yes, fn: () => this.go(v) },
     ], portrait('Patricia')); }, 2300);
+  }
+  laatBinnen(v) {
+    const g = this.g; this.ring = 0; v.mode = 'binnen'; this.prop.alpha = 1; g.sound.sfx('pop'); g._switching = true; g.player.x = DOOR[0] * PPM; g.player.y = 5 * PPM; g.player.dir = 'up'; g.hud.msg(`${v.naam}: ${HOI[v.key] || 'Goedemiddag!'}`, 3);
+    setTimeout(() => { g.hud.hideMsg(); g._switching = false; v.talk(); }, 2300);
   }
   church() {
     const g = this.g; this.ring = 0; this.prop.alpha = 1; g.sound.sfx('pop'); g._switching = true; g.player.x = DOOR[0] * PPM; g.player.y = 5 * PPM; g.player.dir = 'up'; g.hud.msg(g.pastoor.greet(), 3);
