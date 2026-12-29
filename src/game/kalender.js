@@ -3,7 +3,7 @@ export const WEEK = 7;
 export const SEASONS = [
   { id: 'lente', name: 'Lente', crops: ['radijs', 'wortel', 'sla', 'tomaat', 'aardbei', 'spinazie', 'erwt'], dry: 0.6, storm: 0.3, wind: 0.3, mist: 0.34, hot: 0.2, dusk: 0,
     hello: 'Het is lente! De bomen staan in bloei en bij het kraampje liggen radijszaadjes.' },
-  { id: 'zomer', name: 'Zomer', crops: ['mais', 'tomaat', 'aardbei', 'sla', 'wortel', 'courgette', 'paprika'], dry: 0.75, storm: 0.75, wind: 0.2, mist: 0.12, hot: 0.85, dusk: -1,
+  { id: 'zomer', name: 'Zomer', crops: ['mais', 'tomaat', 'aardbei', 'sla', 'wortel', 'boon', 'courgette', 'paprika'], dry: 0.75, storm: 0.75, wind: 0.2, mist: 0.12, hot: 0.85, dusk: -1,
     hello: 'Het is zomer! De avonden zijn lang en licht. Tijd om mais te zaaien.' },
   { id: 'herfst', name: 'Herfst', crops: ['pompoen', 'biet', 'wortel', 'spinazie', 'prei', 'bloemkool'], dry: 0.35, storm: 0.5, wind: 0.65, mist: 0.6, hot: 0, dusk: 1,
     hello: 'Het is herfst! De bladeren kleuren en het waait flink. Nu groeien pompoenen en bieten het best.' },
