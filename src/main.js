@@ -4,6 +4,7 @@ import { Title } from './game/title.js';
 import { Music } from './game/music.js';
 import { setCalendar } from './game/kalender.js';
 import { lastSave, oldGames, dropOld, keepGame, swapGame, MAX_OLD } from './game/save.js';
+import hart from './images/start/hart.webp';
 import { homeHeart, seedIcon, bookIcon } from './game/icons.js';
 
 const sprout = () => seedIcon('wortel').toDataURL();
@@ -41,11 +42,11 @@ function pickOld() {
 
 // Het startscherm verschijnt samen met de muziek. Een browser speelt pas geluid na een tik: mag het meteen, dan is het startscherm er
 // direct; anders staat er eerst een klein openingsscherm waar je op tikt.
-const music = game.music = new Music(), cover = document.createElement('div'); cover.className = 'cover'; cover.innerHTML = `<img src="${homeHeart()}" alt=""><p>Even laden...</p>`; startEl.append(cover);
+const music = game.music = new Music(), cover = document.createElement('div'); cover.className = 'cover'; cover.innerHTML = `<img src="${hart}" alt=""><p>Even laden...</p>`; startEl.append(cover);
 const note = document.createElement('button'); note.className = 'wbtn musicbtn'; const label = () => { note.textContent = `Muziek ${music.on ? 'aan' : 'uit'}`; }; label();
 note.addEventListener('click', (e) => { e.stopPropagation(); music.on = !music.on; label(); game.klik(music.on ? 'aan' : 'uit'); }); startEl.append(note);
-const open = () => { if (!startEl.classList.contains('wait')) { music.sync(); return; } startEl.classList.remove('wait'); title.t = 0; };
-startEl.classList.add('wait');
+const open = () => { if (!startEl.classList.contains('wait')) { music.sync(); return; } startEl.classList.remove('wait'); title.t = 0; title.wacht = false; };
+startEl.classList.add('wait'); title.wacht = true; // zolang je nog moet tikken, blijft het logo weg
 music.ready.then(() => music.sync()).then((ok) => {
   if (ok) { open(); return; }
   cover.lastChild.textContent = 'Tik om te beginnen'; cover.classList.add('tik');

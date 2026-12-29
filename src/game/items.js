@@ -32,7 +32,15 @@ export const RECIPES = {
   maiskolf: { desc: 'De boter loopt langs je kin.', name: 'Geroosterde mais', plural: 'geroosterde maiskolven', price: 27, need: { mais: 1 }, energy: 40, happy: 8, level: 2 },
   bietensalade: { desc: 'Pas op voor je overhemd!', name: 'Bietensalade', plural: 'bietensalades', price: 26, need: { biet: 1, ei: 1 }, energy: 45, happy: 7, level: 2 },
   stamppot: { desc: 'Met een kuiltje jus, zoals het hoort.', name: 'Stamppot', plural: 'stamppotten', price: 28, need: { boerenkool: 1, wortel: 1 }, energy: 75, happy: 9, level: 2 },
-  pizza: { desc: 'Krokante bodem, eigen tomaten, eitje erop.', name: 'Pizza', plural: 'pizza\'s', price: 32, need: { tomaat: 2, ei: 1 }, energy: 90, happy: 20, level: 0, oven: true }, // alleen in de pizzaoven
+  // pizza's (oven): alleen in de pizzaoven op het terras
+  pizza: { desc: 'Krokante bodem, eigen tomaten, eitje erop.', name: 'Pizza met ei', plural: 'pizza\'s met ei', price: 32, need: { tomaat: 2, ei: 1 }, energy: 90, happy: 20, level: 0, oven: true },
+  pizzamargherita: { desc: 'Tomaat, kaas en basilicum. Meer hoeft niet.', name: 'Pizza margherita', plural: 'pizza\'s margherita', price: 26, need: { tomaat: 2 }, energy: 80, happy: 16, level: 0, oven: true },
+  pizzamais: { desc: 'Zoete mais, recht van de kolf.', name: 'Pizza mais', plural: 'pizza\'s mais', price: 36, need: { mais: 1, tomaat: 1 }, energy: 90, happy: 18, level: 0, oven: true },
+  pizzakip: { desc: 'Met rode ui en rooksaus. Niet aan de kippen vertellen.', name: 'Pizza kip', plural: 'pizza\'s kip', price: 38, need: { vlees: 1, tomaat: 1 }, energy: 100, happy: 16, level: 0, oven: true },
+  pizzapompoen: { desc: 'Zoete pompoen met witte kaas. De herfst op een bord.', name: 'Pizza pompoen', plural: 'pizza\'s pompoen', price: 42, need: { pompoen: 1 }, energy: 90, happy: 20, level: 0, oven: true },
+  pizzapeer: { desc: 'Peer, blauwe kaas en walnoten. Hans was de ananas vergeten.', name: 'Pizza peer', plural: 'pizza\'s peer', price: 22, need: { peer: 3 }, energy: 75, happy: 20, level: 0, oven: true },
+  pizzawinter: { desc: 'Boerenkool en spruitjes. Sabine neemt nog een punt, Hans ook.', name: 'Winterpizza', plural: 'winterpizza\'s', price: 38, need: { boerenkool: 1, spruitjes: 1 }, energy: 95, happy: 18, level: 0, oven: true },
+  pizzawiet: { desc: 'Bedacht door Manny. Hij weet niet meer wanneer.', name: 'Pizza Manny', plural: 'pizza\'s Manny', price: 44, need: { tomaat: 2, wiet: 1 }, energy: 40, happy: 24, level: 0, oven: true, high: 2 },
 };
 // eten van De Lachende Draak (wong.js): cost = wat Hans betaalt. Prijs 0: het gaat niet in de verkoopkist en de buren vragen er niet om
 export const TAKEOUT = {
@@ -49,27 +57,20 @@ export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS
 // de verkoopkist: de eerste drie van elke soort voor de volle prijs, daarna de helft
 export const FULL = 3;
 export const crateValue = (k, n) => Math.round(ITEMS[k].price * (Math.min(n, FULL) + Math.max(0, n - FULL) / 2));
-export const itemIcon = (k) => drawIcon(k);
+export const itemIcon = (k) => drawIcon(RECIPES[k]?.oven ? 'pizza' : k); // het simpele plaatje in de wereld; in de menu's staat het echte (eten.js)
 // aantal in gewone taal: een kom wortelsoep, drie tomaten
-const ONE = { wiet: 'zakje wiet', sla: 'krop sla', mais: 'maiskolf', boerenkool: 'stronk boerenkool', spruitjes: 'zakje spruitjes', maiskolf: 'geroosterde maiskolf', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', spacecake: 'stuk spacecake' };
+const ONE = { wiet: 'zakje wiet', sla: 'krop sla', mais: 'maiskolf', boerenkool: 'stronk boerenkool', spruitjes: 'zakje spruitjes', maiskolf: 'geroosterde maiskolf', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', spacecake: 'stuk spacecake', pizzawiet: 'pizza Manny' };
 export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowerCase()}` : `${['', '', 'twee', 'drie', 'vier', 'vijf', 'zes'][n] || n} ${ITEMS[k].plural}`);
 
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----
 export const DECOR = {
   kabouter: { name: 'Tuinkabouter', price: 40, extra: ' Kijkt hij je nou aan?', at: [19.15, 31.2], size: [12, 16], draw: (p) => drawGnome(p) },
   molentje: { name: 'Windmolentje', price: 35, at: [11.75, 33.7] },
-  bloembak: { name: 'Bloembak', price: 60, at: [16.75, 28.0] },
+  bloembak: { name: 'Bloembak', price: 60, at: [14.75, 27.65] },
   vogelbad: { name: 'Vogelbad', price: 80, at: [14.75, 34.3] },
   vlaggetjes: { name: 'Vlaggenlijn', price: 100, at: [15.0, 21.6], base: 23.2 },
   lampionnen: { name: 'Lampionnen', price: 140, at: [20.0, 25.6], base: 27.6 },
 };
 export const decorImg = (k) => (k === 'kabouter' ? makeSprite(...DECOR[k].size, DECOR[k].draw) : ding(k)); // zoals het in de tuin staat
 
-export const boardSprite = () => makeSprite(24, 30, (p) => {
-  p.rect(2, 4, 3, 26, '#8a5a30'); p.rect(19, 4, 3, 26, '#8a5a30'); p.rect(2, 4, 1, 26, '#b88050');
-  p.poly([[-1, 5], [12, -1], [25, 5]], '#b8402c'); p.rect(0, 5, 24, 1, '#7a2418');
-  p.rect(1, 6, 22, 15, '#a8743e'); p.rect(2, 7, 20, 13, '#d8a868');
-  p.rect(4, 8, 6, 7, '#fff8e0'); p.rect(5, 10, 4, 1, '#a0a0b0'); p.rect(5, 12, 3, 1, '#a0a0b0'); p.px(6, 8, '#e83848');
-  p.rect(12, 9, 7, 5, '#fff080'); p.rect(13, 11, 5, 1, '#b09840'); p.px(15, 9, '#3a68d8'); p.rect(11, 15, 6, 4, '#c0e8ff'); p.rect(12, 17, 4, 1, '#7098b0'); p.px(13, 15, '#e83848');
-});
 export const weedSprite = () => makeSprite(11, 10, (p) => { for (const [x, y, c] of [[1, 3, '#7a9a28'], [9, 2, '#8cb030'], [4, 0, '#a8c840'], [6, 4, '#6a8a20']]) p.line(5, 9, x, y, c); p.rect(3, 0, 3, 2, '#f8d830'); p.px(4, 0, '#fff8a0'); p.rect(8, 2, 2, 2, '#f8d830'); });

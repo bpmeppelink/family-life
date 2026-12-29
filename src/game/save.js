@@ -75,7 +75,7 @@ export class Saver {
       const o = l.pat.offer; Object.assign(g.pat, { offer: o ? (o.kind ? o : find(PATRICIA, o.id)) : null, done: l.pat.done || [], wait: Math.max(5, l.pat.wait), show: 22 });
       if (g.regina.offer) g.pat.offer = null; Object.assign(g.bell, l.bell);
     }
-    if (!q || !g.floors[q.floor] || !g._fits(g.floors[q.floor], q.x, q.y)) return false;
+    if (q) g.caves.ensure(q.floor); if (!q || !g.floors[q.floor] || !g._fits(g.floors[q.floor], q.x, q.y)) return false;
     g.floorIdx = q.floor; p.x = q.x; p.y = q.y; p.dir = q.dir || 'down'; g.tool = q.tool || 'hand'; g.seedKind = q.seed || 'wortel'; g._enterFloor(); return true;
   }
 }

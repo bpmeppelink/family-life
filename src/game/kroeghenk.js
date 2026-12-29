@@ -93,7 +93,7 @@ export class KroegHenk {
   // de dag na je eerste bezoek heeft Henk het luik ontdekt
   night() {
     const g = this.g, s = this.s; if (s.van || !this.p.s.pub || !g.state.henk.met) return null; s.van = g.state.day;
-    return 'Er staan grote laarsafdrukken bij het luik onder de perenboom. Die zijn niet van een kabouter.';
+    return `Er staan grote laarsafdrukken bij het luik ${this.p.s.open ? 'onder de perenboom' : 'in de studio'}. Die zijn niet van een kabouter.`;
   }
   call() { this.p.say('Henk', this.slaapt ? 'Zzzz...' : pick(CALLS[this.look ? 1 : 0]), 2.2); }
 

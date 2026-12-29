@@ -6,7 +6,7 @@ import { thiefCard } from './inbreker.js';
 import { churchNow } from './kerk.js';
 import { PPM } from './pix.js';
 import { SPOTS } from './garden.js';
-import { HATCH } from './pub.js';
+import { HATCH, LUIK } from './pub.js';
 import { fillWeedBed } from './weed.js';
 import { stayAway, away } from './bezoek.js';
 import { portrait } from './portraits.js';
@@ -15,6 +15,7 @@ import { SHORT as KWAME } from './kwameart.js';
 import { agent, flame } from './dramaart.js';
 import { SMALL, LATER_SMALL } from './klein.js';
 import { ROOF_LATER } from './dak.js';
+import { NACHT_LATER } from './nacht.js';
 import './dramagames.js';
 
 const TUIN = 0, FIRST = 5, GAP = 6, GAP2 = 9; // eerste dag, dagen rust ertussen, en in de tweede ronde
@@ -57,7 +58,7 @@ export class Drama {
   knows(id) { return (this.g.state.feit || {})[id]; }
   fact(id, v = 1) { (this.g.state.feit ||= {})[id] = v; }
   later(days, key, data = null) { this.s.later.push({ day: this.g.state.day + days, key, data }); }
-  get calm() { const g = this.g; return g.regina._calm() && !g.pub.in && !g.party.in && !g.party.show && !g.bell.waiting && !g.bell.away && !g.regina.offer && !g.pat.offer && !g.secret.busy; }
+  get calm() { const g = this.g; return g.regina._calm() && !g.under && !g.party.in && !g.party.show && !g.bell.waiting && !g.bell.away && !g.regina.offer && !g.pat.offer && !g.secret.busy; }
   ring(sound = 'app') { this.g.sound.sfx(sound); }
   begin(id, live) { this.s.bezig = id; this.live = live || { id }; this.g.regina.offer = null; this.g.pat.offer = null; }
   end(id) { // klaar: weer een paar dagen rust
@@ -130,7 +131,7 @@ export class Drama {
       for (const t of this.weeds()) add(TUIN, [t.tx + 0.5, t.ty + 0.4], 1.5, 'Wietplant eruit trekken', () => g._work(0.55, 'hoe', 'hand', () => { L.arm.push({ ...t }); t.crop = null; t.age = 0; for (let i = 0; i < 8; i++) g.particles.push({ x: t.tx * PPM + 8, y: t.ty * PPM, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 30, t: 0.6, c: i % 2 ? '#58a838' : '#6c4428' }); }), 'hand', true);
       if (!L.arm.length) return; const hide = (where, line) => () => g._work(0.7, 'dust', 'hand', () => { this.stash(L, where); g.hud.msg(line, 2.5); });
       add(TUIN, DOOR, 1.3, 'Wiet verstoppen in de schuur', hide('schuur', 'Achter het drumstel. Ruikt niemand. Hopelijk.'), 'hand', true);
-      if (s.gnome && s.gnome.pub) add(TUIN, HATCH, 1.2, 'Wiet verstoppen onder het luik', hide('luik', 'Toon: Geef maar hier. En doe het luik dicht, het tocht.'), 'hand', true);
+      if (s.gnome && s.gnome.pub) add(s.gnome.open ? TUIN : 3, s.gnome.open ? HATCH : LUIK, 1.2, 'Wiet verstoppen onder het luik', hide('luik', 'Toon: Geef maar hier. En doe het luik dicht, het tocht.'), 'hand', true);
       add(TUIN, HEDGE, 1.3, 'Wiet verstoppen bij Patricia', hide('patricia', 'Patricia: Gooi maar over de schutting, schat. Ik vraag er later wel iets voor terug.'), 'hand', true);
     };
     this.ask('Sem', 'Hans! De politieauto staat bij de kerk. Agent Wiersma vroeg waar jij woont. En hij vroeg naar je planten!', [
@@ -314,5 +315,5 @@ const LATER = {
   fruit: (d) => { const s = d.g.state; d.ask(null, 'Henk ligt in het ziekenhuis in Groningen. Breng je hem een fruitmand van 40 munten?', [{ label: 'Natuurlijk', fn: () => { d.pay(-40); s.time = Math.min(20 * 60, s.time + 120); d.fact('henk', 'fruit'); d.weet('Henk', 'Jij kwam op bezoek met een fruitmand. Hij at alleen de appels.'); d.say('Boer Henk: Een banaan? Die komt niet van hier. ...Laat maar liggen. En ga zitten, het is hier zo stil.'); } }, { label: 'Geen tijd' }]); },
   henkTerug: (d) => d.say(d.knows('henk') === 'fruit' ? 'Boer Henk: Ik ben er weer. Jij kwam als enige op bezoek. Nou ja, jij en de pastoor. Maar die komt bij iedereen.' : 'Boer Henk: Ik ben er weer. Een week pap gegeten. En ik weet nog precies wie er níet kwam zoeken.'),
   henkHout: (d) => { const s = d.g.state; s.wood = 3; d.pay(80); d.say('Er ligt een stapel hout voor je deur, met een envelop met 80 munten.\n"Niet van mij. Groeten, H. Boer."'); },
-  ...LATER_SMALL, ...ROOF_LATER,
+  ...LATER_SMALL, ...ROOF_LATER, ...NACHT_LATER,
 };

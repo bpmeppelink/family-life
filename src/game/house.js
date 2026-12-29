@@ -18,12 +18,12 @@ export const IN = {
   stairs: [5.65, 7.15, 22.75], stairsFoot: [6.4, 23.5],          // trap omhoog: x0, x1, y; waar je beneden uitkomt
   well: [4.2, 5.7, 15.55], wellTop: [4.95, 14.7],                // trapgat op zolder; waar je boven uitkomt
   kitchenDoor: [5.5, 7.0], livingDoor: [11.5, 13.2], exitY: 32.3, // tuindeuren
-  cooker: [2.9, 28.7], stove: [16.8, 29.1], bath: [4.5, 22.0], rower: [11.2, 7.3],
+  cooker: [2.9, 28.7], board: [8.88, 27.95], stove: [16.8, 29.1], bath: [4.5, 22.0], rower: [11.2, 7.3],
 };
 
 export function setup(f) {
   f.zones = []; f.labels = [];
-  const wallC = [92, 66, 54], hi = [150, 114, 90], lo = [52, 36, 34];
+  const wallC = [78, 56, 54], hi = [142, 108, 90], lo = [44, 30, 36];
   const cap = (x0, y0, x1, y1) => f.paintOnly([x0, y0, x1, y1], (x, y) => (x === P(x0) || y === P(y0) ? hi : x === P(x1) - 1 || y === P(y1) - 1 ? lo : wallC));
   // eerst alle muurblokken (cap), daarna de vloeren, zodat gedeelde muren één geheel vormen
   const rooms = [], solid = [];   // solid = dichte muur tussen kamers in
@@ -32,15 +32,16 @@ export function setup(f) {
     f.zones.push({ r: [x0, y0 - (wall ? FACE : 0), x1, y1], group, id, name: label, a: 1 }); return id;
   };
   const build = () => {
-    for (const [x0, y0, x1, y1] of solid) cap(x0, y0, x1, y1);
     for (const { r, wall } of rooms) cap(r[0] - T, r[1] - (wall ? FACE : 0) - T, r[2] + T, r[3] + T);
     for (const { r, wall } of rooms) f.paintOnly([r[0] - T + 1 / PPM, r[1] - (wall ? FACE : 0) - T + 1 / PPM, r[2] + T - 1 / PPM, r[3] + T - 1 / PPM], () => wallC);
+    for (const r of solid) f.paintOnly(r, () => wallC);
     for (const { id, r, mat, wall } of rooms) {
       f.ground(r, mat, id);
       if (wall) f.entities.push({ img: wall, x: P(r[0]), y: P(r[1]) - wall.height, base: P(r[1]) + 0.5, group: 'in', alpha: 1, z: 0 });
       // zachte schaduw langs de achterwand en de zijmuren
       const base = MAT[mat];
-      f.paintOnly([r[0], r[1], r[2], r[1] + 0.25], (x, y) => tint(base(x, y), -0.28)); f.paintOnly([r[0], r[1], r[0] + 0.125, r[3]], (x, y) => tint(base(x, y), -0.28));
+      const top = P(r[1]), left = P(r[0]), right = P(r[2]) - 1, k = (x, y) => { const a = y - top, b = Math.min(x - left, (right - x) * 2); return -Math.max(a < 2 ? 0.34 : a < 5 ? 0.2 : a < 9 ? 0.09 : 0, b < 1 ? 0.3 : b < 3 ? 0.16 : b < 6 ? 0.07 : 0); };
+      f.paintOnly(r, (x, y) => { const q = k(x, y); return q ? tint(base(x, y), q) : base(x, y); });
     }
   };
   // doorgang in een zijmuur of door de achterwand van de kamer eronder
@@ -53,10 +54,16 @@ export function setup(f) {
   };
   const add = (img, x, y, solid, opts = {}) => f.add(img, x, y, { group: 'in', solid, ...opts });
   // op: midden-onder (x,y); breedte en diepte in meters worden massief
-  const put = (img, x, y, w, d, opts) => add(img, x, y, w ? [x - w / 2, y - d, x + w / 2, y] : null, opts);
+  // met een zachte schaduw op de vloer, rechts en onder het meubel
+  const onder = (x0, y0, x1, y1) => {
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, q = (rooms.find(({ r }) => mx > r[0] && mx < r[2] && my > r[1] && my < r[3]) || { r: [0, 0, 99, 99] }).r, a = Math.max(P(x0), P(q[0])), b = P(y0), R = P(q[2]), B = P(q[3]); // niet over de muren heen
+    const vak = (dx, dy, k) => { const x = a + (dx > 2 ? 1 : 0), y = b + (dx > 2 ? 1 : 0); (f.contact ||= []).push([x, y, Math.min(P(x1) + dx, R) - x, Math.min(P(y1) + dy, B) - y, k]); };
+    vak(2, 1, 0.2); vak(4, 3, 0.13); vak(0, 0, 0.2);
+  };
+  const put = (img, x, y, w, d, opts) => (w && onder(x - Math.min(w, img.width / PPM) / 2, y - d, x + Math.min(w, img.width / PPM) / 2, y), 0) || add(img, x, y, w ? [x - w / 2, y - d, x + w / 2, y] : null, opts);
   const decal = (img, x, y) => f.decals.push({ img, x: P(x), y: P(y) });
   const label = (text, x, y) => f.labels.push({ text, x: x * PPM, y: y * PPM });
-  return { solid, room, build, pass, add, put, decal, label };
+  return { solid, room, build, pass, add, put, decal, label, onder };
 }
 // een bed met twee gezichten: opgemaakt en rommelig
 const twoBeds = (put, x, y, w, d, bw, bl, o) => { const made = U.bed(bw, bl, o), messy = U.bed(bw, bl, { ...o, messy: true }); return { e: put(messy, x, y, w, d), made, messy }; };
@@ -71,7 +78,7 @@ function sunbeams(f, list) {
 }
 
 export function buildGround(f) {
-  const { solid, room, build, pass, add, put, decal, label } = setup(f);
+  const { solid, room, build, pass, add, put, decal, label, onder } = setup(f);
   solid.push([4, 13.5, 6, 20]);
   const hallHole = [[3.0, 4.1]], livHole = [[0.1, 1.2]];
   const rSlaap = room('Slaapkamer', [1, 3.5, 8, 9.5], 'darkwood', 'slaap', WALLS.slaapkamer(7));
@@ -84,7 +91,7 @@ export function buildGround(f) {
   const rBad = room('Badkamer', [1, 19.5, 5, 24.5], 'bathWood', 'bad', WALLS.bad(4));
   const rHal = room('Hal', [5.5, 21.25, 9.75, 24.5], 'terracotta', 'gang', WALLS.hal(4.25, hallHole));
   const rWoon = room('Woonkamer', [10.25, 21.25, 17.5, 32], 'oak', 'woon', WALLS.woonkamer(7.25, livHole));
-  const rKeuken = room('Keuken', [1, 27.625, 9.75, 32], 'oak', 'woon', WALLS.keuken(8.75));
+  const muur = WALLS.keuken(8.75), rKeuken = room('Keuken', [1, 27.625, 9.75, 32], 'oak', 'woon', muur);
   build();
   f.ground([8.5, 12.25, 8.75, 13.5], 'terracotta', rGang2);
   pass([8, 5.6, 8.5, 6.9], rSlaap, 'darkwood');
@@ -130,7 +137,7 @@ export function buildGround(f) {
 
   // ---------- logeerkamer ----------
   decal(U.persian(2.0, 1.4, '#8c9a88', '#4c5c5c', '#dcd8c0', 9), 13.4, 15.2);
-  props.gast = twoBeds(put, 16.7, 16.0, 1.1, 2.9, 1.0, 1.9, { duvet: '#e8dcc4', line: '#c08c60', frame: '#a87c50' });
+  props.gast = twoBeds(put, 16.7, 16.0, 1.1, 2.9, 1.0, 1.9, { duvet: '#e8dcc4', line: '#c08c60', frame: '#a87c50', style: 'wood' });
   put(U.cabinet(1.3, 0.45, 12, '#b98a58', '#a87848', { drawers: 2 }), 13.1, 13.75, 1.3, 0.7);
 
   // ---------- bijkeuken en toilet ----------
@@ -142,7 +149,7 @@ export function buildGround(f) {
   // ---------- badkamer: inloopdouche, bad, wastafelmeubel ----------
   add(U.shower(1.5, 1.4), 1.75, 20.9, [1, 19.5, 2.55, 20.9]);
   props.bath = put(U.bath(1.9), 4.5, 21.9, 1.0, 2.35);
-  put(U.vanity(), 1.95, 24.4, 1.8, 0.75);
+  put(U.vanity(), 1.95, 24.4, 1.8, 0.75); put(U.towels(), 3.25, 24.35, 0.55, 0.35);
   decal(U.persian(1.3, 0.8, '#e0b4a0', '#b05c50', '#f0dcc8', 8), 2.5, 21.9);
 
   // ---------- woonkamer: zithoek bij de boekenwand, eethoek bij de tuindeuren ----------
@@ -159,20 +166,26 @@ export function buildGround(f) {
   plant(houseplant('tall', 11, 0.95), 16.9, 31.7);
 
   // ---------- keuken: alles langs de muur, vrije vloer ervoor ----------
-  add(U.kitchenRun(4.6, 0.75, 12), 3.3, 28.6, [1, 27.6, 5.6, 28.55]);
-  add(U.cooker(), 2.9, 28.65, null, { base: 28.61 });
-  add(U.counterSide(2.3, 0.7), 1.35, 30.7, [1, 28.4, 1.7, 30.7], { base: 28.62 }); add(U.kitchenRun(0.7, 0.05, 11), 1.35, 31.4, [1, 30.6, 1.7, 31.4]);
+  // e.nieuw = hoe het eruitziet als Hans de nieuwe keuken heeft gekocht (projects.js)
+  const N = U.NIEUW, keuken = (e, nieuw) => { e.nieuw = nieuw; e.oud = e.img; };
+  keuken(add(U.kitchenRun(4.6, 0.75, 12), 3.3, 28.6, [1, 27.6, 5.6, 28.55]), U.kitchenRun(4.6, 0.75, 12, N));
+  keuken(add(U.cooker(), 2.9, 28.65, null, { base: 28.61 }), U.cooker(N));
+  keuken(add(U.counterSide(2.3, 0.7), 1.35, 30.7, [1, 28.4, 1.7, 30.7], { base: 28.62 }), U.counterSide(2.3, 0.7, N)); keuken(add(U.kitchenRun(0.7, 0.05, 11), 1.35, 31.4, [1, 30.6, 1.7, 31.4]), U.kitchenRun(0.7, 0.05, 11, N));
+  keuken(f.entities.find((e) => e.img === muur), WALLS.keuken(8.75, true));
   props.sink = { e: add(U.sink(false), 4.6, 28.0, null, { base: 28.62 }), x: 4.6, y: 28.2, clean: U.sink(false), dirty: U.sink(true) };
-  put(U.fridge(), 6.2, 28.5, 1.05, 0.9); put(U.dresser(), 7.4, 28.45, 1.1, 0.85);
-  props.trash = { e: put(U.trashBin(true), 8.6, 28.4, 0.8, 0.6), x: 8.6, y: 28.35, full: U.trashBin(true), empty: U.trashBin(false) };
+  keuken(put(U.fridge(), 6.2, 28.5, 1.05, 0.9), U.fridge(N)); keuken(put(U.dresser(), 7.4, 28.45, 1.1, 0.85), U.dresser(N));
+  props.trash = { e: put(U.trashBin(true), 1.4, 31.95, 0.75, 0.5), x: 1.5, y: 31.7, full: U.trashBin(true), empty: U.trashBin(false) };
+  add(U.prikbord(), IN.board[0], 26.62, null, { base: 27.7 }); // briefjes van de buurt, aan de muur
   decal(U.mat(40, 14, '#4a4c52'), 2.6, 29.0); decal(U.mat(22, 10, '#8c6a48'), 5.55, 31.2); decal(U.mat(24, 10, '#8c6a48'), 11.6, 31.2);
 
-  sunbeams(f, [[IN.livingDoor[0], 32.4, 1.7, 3.0, 0.3, true], [IN.kitchenDoor[0], 32.4, 1.5, 2.6, 0.3, true], [2.3, 3.6, 0.8, 1.9, 0.4], [6.0, 3.6, 0.8, 1.9, 0.4], [12.6, 3.6, 0.8, 1.9, 0.4]]);
+  for (const r of [[1, 27.6, 5.6, 28.6], [1, 28.4, 1.7, 31.4], [1, 19.5, 2.5, 20.9], [14.6, 5.2, 15.2, 5.7], [5.5, 21.3, 7.4, 23.1]]) onder(...r);
+
+  sunbeams(f, [[IN.livingDoor[0], 32.4, 1.7, 3.0, 0.3, true], [IN.kitchenDoor[0], 32.4, 1.5, 2.6, 0.3, true], [2.3, 3.6, 0.8, 1.9, 0.4], [6.0, 3.6, 0.8, 1.9, 0.4], [13.75, 3.6, 0.8, 1.9, 0.4]]);
 }
 
 // ---------------- zolder ----------------
 export function buildAttic(f) {
-  const { room, build, pass, add, put, decal, label } = setup(f);
+  const { room, build, pass, add, put, decal, label, onder } = setup(f);
   const rKind = room('Kinderkamer', [1, 3.5, 7.5, 9], 'pine', 'kind', ATTIC.kind(6.5));
   const rSport = room('Sportkamer', [8, 3.5, 14.5, 9], 'pine', 'sport', ATTIC.sport(6.5));
   const rOver = room('Overloop', [4, 12.125, 11.5, 17], 'pine', 'over', ATTIC.overloop(7.5, [[1.5, 2.7], [5.0, 6.2]]));
@@ -195,7 +208,7 @@ export function buildAttic(f) {
 
   // zolderkamer: bureau onder het boogvenster, bed rechts
   put(U.desk(2.2, '#dcb684', '#34508c'), 6.4, 21.3, 2.2, 0.95); add(U.officeChair('#4c505a'), 6.4, 22.3, [6.0, 21.85, 6.8, 22.25]);
-  props.zolder = twoBeds(put, 10.5, 25.7, 1.7, 2.9, 1.6, 2.0, { style: 'tri', frame: '#dcd8ce' });
+  props.zolder = twoBeds(put, 10.5, 25.7, 1.7, 2.9, 1.6, 2.0, { style: 'tri', frame: '#c4bcb0', line: '#d08868', plaid: '#d08868' });
   put(U.lowShelf(1.7), 5.1, 25.9, 1.75, 0.7);
   decal(U.persian(2.4, 1.6, '#7c98a0', '#3c5468', '#d8dcd0', 11), 6.3, 23.0);
 
@@ -210,6 +223,8 @@ export function buildAttic(f) {
   put(U.cubes('office'), 12.6, 4.15, 1.95, 0.7);
   put(U.chairBed(), 13.6, 6.9, 1.6, 1.2);
   props.rower = { e: put(U.rower(), 11.2, 7.3, 2.75, 0.7) };
+
+  for (const r of [[8, 3.6, 9.2, 5.4], [6.1, 21.8, 6.7, 22.3], [6.0, 4.9, 6.8, 5.35], [5.85, 15.1, 6.05, 17]]) onder(...r);
 
   sunbeams(f, [[10.9, 3.6, 0.8, 1.9, 0.3], [3.9, 3.6, 0.8, 1.9, 0.3], [6.0, 20.2, 0.9, 1.8, 0.3]]);
 }

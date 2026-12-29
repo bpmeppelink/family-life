@@ -1,14 +1,14 @@
 // De agenda van het dorp: wie komt er vandaag langs? Hooguit drie bezoekers per dag, en ze lopen elkaar niet in de weg.
 // Een ritme van zes dagen. Meneer Wong staat er niet bij: die komt alleen als Hans iets bestelt.
 const PLAN = [
-  { pastoor: 1, activist: 'tuin', henk: 1 },     // Robin en de pastoor op het gras
-  { pastoor: 1, henk: 1, kwame: 1 },             // Henk en Kwame op de oprit
-  { politicus: 1, activist: 'raad', henk: 1 },   // Robin maakt het raadslid wakker
+  { pastoor: 1, activist: 'tuin', buur: 1 },     // Robin en de pastoor op het gras
+  { pastoor: 1, henk: 1, kwame: 1 },             // Henk en Kwame naast elkaar in de tuin
+  { politicus: 1, activist: 'raad', buur: 1 },   // Robin maakt het raadslid wakker
   { pastoor: 1, kwame: 1, activist: 'gras' },
-  { politicus: 1, henk: 1 },
+  { politicus: 1, henk: 1, buur: 1 },          // buur = een van de anderen (buren.js)
   { henk: 1, kwame: 1, activist: 'gras' },
 ];
-const START = { 1: { henk: 1 }, 2: { pastoor: 1, politicus: 1 }, 3: { activist: 'gras', henk: 1 }, 4: { pastoor: 1, politicus: 1 }, 5: { henk: 1, kwame: 1 } }; // de eerste week leert Hans iedereen rustig kennen
+const START = { 1: { henk: 1 }, 2: { pastoor: 1, politicus: 1 }, 3: { activist: 'gras', henk: 1 }, 4: { pastoor: 1, politicus: 1, buur: 1 }, 5: { henk: 1, kwame: 1 } }; // de eerste week leert Hans iedereen rustig kennen
 export const agenda = (day) => START[day] || PLAN[day % 6];
 // who komt vandaag, tenzij diegene even wegblijft (boos, ziek, in het ziekenhuis...). s.weg = { naam: eerste dag dat hij weer komt }
 export const away = (s, who) => (s.weg || {})[who] > s.day;

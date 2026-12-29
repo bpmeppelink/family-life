@@ -8,7 +8,7 @@ import { RECIPES } from './items.js';
 
 const W = 264, H = 176;
 const STAR = star(), STAR0 = star(['#5a4038', '#785848', '#907060', '#b09080']);
-export const SOORT = (k) => (k === 'pizza' ? 'pizza' : /salade/.test(k) ? 'kom' : /taart|cake/.test(k) ? 'oven' : /soep|stoof|stamp/.test(k) ? 'soep' : 'pan');
+export const SOORT = (k) => (/^pizza/.test(k) ? 'pizza' : /salade/.test(k) ? 'kom' : /taart|cake/.test(k) ? 'oven' : /soep|stoof|stamp/.test(k) ? 'soep' : 'pan');
 // per soort drie stappen: korte naam, wat je moet doen, en wat er mis is als je te vroeg of te laat tikt
 const st = (kort, zin, vroeg, laat) => ({ kort, zin, vroeg, laat });
 const PER = {
@@ -28,12 +28,34 @@ export const sterren = (punten) => (punten >= 5 ? 3 : punten >= 3 ? 2 : punten >
 const tekst = (x, t, px, py, size, col, align = 'center', rand = '#2a1410') => { x.font = `${size}px "Jersey 15"`; x.textAlign = align; if (rand) { x.fillStyle = rand; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [0, 2]]) x.fillText(t, px + a, py + b); } x.fillStyle = col; x.fillText(t, px, py); };
 const bordje = (P, x, y, w, h) => { P.rect(x - 3, y - 3, w + 6, h + 6, '#4a1c10'); P.rect(x - 2, y - 2, w + 4, h + 4, '#e88c34'); P.rect(x - 2, y - 2, w + 4, 1, '#ffd090'); P.rect(x - 2, y + h + 1, w + 4, 1, '#b85c1c'); P.rect(x, y, w, h, '#fcd89c'); P.rect(x, y, w, 1, '#ffecc4'); };
 const handje = (P, x, y) => { P.rect(x - 1, y - 1, 5, 9, '#2a1410'); P.rect(x - 4, y + 6, 14, 10, '#2a1410'); P.rect(x, y, 3, 9, '#fff0dc'); P.rect(x - 3, y + 7, 12, 8, '#fff0dc'); P.rect(x + 4, y + 5, 2, 3, '#fff0dc'); P.rect(x + 7, y + 6, 2, 3, '#fff0dc'); P.rect(x - 3, y + 13, 12, 2, '#e4b48c'); P.rect(x + 7, y + 8, 2, 5, '#e4b48c'); };
-// de meter: blauw = te vroeg, groen = goed, geel = perfect, rood = te laat
+// de meter: blauw = te vroeg, groen = goed, geel = perfect, rood = te laat. Alles behalve de wijzer staat stil en wordt een keer getekend.
+const KOUD = ['#1c2c64', '#2c4c94', '#4478c0', '#6ca4e0', '#a8d4f8'], WARM = ['#ffb868', '#f08040', '#d04c30', '#a02c28', '#6c1820'], GROEN = ['#1c5c2c', '#2c8c38', '#54b844', '#90dc60', '#d0f8a0'], GOUD = ['#b86c08', '#e8a018', '#ffd038', '#ffec80', '#fffbd8'];
+const NERF = ['#5c2810', '#7c3c18', '#a05424', '#c47434', '#e09848', '#f8c070'], BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const trap = (l, v, x, y) => l[Math.max(0, Math.min(l.length - 1, Math.floor(v * (l.length - 1) + BAY[(y & 3) * 4 + (x & 3)] / 16 * 0.7 + 0.15)))];
+const VLOK = ['..x.x..', 'x..x..x', '.x.x.x.', '..xxx..', '.x.x.x.', 'x..x..x', '..x.x..'], VLAM = ['...x...', '..xx...', '..xxx..', '.xxxx.x', 'xxxxxxx', 'xxoooxx', '.xooox.', '..xxx..'];
+let balk = null;
+function balkje(mw, mid, w, perfect, namen) {
+  const key = [mw, mid, w, perfect, namen].join(); if (balk && balk.key === key) return balk.c; const c = canvas(mw + 32, 40), g = c.getContext('2d'), P = new Pen(g), ox = 16, oy = 12;
+  P.rect(5, 8, mw + 22, 28, 'rgba(30,12,16,0.35)'); P.rect(3, 4, mw + 26, 30, '#2a1008'); P.rect(2, 6, mw + 28, 26, '#2a1008'); // houten lijst met nerf
+  for (let y = 5; y < 33; y++) for (let x = 3; x < mw + 29; x++) { const rand = y === 5 || x === 3 ? 0.4 : y === 32 || x === mw + 28 ? -0.4 : 0, golf = Math.sin(x * 0.07 + Math.sin(y * 0.9) * 2) * 0.12 + Math.sin(x * 0.31 + y * 2.3) * 0.08; P.px(x, y, trap(NERF, 0.62 - (y - 5) / 70 + golf + rand, x, y)); }
+  P.rect(ox - 3, oy - 3, mw + 6, 20, '#8c4418'); P.rect(ox - 3, oy + 16, mw + 6, 1, '#ffd898'); P.rect(ox - 2, oy - 2, mw + 4, 18, '#2a1008');
+  for (let x = 0; x < mw; x++) for (let y = 0; y < 14; y++) { // het glazen buisje: bol, met een glans bovenin
+    const k = x / mw, d = Math.abs(k - mid), bol = 0.86 - Math.abs(y - 4.5) * 0.085, col = d < perfect ? GOUD : d < w ? GROEN : k < mid ? KOUD : WARM.toReversed(), v = d < w ? bol : k < mid ? bol - 0.34 + (k / Math.max(0.1, mid - w)) * 0.3 : bol - ((k - mid - w) / Math.max(0.05, 1 - mid - w)) * 0.32;
+    P.px(ox + x, oy + y, trap(col, v, x, y)); if (y === 2 && x > 1 && x < mw - 2) P.px(ox + x, oy + y, 'rgba(255,255,255,0.55)'); if (y === 3 && x > 1 && x < mw - 2 && (x * 7) % 23 < 15) P.px(ox + x, oy + y, 'rgba(255,255,255,0.25)');
+  }
+  for (const k of [mid - w, mid + w]) { const x = ox + Math.round(k * mw); P.rect(x, oy, 1, 14, '#123c1c'); } for (const k of [mid - perfect, mid + perfect]) P.rect(ox + Math.round(k * mw), oy, 1, 14, '#8c5008');
+  for (const [x, y] of [[0, 0], [mw - 1, 0], [0, 13], [mw - 1, 13]]) P.px(ox + x, oy + y, '#2a1008');
+  for (let i = 1; i < 20; i++) P.rect(ox + Math.round((mw * i) / 20), oy + 17, 1, i % 5 ? 1 : 3, '#5c2810'); // streepjes van een maatbeker
+  const teken = (rijen, x, y, kl) => rijen.forEach((r, j) => [...r].forEach((q, i) => { if (kl[q]) P.px(x + i, y + j, kl[q]); }));
+  for (const [x, vorm, kl] of [[8, VLOK, { x: '#e8f8ff' }], [mw + 24, VLAM, { x: '#ffb038', o: '#fff4b0' }]]) { P.ellipse(x, 19, 9, 9, '#2a1008'); P.ellipse(x, 19, 8, 8, '#c08028'); P.ellipse(x - 1, 18, 7, 7, '#ffdc80'); P.ellipse(x, 19, 6, 6, x < 20 ? '#2c4c94' : '#8c2424'); P.ellipse(x - 1, 18, 5, 5, x < 20 ? '#4478c0' : '#c03c2c'); teken(vorm, x - 3, 15, kl); }
+  const s = ox + Math.round(mid * mw); P.rect(s - 1, 2, 3, 5, '#2a1008'); for (const [a, b, l] of [[0, 1, 1], [-1, 2, 3], [-4, 3, 9], [-3, 4, 7], [-2, 5, 5], [-2, 6, 2], [1, 6, 2]]) { P.rect(s + a - 1, b, l + 2, 1, '#2a1008'); } P.rect(s, 0, 1, 1, '#2a1008'); for (const [a, b, l] of [[0, 1, 1], [-1, 2, 3], [-4, 3, 9], [-3, 4, 7], [-2, 5, 5], [-2, 6, 2], [1, 6, 2]]) P.rect(s + a, b, l, 1, b < 4 ? '#ffec80' : '#ffc030');
+  if (namen) { const over = (a, b, t, kant) => { if (mw * (b - a) > 40) tekst(g, t, kant === 'left' ? ox + a * mw + 8 : ox + b * mw - 8, oy + 11, 12, '#ffffff', kant, kant === 'left' ? '#1c2c64' : '#5c1418'); }; over(0, mid - w, 'te vroeg', 'left'); over(mid + w, 1, 'te laat', 'right'); }
+  balk = { key, c }; return c;
+}
 function meter(x, P, mx, my, mw, mid, w, perfect, at, namen = true) {
-  const X = (k) => mx + Math.round(mw * k); P.rect(mx - 4, my - 4, mw + 8, 23, '#4a1c10'); P.rect(mx - 3, my - 3, mw + 6, 21, '#e88c34'); P.rect(mx - 3, my - 3, mw + 6, 1, '#ffd090'); P.rect(mx - 1, my - 1, mw + 2, 17, '#4a1c10');
-  for (let i = 0; i < mw; i++) { const k = i / mw, d = Math.abs(k - mid); let c = k < mid ? [96, 148, 212] : [224, 84, 56]; if (d < w) c = [84, 196, 64]; if (d < perfect) c = [255, 224, 72]; P.rect(mx + i, my, 1, 15, c); P.rect(mx + i, my, 1, 3, mix(c, [255, 255, 255], 0.45)); P.rect(mx + i, my + 13, 1, 2, mix(c, [40, 10, 30], 0.35)); }
-  if (namen) { tekst(x, 'te vroeg', mx + 4, my + 12, 12, '#ffffff', 'left', '#24426c'); if (mw * (1 - mid - w) > 34) tekst(x, 'te laat', mx + mw - 4, my + 12, 12, '#ffffff', 'right', '#7c2018'); }
-  const m = X(at); P.poly([[m - 7, my - 10], [m + 8, my - 10], [m + 0.5, my + 3]], '#2a1410'); P.poly([[m - 5, my - 9], [m + 6, my - 9], [m + 0.5, my + 1]], '#ffffff'); P.rect(m - 1, my - 1, 3, 17, '#2a1410'); P.rect(m, my - 1, 1, 16, '#ffffff');
+  x.drawImage(balkje(mw, mid, w, perfect, namen), mx - 16, my - 12); const m = mx + Math.round(mw * at), raak = Math.abs(at - mid) < w;
+  P.rect(m + 2, my, 1, 14, 'rgba(30,12,16,0.3)'); P.rect(m - 1, my - 2, 3, 17, '#2a1008'); P.rect(m, my - 1, 1, 15, '#ffffff'); // naald met een gouden knop en een rode steen
+  P.ellipse(m, my - 6, 6, 6, '#2a1008'); P.poly([[m - 5, my - 3], [m + 6, my - 3], [m + 0.5, my + 4]], '#2a1008'); P.ellipse(m, my - 6, 5, 5, '#c07818'); P.poly([[m - 3, my - 3], [m + 4, my - 3], [m + 0.5, my + 2]], '#c07818'); P.ellipse(m - 1, my - 7, 4, 4, '#ffd860'); P.ellipse(m, my - 6, 3, 3, raak ? '#1c6c2c' : '#8c1c24'); P.ellipse(m, my - 6, 2, 2, raak ? '#58d050' : '#e84040'); P.rect(m - 1, my - 8, 2, 1, '#ffffff');
 }
 const laag = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d'))); return c; };
 const bolletje = (P, x, y, v, r = 6) => orb(P, x, y, r, r, v === 2 ? ['#c07008', '#f8b820', '#ffe058', '#ffffff'] : v === 1 ? ['#1f6a28', '#38a038', '#78d850', '#e0ffc0'] : v === 0 ? ['#701818', '#b83028', '#e85848', '#ffb0a0'] : ['#a89878', '#c8b898', '#dcd0b0', '#fff8e0']);
@@ -93,12 +115,12 @@ Object.assign(MiniGames.prototype, {
 
 // ---------- het decor: per stap een beeld voor en een beeld erna ----------
 // [decor, nummer]; nummer 0 is het hele beeld, de rest zijn alleen de pixels die anders zijn (scripts/eten/maak.py)
-const RIJ = { gebakkenei: 2, omelet: 4, wietomelet: 6, maiskolf: 8, wortelsoep: 2, tomatensoep: 4, wietsoep: 6, pompoensoep: 8, stoofpot: 10, stamppot: 12, perentaart: 2, aardbeientaart: 4, spacecake: 6, salade: 0, lentesalade: 1, bietensalade: 2 };
+const RIJ = { gebakkenei: 2, omelet: 4, wietomelet: 6, maiskolf: 8, wortelsoep: 2, tomatensoep: 4, wietsoep: 6, pompoensoep: 8, stoofpot: 10, stamppot: 12, perentaart: 2, aardbeientaart: 4, spacecake: 6, salade: 0, lentesalade: 1, bietensalade: 2, pizza: 2, pizzamargherita: 4, pizzakip: 6, pizzamais: 8, pizzapompoen: 10, pizzawinter: 12, pizzapeer: 14, pizzawiet: 16 };
 function beelden(k) {
   const r = RIJ[k], s = SOORT(k); if (s === 'pan' || s === 'soep') { const d = s === 'pan' ? 'pan' : 'pot'; return [[d, 0, 1], [d, r, r + 1], [d, r + 1, r + 1]]; }
   if (s === 'oven') { const b = k === 'spacecake' ? 2 : 0; return [['beslag', b, b + 1], ['oven', 0, 1], ['oven', r, r + 1]]; }
   if (s === 'kom') return [['plank', r * 2, r * 2 + 1], ['kom', r * 3, r * 3 + 1], ['kom', r * 3 + 1, r * 3 + 2]];
-  return [['plank', 6, 7], ['buiten', 0, 1], ['buiten', 2, 3]];
+  return [['plank', 6, 7], ['buiten', 0, 1], ['buiten', r, r + 1]];
 }
 const RASTER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; let maskers;
 const masker = (n) => (maskers ||= [...Array(17)].map((_, m) => { const c = canvas(4, 4), g = c.getContext('2d'); g.fillStyle = '#000'; RASTER.forEach((v, i) => { if (v < m) g.fillRect(i % 4, i >> 2, 1, 1); }); return c; }))[n];

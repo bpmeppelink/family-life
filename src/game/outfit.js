@@ -9,6 +9,7 @@ const LOOK = {
   politicus: { c: 9, top: 1, neck: 14, hand: [1, 22], scarf: ['#3c68c0', '#284888', '#f0f4fc'], umb: ['#4c5870', '#343c50', '#64708c', '#444c64'] },
   pastoor: { c: 9, top: 0, neck: 12, hand: [2, 19], scarf: ['#6c3c8c', '#482460', '#a070c4'], umb: ['#38303c', '#201c28', '#54485c', '#302838'] },
   activist: { c: 8, top: 13, neck: 25, hand: [1, 34], scarf: ['#349c48', '#206c30', '#78d080'], umb: ['#f0c83c', '#c08c20', '#349c48', '#206c30'] },
+  buur: { c: 9, top: 2, neck: 14, hand: [3, 20], scarf: ['#d8506c', '#983048', '#f8a0b0'], umb: ['#e07c98', '#b0506c', '#f4ecdc', '#c0b4a4'] },
   wong: { c: 8, top: 1, neck: 12, hand: [1, 20], scarf: ['#d83028', '#981c20', '#f8c840'], umb: ['#d83028', '#981c20', '#f0b838', '#b87c20'] },
 };
 const umbrella = ([a, ad, b, bd]) => makeSprite(26, 12, (p) => {
@@ -25,9 +26,9 @@ export class Outfits {
   // list = wat iemand tekent; alleen het poppetje zelf krijgt iets aan
   wear(who, list) {
     const g = this.g, q = LOOK[who], v = g[who], I = this.img[who], w = g.weather, snow = isWinter(g.state.day), wet = w.k > 0.3 && !(w.now && w.now.snow), dark = g.sky.dark > 0.3;
-    if (!v || v.mode === 'weg' || g.floorIdx !== 0 || !(wet || snow || dark)) return list;
-    const a = list[list.length - 1]; if (!a || !a.sh || (who === 'wong' && !v.here)) return list; // op de scooter heeft hij zijn helm op
-    const { x, y } = a.sh, old = a.drawFn, back = v.mode === 'komt', t = g.t; if (dark) this.lamps.push([x - 3, y + a.sh.img.height - 5]);
+    if (!v || !/^(komt|staat|gaat)$/.test(v.mode) || g.floorIdx !== 0 || !(wet || snow || dark)) return list;
+    const a = list[list.length - 1]; if (!a || !a.sh ) return list;
+    const { x } = a.sh, y = a.sh.y + (v.key === 'sem' ? 5 : 0), old = a.drawFn, back = v.back, t = g.t; if (dark) this.lamps.push([x - 3, y + a.sh.img.height - 5]);
     a.drawFn = (c, cx, cy) => {
       const X = x - cx, Y = y - cy;
       if (wet && q.umb) { c.fillStyle = '#3a2418'; c.fillRect(X + q.hand[0], Y + q.top - 3, 2, q.hand[1] - q.top + 5); c.fillStyle = '#c89858'; c.fillRect(X + q.hand[0], Y + q.top - 3, 1, q.hand[1] - q.top + 4); }

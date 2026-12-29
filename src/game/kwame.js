@@ -1,8 +1,8 @@
 // Kwame Mensah restaureert oude gebouwen en woont sinds kort in Ezinge. Hij knapt de kerktoren op en kocht de oude smederij.
 // Toon: Kwame is gevat, stijlvol en goed in zijn vak, en hij redt zichzelf prima. De grap gaat altijd over de anderen: Henk die moppert,
 // de pastoor die te vaderlijk doet en Robin die namens hem praat zonder iets te vragen. Geen grappen over accent of afkomst, ook niet van Henk.
-// Hij komt om de dag de oprit op, vlak na boer Henk. Staan ze er allebei, dan krijgen ze het aan de stok en kiest Hans een kant.
-import { PPM } from './pix.js';
+// Hij loopt om de dag achterom de tuin in, vlak na boer Henk; zijn doorlopende verhaal staat in verhalen.js. Staan ze er allebei, dan krijgen ze het aan de stok en kiest Hans een kant.
+import { Bezoeker } from './bezoeker.js';
 import { portrait, PASTOOR, ACTIVIST } from './portraits.js';
 import { henkHour } from './henk.js';
 import { comes, next } from './bezoek.js';
@@ -10,9 +10,8 @@ import { feast } from './kalender.js';
 import { SHORT as POL } from './politicusart.js';
 import { FULL, SHORT, kwameMan } from './kwameart.js';
 
-const SPOT = [9.75, 44.9], FROM = 46.7, SPEED = 1.7; // waar hij staat, waar hij vandaan komt (m) en hoe snel hij loopt (m per seconde)
+const SPOT = [16.3, 31.1], SPEED = 1.8; // waar hij staat, naast Henk op het gras (m), en hoe snel hij loopt (m per seconde)
 const FIRST_DAY = 3, AFTER = 15, STAY = 240, LAST = 20 * 60; // een kwartier na Henk; hij blijft vier uur op de klok, maar nooit na acht uur
-const LOGS = 3;
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
 // wat hij zegt, per antwoord van Hans wat hij terugzegt (en soms wat je krijgt), en soms een reactie van iemand anders
@@ -95,32 +94,27 @@ const SHOUT = ['Mooi huis heb jij, Hans.', 'Even koffiepauze.', 'Die gevel is re
 const BYE = ['Zo. De toren roept.', 'Tot gauw, Hans!', 'Ik ga weer naar boven.', 'Zwaai maar, ik zie alles daar.'];
 const END = { [H]: 'Hm. Ik ga nergens heen.', [K]: 'Altijd een feest met jou, Henk.' };
 
-export class Kwame {
+export class Kwame extends Bezoeker {
   constructor(game) {
-    this.g = game; this.y = FROM; this.mode = 'weg'; this.word = ''; this.wordT = 0; this.shout = 1.5; this.reply = null;
+    super(game, { key: 'kwame', naam: SHORT, plek: SPOT, speed: SPEED, ox: 10, hoog: 38 }); this.bellen = true; this.shout = 1.5; this.reply = null;
     this.img = { sta: kwameMan(), praat: kwameMan({ talk: true }), knip: kwameMan({ blink: true }), heen: [kwameMan({ back: true, step: 1 }), kwameMan({ back: true, step: 2 })], terug: [kwameMan({ step: 1 }), kwameMan({ step: 2 })] };
   }
-  // met = kennisgemaakt, n = volgende gesprek, ruzie = welke ruzies met Henk er al geweest zijn
-  get s() { return (this.g.state.kwame ||= {}); }
-  get here() { return this.mode === 'staat'; }
+  // met = kennisgemaakt, n = volgende praatje, hfst = volgende hoofdstuk, ruzie = welke ruzies met Henk er al geweest zijn, laatst = de vorige keer was het ruzie
   get due() { const s = this.g.state, at = henkHour(s.day) * 60 + AFTER; return s.day >= FIRST_DAY && !!comes(s, 'kwame') && (feast() || {}).id !== 'koningsdag' && !s.today.kwame && s.time >= at && s.time < Math.min(at + STAY, LAST); }
-  get fighting() { return !!this.s.met && this.g.henk.here && !!this.g.state.henk.met; } // eerst moet Hans ze allebei kennen
-  say(t, sec = 2.6) { this.word = t; this.wordT = sec; }
-  actions(add) { if (this.here && !this.g.state.today.kwame) add(0, SPOT, 1.4, this.fighting ? 'Naar Kwame en Henk luisteren' : 'Praten met Kwame', () => this.talk(), 'hand', true); }
+  get fighting() { return this.here && !!this.s.met && !this.s.laatst && this.g.henk.here && !!this.g.state.henk.met; } // eerst moet Hans ze allebei kennen, en nooit twee keer achter elkaar
+  actions(add) { if (this.here && !this.g.state.today.kwame) add(0, this.plaats, 1.4, this.fighting ? 'Naar Kwame en Henk luisteren' : 'Praten met Kwame', () => this.talk(), 'hand', true); }
 
   update(dt) {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     if (g.hud._dlgOpen || g.hud.mini.game) return; // tijdens het gesprek blijft hij staan
-    if (this.due) {
-      if (this.mode === 'weg') { this.y = garden ? FROM : SPOT[1]; this.mode = 'komt'; if (garden && g.regina._calm()) g.hud.msg(this.s.met ? 'Kwame komt de oprit op.' : 'Er komt een man in een groene ruitjesjas de oprit op.', 2.5); }
-      if (this.mode !== 'staat') { this.y = Math.max(SPOT[1], this.y - SPEED * dt); this.mode = this.y > SPOT[1] ? 'komt' : 'staat'; }
-    } else if (this.mode !== 'weg') { this.y += SPEED * dt; this.mode = this.y >= FROM || !garden ? 'weg' : 'gaat'; }
+    this.hoog = this.g.henk.here && this.g.henk.wordT > 0 ? 56 : 38; // zijn wolkje boven dat van Henk
+    this.loop(dt, this.due, this.s.met ? 'Kwame loopt achterom je tuin in.' : 'Er loopt een man in een groene ruitjesjas je tuin in.');
     if (!this.here || !garden || !g.regina._calm()) return;
     if (this.reply) { this.reply.t -= dt; if (this.reply.t <= 0) { g.henk.wordT = 0; this.say(this.reply.text, 2.8); this.reply = null; } return; }
     this.shout -= dt; if (this.shout > 0 || g.henk.wordT > 0) return; this.shout = 8 + Math.random() * 4;
     if (this.fighting) { const [a, b] = pick(SPAT); g.henk.say(a, 2.6); this.reply = { t: 2.4, text: b }; } else this.say(this.s.met ? pick(SHOUT) : 'Goedemiddag!');
   }
-  night() { this.mode = 'weg'; this.y = FROM; this.wordT = 0; this.reply = null; }
+  night() { super.night(); this.reply = null; }
 
   // ---------- praten ----------
   ask(text, opts, who = SHORT) { this.g.hud.menus.ask(text, opts, portrait(who)); }
@@ -128,28 +122,20 @@ export class Kwame {
     const g = this.g, s = g.state; this.s.met = true; s.today.kwame = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon(); if (after) g.hud.say(after);
   }
   talk() {
-    this.wordT = 0; this.reply = null; this.g.henk.wordT = 0; if (this.fighting) { this.fight(); return; }
-    const g = this.g, m = this.s, n = m.n || 0, [text, answers, after] = m.met ? TALKS[n % TALKS.length] : HELLO;
-    this.ask(text, answers.map(([label, back, gift]) => ({ label, fn: () => this.ask(back, [{ label: 'Tot ziens, Kwame', fn: () => {
-      if (m.met) next(m, n, TALKS.length, [9]); if (gift) this.wood(); this.done(after); this.say(pick(BYE), 3);
-    } }]) })));
+    this.wordT = 0; this.reply = null; this.g.henk.wordT = 0; if (this.fighting) { this.kijk(); this.fight(); return; }
+    const m = this.s, n = m.n || 0, praatje = m.met ? TALKS[n % TALKS.length] : HELLO;
+    this.bezoek({ praatje, dag: 'Tot ziens, Kwame', klaar: (soort) => { if (soort === 'praatje') next(m, n, TALKS.length, [9]); m.laatst = 0; this.done(soort === 'verhaal' ? null : praatje[2]); } });
   }
-  wood() { const g = this.g; g.state.wood = Math.max(g.state.wood, LOGS); g.sound.sfx('hoe'); g.hud.say('Je krijgt drie mooie blokken hout voor de kachel.'); }
+  dag() { this.say(pick(BYE), 3); }
 
   // de volgende ruzie die Hans nog niet zag, en waarvan hij iedereen al kent; daarna begint het gewoon opnieuw
   fight() {
     const s = this.g.state, m = this.s, can = FIGHTS.map((_, i) => i).filter((i) => !FIGHTS[i].met || (s[FIGHTS[i].met] || {}).met).filter((i) => !FIGHTS[i].kip || s.chickens[0]); let l = m.ruzie || [];
     if (can.every((i) => l.includes(i))) l = []; const i = can.find((q) => !l.includes(q)), f = FIGHTS[i];
-    this.play(f.lines, 0, f.opts.map(([label, lines]) => ({ label, fn: () => this.play(lines, 0, [{ label: 'Tot ziens, mannen', fn: () => { m.ruzie = [...l, i]; this.done(f.after); this.say(END[K], 3); this.g.henk.say(END[H], 3); } }]) })));
+    this.play(f.lines, 0, f.opts.map(([label, lines]) => ({ label, fn: () => this.play(lines, 0, [{ label: 'Tot ziens, mannen', fn: () => { m.ruzie = [...l, i]; m.laatst = 1; m.beurt = 0; this.done(f.after); this.say(END[K], 3); this.g.henk.say(END[H], 3); } }]) })));
   }
   // een rijtje zinnen, elk met het gezicht van wie er praat; bij de laatste staan de keuzes
   play(lines, i, opts) { const [who, text] = lines[i]; this.ask(text, i < lines.length - 1 ? [{ label: 'Verder', fn: () => this.play(lines, i + 1, opts) }] : opts, who); }
 
-  actors() {
-    if (this.mode === 'weg' || this.g.floorIdx !== 0) return [];
-    const t = this.g.t, I = this.img, f = Math.floor(t * 5) % 2, im = this.mode === 'komt' ? I.heen[f] : this.mode === 'gaat' ? I.terug[f] : this.wordT > 0 && Math.floor(t * 7) % 2 ? I.praat : t % 3.9 < 0.15 ? I.knip : I.sta;
-    const x = Math.round(SPOT[0] * PPM) - 10, y = Math.round(this.y * PPM) - im.height;
-    return [{ base: this.y * PPM, z: 1, sh: { img: im, x, y }, drawFn: (c, cx, cy) => c.drawImage(im, x - cx, y - cy) }];
-  }
-  bubble(ctx) { if (this.wordT > 0 && this.mode !== 'weg' && this.g.floorIdx === 0 && this.g.phase === 'play') this.g.high.bubble(ctx, this.word, SPOT[0] * PPM, this.y * PPM - 38, this.wordT); }
+  actors() { return this.zichtbaar ? [this.teken(this.beeld(this.img), 10)] : []; }
 }
