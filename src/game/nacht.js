@@ -320,7 +320,7 @@ export const NACHT_LATER = {
 
 // ================= geluid =================
 // Eigen opnames kunnen ook hier: haan.m4a, uil.m4a, huil.m4a enzovoort in src/sounds/.
-Sound.prototype.stem = function (type, pts, vol, delay = 0, { vib = 0, form = 0, q = 1 } = {}) { // een toon langs een lijn van [tijd, hoogte]
+Sound.prototype.toonlijn = function (type, pts, vol, delay = 0, { vib = 0, form = 0, q = 1 } = {}) { // een toon langs een lijn van [tijd, hoogte]
   const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain(), end = pts[pts.length - 1][0]; o.type = type; o.frequency.setValueAtTime(pts[0][1], t); for (const [a, f] of pts.slice(1)) o.frequency.linearRampToValueAtTime(f, t + a);
   if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 6; lg.gain.value = vib; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + end); }
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.05, end * 0.2)); g.gain.setValueAtTime(vol, t + end * 0.75); g.gain.linearRampToValueAtTime(0.0001, t + end);
@@ -328,11 +328,11 @@ Sound.prototype.stem = function (type, pts, vol, delay = 0, { vib = 0, form = 0,
 };
 Sound.prototype.haan = function (vol = 1) { // ku-ke-le-kuuu
   if (this.sample('haan', vol)) return;
-  for (const [at, pts] of [[0, [[0, 480], [0.06, 640], [0.17, 590]]], [0.22, [[0, 660], [0.05, 780], [0.13, 740]]], [0.38, [[0, 740], [0.05, 880], [0.15, 840]]], [0.56, [[0, 820], [0.12, 1010], [0.55, 960], [0.85, 700], [1.02, 520]]]]) { this.stem('sawtooth', pts, 0.2 * vol, at, { vib: at > 0.5 ? 16 : 0, form: 1500, q: 1.1 }); this.stem('square', pts, 0.07 * vol, at, { vib: at > 0.5 ? 16 : 0, form: 2700, q: 2 }); }
+  for (const [at, pts] of [[0, [[0, 480], [0.06, 640], [0.17, 590]]], [0.22, [[0, 660], [0.05, 780], [0.13, 740]]], [0.38, [[0, 740], [0.05, 880], [0.15, 840]]], [0.56, [[0, 820], [0.12, 1010], [0.55, 960], [0.85, 700], [1.02, 520]]]]) { this.toonlijn('sawtooth', pts, 0.2 * vol, at, { vib: at > 0.5 ? 16 : 0, form: 1500, q: 1.1 }); this.toonlijn('square', pts, 0.07 * vol, at, { vib: at > 0.5 ? 16 : 0, form: 2700, q: 2 }); }
 };
 Sound.prototype.slag = function (n, gap = 0.95, vol = 1) { for (let i = 0; i < n; i++) for (const [f, v, l] of [[196, 0.13, 2], [392, 0.055, 1.4], [466, 0.045, 1.1], [588, 0.03, 0.8]]) { const c = this.ctx, t = c.currentTime + i * gap, o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0006, t + l); o.connect(g).connect(this.master); o.start(t); o.stop(t + l + 0.05); } };
 Sound.prototype.nacht = function (kind) {
-  if (kind === 'slag13') { this.slag(13, 0.55); return; } if (this.sample(kind)) return; const S = (...a) => this.stem(...a);
+  if (kind === 'slag13') { this.slag(13, 0.55); return; } if (this.sample(kind)) return; const S = (...a) => this.toonlijn(...a);
   if (kind === 'uil') { S('sine', [[0, 390], [0.3, 370]], 0.07); for (const d of [0.55, 0.8]) S('sine', [[0, 400], [0.16, 385]], 0.05, d); S('sine', [[0, 395], [0.6, 350]], 0.07, 1.05, { vib: 9 }); }
   else if (kind === 'krekel') for (let i = 0; i < 3; i++) S('sine', [[0, 4300], [0.03, 4250]], 0.012, i * 0.055);
   else if (kind === 'huil') { S('triangle', [[0, 240], [0.7, 520], [1.7, 500], [2.8, 270]], 0.16, 0, { vib: 8 }); S('sine', [[0, 480], [0.7, 1040], [1.7, 1000], [2.8, 540]], 0.03, 0, { vib: 12 }); S('triangle', [[0, 300], [0.5, 610], [1.4, 560], [2, 340]], 0.05, 1.9, { vib: 8 }); }
