@@ -40,7 +40,7 @@ import { charSheet, WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIc
 import { Sound } from './sound.js';
 import './klik.js';
 import { Farm, CROPS, CROP_KEYS } from './farm.js';
-import { ITEMS, RECIPES, TAKEOUT, DECOR, crateValue, itemIcon, decorImg, boardSprite, weedSprite, amount } from './items.js';
+import { ITEMS, RECIPES, TAKEOUT, DECOR, crateValue, itemIcon, decorImg, weedSprite, amount } from './items.js';
 import { Progress } from './quests.js';
 import { Chickens, RUN, COOP, FEEDER } from './chickens.js';
 import { Hud } from './hud.js';
@@ -97,7 +97,6 @@ export class Game {
     const f0 = new Floor(WORLD_W, WORLD_H, { bg: [64, 120, 52] });
     buildGarden(f0);
     this.chickens = new Chickens(f0);
-    const [bx, by] = SPOTS.board; f0.add(boardSprite(), bx, by, { solid: [bx - 0.7, by - 0.3, bx + 0.7, by] });
     this.decor = {};
     for (const [k, d] of Object.entries(DECOR)) this.decor[k] = f0.add(decorImg(k), d.at[0], d.at[1], { base: d.base || d.at[1], alpha: 0 });
     f0.add(studioSign(), SPOTS.shedDoor[0] + 0.1, 40.0, { base: 41.76, group: 'shed' }); f0.add(stall(), SPOTS.stall[0], SPOTS.stall[1], { solid: [SPOTS.stall[0] - 1.05, SPOTS.stall[1] - 0.7, SPOTS.stall[0] + 1.05, SPOTS.stall[1]] });
@@ -190,6 +189,7 @@ export class Game {
       setCalendar(this.state.lente, s.day);
       if (s.layout !== LAYOUT) this._moveIn(s.layout);
       if (this.state.chores && !this.state.chores.weeds) this.state.chores.weeds = this._makeWeeds(4, this.state.day);
+      { const h = this.state.chores; if (h && h.dust) { const n = h.dust.length; h.dust = h.dust.filter((q) => this._reachable(q.x, q.y)); h.dust0 -= n - h.dust.length; } } // stof waar nu een meubel staat
       this.prog.renameNeighbours();
       if (!this.state.orders.length) this.prog.fillBoard(rng(this.state.day * 313 + 7));
       return true;
@@ -384,7 +384,7 @@ export class Game {
     if (s.water < this.maxWater) add(0, SPOTS.barrel, 0.9, 'Gieter vullen', () => { s.water = this.maxWater; this.sound.sfx('water'); this.hud.msg('De gieter is vol.', 1.5); });
     const sellable = Object.entries(s.bag).reduce((a, [k, n]) => a + (ITEMS[k].price ? n : 0), 0);
     add(0, SPOTS.crate, 1.0, sellable ? `Verkoopkist (${sellable})` : 'Verkoopkist', () => this.hud.menus.crate());
-    add(0, SPOTS.board, 1.1, 'Prikbord', () => this.prog.openBoard());
+    add(HUIS, IN.board, 1.2, 'Prikbord', () => this.prog.openBoard());
     if (c.pears && !isWinter()) add(0, SPOTS.pear, 1.1, 'Peren plukken', () => this.hud.mini.play('peren', (n) => { c.pears = false; s.bag.peer = (s.bag.peer || 0) + n; this.hud.msg(n === 1 ? 'Je hebt een peer geplukt.' : `Je hebt ${n} peren geplukt!`, 2); this._gain(3); this.prog.ev('pear'); }));
     for (const w of c.weeds || []) add(0, [w[0] / PPM, w[1] / PPM - 0.2], 0.65, 'Onkruid wieden', () => this._work(0.4, 'hoe', 'hand', () => {
       c.weeds = c.weeds.filter((q) => q !== w); for (let k = 0; k < 6; k++) this.particles.push({ x: w[0], y: w[1] - 3, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 30, t: 0.5, c: k % 2 ? '#7a9a28' : '#8a5a34' });
@@ -886,7 +886,7 @@ export class Game {
   _target(ctx, cx, cy) {
     const q = this.prog.quest, reg = this.regina.cur; let ready = false;
     if (this._sleeping || this._switching || this.pub.in || this.hud.menus.praat.v) return; // in de kroeg hoeft er niks
-    const soil = (ev) => { const w = this.floorIdx === TUIN ? this._soil(ev) : this._where(/^Prikbord/); return w; };
+    const soil = (ev) => { const w = this.floorIdx === TUIN ? this._soil(ev) : this._where(/^Verkoopkist/); return w; };
     const at = q ? (q.find ? this._where(q.find) : /^(hoe|plant|water)$/.test(q.ev) ? soil(q.ev) : null) : null;
     const arrow = (x, y, col) => {
       const ax = Math.round(x * PPM - cx), ay = Math.round(y * PPM - cy + Math.sin(this.t * 6) * 2);
@@ -911,11 +911,11 @@ export class Game {
     if (this.drama.hot) return;
     if (at) arrow(at[0], at[1] - 1.7, '#ffd840');
     if (this.weather.cosy && !(q && /Kachel/.test(q.find))) { const d = this._where(this.state.wood ? /^Kachel aansteken/ : /^Hout pakken/); if (d) arrow(d[0], d[1] - 1.9, '#ff7838'); }
-    ready = this.floorIdx === TUIN && this.state.orders.some((o) => this.prog.ready(o));
+    ready = this.floorIdx === HUIS && this.state.orders.some((o) => this.prog.ready(o));
     if (reg && reg.find) { const w = this._where(reg.find); if (w && !(at && Math.hypot(at[0] - w[0], at[1] - w[1]) < 0.5)) arrow(w[0], w[1] - 1.9, '#ff80b8'); }
     const pat = this.pat.cur, pw = pat ? (pat.find ? this._where(pat.find) : pat.ev === 'water' ? soil('water') : null) : null; if (pw) arrow(pw[0], pw[1] - 1.9, '#ffa030');
     if (this.floorIdx === TUIN && this.state.eggs > 0) ctx.drawImage(this.chickens.egg(), Math.round(COOP.x * PPM - cx) - 9, Math.round(COOP.y * PPM - cy - 50 + Math.sin(this.t * 3) * 1.5));
-    if (ready && !(q && q.find && q.find.test('Prikbord'))) arrow(SPOTS.board[0], SPOTS.board[1] - 2.1, '#68e070');
+    if (ready && !(q && q.find && q.find.test('Prikbord'))) arrow(IN.board[0], IN.board[1] - 2.6, '#68e070');
   }
 
   // kamers waar je niet bent zijn donkerder en dragen hun naam; trap en tuindeuren hebben een bordje
