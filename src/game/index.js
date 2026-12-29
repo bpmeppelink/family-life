@@ -664,7 +664,7 @@ export class Game {
         mx = Math.cos(a); my = Math.sin(a); if (Math.abs(mx) < 0.01) mx = 0; if (Math.abs(my) < 0.01) my = 0;
         const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (this.caves.in ? this.caves.speed : s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1) * this.score.speed * this.high.speed * this.nacht.speed;
         const x0 = p.x, y0 = p.y;
-        if (mx) this._move(mx * sp * dt, 0); if (my) this._move(0, my * sp * dt);
+        this._wil = [mx, my]; if (mx) this._move(mx * sp * dt, 0); if (my) this._move(0, my * sp * dt);
         const moved = Math.hypot(p.x - x0, p.y - y0);
         // kijk naar de kant waar je het meest heen stuurt; schuin wisselt dat niet steeds
         const hor = mx > 0 ? 'right' : 'left', ver = my > 0 ? 'down' : 'up', ax = Math.abs(mx), ay = Math.abs(my);
@@ -750,6 +750,7 @@ export class Game {
     // om hoekjes heen stappen, nooit sneller dan de loopsnelheid (anders schokt het beeld)
     const st = Math.abs(dx + dy);
     for (let n = 1; n <= 7; n++) for (const sg of [-1, 1]) {
+      if (this.caves.in && this._wil && this._wil[dy !== 0 ? 0 : 1] * sg < 0) continue; // schuin tegen een rotshoek: niet terugduwen, anders blijft Hans hangen
       const gx = dy !== 0 ? sg : 0, gy = dx !== 0 ? sg : 0;
       if (ok(nx + gx * n, ny + gy * n) && ok(p.x + gx * st, p.y + gy * st)) { p.x += gx * st; p.y += gy * st; return; }
     }

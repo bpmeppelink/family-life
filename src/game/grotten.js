@@ -4,7 +4,7 @@
 // De stand staat in state.grot. Net als in de kroeg staat de klok hier stil en is er geen bereik.
 import { PPM, canvas } from './pix.js';
 import { C, CELL } from './world.js';
-import { LAGEN, bouwLaag, wandBoven } from './grotkaart.js';
+import { KAART, LAGEN, bouwLaag, wandBoven } from './grotkaart.js';
 import * as T from './grotart.js';
 import { KROEG } from './pub.js';
 import { portrait } from './portraits.js';
@@ -32,7 +32,7 @@ export class Caves {
   get in() { return this.g.floorIdx >= GROT; }
   get i() { return this.g.floorIdx - GROT; }
   get L() { return LAGEN[this.i]; }
-  get s() { return this.g.state.grot ||= { diep: -1, zwaard: false, klaar: false, hp: MAX, open: {}, kist: {}, sleutel: false, baas: false, wortels: false }; }
+  get s() { return this.g.state.grot ||= { kaart: KAART, diep: -1, zwaard: false, klaar: false, hp: MAX, open: {}, kist: {}, sleutel: false, baas: false, wortels: false }; }
   get max() { return MAX + (this.s.kist.hart ? 30 : 0); }
   get speed() { return this.slaat > 0 ? 0.45 : 1; }
   get blink() { return this.in && this.kwets > 0 && Math.floor(this.g.t * 16) % 2 === 0; }
@@ -99,6 +99,8 @@ export class Caves {
     g.hud.menus.ask(g.state.gnome.pub ? 'Het trapje naar de kroeg is ingestort! Onder het luik gaapt een diep gat, met een oude ladder. Beneden beweegt iets.' : 'Een oude ladder verdwijnt in het donker. Heel in de verte hoor je een accordeon. Dichterbij hoor je iets anders.', [{ label: 'Afdalen', fn: naar(0) }, weg]);
   }
   daal(n) { const L = LAGEN[n]; this.g.sound.sfx('hoe'); this.g._goTo(GROT + n, L.start[0], L.start[1], 'down', true); }
+  // een spel van voor de nieuwe plattegronden: wie midden in een laag stond, begint bij de ladder; sleutels, hendels en kisten blijven
+  plek(q) { const s = this.g.state.grot; if (!s || s.kaart === KAART) return q; s.kaart = KAART; const L = q && LAGEN[q.floor - GROT]; return L ? { ...q, x: L.start[0] * PPM, y: L.start[1] * PPM, dir: 'down' } : q; }
   klim() { const g = this.g, n = this.i; if (!n) { g.pub.boven(); return; } const u = LAGEN[n - 1].uit; g._goTo(GROT + n - 1, u[0], u[1] + 0.7, 'down', true); }
   actie() {
     const g = this.g, p = g.player, s = this.s, L = this.L, f = g.floor, slag = s.zwaard ? { label: 'Slaan', fn: () => this.sla() } : null, bij = (x, y, r) => Math.hypot(x - p.x, y - p.y + 2) < r;
@@ -107,7 +109,7 @@ export class Caves {
       if (d.soort === 'zwaard' && !s.zwaard && bij(d.x, d.y, 26)) return { label: 'Zwaard pakken', fn: () => this.pak() };
       if (d.soort === 'kist' && !s.kist[d.id] && bij(d.x, d.y, 24)) return { label: 'Kist openen', fn: () => this.kist(d.id) };
       if (d.soort === 'hendel' && !this.aan(d.id) && bij(d.x, d.y, 24)) return { label: 'Hendel omzetten', fn: () => this.zetAan(d) };
-      if (d.soort === 'poort' && !d.open && Math.abs(d.x - p.x) < 26 && p.y < d.y && d.y - p.y < 34) return { label: d.eis === 'slot' && s.sleutel ? 'Poort openen' : 'Poort bekijken', fn: () => this.poort(d) };
+      if (d.soort === 'poort' && !d.open && Math.abs(d.x - p.x) < 26 && p.y - d.y < 30 && d.y - p.y < 34) return { label: d.eis === 'slot' && s.sleutel ? 'Poort openen' : 'Poort bekijken', fn: () => this.poort(d) };
       if (d.soort === 'deur' && Math.abs(d.x - p.x) < 28 && p.y - d.y < 44) return s.baas ? { label: 'Naar de kabouterkroeg', fn: () => this.klaar() } : slag;
     }
     if (bij(L.ladder[0] * PPM, f.ladderY * PPM, 20)) return { label: this.i ? 'Omhoog' : 'Naar boven', fn: () => this.klim() };
@@ -190,7 +192,7 @@ export class Caves {
     for (const q of this.schot) { q.l -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!g.floor.isWalk(q.x, q.y)) q.l = 0; if (q.l > 0 && Math.hypot(q.x - p.x, q.y - p.y + 4) < 9) { q.l = 0; this.au(q.pijn, q.x, q.y); } } this.schot = this.schot.filter((q) => q.l > 0); if (this.neer) return;
     for (const b of this.buit) { b.t += dt; const d = Math.hypot(b.x - p.x, b.y - p.y); if (b.t > 0.35 && d < 40) { b.x += (p.x - b.x) / d * dt * 90; b.y += (p.y - b.y) / d * dt * 90; } if (b.t > 0.35 && d < 10) { b.weg = true; if (b.k === 'hart') { s.hp = Math.min(this.max, s.hp + 18); g.sound.sfx('eat'); this.getal(p.x, p.y - 34, '+18', '#80f088'); } else { const t = g.state.today; t.grotgeld = (t.grotgeld || 0) + 1; if (t.grotgeld <= MUNTEN) { g.state.coins++; g.sound.sfx('coin'); } } } } this.buit = this.buit.filter((b) => !b.weg);
     for (const q of this.poef) q.t += dt; this.poef = this.poef.filter((q) => q.t < 0.45); for (const d of this.ding) if (d.schud) d.schud = Math.max(0, d.schud - dt);
-    const sl = this.ding.find((d) => d.soort === 'sleutel'); if (sl && Math.hypot(sl.x - p.x, sl.y - p.y) < 13) { this.ding.splice(this.ding.indexOf(sl), 1); s.sleutel = true; g.sound.sfx('quest'); g.saver.soon(); g.hud.msg('De sleutel! Hij past op de poort rechts.', 2); }
+    const sl = this.ding.find((d) => d.soort === 'sleutel'); if (sl && Math.hypot(sl.x - p.x, sl.y - p.y) < 13) { this.ding.splice(this.ding.indexOf(sl), 1); s.sleutel = true; g.sound.sfx('quest'); g.saver.soon(); g.hud.msg('De sleutel! Hij past op de poort rechts onderin.', 2); }
     if (!s.zwaard && !this._tip && g.phase === 'play') { this._tip = true; g.hud.msg('Daar glimt iets, tussen de stenen.', 2); }
   }
   // kleislijm: springt met kleine sprongetjes op je af
