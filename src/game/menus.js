@@ -11,13 +11,13 @@ import { CROSS } from './ui.js';
 import { GAMES, MEDALS, secs } from './score.js';
 import { PLANS, PLAN_KEYS, CAVE_KEYS, ALL_KEYS } from './projects.js';
 import { OUTFITS, OUTFIT_KEYS } from './kleren.js';
-import { season, seasonNr, weekDay, year, seasonsOf, SEASONS, FEASTS, WEEK } from './kalender.js';
-import { levelTitle, SKILLS, skillLevel } from './quests.js';
+import { season, weekDay, seasonsOf, nextFeast } from './kalender.js';
+import { levelTitle, SKILLS } from './quests.js';
 import { winkel, zaadje } from './winkelart.js';
 import { folkTab } from './dorpsboek.js';
 import { Gesprek } from './gesprek.js';
 
-const TABS = [['bag', 'Rugzak'], ['skills', 'Vaardigheden'], ['medals', 'Medailles'], ['quests', 'Opdrachten'], ['folk', 'Dorpsboek'], ['secrets', 'Geheimen'], ['days', 'Kalender'], ['recipes', 'Kookboek'], ['options', 'Opties']];
+const TABS = [['bag', 'Rugzak'], ['quests', 'Opdrachten'], ['skills', 'Hans'], ['folk', 'Dorpsboek'], ['secrets', 'Geheimen'], ['recipes', 'Kookboek'], ['options', 'Opties']];
 const url = (c) => c.toDataURL();
 
 export class Menus {
@@ -32,8 +32,8 @@ export class Menus {
       const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
       const [a, v] = b.dataset.a.split(':'); this.click(a, v, b); this.act(a, v);
     });
-    this.ic = { bag: url(I.backpackIcon()), skills: url(I.star()), quests: url(I.bookIcon()), recipes: url(I.potIcon()), options: url(I.gearIcon()), star: url(I.star()), heart: url(I.heartIcon()), hout: url(I.drawIcon('hout')), house: url(I.houseIcon()), hen: url(I.henIcon()), lips: url(I.lipsIcon()), secrets: url(I.lipsIcon()), people: url(I.peopleIcon()), folk: url(I.peopleIcon()) };
-    const M = [['#a89878', '#c8b898', '#dcd0b0', '#fff8e0'], ['#6a3414', '#b8682c', '#e09850', '#ffd8a8'], ['#5c6478', '#a4acc0', '#d8dcea', '#ffffff'], undefined].map((c) => url(I.star(c))); this.medal = M; this.ic.medals = url(I.cup()); this.ic.days = url(I.calendarIcon()); this.szn = [0, 1, 2, 3].map((n) => url(I.seasonIcon(n)));
+    this.ic = { bag: url(I.backpackIcon()), skills: url(I.star()), quests: url(I.bookIcon()), recipes: url(I.potIcon()), options: url(I.gearIcon()), star: url(I.star()), heart: url(I.heartIcon()), hout: url(I.drawIcon('hout')), house: url(I.houseIcon()), hen: url(I.henIcon()), lips: url(I.lipsIcon()), secrets: url(I.mouthIcon()), people: url(I.peopleIcon()), folk: url(I.peopleIcon()) };
+    const M = [['#a89878', '#c8b898', '#dcd0b0', '#fff8e0'], ['#6a3414', '#b8682c', '#e09850', '#ffd8a8'], ['#5c6478', '#a4acc0', '#d8dcea', '#ffffff'], undefined].map((c) => url(I.star(c))); this.medal = M; this.ic.medals = url(I.cup());
     this.item = hud.produce; this.seed = Object.fromEntries(CROP_KEYS.map((k) => [k, zaadje(k)]));
     this.decor = Object.fromEntries(Object.keys(DECOR).map((k) => [k, winkel(k)]));
     this.pins = [['#7c1420', '#c82430', '#f04838', '#ffb0a0'], ['#1c4c8c', '#3078c4', '#58a8ec', '#d0ecff'], ['#1f5a28', '#348a34', '#5cb840', '#d0f0a0']].map((c) => url(I.pin(c)));
@@ -49,7 +49,7 @@ export class Menus {
     const g = this.g, n = [...b.parentNode.children].filter((q) => q.dataset.a).indexOf(b);
     if (/^(buy|order|sell|back|sellall|eat|give|mute|music)$/.test(a)) return;
     if (a === 'close' || a === 'quit' || (a === 'tel' && this.view.opts[+v].end)) g.klik('dicht');
-    else if (a === 'pick') g.klik('kies', n); else if (a === 'tab' || a === 'story') g.klik('blad');
+    else if (a === 'pick') g.klik('kies', n); else if (a === 'tab' || a === 'story' || a === 'med') g.klik('blad');
     else if (a === 'gnome') g.klik(v === 'kaart' ? 'blad' : this.s.gnome.op ? 'uit' : 'aan'); else if (a === 'seed') g.klik('pak', 3);
     else if (a !== 'tel') g.klik('tik', b.classList.contains('go') ? 1 : 0);
   }
@@ -70,7 +70,7 @@ export class Menus {
 
   // ---------- boek met tabbladen ----------
   book(tab = 'bag') { this.sel = null; this.open({ id: 'book', tab }); }
-  v_book({ tab }) { return this.frame(`<div class="body">${this['t_' + tab]()}</div>`, { tabs: TABS, on: tab }); }
+  v_book({ tab }) { return this.frame(`<div class="body">${this['t_' + tab]()}</div>`, { tabs: TABS, on: tab, cls: 'boek' }); }
   t_bag() {
     const list = this.bagList(), cur = list.find((q) => q[0] + q[1] === this.sel) || list[0];
     let side = '<h3>Je rugzak is leeg</h3><p>Oogst groente, raap eieren of pluk peren. Alles wat je vindt, komt hier terecht.</p>';
@@ -85,39 +85,37 @@ export class Menus {
     return `<div class="grid" style="--n:9">${list.map(([t, k, im, n]) => this.slot(`pick:${t + k}`, im, n, t + k === this.sel ? 'on' : '')).join('')}${this.empty(45 - list.length)}</div><div class="side">${side}</div>`;
   }
   portrait() { return hansFace(this.g.sheet === this.g.messy); }
+  // Hans: wat hij kan en wat dat oplevert, met een knop naar de medailles
   t_skills() {
-    const s = this.s, pr = this.g.prog, cur = SKILLS.find((q) => q.id === this.sel);
-    const rows = SKILLS.map((k) => { const l = skillLevel(s.skills[k.id] || 0); return `<button class="sk ${this.sel === k.id ? 'on' : ''}" data-a="pick:${k.id}"><span class="nm">${k.name}</span><img src="${this.skillIcon[k.id]}">${[...Array(10)].map((_, i) => `<u class="${i % 5 === 4 ? 'big' : ''} ${i < l ? 'f' : ''}"></u>`).join('')}<b>${l}</b></button>`; }).join('');
-    const own = Object.keys(DECOR).map((k) => `<div class="sl ${s.decor[k] ? '' : 'dim'}"><img src="${this.decor[k]}"></div>`).join('');
-    return `<div class="face"><img class="pf" src="${this.portrait()}"><h3>Hans</h3><small>${levelTitle(s.level)}, dag ${s.day}</small><div class="row" style="justify-content:center">${this.coin(s.coins)}</div></div>
-      <div class="skills">${rows}<div class="cut"></div><small style="min-height:calc(var(--u)*11)">${cur ? `${cur.name}: ${cur.perk[0].toLowerCase()}${cur.perk.slice(1)}` : this.g.score.moodText}</small>
-      <div class="row" style="margin:calc(var(--u)*2) 0 calc(var(--u)*3)"><img class="ic" style="height:calc(var(--u)*15)" src="${this.ic.house}">Niveau ${s.level}<div class="bar"><i style="width:${pr.xpPart() * 100}%"></i><span>${s.xp} / ${pr.xpNeed()}</span></div></div><div class="row" style="gap:calc(var(--u)*1.5)">${own}</div></div>`;
+    const s = this.s, med = !!this.view.med, sc = this.g.score, won = Object.keys(GAMES).reduce((n, k) => n + sc.medals(k), 0);
+    return `<div class="face"><img class="pf" src="${this.portrait()}"><h3>Hans</h3><small>${levelTitle(s.level)}</small><small>${won} van ${Object.keys(GAMES).length * MEDALS.length} medailles</small>${this.btn(med ? 'Vaardigheden' : 'Medailles', 'med', { img: med ? this.ic.skills : this.ic.medals })}</div>${med ? this.medals() : this.skills()}`;
   }
-  t_medals() {
-    const sc = this.g.score, keys = Object.keys(GAMES), cur = GAMES[this.sel] ? this.sel : null;
-    const cell = (k) => { const r = sc.rec(k), m = sc.medals(k), next = MEDALS[m]; return `<button class="md ${k === cur ? 'on' : ''}" data-a="pick:${k}"><img src="${this.medal[m]}"><span class="nm">${GAMES[k]}</span>${[1, 2, 3].map((i) => `<img class="st ${i <= r.best ? '' : 'no'}" src="${this.ic.star}">`).join('')}<b>${next ? `${r.three}/${next.at}` : 'goud'}</b></button>`; };
-    let text = 'Haal drie sterren voor brons, zilver en goud. Tik op een spel voor je record.';
-    if (cur) { const r = sc.rec(cur), next = MEDALS[sc.medals(cur)], n = next ? next.at - r.three : 0; text = `${GAMES[cur]}: ${next ? `nog ${n} keer drie sterren voor ${next.name} (${next.coins} munten)` : 'goud gehaald'}.${r.pts !== undefined ? ` Je record: ${r.low ? secs(r.pts) : r.pts}.` : ''}`; }
-    return `<div class="medals"><div class="mg">${keys.map(cell).join('')}</div><div class="cut"></div><small>${text}</small></div>`;
+  skills() {
+    const s = this.s, pr = this.g.prog, cur = SKILLS.find((q) => q.id === this.sel), rec = Object.values(RECIPES).filter((q) => q.level === s.level + 1 && !q.need.vlees).length;
+    const rows = SKILLS.map((k) => { const l = pr.skill(k.id); return `<button class="sk ${cur === k ? 'on' : ''}" data-a="pick:${k.id}"><img src="${this.skillIcon[k.id]}"><span class="nm">${k.name}<small>${k.nu(l)}</small></span>${[...Array(10)].map((_, i) => `<u class="${i < l ? 'f' : ''}"></u>`).join('')}<b>${l}</b></button>`; }).join('');
+    return `<div class="skills">${rows}<div class="cut"></div><small class="uit">${cur ? `${cur.name} stijgt door ${cur.door}.` : 'Tik op een vaardigheid om te zien hoe Hans er beter in wordt.'}</small>
+      <div class="row"><img class="ic" style="height:calc(var(--u)*13)" src="${this.ic.house}">Niveau ${s.level}<div class="bar"><i style="width:${pr.xpPart() * 100}%"></i><span>${s.xp} / ${pr.xpNeed()}</span></div></div><small>Niveau ${s.level + 1} geeft 20 munten${rec ? ` en ${rec === 1 ? 'een nieuw recept' : `${rec} nieuwe recepten`}` : ''}.</small></div>`;
+  }
+  medals() {
+    const sc = this.g.score, cur = GAMES[this.sel] ? this.sel : null;
+    const cell = (k) => { const m = sc.medals(k), next = MEDALS[m]; return `<button class="md ${k === cur ? 'on' : ''}" data-a="pick:${k}"><img src="${this.medal[m]}"><span class="nm">${GAMES[k]}</span>${next ? `<b>nog ${next.at - sc.rec(k).three}x</b>` : '<b class="good">goud!</b>'}</button>`; };
+    let text = `Haal vaak drie sterren in een spelletje: ${MEDALS.map((q) => `${q.at}x is ${q.name} (${q.coins} munten)`).join(', ')}.`;
+    if (cur) { const r = sc.rec(cur), next = MEDALS[sc.medals(cur)], n = next ? next.at - r.three : 0; text = `${GAMES[cur]}: ${next ? `haal nog ${n} keer drie sterren voor ${next.name}. Je krijgt dan ${next.coins} munten` : 'je hebt goud, beter kan niet'}.${r.pts !== undefined ? ` Je record: ${r.low ? secs(r.pts) : r.pts}.` : ''}`; }
+    return `<div class="medals"><small class="uit">${text}</small><div class="cut"></div><div class="mg">${Object.keys(GAMES).map(cell).join('')}</div></div>`;
   }
   t_quests() {
     const g = this.g, s = this.s, pr = g.prog, q = pr.quest, line = (v, l) => `<div class="ln ${v ? 'v' : ''}"><span class="ck ${v ? 'v' : ''}"></span>${l}</div>`;
     const chores = g.choreList(), done = chores.filter((c) => c.done).length;
     return `<div class="quest scroll">${q ? `<h3>${q.title}</h3>${q.who ? `<small>${q.who}</small>` : ''}<p>${q.text}</p><div class="row" style="margin-top:calc(var(--u)*3)"><div class="bar"><i style="width:${Math.min(100, (s.quest.n / q.n) * 100)}%"></i><span>${Math.min(s.quest.n, q.n)} / ${q.n}</span></div>${q.coins ? this.coin(q.coins) : ''}</div>` : '<h3>Alles gedaan!</h3><p>Je hebt het hele verhaal uitgespeeld. De buurt hangt nog wel steeds nieuwe briefjes op.</p>'}
       <div class="cut"></div><h3>Prikbord</h3>${s.orders.map((o) => `<div class="ln">${pr.ready(o) ? `<img class="ic" src="${this.ic.star}">` : '<span class="ck"></span>'}<span>${o.title} (${pr.have(o)}/${o.n})</span><small style="margin-left:auto">${o.who}</small></div>`).join('') || '<p>Morgen hangen er nieuwe briefjes.</p>'}${g.dak.book()}${g.band.book()}</div>
-      <div class="list scroll"><h3>Klusjes van vandaag</h3><div class="row" style="margin:calc(var(--u)*2) 0"><div class="bar"><i style="width:${(done / chores.length) * 100}%"></i><span>${done} / ${chores.length}</span></div>${this.coin(15)}</div>${chores.map((c) => line(c.done, c.label)).join('')}<div class="cut"></div><h3>En verder in huis</h3>${g.rooms.list().map((c) => line(c.done, c.label)).join('')}</div>`;
+      <div class="list scroll"><small>${this.vandaag()}</small><h3>Klusjes van vandaag</h3><div class="row" style="margin:calc(var(--u)*2) 0"><div class="bar"><i style="width:${(done / chores.length) * 100}%"></i><span>${done} / ${chores.length}</span></div>${this.coin(15)}</div>${chores.map((c) => line(c.done, c.label)).join('')}<div class="cut"></div><h3>En verder in huis</h3>${g.rooms.list().map((c) => line(c.done, c.label)).join('')}</div>`;
   }
   t_folk() { return folkTab(this); }
   t_secrets() { return this.g.secret.tab(this); }
   // in welk seizoen groeit het goed?
   when(k) { const l = seasonsOf(k); return l.length === 4 ? 'Groeit het hele jaar.' : `Groeit in de ${l.join(' en ')}.`; }
-  // kalender: vier seizoenen van een week, met de feestdagen erin
-  t_days() {
-    const nr = seasonNr(), wd = weekDay(), cur = FEASTS.find((f) => f.id === this.sel), k = SEASONS[this.sel && !cur ? +this.sel : nr];
-    const rows = SEASONS.map((s, n) => `<button class="cs ${!cur && k === s ? 'on' : ''}" data-a="pick:${n}"><img src="${this.szn[n]}">${s.name}</button>${[...Array(WEEK)].map((_, i) => { const f = FEASTS.find((q) => q.season === n && q.at === i + 1), now = n === nr && i + 1 === wd; return `<button class="cd ${now ? 'now' : ''} ${f ? 'f' : ''} ${cur && f === cur ? 'on' : ''}" ${f ? `data-a="pick:${f.id}"` : 'disabled'}>${f ? `<img src="${this.ic.star}">` : i + 1}</button>`; }).join('')}`).join('');
-    const side = cur ? `<h3>${cur.name}</h3><small>${SEASONS[cur.season].name}, dag ${cur.at}</small><p class="grow">${cur.text}</p>` : `<h3>${k.name}</h3><small>${k === season() ? `Vandaag is dag ${wd} van 7` : 'Dan groeit het best:'}</small><div class="row">${k.crops.map((c) => `<img class="ic" style="height:calc(var(--u)*17)" src="${this.item[c]}">`).join('')}</div><p class="grow">${k === season() ? 'Deze groente groeit nu het best. Andere groente groeit half zo snel, behalve in de kas.' : 'Andere groente groeit dan half zo snel, behalve in de kas.'}</p>`;
-    return `<div><div class="cal">${rows}</div><small style="margin-top:calc(var(--u)*4)">Jaar ${year()}. Tik op een ster voor een feestdag.</small></div><div class="side">${side}</div>`;
-  }
+  // het seizoen en de eerstvolgende feestdag, in een zin
+  vandaag() { const { f, over } = nextFeast(); return `${season().name}, dag ${weekDay()}. ${over ? `${over === 1 ? 'Morgen' : `Over ${over} dagen`} ${f.name}.` : `Vandaag ${f.name}!`}`; }
   // kookboek: alleen kijken; koken kan bij het fornuis
   t_recipes(cook = false) {
     const s = this.s, keys = Object.keys(RECIPES).filter((k) => !RECIPES[k].oven), known = (k) => RECIPES[k].level <= s.level; if (!keys.includes(this.sel)) this.sel = keys.find((k) => known(k) && this.can(k)) || keys[0];
@@ -224,6 +222,7 @@ export class Menus {
     if (a === 'close') return this.close();
     if (a === 'tab') { this.sel = null; if ('tab' in view) view.tab = v; return this.draw(); }
     if (a === 'pick') { this.sel = v; return this.draw(); }
+    if (a === 'med') { this.sel = null; view.med = !view.med; return this.draw(); }
     if (a === 'story') { view.story = !view.story; return this.draw(); }
     if (a === 'tel') return this.answer(view.opts[+v]);
     if (a === 'opt') { const o = view.opts[+v]; this.close(); if (o.fn) o.fn(); return undefined; }
