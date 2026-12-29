@@ -867,7 +867,8 @@ export class Game {
       if (wetOn) g.drawImage(this.umbrella ||= umbrella(), px + (p.dir === 'left' ? -10 : -1), py - 12 + sway);
     } });
     if (garden) {
-      actors.push(...this.farm.actors(cx, cy, this.vw, this.vh));
+      const a = ph === 'play' && this.busy <= 0 ? this.currentAction() : null, blink = Math.floor(this.t * 3) % 2 ? '#ffffff' : '#ffe060';
+      actors.push(...this.farm.actors(cx, cy, this.vw, this.vh, a && a.tile ? this._tile() : null, blink));
       actors.push(...this.chickens.actors(cx, cy), ...this.weather.actors(), ...this.season.actors(cx, cy), ...this.land.actors(cx, cy));
       for (const [wx, wy] of (c && c.weeds) || []) actors.push({ base: wy, drawFn: (g) => g.drawImage(this.weedImg, wx - 6 - cx, wy - 10 - cy) });
       for (const cr of this.critters) {
@@ -886,9 +887,11 @@ export class Game {
     if (ph === 'play' && garden && this.busy <= 0) {
       const a = this.currentAction();
       if (a && a.tile) {
-        const [tx, ty] = this._tile();
-        ctx.strokeStyle = Math.floor(this.t * 3) % 2 ? '#ffffff' : '#ffe060'; ctx.lineWidth = 1;
-        ctx.strokeRect(tx * PPM - cx + 0.5, ty * PPM - cy + 0.5, 15, 15);
+        const [tx, ty] = this._tile(), t = this.farm.get(tx, ty);
+        if (!t || t.crop !== 'wiet') { // een wietplant krijgt zelf een rand (farm.js)
+          ctx.strokeStyle = Math.floor(this.t * 3) % 2 ? '#ffffff' : '#ffe060'; ctx.lineWidth = 1;
+          ctx.strokeRect(tx * PPM - cx + 0.5, ty * PPM - cy + 0.5, 15, 15);
+        }
       }
     }
     for (const q of this.particles) {
