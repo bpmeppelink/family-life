@@ -200,7 +200,7 @@ export const VERHAAL = {
         ['Schrijf haar een brief', ['Na zo veel jaar? Wat zou ik moeten schrijven? "Het was de goede keuze, maar het was wel een mooie fiets"? Hm. Dat is eigenlijk helemaal geen slechte brief.'], zet('truus', 'brief', { weet: 'Door jou schreef hij een brief aan Truus, van vroeger.' })]),
       'Liefde is niet minder waard als er niks van komt, Hans. Dat staat nergens geschreven. Dat heb ik zelf bedacht, op de fiets.', k(
         ['Dat is een mooie preek', ['Zondag gebruik ik hem. Dan zeg ik wel dat het over een neef ging.'], { blij: 3 }],
-        ['Daar denk ik over na', ['Doe dat. En bel Sabine even. Gewoon, om haar te horen lachen. Dat is ook een soort bidden.'], { blij: 3 }])],
+        ['Daar denk ik over na', ['Doe dat. En bel Sabina even. Gewoon, om haar te horen lachen. Dat is ook een soort bidden.'], { blij: 3 }])],
     ['Ik weet wie het is. Van het raam. Hij stond gisteren opeens in de sacristie. In een grijs pak.',
       ['Hans', 'Een grijs pak? Toch niet Dommelstra?'],
       'Douwe, ja. Hij was tien. Ze woonden nog in Garnwerd, en hij kwam hier voetballen omdat ze in Garnwerd geen goal hadden. Eén keer in zijn leven schoot hij hard.', k(
@@ -380,7 +380,7 @@ export const VERHAAL = {
         ['Een ei van Henny', ['Iets waar je elke ochtend voor moet bukken. Heel eervol. Voor Henny ook.'], zet('basis', 'ei')]),
       ['Hans', 'En de saus?'],
       'Daar gaat het om. De saus is hoe iemand is als er niemand kijkt.', k(
-        ['Zoet, met een pepertje', ['Aardig, tot je doorslikt. Ha! Ik zie Sabine al knikken.'], zet('saus', 'zoet')],
+        ['Zoet, met een pepertje', ['Aardig, tot je doorslikt. Ha! Ik zie Sabina al knikken.'], zet('saus', 'zoet')],
         ['Rokerig, van het vuur', ['Iemand die lang buiten zit en dan zegt dat hij aan het werk was. Genoteerd.'], zet('saus', 'rook')],
         ['Wat er toevallig staat', ['Eerlijk antwoord! Dan wordt het elke dag anders. Mijn dochter wordt gek. Prachtig.'], zet('saus', 'toeval')]),
       'Mijn dochter gaat het opschrijven. Ze staat er tegenwoordig vaak bij, in de keuken. "Voor de app," zegt ze. Maar ik zag haar roeren, Hans.'],

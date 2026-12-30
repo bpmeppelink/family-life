@@ -9,7 +9,7 @@ import { SHORT } from './politicusart.js';
 const files = import.meta.glob('../images/*.webp', { eager: true, import: 'default' });
 
 const FACES = Object.fromEntries(Object.entries(files).map(([f, src]) => { const n = f.split('/').pop().slice(0, -5); return [n[0].toUpperCase() + n.slice(1), src]; }));
-FACES.Sabine ||= reginaPhone(); FACES.Henk ||= henkFace(); FACES[SHORT] = FACES.Raadslid;
+FACES.Sabina ||= reginaPhone(); FACES.Henk ||= henkFace(); FACES[SHORT] = FACES.Raadslid;
 if (typeof Image !== 'undefined') for (const src of Object.values(FACES)) new Image().src = src; // alvast laden
 export const PASTOOR = 'Vader Wijwater'; // zijn naam in het hele spel; zijn plaatje heet pastoor.webp
 FACES[PASTOOR] = FACES.Pastoor;
@@ -28,5 +28,5 @@ const los = {};
 export const hansLoose = (messy) => { const src = inPak(messy, true); return src ? los[src] ||= load(src) : LOS[messy ? 1 : 0]; };
 export const portrait = (who) => FACES[who];
 export const faceOf = (who) => FACES[String(who).split(' ').pop()] || null; // 'Buurvrouw Anita' geeft het plaatje van Anita
-// wie praat er? "Sabine appt: ..." telt ook; "Patricia: ..." krijgt haar gezicht naast de tekst
+// wie praat er? "Sabina appt: ..." telt ook; "Patricia: ..." krijgt haar gezicht naast de tekst
 export const speaker = (text) => (text.startsWith(`${PASTOOR}:`) ? FACES[PASTOOR] : text.startsWith(`${ACTIVIST}:`) ? FACES[ACTIVIST] : null) || FACES[(/^(?:Buur(?:vrouw|man|jongen) |Bakker |Juf |Boer |Meneer |Raadslid |Agent )?([A-Z][a-z]+)(?: appt| belt)?:/.exec(text) || [])[1]] || null;

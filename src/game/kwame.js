@@ -18,7 +18,7 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const HELLO = [`Jij bent vast Hans, van het huis met de moestuin. ${FULL}. Ik restaureer oude gebouwen, en jullie kerktoren kan wel wat hulp gebruiken.`, [
   ['Welkom in Ezinge!', 'Dank je! Jij bent de derde die dat zegt. Eerst kwam Anita, met sokken. Toen de pastoor, met nog meer sokken. Ook van Anita.'],
   ['Waar kom je vandaan?', 'Uit Utrecht. Henk vroeg meteen waar ik écht vandaan kwam. Toen zei ik: van de bushalte.']],
-'Sabine appt: Is dat die man met dat mooie groene jasje? Vraag eens waar hij zijn kleren koopt. En neem jouw houthakkershemd mee.'];
+'Sabina appt: Is dat die man met dat mooie groene jasje? Vraag eens waar hij zijn kleren koopt. En neem jouw houthakkershemd mee.'];
 const TALKS = [
   ['Kwame betekent dat ik op een zaterdag geboren ben. In Ghana krijg je vaak de naam van je dag erbij.', [
     ['En op een maandag?', 'Dan heette ik Kojo. Met die naam had ik vast eerder mijn belasting ingevuld.'],

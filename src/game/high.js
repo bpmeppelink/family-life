@@ -7,8 +7,8 @@ const THINK = {
   buiten: ['Hebben kippen eigenlijk knieën?', 'Dat gras is zo... groen, man.', 'Ik voel de wortels groeien.', 'Zou een wolk weten dat hij een wolk is?', 'Die kip weet meer dan ze zegt.'],
   binnen: ['Wie heeft bedacht dat dit een stoel heet?', 'De koelkast zingt. Best mooi.', 'Mijn handen zijn echt heel ver weg.', 'Is een trap naar boven ook naar beneden?', 'Waarom ging ik ook alweer hierheen?'],
 };
-const TEXTS = ['Sabine appt: Waarom stuur jij mij een foto van een wortel?\nHans: Kijk dan hoe oranje hij is.', 'Sabine belt: Je praat zo langzaam. Gaat het wel?\nHans: Ik... heb... een kip geaaid.', 'Sabine appt: Je hebt me net elf hartjes en een pompoen gestuurd.\nHans: Zo voel ik me.', 'Sabine belt: Waar lach je zo om?\nHans: Zeg het woord "lepel" nog eens.'];
-const ROOK = ['Sabine appt: Ik zie op je foto alleen maar mist. Is het zo koud daar?\nHans: Nee hoor. Heel... zacht weer.', 'Sabine belt: Je hoest. Word je ziek?\nHans: Nee schat. Ik was de tuin aan het... inademen.', 'Sabine appt: Waarom heb je me een foto van een wolk gestuurd?\nHans: Die heb ik zelf gemaakt.'];
+const TEXTS = ['Sabina appt: Waarom stuur jij mij een foto van een wortel?\nHans: Kijk dan hoe oranje hij is.', 'Sabina belt: Je praat zo langzaam. Gaat het wel?\nHans: Ik... heb... een kip geaaid.', 'Sabina appt: Je hebt me net elf hartjes en een pompoen gestuurd.\nHans: Zo voel ik me.', 'Sabina belt: Waar lach je zo om?\nHans: Zeg het woord "lepel" nog eens.'];
+const ROOK = ['Sabina appt: Ik zie op je foto alleen maar mist. Is het zo koud daar?\nHans: Nee hoor. Heel... zacht weer.', 'Sabina belt: Je hoest. Word je ziek?\nHans: Nee schat. Ik was de tuin aan het... inademen.', 'Sabina appt: Waarom heb je me een foto van een wolk gestuurd?\nHans: Die heb ik zelf gemaakt.'];
 const START = ['Hé... de vloer ademt.', 'O. Daar is het.', 'Wauw. Kleuren.'];
 const TINT = ['#ff9ad0', '#ffd070', '#90f0a0', '#80c8ff', '#c8a0ff'];
 

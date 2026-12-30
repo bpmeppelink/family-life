@@ -161,7 +161,7 @@ for i in range(30):
     leg(loof(48, 34, kroon(24, 19, 21, 13, 6, i, .5), i + 40, bloei=[['#f8788c', '#ffc0b8'], ['#ffffff', '#fff0b0'], ['#a88cf0', '#dcc8ff'], ['#ffb040', '#ffe080']][i % 4], bl=.16), x, H - 21 + (i % 3) * 3)
 # avondkleur: iets warmer bij de zon, donkerder in de hoeken
 v = np.clip(np.hypot((xx - 480) / 620, (yy - 230) / 330) - .55, 0, 1); d.a *= (1 - np.floor(v * 9 + d.b * .8)[..., None] / 9 * .55); d.gloed(*ZON, 260, '#3c1c08', .55, 7)
-# Hans en Sabine, hele figuren op schaal met de deuren (startpaar.py)
+# Hans en Sabina, hele figuren op schaal met de deuren (startpaar.py)
 wie = sys.argv[2] if len(sys.argv) > 2 else 'bank'; q = startpaar.PAAR[wie]()
 if wie == 'bank': d.zet(d.el(524, 372, 58, 4), '#0c2420', .5); leg(q, 466, 375 - q.h)
 else: d.zet(d.vlak([(684, 391), (736, 391), (770, 400), (724, 402)]), '#3c1c2c', .5); leg(q, 662, 395 - q.h)

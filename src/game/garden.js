@@ -155,7 +155,7 @@ export function buildGarden(f) {
   f.add(O.woodStore(), 12.95, 42.1, { solid: S(12.95, 42.1, 1.3, 0.9) });
   f.binsEntity = f.add(O.bins(), SPOTS.bins[0], SPOTS.bins[1] - 0.45, { solid: [13.4, 41.3, 15.4, 42.1] });
   f.block([12.3, 41.3, 13.5, 41.8]);
-  f.add(F.hydrangea(24, 24, 22), 8.4, 43.3); f.add(F.lavender(9), 8.5, 44.2);
+  f.add(F.hydrangea(24, 24, 22), 7.5, 43.4); f.add(F.lavender(9), 7.6, 44.4); // links van de pizzaoven (projects.js)
   f.add(F.bush(28, 24, RAMP.leaf, 26), 17.2, 44.5, { base: 44.4 });
   for (let i = 0; i < 4; i++) f.add(F.hedge(P(2.4), 8, 13, RAMP.hedge, 95 + i), 1 + i * 2.3, 46.2, { base: 46 });
 

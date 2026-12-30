@@ -15,7 +15,7 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const HELLO = ['Dus jij bent de import. Ik ben Henk. Mijn familie woont hier al vier generaties. Jij net vier minuten.', [
   ['Aangenaam, ik ben Hans', 'Hans? Zo heet mijn haan ook. Grote bek, en nog nooit een ei gelegd.'],
   ['En voor die vier generaties?', 'Toen kwam mijn overgrootvader uit Duitsland. Maar dat was anders. Hij was op de fiets.']],
-'Sabine appt: Heb je boer Henk al ontmoet? Trek het je niet aan, schat. Hij vindt zijn eigen broer al een buitenlander.'];
+'Sabina appt: Heb je boer Henk al ontmoet? Trek het je niet aan, schat. Hij vindt zijn eigen broer al een buitenlander.'];
 const TALKS = [
   ['Eigen dorp eerst, zeg ik altijd. Van buiten komt niks goeds. Ik eet gewoon Hollandse aardappels.', [
     ['Aardappels komen uit Peru', 'De mijne niet. Die komen uit de schuur.'],
