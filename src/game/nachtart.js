@@ -1,5 +1,5 @@
 // Tekeningen voor de nacht: de maan, de haan, en wat er na tienen zoal in de tuin rondloopt.
-import { canvas, hash, makeSprite, Pen, rng } from './pix.js';
+import { canvas, hash, makeSprite, Pen } from './pix.js';
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export const dith = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
@@ -27,30 +27,16 @@ export function halo(r) {
   halos.set(r, c); return c;
 }
 
-// het bedtijdplaatje: de maan komt op boven Ezinge. Lucht en dorp zijn vaste vellen, de maan schuift ertussen.
-export function sceneLayers(W, H) {
-  const sky = canvas(W, H), s = sky.getContext('2d'), B = ['#0c1030', '#141c48', '#202c64', '#34407e', '#545a96', '#7c74a4'], hor = Math.round(H * 0.74);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x += 1) { const v = Math.min(4.99, (y / hor) ** 1.5 * 5), n = Math.floor(v), i = n + (v % 1 > dith(x, y) ? 1 : 0); s.fillStyle = B[Math.min(5, i)]; s.fillRect(x, y, 1, 1); }
-  const r = rng(77), stars = []; for (let i = 0; i < 90; i++) stars.push([Math.floor(r() * W), Math.floor(r() * hor * 0.8), r() * 6, r() < 0.2]);
-  const land = canvas(W, H), p = new Pen(land.getContext('2d')), D = '#0a1024', E = '#141c3a', L = '#2c3a68';
-  // verre bomenrij
-  for (let x = 0; x < W; x++) { const h = 5 + Math.round(4 * Math.sin(x * 0.05) + 3 * Math.sin(x * 0.13 + 1) + hash(x >> 1, 3) * 3); p.rect(x, hor - h, 1, h + 2, E); }
-  // de kerk: schip en een stompe toren met zadeldak
-  const kx = Math.round(W * 0.2), roof = (x, y, w, h, c, hi) => { for (let j = 0; j < h; j++) { const q = Math.round((j / h) * (w / 2)); p.rect(x + w / 2 - q, y + j, q * 2, 1, c); p.rect(x + w / 2 + q - 1, y + j, 1, 1, hi); } };
-  p.rect(kx, hor - 26, 52, 28, D); for (let j = 0; j < 15; j++) p.rect(kx, hor - 41 + j, 45 + (j >> 1), 1, D); p.rect(kx + 2, hor - 41, 43, 1, L);
-  for (let i = 0; i < 4; i++) { p.rect(kx + 8 + i * 12, hor - 20, 4, 11, '#ffc868'); p.rect(kx + 9 + i * 12, hor - 21, 2, 1, '#ffc868'); p.rect(kx + 9 + i * 12, hor - 20, 1, 11, '#fff0b0'); }
-  p.rect(kx - 20, hor - 58, 22, 60, D); p.rect(kx + 1, hor - 58, 1, 58, L); roof(kx - 22, hor - 70, 26, 12, D, L); p.rect(kx - 10, hor - 78, 1, 8, D); p.rect(kx - 13, hor - 78, 6, 2, D); p.rect(kx - 13, hor - 50, 3, 6, L); p.rect(kx - 7, hor - 50, 3, 6, L);
-  // bomen en het huis van Hans
-  const boom = (x, y, a) => { p.rect(x - 1, y - a, 3, a + 2, D); for (const [u, v, q] of [[0, -1.5, 1], [-0.7, -1.1, 0.7], [0.7, -1.1, 0.7]]) p.ellipse(x + u * a, y + v * a, Math.round(q * a), Math.round(q * a * 0.8), D); };
-  boom(Math.round(W * 0.05), hor, 13); boom(Math.round(W * 0.46), hor, 9); boom(Math.round(W * 0.95), hor, 15);
-  const hx = Math.round(W * 0.7); p.rect(hx, hor - 22, 58, 24, D); roof(hx - 5, hor - 46, 68, 24, D, L); p.rect(hx + 42, hor - 50, 6, 14, D); p.rect(hx + 47, hor - 50, 1, 10, L);
-  // sloot met riet
-  p.rect(0, hor + 1, W, H - hor, '#0c1430'); for (let y = hor + 9; y < H; y++) for (let x = 0; x < W; x++) if (dith(x, y * 3) < 0.18 + 0.12 * Math.sin(y * 1.7)) p.px(x, y, '#1c2856');
-  p.rect(0, hor + 1, W, 8, D); for (let x = 0; x < W; x += 2) if (hash(x, 9) > 0.55) p.rect(x, hor + 8, 1, 2 + Math.floor(hash(x, 5) * 4), D);
-  for (let x = 0; x < W; x += 3) if (hash(x, 21) > 0.6) { const h = 6 + Math.floor(hash(x, 8) * 14); p.rect(x, H - h, 1, h, '#060a1a'); if (h > 14) p.rect(x - 1, H - h - 3, 2, 5, '#060a1a'); }
-  const cloud = canvas(120, 14), cp = new Pen(cloud.getContext('2d')); for (const [x, y, a, b] of [[30, 8, 28, 3], [62, 6, 34, 4], [90, 9, 24, 2]]) cp.ellipse(x, y, a, b, '#2c376c'); for (const [x, y, a] of [[40, 5, 16], [66, 3, 18]]) cp.rect(x - a / 2, y, a, 1, '#6470a8');
-  return { sky, land, stars, cloud, hor, win: [hx + 12, hor - 16], win2: [hx + 36, hor - 16] };
-}
+// het denkwolkje van Hans om tien uur: een opgemaakt bed onder de maan; f = 0..1, de z beweegt
+export const droom = (f) => makeSprite(44, 32, (p) => {
+  for (const [c, d] of [['#3a4478', 1], ['#f4f6ff', 0]]) for (const [x, y, a, b] of [[22, 16, 19, 11], [10, 17, 8, 8], [34, 17, 8, 8], [15, 8, 9, 6], [28, 8, 10, 6], [16, 25, 10, 4], [29, 25, 10, 4]]) p.ellipse(x, y, a + d, b + d, c);
+  // het bed: hoofdeind, kussen, dekbed, poten
+  p.rect(9, 12, 3, 13, '#7c4a28'); p.rect(9, 12, 1, 13, '#a86c3c'); p.rect(32, 17, 3, 8, '#7c4a28'); p.rect(32, 17, 1, 8, '#a86c3c'); p.rect(12, 21, 20, 3, '#8c5830'); p.rect(12, 18, 20, 3, '#ffffff');
+  p.rect(12, 15, 7, 4, '#ffffff'); p.rect(12, 18, 7, 1, '#c4cce4'); p.rect(18, 16, 1, 3, '#c4cce4'); p.rect(19, 16, 13, 6, '#4868b8'); p.rect(19, 16, 13, 1, '#7c9ce0'); p.rect(19, 16, 2, 6, '#e8ecfc'); p.rect(20, 21, 12, 1, '#34509c');
+  // maansikkel en een z
+  p.ellipse(31, 9, 4, 4, '#f0b830'); p.ellipse(33, 8, 3, 3, '#f4f6ff');
+  const z = (x, y, n) => { p.rect(x, y, n, 1, '#4868b8'); p.rect(x, y + n - 1, n, 1, '#4868b8'); for (let k = 1; k < n - 1; k++) p.px(x + n - 1 - k, y + k, '#4868b8'); }; z(16, 9 - f, 4); z(21, 5 - f, 5);
+}, { outline: false });
 
 // de haan op het kippenhok; f: 0 = rustig, 1 = kraait
 export const rooster = (f) => makeSprite(19, 21, (p) => {
