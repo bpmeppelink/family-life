@@ -8,7 +8,9 @@ import { STUDIO_SIZE, ST, lampjes } from './studio.js';
 import { portrait } from './portraits.js';
 import { KroegHenk, PLEK } from './kroeghenk.js';
 import { Dames } from './kroegdames.js';
+import { KroegDeal, NA } from './kroegdeal.js';
 import { PLEK as DEEL } from './kroegvel.js';
+import { Schaakspel } from './schaakspel.js';
 import vel from '../images/kroeg/kroeg.webp';
 
 const TUIN = 0, STUDIO = 3; export const KROEG = 4;
@@ -34,7 +36,7 @@ const TALK = {
     ['Patricia heeft hier een keer door het luik gegluurd. Ze dacht dat het een kelder was.', [['Heeft ze iets gezien?', 'Alleen Kees zijn blote voeten. Ze is nooit meer teruggekomen.'], ['Zeg niks tegen haar!', 'Rustig maar. Ze past niet eens door de deur, met dat kapsel.']]],
   ],
   Kees: [
-    ['Ik heb gewonnen met dammen. Van mezelf. Hij kon er niet goed tegen.', [['Gefeliciteerd', 'Dank je. Zeg het maar niet te hard, hij zit hier ook.'], ['Een potje met mij?', 'Graag! Maar de stenen zijn op. Dat waren drop.']]],
+    ['Ik heb gewonnen met schaken. Van mezelf. Hij kon er niet goed tegen.', [['Gefeliciteerd', 'Dank je. Zeg het maar niet te hard, hij zit hier ook.'], ['Een potje met mij?', 'Graag! De stukken heb ik zelf gesneden. De zwarte zijn van drop, dus niet snoepen.', 'schaak']]],
     ['Ik was laatst boven. Wat zijn jullie wasmachines toch gezellig! Al die sokken in de rondte.', [['Dus jij hebt mijn sokken!', 'Alleen de linker. Die zitten lekkerder.'], ['Kom eens langs', 'Dat doe ik elke dinsdag al. Jij kijkt nooit naar beneden.']]],
     ['Weet je wat ik zo leuk vind aan jou, Hans? Jij bent hier gewoon Hans.', [['Boven niet?', 'Boven ben je Hans met een dweil.'], ['Proost, Kees', 'Proost, grote vriend. Pas op je hoofd bij het opstaan.']]],
   ],
@@ -48,16 +50,6 @@ const SMOKE = ['Knor geeft door. Hans blaast een kringetje. Knor blaast er een k
 const SING = ['Hans zingt uit volle borst. Hij kent de woorden niet, maar dat geldt voor iedereen.', 'De hele kroeg haakt in. Hans moet wel bukken.', 'Daar in dat kleine café onder de boom! Er wordt gestampt en geklapt.', 'Hans zingt zo hard dat boven een peer uit de boom valt.'];
 const SNACK = ['Bitterballen! Ze zijn zo groot als een knikker, dus Hans neemt er twintig.', 'Nog een handje bitterballen. Er komen er vanzelf nieuwe bij.'];
 const IDLE = ['Proost!', 'Hé, Hans!', 'Haha!', 'Nog een rondje!', 'Gezellig hè?', 'Lalala...', 'Bukken, Hans!', 'Hik!'];
-// wat de nachtploeg kan doen
-export const CREW = {
-  water: ['Planten water geven', 'De kabouters hebben vannacht al je planten water gegeven.', (g) => { for (const t of g.farm.tiles.values()) if (t.crop) g.farm.water(t.tx, t.ty); }],
-  onkruid: ['Onkruid wieden', 'De kabouters hebben vannacht al het onkruid gewied.', (g, c) => { c.weeds = []; }],
-  kippen: ['Kippen voeren', 'De kabouters hebben de kippen al gevoerd. Straks ligt er een ei.', (g) => { const s = g.state; if (!s.chickens.some(Boolean)) return; s.fed = true; s.layAt = s.time + 120; }],
-  ramen: ['Ramen lappen', 'De kabouters hebben vannacht de ramen gelapt. Op elkaars schouders.', (g, c) => { for (const k of Object.keys(c.windows)) c.windows[k] = false; }],
-  stof: ['Stofzuigen', 'De kabouters hebben het huis geveegd. Er ligt nergens meer stof.', (g, c) => { c.dust = []; }],
-  afwas: ['Afwassen', 'De kabouters hebben de afwas gedaan. Je kopjes staan nu wel heel laag.', (g, c) => { c.dishes = false; }],
-};
-
 // ---------- tekeningen ----------
 // Alles in de kroeg is getekend door scripts/kroeg.py en staat samen op een vel. Een canvas is leeg tot het vel geladen is en wordt dan vanzelf gevuld.
 const VEL = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: vel }), wacht = [], klaar = {};
@@ -93,7 +85,7 @@ const hatch = () => makeSprite(38, 30, (p) => { // open luik met een trapje, war
 // stamgasten: plek (m), sorteerlijn, hoogte in pixels, en hoever je mag staan om te praten
 const GUESTS = { Toon: { at: [2.9, 5.1], base: 5.3, up: -6, talk: [2.5, 6.3], r: 1.0 }, Bertus: { at: [5.7, 6.9], up: 0, r: 0.95 }, Knor: { at: [12.15, 5.05], base: 5.2, up: -5, r: 1.15 }, Sjaan: { at: [15.4, 5.0], base: 5.3, up: -8, talk: [15.0, 5.7], r: 1.0 }, Kees: { at: [15.95, 8.45], up: 0, r: 0.95 } };
 const TWEELING = { Jip: { at: [9.9, 8.25] }, Job: { at: [12.0, 8.25] } }; // kaarten aan het vat
-const AT = { tap: [4.2, 6.2], rook: [13.7, 6.5], zing: [16.4, 5.8], hap: [6.6, 8.9] };
+const AT = { tap: [4.2, 6.2], rook: [13.7, 6.5], zing: [16.4, 5.8], hap: [6.6, 8.9], schaak: [14.0, 9.0] };
 // waar rook vandaan komt (m): Knor, Kees, een van de tweeling, de waterpijp en de asbak, met hoeveel wolkjes per seconde
 const ROOK = [[12.65, 3.9, 2.4], [16.45, 7.6, 1.2], [12.5, 7.3, 1.1], [13.25, 4.2, 0.9], [14.1, 4.55, 0.8]];
 
@@ -121,7 +113,7 @@ export class Pub {
   constructor(game) {
     this.g = game; this.haze = 0; this.dance = 0; this.word = ''; this.wordT = 0; this.who = 'Toon'; this.next = 4; this.smoke = []; this.turn = {}; this.last = null;
     this.img = Object.fromEntries([...Object.keys(GUESTS), ...Object.keys(TWEELING)].map((n) => [n, gast(n)]));
-    this.acc = [0, 1, 2, 3].map((i) => stuk(`acc${i}`)); this.ground = { rug: rug(), trap: trap(), hatch: hatch() }; this.floor = KROEG; this.henk = new KroegHenk(this); this.dames = new Dames(this);
+    this.acc = [0, 1, 2, 3].map((i) => stuk(`acc${i}`)); this.ground = { rug: rug(), trap: trap(), hatch: hatch() }; this.floor = KROEG; this.henk = new KroegHenk(this); this.dames = new Dames(this); this.deal = new KroegDeal(this);
   }
   get in() { return this.g.floorIdx === KROEG; }
   get s() { return this.g.gnome.s; }
@@ -132,7 +124,7 @@ export class Pub {
     const g = this.g, m = this.s;
     if (!m.luik && !m.open) add(STUDIO, LUIK, 1.0, 'Onder het kleedje kijken', () => this.kleedje(), 'hand');
     else { add(STUDIO, LUIK, 1.0, 'Geheim luik openen', () => g.caves.hatch('studio'), 'hand'); if (m.open) add(TUIN, HATCH, 1.1, 'Luik openen', () => g.caves.hatch('tuin'), 'hand'); } // eerst het grottenstelsel door (grotten.js)
-    add(KROEG, AT.tap, 1.0, 'Biertje drinken', () => this.beer(), 'hand'); add(KROEG, AT.rook, 1.0, 'Jointje roken', () => this.joint(), 'hand'); add(KROEG, AT.zing, 0.9, 'Meezingen', () => this.sing(), 'hand'); add(KROEG, AT.hap, 1.1, 'Bitterballen eten', () => this.snack(), 'hand');
+    add(KROEG, AT.tap, 1.0, 'Biertje drinken', () => this.beer(), 'hand'); add(KROEG, AT.rook, 1.0, 'Jointje roken', () => this.joint(), 'hand'); add(KROEG, AT.zing, 0.9, 'Meezingen', () => this.sing(), 'hand'); add(KROEG, AT.hap, 1.1, 'Bitterballen eten', () => this.snack(), 'hand'); add(KROEG, AT.schaak, 1.0, 'Potje schaken', () => this.schaak(), 'hand');
     for (const [n, q] of Object.entries(GUESTS)) add(KROEG, q.talk || q.at, q.r, `Praten met ${n}`, () => this.talk(n), 'hand'); this.henk.actions(add); this.dames.actions(add);
   }
 leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.boven(); g.saver.soon(); }
@@ -149,7 +141,7 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
     const g = this.g, m = this.s; m.pub = true; this.ask('Toon', 'Daar is hij! Welkom in De Gouden Puntmuts, Hans. Hier staat de klok stil, heb je geen bereik en is alles gratis.', [{ label: 'Droom ik?', fn: () => this.gift('Nee joh. Dromen zijn boven. Hier kun je gewoon jezelf zijn.') }, { label: 'Doe mij een biertje', fn: () => this.gift('Kijk, die hoort hier. Neem er zoveel als je wilt, je krijgt er nergens last van.') }]);
   }
   gift(t) {
-    const g = this.g, m = this.s; this.ask('Toon', `${t}\nEn deze is voor jou: de gouden puntmuts. Draag je hem, dan versta je Bertus altijd.`, [{ label: 'Opzetten!', fn: () => { m.muts = m.op = true; g.sound.sfx('quest'); g._confetti(); g._gain(20); g.saver.soon(); g.hud.say('Toon: Hij staat je goed! Hij zit in je rugzak als je hem af wilt zetten. O ja, zeg het maar als wij \'s nachts een klusje voor je moeten doen.'); } }]);
+    const g = this.g, m = this.s; this.ask('Toon', `${t}\nEn deze is voor jou: de gouden puntmuts. Draag je hem, dan versta je Bertus altijd.`, [{ label: 'Opzetten!', fn: () => { m.muts = m.op = true; g.sound.sfx('quest'); g._confetti(); g._gain(20); g.saver.soon(); g.hud.say('Toon: Hij staat je goed! Hij zit in je rugzak als je hem af wilt zetten. En kom straks even bij me aan de bar, ik wil je iets vragen.'); } }]);
   }
   ask(who, text, opts) { this.g.hud.menus.ask(text, opts, portrait(who)); }
 
@@ -166,20 +158,26 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
   }
   snack() { const g = this.g, s = g.state, first = !s.today.bal; g._work(1, 'eat', 'hand', () => { s.today.bal = 1; if (first) s.energy = Math.min(100, s.energy + 25); this.fun('hap'); g.hud.msg(first ? `${SNACK[0]}\nJe krijgt er 25 energie van.` : SNACK[1], 3.5); }); }
   talk(n) {
-    const g = this.g; g.sound.giggle(0.7); if (n !== 'Toon') { this.chat(n); return; }
-    this.ask(n, 'Zeg het eens, Hans.', [{ label: 'Even kletsen', fn: () => this.chat(n) }, { label: 'Klusje voor vannacht', fn: () => this.crew() }, { label: 'Dag, Toon' }]);
+    const g = this.g; g.sound.giggle(0.7); if (n === 'Kees') { this.ask(n, 'Hé, Hans! Kom zitten. Ik heb een heel schaakspel gesneden, met mutsen en al.', [{ label: 'Potje schaken!', fn: () => this.schaak() }, { label: 'Even kletsen', fn: () => this.chat(n) }, { label: 'Straks, Kees' }]); return; }
+    if (n !== 'Toon' || this.deal.klaar) { this.chat(n); return; } if (!this.deal.open) { this.deal.begin(); return; }
+    this.ask(n, 'Zeg het eens, Hans.', [{ label: 'Even kletsen', fn: () => this.chat(n) }, { label: 'Over mijn wiet', fn: () => this.deal.keus() }, { label: 'Dag, Toon' }]);
   }
-  chat(n) { const l = TALK[n], i = this.turn[n] ?? Math.floor(Math.random() * l.length), [text, a] = l[i]; this.turn[n] = (i + 1) % l.length; this.ask(n, text, a.map(([label, back]) => ({ label, fn: () => { this.g.sound.giggle(0.7); this.ask(n, back, [{ label: 'Proost!' }]); } }))); }
-  crew() {
-    const m = this.s, now = CREW[m.job]; this.ask('Toon', now ? `Nu doen we elke nacht: ${now[0].toLowerCase()}. Wat wordt het?` : 'De jongens doen elke nacht één klusje voor je. Wat wordt het?', Object.entries(CREW).map(([k, q]) => ({ label: q[0], fn: () => { m.job = k; this.g.saver.soon(); this.ask('Toon', 'Komt voor elkaar! Vanaf vannacht, en elke nacht weer. Tot je iets anders kiest.', [{ label: 'Bedankt!' }]); } })));
+  praat(n) { return this.deal.klaar && NA[n] ? [...TALK[n], ...NA[n]] : TALK[n]; }
+  volgende(n) { this.turn[n] = TALK[n].length; } // na de wietdeal begint hij daar het eerst over
+  chat(n) { const l = this.praat(n), i = this.turn[n] ?? Math.floor(Math.random() * l.length), [text, a] = l[i]; this.turn[n] = (i + 1) % l.length; this.ask(n, text, a.map(([label, back, dan]) => ({ label, fn: () => { this.g.sound.giggle(0.7); this.ask(n, back, dan === 'schaak' ? [{ label: 'Zet maar neer!', fn: () => this.schaak() }, { label: 'Straks' }] : [{ label: 'Proost!' }]); } }))); }
+  // aan het bord van Kees, tegen iedereen uit de kroeg (schaakspel.js). Net als alles hier: verliezen kost niets.
+  schaak() {
+    const g = this.g; (g.schaakspel ||= new Schaakspel(g)).start((u) => {
+      if (!u) { if (g.state.schaakpartij) g.hud.msg('Kees laat de stukken staan. Je kunt later verder.', 3.5); return; } this.fun('schaak'); if (u.win) this.dance = 4;
+      g.hud.msg(u.kampioen ? 'De hele kroeg klapt. Hans is schaakkampioen van onder de grond!' : u.win ? `Gewonnen van ${u.naam}! Toon schrijft het op de lei.` : u.gelijk ? `Gelijkspel met ${u.naam}. Dat vraagt om een biertje.` : `${u.naam} wint. Geeft niks, hier kun je niet echt verliezen.`, 4);
+    });
   }
-  // na het slapen: de kabouters hebben hun klusje gedaan
-  night() { this.haze = 0; const q = (this.s.open || this.s.luik) && CREW[this.s.job], henk = this.henk.night(); if (q) q[2](this.g, this.g.state.chores); return [q && q[1], henk].filter(Boolean); }
+  night() { this.haze = 0; return [this.henk.night()].filter(Boolean); }
 
   say(who, t, sec = 1.8) { this.who = who; this.word = t; this.wordT = sec; }
   puff(x, y, n = 2) { if (this.smoke.length < 90) this.smoke.push({ x, y, r: n, t: 0, l: 3 + Math.random() * 2.5, s: Math.random() * 6 }); }
   update(dt) {
-    const g = this.g; g.sound.pub(this.in && !(g.muted) ? 0.5 : 0); this.wordT = Math.max(0, this.wordT - dt); if (!this.in) { this.smoke.length = 0; return; }
+    const g = this.g; g.sound.pub(this.in && !(g.muted) ? (g.schaakspel && g.schaakspel.open ? 0.22 : 0.5) : 0); this.wordT = Math.max(0, this.wordT - dt); if (!this.in) { this.smoke.length = 0; return; }
     this.haze = Math.max(0, this.haze - dt); this.dance = Math.max(0, this.dance - dt); for (const q of this.smoke) { q.t += dt; q.y -= dt * 7; q.x += Math.sin(q.t * 1.6 + q.s) * dt * 5; } this.smoke = this.smoke.filter((q) => q.t < q.l);
     for (const [x, y, n] of ROOK) if (Math.random() < dt * n) this.puff(x * PPM, y * PPM, n > 2 ? 2 : 1); if (g.busyTool === 'joint' && g.busy > 0 && Math.random() < dt * 9) this.puff(g.player.x + 5, g.player.y - 22);
     if (this.dance > 0 && Math.random() < dt * 5) { const q = pick(Object.values(GUESTS)).at, me = g.busy > 0 && Math.random() < 0.5; g.particles.push({ x: me ? g.player.x : q[0] * PPM, y: me ? g.player.y - 32 : q[1] * PPM - 22, vx: (Math.random() - 0.5) * 16, vy: -16, t: 1.3, text: Math.random() < 0.5 ? 'la' : 'laaa', c: pick(['#ffe060', '#ff90b8', '#90e8ff']) }); }
