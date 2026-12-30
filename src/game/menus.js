@@ -115,7 +115,7 @@ export class Menus {
     const list = Object.keys(GAMES).map(info).sort((a, b) => a.left - b.left || b.n - a.n), cur = list.find((q) => q.k === this.sel) || list[0], r = sc.rec(cur.k), naam = GAMES[cur.k].toLowerCase();
     const top3 = (k) => `<img class="bs" src="${beste(sc.rec(k).best, sc.rec(k).perf)}">`;
     const cell = (q) => `<button class="md ${q === cur ? 'on' : ''}" data-a="pick:${q.k}"><span class="nm">${GAMES[q.k]}<em><i style="width:${q.next ? (q.n / q.next.at) * 100 : 100}%"></i></em></span>${top3(q.k)}${q.next ? `<img src="${this.medal[q.m]}">${this.coin(q.next.coins)}` : `<span class="good">klaar</span><img src="${this.medal[2]}">`}</button>`;
-    const text = (cur.next ? `Haal nog ${cur.left} keer drie sterren met ${naam} voor ${cur.next.name}: ${cur.next.coins} munten.` : `Je hebt goud voor ${naam}. ${r.perf ? 'Beter kan niet!' : 'Nu nog een keer foutloos: perfect!'}`) + (r.pts !== undefined ? ` Je record is ${r.low ? secs(r.pts) : r.pts.toLocaleString('nl-NL')}.` : '') + (r.perf ? ` ${r.perf} keer perfect!` : '');
+    const text = (cur.next ? `Nog ${cur.left} keer drie sterren met ${naam} voor ${cur.next.name}: ${cur.next.coins} munten.` : `Je hebt goud voor ${naam}. ${r.perf ? 'Beter kan niet!' : 'Nu nog een keer foutloos: perfect!'}`) + (r.pts !== undefined ? ` Record: ${r.low ? secs(r.pts) : r.pts.toLocaleString('nl-NL')}.` : '') + (r.perf ? ` ${r.perf}x perfect!` : '');
     const half = Math.ceil(list.length / 2), kol = (l) => `<div>${l.map(cell).join('')}</div>`;
     return `<div class="medals"><div class="mt"><img src="${this.medal[Math.min(cur.m, 2)]}"><p>${text}</p></div><div class="mg">${kol(list.slice(0, half))}${kol(list.slice(half))}</div></div>`;
   }
