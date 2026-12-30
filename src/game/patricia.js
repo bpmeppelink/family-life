@@ -1,5 +1,5 @@
 // Patricia appt: klusjes, uitnodigingen en zomaar wat geflirt. Je telefoon trilt en het bericht opent pas als je erop tikt.
-// Nee zeggen kost niets, ze probeert het gewoon opnieuw.
+// Nee zeggen kost niets, ze probeert het een paar dagen later nog eens.
 // Sabina en Patricia vragen nooit tegelijk iets, en een klusje van Patricia vervalt als je het te lang laat liggen.
 import { UNLOCK } from './regina.js';
 import { MUZIEK } from './quests.js';
@@ -23,7 +23,7 @@ export const TASKS = [
 ];
 const THANKS = ['Ik heb alles gezien, Hans. Echt alles. Mijn verrekijker is beslagen.', 'Wat ben jij handig! Mijn man heeft twee linkerhanden en die doen allebei niks.', 'Zo! Daar moet ik even van gaan liggen. Er is nog plek naast me.', 'Als jij zo doorgaat, Hans, verhuis ik mijn man naar de logeerkamer.', 'Heerlijk om een man te zien die iets afmaakt.', 'Tegen Sabina zeg ik dat je geweldig bent in huis. De rest hou ik voor me.', 'Kijk nou, je zweet helemaal. Zal ik je even droog komen wrijven?', 'Ik heb een nat washandje voor je klaargelegd. En mezelf ook.'];
 const COMES = ['Zo goed! Ik kom je even persoonlijk bedanken. Doe de deur maar vast van het slot.', 'Daar krijg je een kusje voor. Blijf waar je bent, ik kom eraan!'];
-const NO = ['Nee? Ik hou wel van een beetje tegenstand.', 'Jammer. Dan vraag ik het straks nog een keer, maar dan met minder aan.', 'Bang voor Sabina? Dat maakt het juist spannend, schat.', 'Oké. Maar je weet me te vinden. Roze gordijntjes, deur op een kier.'];
+const NO = ['Nee? Ik hou wel van een beetje tegenstand.', 'Jammer. Dan vraag ik het later nog een keer, maar dan met minder aan.', 'Bang voor Sabina? Dat maakt het juist spannend, schat.', 'Oké. Maar je weet me te vinden. Roze gordijntjes, deur op een kier.'];
 const LATE = ['Laat maar, Hans. Ik doe het zelf wel. Zoals altijd.', 'Duurt het zo lang? Dat ben ik niet van je gewend.'];
 const YES = ['Mmm, wat gewillig. Zo heb ik ze graag.', 'Ik pak vast mijn verrekijker!', 'Braaf, Hans. Ik kijk mee.', 'Oeh, ik ga er even voor zitten.', 'Daar krijg je van mij iets lekkers voor.', 'Ik doe mijn gordijn alvast open.'];
 // zomaar een appje: vraag, en per antwoord wat ze terugstuurt
@@ -40,9 +40,8 @@ const CHAT = [
   { id: 'kruidig', can: (s) => s.baked, q: 'Wat ruikt het kruidig bij jou, Hans. Bewaar je een stukje voor me? Ik word er altijd zo lekker los van.', a: [['Het is oregano', 'Tuurlijk, schat. En ik ben de tandarts.'], ['Alleen voor Manny', 'Manny valt er alleen maar van in slaap. Ik juist niet.']] },
   { id: 'geheim', q: 'Zeg Hans, kun jij een geheim bewaren?', a: [['Ja, hoor', 'Mooi. Achterdeur, tien uur, en trek je schoenen uit op de mat.'], ['Nee, sorry', 'Jammer. Het was een heel leuk geheim. Met een strikje eromheen.']] },
 ];
-// hooguit drie appjes per dag: ochtend, middag en vroege avond. Op een feestdag twee, want dan komt de uitnodiging er nog bij.
-export const appHours = (day) => { const r = rng(day * 4391 + 11); for (let i = 0; i < 5; i++) r(); const l = [8.8 + r() * 1.7, 13.2 + r() * 1.8, 18 + r() * 1.5]; return day % 3 === 1 ? l.slice(0, 2) : l; };
-const APART = 180; // minuten op de klok tussen twee appjes
+// Per drie dagen: een feestdag met alleen de uitnodiging (party.js), een dag met een enkel appje, en een dag zonder. De speler vond haar te opdringerig.
+export const appHours = (day) => { if (day % 3 !== 2) return []; const r = rng(day * 4391 + 11); for (let i = 0; i < 5; i++) r(); return [r() < 0.5 ? 10 + r() * 5 : 17 + r() * 2.5]; };
 const FIRST = 40, PAUSE = 38, SHOW = 22, LIMIT = 110; // seconden
 
 export class Patricia {
@@ -56,11 +55,11 @@ export class Patricia {
     if (this.offer) { this.show -= dt; if (this.show <= 0) this.refuse(); return; }
     if (this.cur) { s.pat.t -= dt; if (s.pat.t <= 0) { s.pat = null; this.wait = PAUSE; g.hud.say(`Patricia: ${this.pick(LATE)}`); } return; }
     this.held = r.cur ? this.held + dt : 0; this.wait -= dt;
-    const n = s.today.app || 0, at = appHours(s.day)[n]; if (at === undefined || s.time < Math.max(at * 60, (s.today.appAt || 0) + APART)) return;
+    const n = s.today.app || 0, at = appHours(s.day)[n]; if (at === undefined || s.time < at * 60) return;
     if (this.wait > 0 || g.secret.busy || g.secret.quiet || r.offer || (r.cur && this.held < 60) || g.bell.waiting || g.bell.away || s.time >= 22 * 60) return;
-    const eve = s.time > 19 * 60, chats = CHAT.filter((c) => (!c.eve || eve) && (!c.can || c.can(s)) && !this.done.includes(c.id)); // twee klusjes, en 's avonds een kletspraatje
-    const count = (ok) => { if (ok) { s.today.app = n + 1; s.today.appAt = s.time; } };
-    if (n === 2 && chats.length) { count(this.send({ kind: 'chat', ...chats[Math.floor(Math.random() * chats.length)] })); return; }
+    const eve = s.time > 19 * 60, chats = CHAT.filter((c) => (!c.eve || eve) && (!c.can || c.can(s)) && !this.done.includes(c.id)); // om en om een klusje en een kletspraatje
+    const count = (ok) => { if (ok) { s.today.app = n + 1; } };
+    if (s.day % 2 && chats.length) { count(this.send({ kind: 'chat', ...chats[Math.floor(Math.random() * chats.length)] })); return; }
     const fits = (t) => t.can(g, s.chores) && !(r.cur && r.cur.ev === t.ev); let list = TASKS.filter((t) => fits(t) && !this.done.includes(t.id));
     if (!list.length) { this.done = []; list = TASKS.filter(fits); } if (!list.length) { this.wait = 20; return; }
     count(this.send(list[Math.floor(Math.random() * list.length)]));
