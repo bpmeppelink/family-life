@@ -69,8 +69,8 @@ export class Gnome {
   }
   get s() { const s = this.g.state; return (s.gnome ||= {}); }
   get owned() { return !!this.g.state.decor.kabouter; }
-  // met de gouden puntmuts op verstaat Hans hem ook als hij nuchter is
-  get awake() { return this.owned && (this.g.high.on || !!(this.s.muts && this.s.op)); }
+  // heeft Hans de gouden puntmuts, dan verstaat hij hem ook als hij nuchter is
+  get awake() { return this.owned && (this.g.high.on || !!this.s.muts); }
   get spot() { // waar hij nu staat
     if (this.hide) { const [x, y, base = y, up = 0] = HIDE[this.hide.at]; return { floor: TUIN, at: [x, y], base, up }; }
     return PLACES[this.s.place] || { floor: TUIN, at: DECOR.kabouter.at };

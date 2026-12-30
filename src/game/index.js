@@ -928,7 +928,7 @@ export class Game {
       g.fillStyle = 'rgba(20,30,10,0.3)'; g.fillRect(sx(p.x - 5), sy(p.y - 1), 10, 2); g.fillRect(sx(p.x - 4), sy(p.y - 2), 8, 4);
       const px = sx(p.x - ox), py = sy(p.y - oy);
       if (!garden && ph === 'play' && this._markT > 0) { // pijltje boven je hoofd als je een kamer binnenkomt
-        const ay = py - (this.state.gnome.muts && this.state.gnome.op ? 19 : 9) + Math.round(Math.sin(this.t * 7) * 1.5);
+        const ay = py - (this.pub.mutsOp ? 19 : 9) + Math.round(Math.sin(this.t * 7) * 1.5);
         g.fillStyle = '#3c2014'; g.fillRect(px + 3, ay - 1, 11, 4); g.fillRect(px + 5, ay + 3, 7, 2); g.fillRect(px + 7, ay + 5, 3, 2);
         g.fillStyle = '#ffd840'; g.fillRect(px + 4, ay, 9, 2); g.fillRect(px + 6, ay + 2, 5, 2); g.fillRect(px + 8, ay + 4, 1, 2);
       }
@@ -947,9 +947,9 @@ export class Game {
       const loadImg = p.carry === 'trash' ? this.loads.trash : p.dir === 'left' || p.dir === 'right' ? this.loads.side : this.loads.laundry;
       if (load && load[2]) g.drawImage(loadImg, px + load[0], py + load[1] + bob);
       g.drawImage(img, px, py);
-      const gold = this.state.gnome.muts && this.state.gnome.op && ph === 'play', hat = ph === 'play' && !gold && !p.bath && this.kast.hat(p.dir); // de hoed zakt mee met het hoofd
+      const gold = this.pub.mutsOp && ph === 'play', hat = ph === 'play' && !gold && !p.bath && this.kast.hat(p.dir); // de hoed zakt mee met het hoofd
       if (hat) g.drawImage(hat.img, px + hat.x, py + hat.y + (p.moving && !(this.busy > 0) ? 1 - Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES) % 2 : 0));
-      if (this.state.gnome.muts && this.state.gnome.op && ph === 'play' && !wetOn) g.drawImage(this.goldHat, px + 1, py - 9 + (p.moving ? Math.floor(p.u * WALK_FRAMES) % 2 : 0));
+      if (gold && !wetOn) g.drawImage(this.goldHat, px + 1, py - 9 + (p.moving ? Math.floor(p.u * WALK_FRAMES) % 2 : 0));
       if (toolImg && p.dir !== 'up') g.drawImage(toolImg, px + DIRV[p.dir][0] * 9, py + 11 + DIRV[p.dir][1] * 5 - (Math.floor(this.busy * 10) % 2));
       if (can && !((giet && p.dir === 'up') || (wetOn && zijw))) drawCan();
       this.joint.hand(g, px, py);

@@ -116,6 +116,7 @@ export class Pub {
     this.acc = [0, 1, 2, 3].map((i) => stuk(`acc${i}`)); this.ground = { rug: rug(), trap: trap(), hatch: hatch() }; this.floor = KROEG; this.henk = new KroegHenk(this); this.dames = new Dames(this); this.deal = new KroegDeal(this);
   }
   get in() { return this.g.floorIdx === KROEG; }
+  get mutsOp() { return this.in && !!this.s.muts; } // de gouden puntmuts gaat alleen in de kroeg op; daarbuiten zit hij in de rugzak
   get s() { return this.g.gnome.s; }
   one(l) { let q; do q = pick(l); while (q === this.last); this.last = q; return q; }
   fun(k) { const g = this.g, s = g.state, n = s.today['kroeg:' + k] = (s.today['kroeg:' + k] || 0) + 1; if (n <= 3) { s.happy = Math.min(100, s.happy + 3); g._gain(2); } g._hearts(g.player.x, g.player.y - 34); }
@@ -141,7 +142,7 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
     const g = this.g, m = this.s; m.pub = true; this.ask('Toon', 'Daar is hij! Welkom in De Gouden Puntmuts, Hans. Hier staat de klok stil, heb je geen bereik en is alles gratis.', [{ label: 'Droom ik?', fn: () => this.gift('Nee joh. Dromen zijn boven. Hier kun je gewoon jezelf zijn.') }, { label: 'Doe mij een biertje', fn: () => this.gift('Kijk, die hoort hier. Neem er zoveel als je wilt, je krijgt er nergens last van.') }]);
   }
   gift(t) {
-    const g = this.g, m = this.s; this.ask('Toon', `${t}\nEn deze is voor jou: de gouden puntmuts. Draag je hem, dan versta je Bertus altijd.`, [{ label: 'Opzetten!', fn: () => { m.muts = m.op = true; g.sound.sfx('quest'); g._confetti(); g._gain(20); g.saver.soon(); g.hud.say('Toon: Hij staat je goed! Hij zit in je rugzak als je hem af wilt zetten. En kom straks even bij me aan de bar, ik wil je iets vragen.'); } }]);
+    const g = this.g, m = this.s; this.ask('Toon', `${t}\nEn deze is voor jou: de gouden puntmuts. Zolang je hem hebt, versta je Bertus altijd.`, [{ label: 'Opzetten!', fn: () => { m.muts = true; g.sound.sfx('quest'); g._confetti(); g._gain(20); g.saver.soon(); g.hud.say('Toon: Hij staat je goed! Boven gaat hij in je rugzak, en hier gaat hij vanzelf weer op. En kom straks even bij me aan de bar, ik wil je iets vragen.'); } }]);
   }
   ask(who, text, opts) { this.g.hud.menus.ask(text, opts, portrait(who)); }
 
