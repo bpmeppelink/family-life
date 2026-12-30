@@ -919,7 +919,7 @@ export class Game {
     // de gieter: aan zijn arm als hij ermee loopt, schuin naar voren als hij giet
     const giet = ph === 'play' && this.busy > 0 && this.busyTool === 'can' && !p.sit, canOn = giet || (this.tool === 'can' && ph === 'play' && (garden || this.floorIdx === HUIS) && !(this.busy > 0) && !p.carry && !p.row && !p.sit && !p.bath);
     if (garden) f.canEntity.alpha = canOn ? 0 : 1; // dan staat hij niet ook nog naast de regenton
-    if (giet) img = this.sheet[p.dir + 'HoldIdle2']; else if (canOn && !wetOn) img = p.moving ? this.sheet[p.dir + 'Hold1'][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)] : this.sheet[p.dir + (this.t % 3.7 < 0.13 ? 'HoldBlink1' : 'HoldIdle1')];
+    if (giet) img = this.sheet[p.dir + 'Giet']; else if (canOn && !wetOn) img = p.moving ? this.sheet[p.dir + 'Hold1'][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)] : this.sheet[p.dir + (this.t % 3.7 < 0.13 ? 'HoldBlink1' : 'HoldIdle1')];
     const toolImg = this.busy > 0 && !p.sit && !giet ? this.toolImgs[this.busyTool || 'hand'] : null;
     if (!p.row && !this.caves.blink) actors.push({ base: p.y, sh: ph === 'play' && !this.nacht.losseSchaduw ? { img, x: p.x - ox, y: p.y - oy } : null, drawFn: (g) => {
       if (!garden) for (const [w, h] of [[26, 8], [20, 12]]) { g.fillStyle = 'rgba(255,240,190,0.16)'; g.fillRect(sx(p.x - w / 2), sy(p.y - h / 2 - 1), w, h); }

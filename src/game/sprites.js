@@ -62,7 +62,7 @@ function plaid(rect, x, y, w, h, oy, dark = false) {
 // Staand poppetje. Met walk = { swing, bob } krijg je alleen het bovenlijf (armzwaai -3..3, lijf 0 of 1 px omlaag);
 // de lopende benen komen uit walkLegs.
 export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, hold = 0 } = {}) {
-  // hold: 1 = een zak in een hand (die arm hangt stil), 2 = met twee handen iets voor je uit dragen, 3 = een arm omhoog met de paraplu, 4 = de zuigbuis vast
+  // hold: 1 = een zak in een hand (die arm hangt stil), 2 = met twee handen iets voor je uit dragen, 3 = een arm omhoog met de paraplu, 4 = de zuigbuis vast, 5 = met een hand gieten
   const idle = !walk, o = walk ? walk.dip : 0, sw = walk && hold !== 2 ? walk.swing : 0;
   if (dir === 'down' || dir === 'up') {
     const P = (x, y, w, h, c) => p.rect(x, y, w, h, c);
@@ -74,8 +74,9 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
       if (watch && !KIT.lang && n - m > 2) { P(x, y + n - 3, 2, 1, WATCH); P(x + (x > 8 ? 1 : 0), y + n - 3, 1, 1, DIAL); }
     };
     if (hold === 2) { plaid(P, 2, 13 + o, 2, 4, o); plaid(P, 12, 13 + o, 2, 4, o, true); } else {
-      arm(2, aL, false, dir === 'up');
+      if (hold === 5 && dir === 'down') { plaid(P, 2, 13 + o, 2, 3, o); P(2, 16 + o, 2, 1, BLUED); } else arm(2, aL, false, dir === 'up');
       if (hold === 3) { plaid(P, 12, 13 + o, 2, 4, o, true); P(13, 14 + o, 2, 3, BLUED); P(14, 12 + o, 2, 3, HANDD); P(14, 12 + o, 1, 2, HAND); }
+      else if (hold === 5 && dir === 'up') plaid(P, 12, 13 + o, 2, 4, o, true);
       else arm(12, aR, true, dir === 'down');
     }
     plaid(P, 4, 12 + o, 8, 9, o); plaid(P, 10, 13 + o, 2, 8, o, true); P(4, 20 + o, 1, 1, dir === 'down' ? JEANS : JEANSD); P(11, 20 + o, 1, 1, dir === 'down' ? JEANSD : JEANS); // de zoom loopt rond
@@ -110,7 +111,7 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
     plaid(R, 5, 12 + o, 7, 9, o); plaid(R, 10, 13 + o, 2, 8, o, true); R(5, 20 + o, 1, 1, JEANS); if (KIT.romp) KIT.romp(R, 'left', o); else R(5, 12 + o, 4, 1, BLUED);
     // mouw met een omslag bij de elleboog; naar links zie je zijn linkerarm, en dus het horloge
     if (armUp) { plaid(R, 4, 13, 3, 5 - armUp + 1, 0); R(4, 19 - armUp, 3, 1, BLUED); R(4, 20 - armUp, 3, 2, HAND); }
-    else if (hold === 2) { R(5, 13 + o, 4, 3, BLUE); R(5, 15 + o, 4, 1, LINE); R(4, 15 + o, 3, 3, BLUE); R(3, 15 + o, 1, 3, BLUED); R(-1, 15 + o, 4, 3, ARM); R(-1, 17 + o, 4, 1, ARMD); if (KIT.lang) R(-1, 15 + o, 2, 3, HAND); else if (!flip) R(1, 15 + o, 1, 3, WATCH); }
+    else if (hold === 2 || hold === 5) { R(5, 13 + o, 4, 3, BLUE); R(5, 15 + o, 4, 1, LINE); R(4, 15 + o, 3, 3, BLUE); R(3, 15 + o, 1, 3, BLUED); R(-1, 15 + o, 4, 3, ARM); R(-1, 17 + o, 4, 1, ARMD); if (KIT.lang) R(-1, 15 + o, 2, 3, HAND); else if (!flip) R(1, 15 + o, 1, 3, WATCH); }
     else if (hold === 3) { R(6, 13 + o, 3, 4, BLUE); R(6, 16 + o, 3, 1, LINE); R(5, 14 + o, 1, 3, BLUED); R(1, 13 + o, 4, 3, ARM); R(3, 15 + o, 2, 1, ARMD); if (KIT.lang) R(1, 13 + o, 2, 3, HAND); else if (!flip) R(3, 13 + o, 1, 3, WATCH); }
     else if (hold === 4) { for (let y = 0; y < 6; y++) { const x = 6 - Math.round(y * 0.7); R(x, 13 + o + y, 3, 1, y > 3 ? ARM : y === 3 ? BLUED : y === 1 ? LINE : BLUE); } R(1, 18 + o, 3, 3, HAND); R(1, 20 + o, 3, 1, HANDD); }
     // de mouw heeft een donker randje, zodat de arm loskomt van de ruit op het lijf
@@ -195,6 +196,7 @@ export function charSheet(messy = false, kit = 'blauw') {
       sheet[d + 'HoldIdle' + h] = makeSprite(16, 30, (p) => drawChar(p, d, null, { hold: h }));
     }
     sheet[d + 'HoldBlink1'] = makeSprite(16, 30, (p) => drawChar(p, d, null, { hold: 1, eyesClosed: true }));
+    sheet[d + 'Giet'] = makeSprite(16, 30, (p) => drawChar(p, d, null, { hold: 5 }));
     sheet[d + 'Use'] = makeSprite(16, 30, (p) => drawChar(p, d, null, { armUp: 4 }));
   }
   const lie = (closed) => {
@@ -294,7 +296,7 @@ export function vacuumLayers() {
   };
 }
 
-// De gieter in Hans zijn hand, per kijkrichting: loop = hangend aan zijn arm, giet = schuin naar voren met twee handen.
+// De gieter in Hans zijn hand, per kijkrichting: loop = hangend aan zijn arm, giet = schuin naar voren, ook met een hand.
 // tuit is de plek van de broes bij het gieten (in de maat van het poppetje), daar komt het water uit.
 const GI = '#2f78b4', GIL = '#5ca4d8', GIH = '#a4d4f0', GID = '#1f5484';
 export function canLayers() {
@@ -309,9 +311,9 @@ export function canLayers() {
   const spiegel = (c) => { const q = canvas(c.width, c.height), x = q.getContext('2d'); x.scale(-1, 1); x.drawImage(c, -(VAC * 2 + 16), 0); return q; };
   return {
     left: { ...side, tuit: [-10, 24] }, right: { loop: spiegel(side.loop), giet: spiegel(side.giet), tuit: [27, 24] },
-    down: { tuit: [8, 27],
+    down: { tuit: [2, 28],
       loop: vacLayer((p) => { p.rect(-1, 20, 1, 2, GID); p.rect(4, 20, 1, 2, GID); p.rect(0, 19, 4, 1, GID); bol(p, -2, 22, 8, 7); p.rect(0, 22, 4, 5, GID); p.rect(1, 25, 2, 3, GIL); p.rect(0, 21, 4, 4, GIH); p.rect(0, 24, 4, 1, GIL); p.rect(1, 22, 2, 1, GI); p.rect(1, 23, 2, 1, GIL); hand(p, 1, 18); }),
-      giet: vacLayer((p) => { p.rect(3, 16, 10, 1, GID); bol(p, 3, 17, 10, 6); p.rect(6, 20, 4, 3, GI); p.rect(5, 22, 6, 4, GIH); p.rect(5, 25, 6, 1, GIL); p.rect(6, 23, 4, 1, GI); p.rect(6, 24, 4, 1, GIL); hand(p, 2, 17); hand(p, 12, 17); }) },
+      giet: vacLayer((p) => { p.rect(0, 18, 6, 1, GID); p.rect(-1, 18, 1, 3, GID); p.rect(6, 18, 1, 3, GID); bol(p, -2, 20, 9, 6); p.rect(1, 22, 3, 3, GI); p.rect(0, 24, 5, 4, GIH); p.rect(0, 27, 5, 1, GIL); p.rect(1, 25, 3, 1, GI); p.rect(1, 26, 3, 1, GIL); hand(p, 2, 17); }) },
     up: { tuit: [19, 7],
       loop: vacLayer((p) => { p.rect(11, 20, 6, 1, GID); p.rect(11, 20, 1, 2, GID); p.rect(16, 20, 1, 2, GID); bol(p, 10, 22, 8, 7); p.rect(13, 21, 2, 6, GID); p.rect(13, 21, 1, 6, GIL); hand(p, 13, 19); }),
       giet: vacLayer((p) => { p.line(17, 13, 19, 9, GI); p.line(18, 13, 20, 9, GID); p.rect(17, 6, 5, 2, GIL); p.rect(17, 6, 5, 1, GIH); bol(p, 11, 11, 8, 7); p.rect(13, 14, 5, 1, GID); hand(p, 14, 15); }) },
