@@ -1,6 +1,7 @@
 // Bewaren gaat altijd vanzelf: na alles wat meetelt, elke paar seconden, en als je van app wisselt of de pagina sluit.
 // Zo ga je met "Verder spelen" altijd verder waar je was. Midden in een gesprek, minigame of gebeurtenis wordt niet bewaard:
 // sluit je dan af, dan begin je er vlak voor. Zo raak je niets half kwijt en krijg je niets dubbel.
+import { TOOLS } from './hud.js';
 import { TASKS as REGINA } from './regina.js';
 import { TASKS as PATRICIA } from './patricia.js';
 
@@ -76,6 +77,6 @@ export class Saver {
       if (g.regina.offer) g.pat.offer = null; Object.assign(g.bell, l.bell);
     }
     if (q) g.caves.ensure(q.floor); if (!q || !g.floors[q.floor] || !g._fits(g.floors[q.floor], q.x, q.y)) return false;
-    g.floorIdx = q.floor; p.x = q.x; p.y = q.y; p.dir = q.dir || 'down'; g.tool = q.tool || 'hand'; g.seedKind = q.seed || 'wortel'; g._enterFloor(); return true;
+    g.floorIdx = q.floor; p.x = q.x; p.y = q.y; p.dir = q.dir || 'down'; g.tool = TOOLS.some((t) => t.id === q.tool) ? q.tool : 'hand'; g.seedKind = q.seed || 'wortel'; g._enterFloor(); return true;
   }
 }
