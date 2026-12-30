@@ -47,7 +47,7 @@ const opStoep = (im, ox) => {
   const c = makeSprite(16, 37, (p) => { p.rect(0, 0, 16, 37, '#ffffff'); p.rect(1, 1, 14, 36, '#a8dcf0'); p.rect(1, 15, 14, 22, '#6cb050'); p.rect(4, 26, 8, 11, '#c8b49c'); p.rect(1, 1, 2, 36, '#245244'); }, { outline: false }), x = c.getContext('2d');
   x.beginPath(); x.rect(1, 1, 14, 36); x.clip(); x.drawImage(im, 8 - ox, 37 - im.height); return c;
 };
-const HOI = { henk: 'Ja, doe eens open! Ik heb niet de hele dag!', kwame: 'Goedemiddag! Ik dacht: ik bel netjes aan.', activist: 'Hoi! Ik klop liever, want bellen kost stroom.', anita: 'Joehoe, lieverd! Ik kom even aan de voorkant.', manny: 'Hé man. Is dit een deur?', sem: 'Hans! Ik ben het! Sem! Ik!', patricia: 'Joehoe, buurman! Dit keer kom ik om te praten.', joost: 'Goedemorgen! Middag? Goedendag!', marloes: 'Dag Hans! Ik heb drie keer gebeld. Netjes, hè?' };
+const HOI = { politicus: 'Goedendag, Hans. Ik sta hier geloof ik al een tijdje.', henk: 'Ja, doe eens open! Ik heb niet de hele dag!', kwame: 'Goedemiddag! Ik dacht: ik bel netjes aan.', activist: 'Hoi! Ik klop liever, want bellen kost stroom.', anita: 'Joehoe, lieverd! Ik kom even aan de voorkant.', manny: 'Hé man. Is dit een deur?', sem: 'Hans! Ik ben het! Sem! Ik!', patricia: 'Joehoe, buurman! Dit keer kom ik om te praten.', joost: 'Goedemorgen! Middag? Goedendag!', marloes: 'Dag Hans! Ik heb drie keer gebeld. Netjes, hè?' };
 
 export class Doorbell {
   constructor(game) { this.g = game; this.ring = 0; this.again = 0; this.img = null; this.who = 'patricia'; }
