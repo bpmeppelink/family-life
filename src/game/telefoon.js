@@ -67,3 +67,17 @@ export const phoneCss = `
 #l2call { position: absolute; right: calc(50% + min(28vw, 310px) + 1vh); bottom: 1.5vh; height: 62vh; visibility: hidden; z-index: 3; } #l2call.show { visibility: visible; } #fmenu .talk .tf.oproep { height: min(64vh, ${u(132)}); width: calc(min(64vh, ${u(132)}) * 0.56); flex: none !important; align-self: center; } #fmenu .talk .tf img { max-width: none; border: 0; padding: 0; background: none; margin: auto; } #fmenu .talk .tf .rond { width: 74%; height: auto; border-radius: 50%; } #fmenu .talk .tf .waas { width: 120%; height: 120%; }
 .fl #l2pop .wbtn, #l2pop .wbtn { border: 0; border-image: none; min-height: ${u(21)}; border-radius: ${u(7)}; background: #e4e8f0; color: #30384c; text-shadow: none; box-shadow: none; } #l2pop .wbtn.go { background: #1c7c70 !important; color: #fff; }
 `;
+
+// de Dorpswinkel: dezelfde telefoon, maar dan een kwartslag gedraaid. Alleen de buitenkant; wat er te koop is staat in menus.js
+export const winkelCss = `
+#fmenu.winkel .win { margin: 0; height: ${u(199)}; max-height: 98.5vh; padding: ${u(27)} 0 0; border: solid #14161f; border-image: none; border-width: ${u(4)} ${u(6)}; border-radius: ${u(17)}; background: linear-gradient(#e03c30 ${u(25)}, #b82c24 ${u(25)} ${u(26)}, #fff8ea ${u(26)}); background-clip: padding-box; box-shadow: 0 0 0 ${u(0.9)} #7c86a0, 0 ${u(4)} ${u(12)} #000a; text-shadow: none; }
+#fmenu.winkel .win::before { content: ''; position: absolute; left: ${u(-4.4)}; top: 42%; width: ${u(2.6)}; height: ${u(2.6)}; border-radius: 50%; background: #3c5c94; } #fmenu.winkel .win::after { content: ''; position: absolute; right: ${u(-3.8)}; top: 38%; height: 24%; width: ${u(1.4)}; border-radius: 9px; background: #59627a; }
+#fmenu.winkel .tabs { left: ${u(5)}; top: ${u(3)}; gap: ${u(2)}; }
+#fmenu.winkel .tab { height: ${u(23)}; border: 0; border-radius: ${u(6)} ${u(6)} 0 0; background: #ffffff2e; color: #fff; padding: 0 ${u(5)}; } #fmenu.winkel .tab.on { background: #fff8ea; color: #a82420; }
+#fmenu.winkel .x { right: ${u(3)}; top: ${u(2.5)}; width: ${u(20)}; height: ${u(20)}; border: 0; border-image: none; border-radius: 50%; background: #ffffff; }
+#fmenu.winkel .balk { position: absolute; right: ${u(28)}; top: 0; height: ${u(25)}; display: flex; align-items: center; gap: ${u(6)}; color: #fff; line-height: 0.85; font-size: ${u(13)}; text-align: right; } #fmenu.winkel .balk small { color: #ffe0d4; font-size: ${u(8.5)}; } #fmenu.winkel .balk b { font-weight: 400; background: #00000030; border-radius: ${u(6)}; padding: ${u(2.5)} ${u(5)}; line-height: 1; }
+#fmenu.winkel .sl { border: 0; border-image: none; border-radius: ${u(5)}; background: #ffffff; box-shadow: inset 0 0 0 ${u(0.8)} #ecd8b8, 0 ${u(1)} 0 #e4cca4; } #fmenu.winkel .sl.on { background: #fff0c0; box-shadow: inset 0 0 0 ${u(1.6)} #e03c30, 0 ${u(1)} 0 #e4cca4; }
+#fmenu.winkel .wbtn { border: 0; border-image: none; border-radius: ${u(10)}; background: #e8dcc8; color: #5a2410; min-height: ${u(22)}; padding: 0 ${u(9)}; } #fmenu.winkel .wbtn.go { background: #2c9448; color: #fff; box-shadow: 0 ${u(1.4)} 0 #1c6830; } #fmenu.winkel .wbtn:disabled { filter: none; background: #e0d6c6; color: #8c7c68; box-shadow: none; }
+#fmenu.winkel .side > div > .sl:not(.pic) { width: ${u(74)} !important; height: ${u(57)} !important; }
+@media (max-aspect-ratio: 19/10) { #fmenu.winkel .balk span { display: none; } }
+`;

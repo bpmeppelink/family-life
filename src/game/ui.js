@@ -6,7 +6,7 @@ import bordMuziek from '../images/start/muziek.webp';
 import { canvas } from './pix.js';
 import { folkCss } from './dorpsboek.js';
 import { karakterCss } from './karakter.js';
-import { phoneCss } from './telefoon.js';
+import { phoneCss, winkelCss } from './telefoon.js';
 import { gesprekCss } from './gesprek.js';
 import { mailCss } from './mailcss.js';
 
@@ -72,6 +72,7 @@ export const uiCss = () => {
 ${folkCss}
 ${karakterCss}
 ${phoneCss}
+${winkelCss}
 ${gesprekCss()}
 ${mailCss}
 #fmenu .quest { flex: 1.25; min-width: 0; } #fmenu .list { flex: 1; min-width: 0; }
