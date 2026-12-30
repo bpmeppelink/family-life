@@ -80,6 +80,7 @@ const css = () => `
 #l2hot .sl { width: calc(var(--u) * 21); height: calc(var(--u) * 21); } #l2hot .sl img { width: calc(var(--u) * 16); height: calc(var(--u) * 16); } #l2hot .sl i { font-size: calc(var(--u) * 9); }
 #l2hot .sl::after { content: ''; position: absolute; inset: calc(var(--u) * -4) 0 calc(var(--u) * -8); }
 #l2hot:not(.open) .sl:not(.on) { display: none; } #l2hot:not(.open) .sl { border-color: transparent; border-image: none; background: none; } #l2hot.open ~ .nt { display: none; }
+#l2hot:not(.open)::after { content: ''; margin: 0 calc(var(--u) * 1.5) 0 calc(var(--u) * 0.5); border: calc(var(--u) * 3.5) solid transparent; border-left: calc(var(--u) * 4) solid #8a4418; border-right: 0; } /* pijltje: hier klapt iets uit */
 #l2ui:has(#l2dr.show) #l2hot, #l2ui:has(#l2dr.show) .nt { display: none; } /* tijdens een gebeurtenis telt alleen die ene opdracht */
 #l2act { position: absolute; right: calc(1.6vw + var(--u) * 22); bottom: 4vh; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: auto; }
 #l2act .btn { width: clamp(62px, 20vh, 92px); height: clamp(62px, 20vh, 92px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff9080, #d83038 58%, #901820); border: 3px solid #100c18; outline: 3px solid #f8d868; outline-offset: -5px; box-shadow: 0 4px 0 #100c18; font-size: clamp(34px, 12vh, 58px); text-shadow: 0 3px 0 #58101c; display: flex; align-items: center; justify-content: center; padding: 0; }

@@ -78,6 +78,7 @@ export const winkelCss = `
 #fmenu.winkel .balk { position: absolute; right: ${u(28)}; top: 0; height: ${u(25)}; display: flex; align-items: center; gap: ${u(6)}; color: #fff; line-height: 0.85; font-size: ${u(13)}; text-align: right; } #fmenu.winkel .balk small { color: #ffe0d4; font-size: ${u(8.5)}; } #fmenu.winkel .balk b { font-weight: 400; background: #00000030; border-radius: ${u(6)}; padding: ${u(2.5)} ${u(5)}; line-height: 1; }
 #fmenu.winkel .sl { border: 0; border-image: none; border-radius: ${u(5)}; background: #ffffff; box-shadow: inset 0 0 0 ${u(0.8)} #ecd8b8, 0 ${u(1)} 0 #e4cca4; } #fmenu.winkel .sl.on { background: #fff0c0; box-shadow: inset 0 0 0 ${u(1.6)} #e03c30, 0 ${u(1)} 0 #e4cca4; }
 #fmenu.winkel .wbtn { border: 0; border-image: none; border-radius: ${u(10)}; background: #e8dcc8; color: #5a2410; min-height: ${u(22)}; padding: 0 ${u(9)}; } #fmenu.winkel .wbtn.go { background: #2c9448; color: #fff; box-shadow: 0 ${u(1.4)} 0 #1c6830; } #fmenu.winkel .wbtn:disabled { filter: none; background: #e0d6c6; color: #8c7c68; box-shadow: none; }
+#fmenu.winkel .side { --u: calc(clamp(1.6px, 0.485vh, 3.2px) * var(--k, 1)); font-size: ${u(11.5)}; } #fmenu.winkel .side > * { flex-shrink: 0; max-width: 100%; } #fmenu.winkel .side .grow { flex: 1 0 auto; }
 #fmenu.winkel .side > div > .sl:not(.pic) { width: ${u(74)} !important; height: ${u(57)} !important; }
 @media (max-aspect-ratio: 19/10) { #fmenu.winkel .balk span { display: none; } }
 `;

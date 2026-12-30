@@ -48,16 +48,17 @@ export function volgende(S) {
   S.worp = []; S.eind = null; S.voor = S.sp[S.aan].rest;
 }
 
-// ---------- de dorpsgenoten: van klungel naar kampioen. s = spreiding in beeldpunten, mik = waar hij graag op gooit ----------
+// ---------- de dorpsgenoten: van klungel naar kampioen. s = spreiding in beeldpunten, mik = waar hij punten mee maakt, per beurt een ander vak ----------
 export const DORP = [
-  { id: 'pastoor', n: 'Vader Wijwater', s: 25, mik: V(25, 2) }, { id: 'raadslid', n: 'Dommelstra', s: 20, mik: V(25, 2) }, { id: 'activist', n: 'Robin', s: 16.5, mik: V(16, 1) }, { id: 'henk', n: 'Boer Henk', s: 14, mik: V(20, 1) }, { id: 'anita', n: 'Anita', s: 12, mik: V(19, 3) },
+  { id: 'pastoor', n: 'Vader Wijwater', s: 21.5, mik: [V(20, 1), V(19, 1), V(20, 1), V(16, 1)] }, { id: 'raadslid', n: 'Dommelstra', s: 17.8, mik: [V(20, 1), V(20, 1), V(19, 1), V(20, 1), V(18, 1)] }, { id: 'activist', n: 'Robin', s: 15.8, mik: [V(16, 1), V(20, 1), V(19, 1)] }, { id: 'henk', n: 'Boer Henk', s: 14, mik: V(20, 1) }, { id: 'anita', n: 'Anita', s: 12, mik: V(19, 3) },
   { id: 'manny', n: 'Manny', s: 10.2, mik: V(20, 3) }, { id: 'patricia', n: 'Patricia', s: 8.6, mik: V(20, 3) }, { id: 'wong', n: 'Meneer Wong', s: 7.3, mik: V(20, 3) }, { id: 'kwame', n: 'Kwame', s: 6.2, mik: V(20, 3) }, { id: 'barend', n: 'Barend', s: 4.9, mik: V(20, 3) },
 ];
 // waar mikt hij? Eerst kijken of hij uit kan, anders iets moois overhouden, en anders gewoon punten maken
 export function doel(S, D) {
-  const rest = S.sp[S.aan].rest, over = 3 - S.worp.length, dub = S.opt.uit === 'dubbel', weg = uitgooien(rest, over, dub); if (weg) return weg[0];
+  const rest = S.sp[S.aan].rest, over = 3 - S.worp.length, dub = S.opt.uit === 'dubbel', weg = uitgooien(rest, over, dub), st = S.sp[S.aan].st;
+  if (weg && (D.s < 9 || !weg.some((h) => h.n === 25) || (rest === 50 && over === 1))) return weg[0]; // wie niet zo goed gooit, begint niet aan een uitgooi over de roos
   if (rest > 1 && rest <= 60) { for (const g of [32, 40, 16, 24, 8, 20, 36, 4, 12, 2]) { const n = rest - g; if (n > 0 && n <= 20) return V(n, 1); } }
   if (rest <= 180 && rest > 60) { const v = ENKEL.find((h) => { const w = uitgooien(rest - h.n * 3, Math.max(1, over - 1), dub); return w && D.s < 9; }); if (v) return V(v.n, 3); }
-  return D.mik;
+  return Array.isArray(D.mik) ? D.mik[Math.floor((st.d - S.worp.length) / 3) % D.mik.length] : D.mik;
 }
 export function normaal(r = Math.random) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.2832 * r()); }
