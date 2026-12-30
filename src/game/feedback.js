@@ -2,7 +2,7 @@
 // Het spel verstuurt dus zelf niets, en er staat bewust geen adres, nummer of naam van de maker in: deze code is openbaar.
 import { makeSprite } from './pix.js';
 
-const envelop = () => makeSprite(16, 13, (p) => { p.rect(1, 2, 14, 10, '#fff6dc'); p.rect(1, 11, 14, 1, '#dcb880'); p.line(1, 2, 7, 7, '#a8703c'); p.line(14, 2, 8, 7, '#a8703c'); p.rect(6, 6, 4, 3, '#e03848'); p.rect(7, 9, 2, 1, '#a81c30'); });
+export const envelop = () => makeSprite(16, 13, (p) => { p.rect(1, 2, 14, 10, '#fff6dc'); p.rect(1, 11, 14, 1, '#dcb880'); p.line(1, 2, 7, 7, '#a8703c'); p.line(14, 2, 8, 7, '#a8703c'); p.rect(6, 6, 4, 3, '#e03848'); p.rect(7, 9, 2, 1, '#a81c30'); });
 const SLEUTEL = 'family-life-feedback', MAX = 1500;
 const lees = () => { try { return localStorage.getItem(SLEUTEL) || ''; } catch { return ''; } };
 
@@ -19,13 +19,15 @@ export class Feedback {
   get leeg() { return !this.tekst.trim(); }
   zet(t) { this.tekst = t; try { if (t) localStorage.setItem(SLEUTEL, t); else localStorage.removeItem(SLEUTEL); } catch { /* dan blijft het alleen bewaard zolang het spel open is */ } }
   knop() { const b = this.m.el.querySelector('[data-a="fbstuur"]'); if (b) b.disabled = this.leeg; }
-  open() { this.stand = 'typ'; this.hoog = window.innerHeight; this.m.open({ id: 'feedback' }); }
+  // titel = geopend vanaf het startscherm: dan is er nog geen spel geladen en ga je daar ook weer naar terug
+  open(titel = false) { this.titel = titel; this.stand = 'typ'; this.hoog = window.innerHeight; this.m.open({ id: 'feedback' }); }
   // Het toetsenbord bedekt op een liggende telefoon de helft van het scherm. Dan vult alleen het tekstvak wat er overblijft.
   maat() {
     const w = this.m.el.querySelector('.win.fb'); if (!w) return; const vv = window.visualViewport, h = vv ? vv.height : window.innerHeight, typt = document.activeElement === this.veld && h < this.hoog * 0.75;
     w.classList.toggle('typt', typt); w.style.cssText = typt ? `top:${vv ? vv.offsetTop : 0}px;height:${h}px` : '';
   }
-  bericht() { const s = this.m.s; return `Feedback over Family Life:\n\n${this.tekst.trim()}\n\n(Speldag ${s.day}, niveau ${s.level}, scherm ${window.innerWidth}x${window.innerHeight})`; }
+  uit() { if (this.titel) this.m.close(); else this.m.book('options'); }
+  bericht() { const s = this.m.s; return `Feedback over Family Life:\n\n${this.tekst.trim()}\n\n(${this.titel ? '' : `Speldag ${s.day}, niveau ${s.level}, `}scherm ${window.innerWidth}x${window.innerHeight})`; }
   // tekst na het delen: de telefoon vertelt niet of het bericht echt verstuurd is, dus het blijft staan tot de speler op Klaar tikt
   async stuur() {
     if (this.leeg || this.bezig) return; const text = this.bericht(); this.bezig = true; let stand = '';
@@ -38,7 +40,7 @@ export class Feedback {
     const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0;user-select:text;-webkit-user-select:text'; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* lukt niet */ } a.remove(); return ok;
   }
   act(v) {
-    if (v === 'klaar') { this.zet(''); this.m.book('options'); } else if (v === 'terug') this.m.book('options'); else if (v === 'toets') this.veld.blur(); else if (v === 'typ') { this.stand = 'typ'; this.m.draw(); }
+    if (v === 'klaar') { this.zet(''); this.uit(); } else if (v === 'terug') this.uit(); else if (v === 'toets') this.veld.blur(); else if (v === 'typ') { this.stand = 'typ'; this.m.draw(); }
   }
   html() {
     const m = this.m, tabs = [['feedback', 'Feedback geven', m.ic.feedback ||= envelop().toDataURL()]], frame = (b) => m.frame(`<div class="body">${b}</div>`, { tabs, on: 'feedback', cls: 'fb' });
@@ -48,11 +50,13 @@ export class Feedback {
     }
     const t = this.tekst.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     return frame(`<div class="fbk"><p class="fbuit">Wat vind je leuk, wat kan beter, of wat ging er mis?</p><textarea id="fbtekst" maxlength="${MAX}" aria-label="Jouw feedback" placeholder="Tik hier en typ je bericht">\n${t}</textarea>
-      <div class="fbo"><small>${this.stand === 'mis' ? '<span class="bad">Delen lukt niet in deze browser. Maak een schermfoto van je bericht en stuur die.</span>' : 'Tik op Versturen en stuur het via WhatsApp of mail naar de maker van dit spel. Je speldag, niveau en schermmaat gaan mee.'}</small>${m.btn('Terug', 'fb:terug')}${m.btn('Versturen', 'fbstuur', { go: true, off: this.leeg })}</div><button class="wbtn go fbdicht" data-a="fb:toets">Klaar</button></div>`);
+      <div class="fbo"><small>${this.stand === 'mis' ? '<span class="bad">Delen lukt niet in deze browser. Maak een schermfoto van je bericht en stuur die.</span>' : `Tik op Versturen en stuur het via WhatsApp of mail naar de maker van dit spel. ${this.titel ? 'Je schermmaat gaat' : 'Je speldag, niveau en schermmaat gaan'} mee.`}</small>${m.btn('Terug', 'fb:terug')}${m.btn('Versturen', 'fbstuur', { go: true, off: this.leeg })}</div><button class="wbtn go fbdicht" data-a="fb:toets">Klaar</button></div>`);
   }
 }
 
 export const feedbackCss = `
+#fmenu .fbgroot { min-height: calc(var(--u) * 33); padding: 0 calc(var(--u) * 13); font-size: calc(var(--u) * 16) !important; gap: calc(var(--u) * 6); } #fmenu .fbgroot img { height: calc(var(--u) * 19); image-rendering: pixelated; }
+#fstart .musicbtn.fbstart { top: auto; bottom: calc(var(--u) * 5); width: calc(var(--u) * 110); height: calc(var(--u) * 32); font-size: calc(var(--u) * 12) !important; gap: calc(var(--u) * 3); } #fstart .fbstart img { margin: 0; height: calc(var(--u) * 14); image-rendering: pixelated; }
 #fmenu .fbk { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 4); padding-top: calc(var(--u) * 3); }
 #fmenu .fbk textarea { flex: 1; min-height: 0; box-sizing: border-box; width: 100%; resize: none; padding: calc(var(--u) * 4) calc(var(--u) * 5); border: calc(var(--u) * 1.5) solid #8c4c20; border-radius: 0; outline: none; background: #fff6dc; color: #4a3020; font: inherit; line-height: 1.15; -webkit-user-select: text; user-select: text; touch-action: pan-y; }
 #fmenu .fbk textarea:focus { border-color: #d07818; background: #fffaec; } #fmenu .fbk textarea::placeholder { color: #94683f; opacity: 1; }
