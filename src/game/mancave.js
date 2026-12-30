@@ -126,7 +126,7 @@ Object.assign(MiniGames.prototype, {
     G.key = (c) => c === 'Space' && G.tap(); G.auto = () => { G.x = CX; G.y = CY; G.mik = 1; G.wacht = 0; G.tap(); };
     G.draw = (x, dt) => {
       const P = new Pen(x), klaar = G.darts.length >= 3; x.drawImage(bord(), 0, 0);
-      if (G.wacht > 0) { G.wacht -= dt; if (G.wacht <= 0 && klaar && !this.over) this.finish(G.som, `${G.som} punten!`, G.som >= 90 ? 3 : G.som >= 50 ? 2 : G.som >= 20 ? 1 : 0, G.som); }
+      if (G.wacht > 0) { G.wacht -= dt; if (G.wacht <= 0 && klaar && !this.over) G.perfect = G.som >= 120, this.finish(G.som, `${G.som} punten!`, G.som >= 90 ? 3 : G.som >= 50 ? 2 : G.som >= 20 ? 1 : 0, G.som); }
       else if (!klaar && !this.over) { G.u += dt * 0.92 * snel; const v = heen(G.u) * (R + 8); if (G.mik) G.y = CY + v; else { G.x = CX + v; G.y = CY; } }
       G.darts.forEach(([a, b], i) => pijl(P, a, b, ['#e83840', '#3890e8', '#f8c030'][i]));
       if (G.wacht <= 0 && !klaar && !this.over) {

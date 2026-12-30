@@ -76,7 +76,7 @@ Object.assign(MiniGames.prototype, {
       x.restore();
       G.goodT = Math.max(0, (G.goodT || 0) - dt); if (G.goodT) text(x, G.good, LX + G.goodL * LW + LW / 2, 118 + G.goodT * 20, 18, G.good === 'Perfect!' ? '#ffe858' : '#c8ff98'); if (G.combo > 4) text(x, `${G.combo} op rij`, W / 2, 100, 16, '#ffffff');
       if (t < lead - 0.3) { text(x, gig ? name : song.name, W / 2, 104, 24, '#ffe858'); text(x, gig ? `met "${song.name}"` : t < 1.4 ? 'Klaar?' : 'Een, twee, drie...', W / 2, 124, 17, '#ffffff'); }
-      if (t > last + 0.7 && !this.over) { const k = (G.hit - Math.max(0, G.stray - notes.length * 0.1) * 0.35) / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; this.finish(s, (gig ? ['Het publiek zoekt zijn jas', 'Een beleefd applausje', 'De hele kamer klapt mee!', 'Toegift! Toegift!'] : ['Dat was vooral veel lawaai', 'Het begint ergens op te lijken', 'Dat klinkt als een echte band!', 'Wat een samenspel!'])[s], s); }
+      if (t > last + 0.7 && !this.over) { const k = (G.hit - Math.max(0, G.stray - notes.length * 0.1) * 0.35) / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; G.perfect = G.hit === notes.length && !G.stray; this.finish(s, (gig ? ['Het publiek zoekt zijn jas', 'Een beleefd applausje', 'De hele kamer klapt mee!', 'Toegift! Toegift!'] : ['Dat was vooral veel lawaai', 'Het begint ergens op te lijken', 'Dat klinkt als een echte band!', 'Wat een samenspel!'])[s], s); }
     };
     return G;
   },

@@ -157,6 +157,14 @@ Sound.prototype.ster = function (i, laatste = false, wacht = 0) {
   if (laatste) { for (const h of STERTOON) if (h !== f) klok(h, 0.07, 1.2, 0.015); [1568, 2093, 2637, 3136].forEach((h, k) => toon(h, 0.06 - k * 0.008, 0.45, 0.1 + k * 0.065)); }
   setTimeout(() => { uit.disconnect(); terug.disconnect(); echo.disconnect(); }, (wacht + 3) * 1000);
 };
+// Foutloos: na de drie sterren trekt er een regenboog overheen, met een snel loopje omhoog en een open akkoord dat blijft hangen.
+Sound.prototype.perfect = function () {
+  this.resume(); const c = this.ctx, t = c.currentTime + 0.002, uit = c.createGain(), echo = c.createDelay(0.5), terug = c.createGain(); uit.gain.value = 0.5; echo.delayTime.value = 0.17; terug.gain.value = 0.3; uit.connect(this.master); uit.connect(echo); echo.connect(terug); terug.connect(this.master); terug.connect(echo);
+  const toon = (f, v, len, at, type = 'sine') => { const o = c.createOscillator(), g = c.createGain(), q = t + at; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, q); g.gain.linearRampToValueAtTime(v, q + 0.004); g.gain.exponentialRampToValueAtTime(0.0005, q + len); o.connect(g).connect(uit); o.start(q); o.stop(q + len + 0.02); };
+  [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66].forEach((f, i) => { toon(f, 0.13, 0.3, i * 0.055, 'triangle'); toon(f * 2, 0.05, 0.22, i * 0.055); }); // zeven kleuren, zeven tonen
+  for (const [f, v] of [[523.25, 0.08], [783.99, 0.1], [1318.51, 0.12], [1567.98, 0.09], [2093, 0.06]]) { toon(f, v, 1.5, 0.42); toon(f * 2.01, v * 0.3, 0.7, 0.42); }
+  [2637, 3136, 3520, 4186].forEach((f, k) => toon(f, 0.04 - k * 0.006, 0.4, 0.62 + k * 0.07)); setTimeout(() => { uit.disconnect(); terug.disconnect(); echo.disconnect(); }, 4000);
+};
 // Een lettergreepje van iemand die praat: een rond houten tikje, alsof je op een kleine marimba speelt. hz = hoe hoog zijn stem is
 // (gesprek.js), 0 = de verteller, wat zachter. Bewust boven de 450 Hz, want lager geluid komt niet uit de luidspreker van een telefoon.
 const WIJS = [1, 1.125, 1.25, 1, 1.5, 1.25, 0.8333, 1.125]; // tonen die bij elkaar passen, zodat een zin een wijsje wordt
