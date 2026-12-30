@@ -113,7 +113,7 @@ export class Dartspel {
   }
   // sterren, munten en record gaan door dezelfde molen als bij de andere spelletjes. De eerste speler telt, dat is de baas van de mancave
   einde() {
-    const S = this.S, ik = S.sp[0], g = this.g, s = g.state, st = ik.st, gem = gemiddeld(ik), won = S.wint === 0, D = Math.max(-1, ...S.sp.map((q) => DORP.findIndex((d) => d.id === q.wie))), k = 1 + this.lvl * 0.1, telt = !ik.wie && st.d >= 9; this.zd = 1; this.fase = 'eind'; this.balk = null;
+    const S = this.S, ik = S.sp[0], g = this.g, s = g.state, st = ik.st, gem = gemiddeld(ik), won = S.wint === 0, D = Math.max(-1, ...S.sp.map((q) => DORP.findIndex((d) => d.id === q.wie))), k = 1 + this.lvl * 0.1, telt = !ik.wie && (won || st.d >= 9); this.zd = 1; this.fase = 'eind'; this.balk = null;
     const n = !telt ? 0 : Math.max([25, 45, 65].filter((v) => gem >= v * k).length, won && D >= 0 ? (D >= 7 ? 3 : D >= 3 ? 2 : 1) : 0), w = telt ? g.score.look('darts', n, st.hoog) : { coins: 0 }; if (telt) g.score.award('darts', n, st.hoog);
     if (telt) { const r = s.dartrec || {}; s.dartrec = { hoog: Math.max(r.hoog || 0, st.hoog), uit: Math.max(r.uit || 0, st.uit), max: (r.max || 0) + st.max, gem: Math.max(r.gem || 0, Math.round(gem * 10) / 10) }; if (won) { s.dartwinst = { ...s.dartwinst }; for (const q of S.sp) if (q.wie) s.dartwinst[q.wie] = (s.dartwinst[q.wie] || 0) + 1; } }
     g.saver.soon(); this.uitslag = { n: st.hoog, st: n, munten: w.coins, record: w.record, won, wint: S.sp[S.wint].n, tegen: S.sp.filter((q) => q.wie).map((q) => q.n), solo: S.sp.length === 1, t: 0, klonk: 0 }; this.muziek('menu');
