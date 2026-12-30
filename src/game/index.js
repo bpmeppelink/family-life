@@ -1,5 +1,6 @@
 // Family Life: Happy Home. 16-bit pixel-art van bovenaf: tuinieren, kippen en klusjes in huis.
 // Begint met verblindend zonlicht dat wegtrekt; je wordt wakker op het gras in de tuin van je nieuwe huis.
+import { Brouwen } from './brouwen.js';
 import { ster, vonk } from './ster.js';
 import { makeSprite, PPM, canvas, rng } from './pix.js';
 import { Floor } from './world.js';
@@ -118,7 +119,7 @@ export class Game {
     buildGround(f2); this.bell.build(f2); f2.bake();
     const f3 = new Floor(CAVE_W, STUDIO_SIZE.h, dark); buildStudio(f3); f3.bake();
     const f4 = new Floor(STUDIO_SIZE.w, STUDIO_SIZE.h, dark); buildPub(f4); f4.bake();
-    this.floors = [f0, f1, f2, f3, f4]; this.rooms = new RoomWork(this); this.projects = new Projects(this); this.band = new Band(this); this.sky = new Sky(this); this.drama = new Drama(this); this.handel = new Handel(this); this.nacht = new Nacht(this); this.dak = new Dak(this); { const q = f3.props; this.studioThings = { drums: q.drums, gitaar: q.gitaar, game: q.arcade.e }; } this.high = new High(this); this.joint = new Joint(this); this.gnome = new Gnome(this); this.henk = new Henk(this); this.politicus = new Politicus(this); this.pastoor = new Pastoor(this); this.activist = new Activist(this); this.kwame = new Kwame(this); this.wong = new Wong(this); this.buur = new Buur(this); this.pub = new Pub(this); this.caves = new Caves(this);
+    this.floors = [f0, f1, f2, f3, f4]; this.rooms = new RoomWork(this); this.projects = new Projects(this); this.brouw = new Brouwen(this); this.band = new Band(this); this.sky = new Sky(this); this.drama = new Drama(this); this.handel = new Handel(this); this.nacht = new Nacht(this); this.dak = new Dak(this); { const q = f3.props; this.studioThings = { drums: q.drums, gitaar: q.gitaar, game: q.arcade.e }; } this.high = new High(this); this.joint = new Joint(this); this.gnome = new Gnome(this); this.henk = new Henk(this); this.politicus = new Politicus(this); this.pastoor = new Pastoor(this); this.activist = new Activist(this); this.kwame = new Kwame(this); this.wong = new Wong(this); this.buur = new Buur(this); this.pub = new Pub(this); this.caves = new Caves(this);
     this.farm = new Farm(f0); this.farm.sheltered = (t) => this.projects.glass(t); this.land = new Land(this); this.reus = new Reus(this); this.season = new Season(this);
     f0.drawUnder = (ctx, cx, cy) => { this.land.under(ctx, cx, cy); this.farm.drawSoil(ctx, cx, cy); this.reus.under(ctx, cx, cy); };
     this.vuil = new Vuil(this); f2.drawUnder = (ctx, cx, cy) => this.vuil.draw(ctx, cx, cy);
@@ -362,7 +363,7 @@ export class Game {
       if (s.fed && s.layAt !== -1) for (let i = 0; i < alive; i++) s.eggs += Math.random() < 0.05 * this.prog.skill('dieren') ? 2 : 1;
       s.layAt = null; s.fed = false; s.allDoneBonus = false;
       s.happy = Math.min(100, s.happy + 2 * Object.keys(s.decor).length);
-      this.drama.night(); this.dak.night(); const reus = this.reus.night(); this.farm.newDay(); this.projects.night(); this.land.night(); const slip = s.today.slip, secret = this.secret.night(slip);
+      this.drama.night(); this.dak.night(); const reus = this.reus.night(); this.farm.newDay(); this.projects.night(); this.land.night(); this.brouw.night(); const slip = s.today.slip, secret = this.secret.night(slip);
       s.day += 1; s.time = 7 * 60; setCalendar(s.lente, s.day);
       this.handel.night(); this.pat.night(); this.high.night(); const prank = this.gnome.night(s.day - 1); this.henk.night(); this.politicus.night(); this.pastoor.night(); this.activist.night(); this.kwame.night(); this.buur.night(); prank.push(...this.wong.night()); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100, low ? 70 : 100); const late = s.late; s.late = false;
       s.water = this.maxWater;
@@ -451,7 +452,7 @@ export class Game {
       if (s.energy < 15) { this.sound.sfx('bad'); this.hud.msg('Daar ben je nu te moe voor.', 2); return; }
       this._row(() => { c.row = false; s.energy -= 10; s.happy = Math.min(100, s.happy + 6); this.hud.msg('Lekker gesport!', 2); this._gain(8); this.prog.ev('row'); });
     });
-    this.drama.actions(add); this.dak.actions(add); this.rooms.actions(add); this.weather.actions(add); this.projects.actions(add); this.land.actions(add); this.kast.actions(add); this.gnome.actions(add); this.band.actions(add); this.henk.actions(add); this.politicus.actions(add); this.pastoor.actions(add); this.activist.actions(add); this.kwame.actions(add); this.wong.actions(add); this.buur.actions(add); this.season.actions(add); this.pub.actions(add);
+    this.drama.actions(add); this.dak.actions(add); this.rooms.actions(add); this.weather.actions(add); this.projects.actions(add); this.land.actions(add); this.brouw.actions(add); this.kast.actions(add); this.gnome.actions(add); this.band.actions(add); this.henk.actions(add); this.politicus.actions(add); this.pastoor.actions(add); this.activist.actions(add); this.kwame.actions(add); this.wong.actions(add); this.buur.actions(add); this.season.actions(add); this.pub.actions(add);
     add(HUIS, IN.cooker, 1.0, 'Koken', () => this.hud.menus.kitchen());
     add(0, SPOTS.seedStand, 1.3, 'Zaadjes bestellen', () => this.hud.menus.shop());
     if (this.party.open) add(0, PARTY_GATE, 1.1, 'Naar het feestje', () => this.party.enter());
@@ -633,7 +634,7 @@ export class Game {
     this.lock.alpha = this.state.helped < STUDIO_AT ? 1 : 0;
     const s = this.state, c = s.chores, f0 = this.floors[TUIN], p = this.floors[HUIS].props;
     if (!c) return;
-    this.rooms.visuals(); this.projects.visuals(); this.land.visuals(); this.band.visuals(); this.season.visuals();
+    this.rooms.visuals(); this.projects.visuals(); this.land.visuals(); this.brouw.visuals(); this.band.visuals(); this.season.visuals();
     f0.houseEntity.img = this.season.house(makeHouseExterior(c.windows));
     p.sink.e.img = c.dishes ? p.sink.dirty : p.sink.clean;
     p.bed.e.img = c.bed ? p.bed.messy : p.bed.made;
@@ -731,7 +732,7 @@ export class Game {
     this.sound.update(dt, inHouse ? 1 : 0); this.sound.attic = this.floorIdx === ZOLDER; this.sound.diep = this.caves.in;
 
     const hour = s.time / 60;
-    this.vuil.update(dt); this.projects.update(dt); this.land.update(dt); this.season.update(dt); this.chickens.update(dt, p, hour >= 20.5 || hour < 6 || (this.weather.k > 0.6 && !!this.weather.now && this.weather.now.storm), s.fed);
+    this.vuil.update(dt); this.projects.update(dt); this.land.update(dt); this.brouw.update(); this.season.update(dt); this.chickens.update(dt, p, hour >= 20.5 || hour < 6 || (this.weather.k > 0.6 && !!this.weather.now && this.weather.now.storm), s.fed);
     if (this.phase === 'play' && !inHouse && Math.random() < dt * 0.06) this.sound.sfx('cluck');
     for (const cr of this.critters) {
       cr.t += dt;

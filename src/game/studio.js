@@ -66,7 +66,7 @@ export function buildStudio(f) {
   put(stuk('piano'), 11.75, 4.35, 2.4, 0.8); put(stuk('amp0'), 13.85, 4.35, 1.2, 0.8); put(stuk('amp1'), 15.55, 4.35, 1.2, 0.8);
   props.drums = put(stuk('drums'), 14.4, 6.45, 2.8, 1.5); props.gitaar = put(stuk('rood'), 16.4, 6.6, 0.6, 0.35); put(stuk('akoestisch'), 5.45, 10.0, 0.6, 0.35); put(stuk('mic'), 13.1, 7.5, 0.4, 0.25);
   // achterin: plant en platenkast links, mengtafel rechts
-  put(houseplant('tall', 41, 1.0, '#8c4c34'), 1.75, 9.9, 0.6, 0.35);
+  props.plant = put(houseplant('tall', 41, 1.0, '#8c4c34'), 1.75, 9.9, 0.6, 0.35); // schuift op als de brouwketel er komt (brouwen.js)
   const lp = Array.from({ length: 8 }, (_, i) => platenkast(i)), meng = Array.from({ length: 8 }, (_, i) => mengtafel(i)), licht = Array.from({ length: 7 }, (_, i) => lampjes(i));
   const eLp = put(lp[0], 3.7, 10.02, 2.3, 0.6), eMeng = put(meng[0], 15.5, 10.02, 2.5, 0.6), eLicht = { img: licht[0], x: 16, y: 7, base: 3.55 * PPM, group: 'in', alpha: 1, z: 0 }; f.entities.push(eLicht);
   props.leef = (t) => { eLp.img = lp[Math.floor(t * 7) % 8]; eMeng.img = meng[Math.floor(t * 6) % 8]; eLicht.img = licht[Math.floor(t * 1.6) % 7]; };

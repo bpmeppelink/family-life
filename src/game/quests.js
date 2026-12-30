@@ -37,7 +37,7 @@ export const STORY = [
 // vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel; wat je vrijspeelt staat in vaardig.js
 export const SKILLS = [
   { id: 'tuin', name: 'Tuinieren', ev: { hoe: 1, plant: 1, water: 1, harvest: 4, weed: 2, pear: 4 }, perk: 'Elke ster geeft 4% meer kans op een dubbele oogst.' },
-  { id: 'koken', name: 'Koken', ev: { cook: 10, eat: 1 }, perk: 'Met elke ster wordt het groene vlak bij het koken breder.' },
+  { id: 'koken', name: 'Koken', ev: { cook: 10, eat: 1, brouw: 10 }, perk: 'Met elke ster wordt het groene vlak bij het koken breder.' },
   { id: 'huis', name: 'Huishouden', ev: { dust: 1, dishes: 5, window: 4, bed: 3, trash: 4, laundry: 6, plant2: 2, stove: 3, bed2: 2, fold: 4, mail: 3, mirror: 4, plunge: 5, toy: 1, book: 4 }, perk: 'Vanaf drie sterren kosten klusjes je geen energie meer.' },
   { id: 'dieren', name: 'Dieren', ev: { feed: 6, egg: 3, pet: 3, voer: 5, melk: 4, honing: 3, aai: 2 }, perk: 'Elke ster geeft 5% meer kans op een extra ei.' },
   { id: 'buurt', name: 'Burenhulp', ev: { order: 12, sell: 1 }, perk: 'Met elke ster krijg je 3% meer munten voor de briefjes.' },
@@ -243,7 +243,7 @@ export class Progress {
       else if (r() < 0.4) { const jobs = JOBS.filter((q) => !isWinter() || (q.ev !== 'pear' && q.ev !== 'water')), j = jobs[Math.floor(r() * jobs.length)]; o = { ...j, have: 0 }; }
       else {
         const dishes = Object.keys(RECIPES).filter((k) => RECIPES[k].level <= s.level && k !== 'stoofpot' && !RECIPES[k].high && !RECIPES[k].oven && fresh(k, this.g.land.akker)); // wietgerechten zijn alleen voor Manny
-        const pool = r() < 0.35 ? dishes : [...season().crops.filter((k) => (s.level > 3 || !LATER.includes(k)) && (!CROPS[k].veld || this.g.land.akker)), 'ei', ...(isWinter() ? [] : ['peer'])];
+        const pool = r() < 0.35 ? dishes : [...season().crops.filter((k) => (s.level > 3 || !LATER.includes(k)) && (!CROPS[k].veld || this.g.land.akker)), 'ei', ...(isWinter() ? [] : ['peer']), ...(s.brouw && who !== 'Buurjongen Sem' ? ['schuurbier'] : [])]; // geen bier voor Sem
         const item = pool[Math.floor(r() * pool.length)], n = RECIPES[item] || /pompoen|mais|spruitjes|paprika|bloemkool/.test(item) ? 1 : 2 + Math.floor(r() * 3);
         o = { item, n, title: cap(amount(n, item)), coins: worth(item, n) };
       }

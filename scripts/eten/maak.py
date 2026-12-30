@@ -25,8 +25,8 @@ else:
         'pan': ['pan-boter0', 'pan-boter1'] + [f'pan-{r}:{f}' for r in ('gebakkenei', 'omelet', 'wietomelet', 'maiskolf') for f in (0, 1)],
         'pot': ['pot-water0', 'pot-water1'] + S('pot-soep', 0, 1, 2, 3, 4) + ['pot-stamppot:0', 'pot-stamppot:1'],
         'beslag': ['kom-beslag:0', 'kom-beslag:1', 'kom-beslag:0:CHOCO=1', 'kom-beslag:1:CHOCO=1'], 'plank': S('plank-snij', 0, 1, 2) + ['plank-deeg:0', 'plank-deeg:1'],
-        'kom': [f'kom-sla:{f}:SOORT={x}' for x in (0, 1, 2) for f in (0, 1, 2)], 'oven': S('oven-taart', 0, 1, 2, 3), 'buiten': S('buiten-pizza', *range(9))}
-    KLEUREN = {'buiten': 104} # acht soorten pizza hebben meer kleuren nodig
+        'kom': [f'kom-sla:{f}:SOORT={x}' for x in (0, 1, 2) for f in (0, 1, 2)], 'oven': S('oven-taart', 0, 1, 2, 3, 4), 'ketel': S('ketel', 0, 1, 2), 'buiten': S('buiten-pizza', *range(9))}
+    KLEUREN = {'buiten': 104, 'ketel': 88} # acht soorten pizza hebben meer kleuren nodig
     kies = sys.argv[2].split(',') if len(sys.argv) > 2 else list(SETS); render('264x176', 2, [n for s in kies for n in SETS[s]], 'scenes')
     for s in kies:
         ims = [beeld(n) for n in SETS[s]]; mix = Image.new('RGBA', (ims[0].width, sum(i.height for i in ims))); [mix.paste(i, (0, j * i.height)) for j, i in enumerate(ims)]
