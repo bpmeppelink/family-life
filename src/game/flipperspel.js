@@ -1,8 +1,8 @@
-// De regels van "UFO boven Ezinge": punten, koeien, multiball en alles wat er op een bal kan gebeuren. Zonder beeld, dus ook los te testen.
+// De regels van "Operatie Ezinge": punten, gijzelaars (hier koeien geheten, naar de eerste versie), multiball en alles wat er op een bal kan gebeuren. Zonder beeld, dus ook los te testen.
 import { Tafel, STAP } from './flipperfysica.js';
 import { BANEN } from './flipperbaan.js';
 
-export const KOEIEN = ['Klaartje', 'Bertha', 'Truus', 'Mina', 'Dora', 'Roza'];
+export const KOEIEN = ['Henk', 'Patricia', 'Kwame', 'Anita', 'Manny', 'Robin'];
 const LEEG3 = () => [false, false, false];
 export const STERREN = [200000, 750000, 2000000]; // punten voor een, twee en drie sterren; elke medaille legt de lat 15% hoger
 export const PERFECT = 5000000;
@@ -68,7 +68,7 @@ export class FlipSpel {
   }
   begin() { this.multi = true; this.pot = [true, true]; this.super = false; this.redden = 14; this.uit('multi', {}); for (const s of [0.7, 1.5]) this.straks(s, () => this.bijbal(true)); }
   bijbal(koe) { const b = this.T.nieuw(koe); b.vy = -(790 + this.T.toeval() * 60); this.uit('schiet', { k: 0.6 }); }
-  hol(b) { const l = [[20000, 'Oude munten'], [50000, 'Een vergeten schat'], [75000, 'Zijn eigen kroon'], [0, 'kab']], q = l[Math.floor(this.T.toeval() * 4)]; if (q[0]) this.tel(q[0], b); else { this.hulp = true; this.kip = [true, true, false]; this.tel(10000, b); } this.balB += 2; this.uit('barend', { n: q[0] || 10000, wat: q[0] ? q[1] : 'Een tunnel als vangnet' }); this.straks(1.9, () => this.los(b, 0)); }
+  hol(b) { const l = [[20000, 'Kist munitie'], [50000, 'Geheime plannen'], [75000, 'De goudstaven'], [0, 'kab']], q = l[Math.floor(this.T.toeval() * 4)]; if (q[0]) this.tel(q[0], b); else { this.hulp = true; this.kip = [true, true, false]; this.tel(10000, b); } this.balB += 2; this.uit('barend', { n: q[0] || 10000, wat: q[0] ? q[1] : 'Nieuwe dekking' }); this.straks(1.9, () => this.los(b, 0)); }
   los(b, i) { if (this.T.ballen.includes(b)) { this.T.opRail(b, i, BANEN[i].st + 1, 110); this.uit('los', { i, b }); } }
   omhoog(b) { if (this.T.ballen.includes(b)) { b.m = 'vrij'; b.x = 148 + (this.T.toeval() - 0.5) * 34; b.y = 34; b.vx = (this.T.toeval() - 0.5) * 40; b.vy = 30; b.sens = {}; this.uit('omhoog', { x: b.x, y: b.y }); } } // de ufo zet de bal boven de poortjes neer, vlak bij de paddenstoelen
   weg(b) {

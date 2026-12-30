@@ -1,4 +1,4 @@
-# Muziek van de flipperkast, zelf geschreven: "Nacht boven Ezinge" (spannende surf) en "Koeienregen" (boerenpolka op volle snelheid).
+# Muziek van de flipperkast, zelf geschreven: "Voorwaarts" (stoere mars met koper, gitaar en slagwerk) en "Alles of niets" (hetzelfde leger op volle snelheid, voor drie ballen tegelijk).
 # Klinkt met FluidR3 GM (MIT-licentie). Nodig: pip install mido; fluidsynth, fluid-soundfont-gm, ffmpeg. Gebruik: python3 scripts/flippermuziek.py
 import mido, random, subprocess, os, tempfile
 TPB = 480; PC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11); TMP = tempfile.mkdtemp()
@@ -23,43 +23,37 @@ class Stuk:
         subprocess.run(['fluidsynth', '-ni', '-q', '-g', '0.5', '-r', '44100', '-o', 'synth.reverb.room-size=0.55', '-o', 'synth.reverb.level=0.5', '-F', f + '.wav', '/usr/share/sounds/sf2/FluidR3_GM.sf2', f + '.mid'], check=True) # de tweede keer eruit knippen: dan zit de nagalm van het eind al in het begin
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f + '.wav', '-af', f'atrim=start={sec - .5}:end={2 * sec + .7},asetpts=PTS-STARTPTS,highpass=f=40,volume=volume=0dB,acompressor=threshold=-18dB:ratio=3:attack=8:release=120,loudnorm=I={lufs}:TP=-1.5:LRA=6:linear=true', '-ar', '44100', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', f'src/music/{naam}.m4a'], check=True)
 KICK, SNARE, HH, OH, CRASH, TOM1, TOM2, RIM, COW, RIDE, KLAP = 36, 38, 42, 46, 49, 48, 45, 37, 56, 51, 39
-# ---- 1. nacht boven Ezinge, mi klein, 152
-s = Stuk(152, 32); GTR, BAS, ORG, THE, RIF, GLO, DR = 0, 1, 2, 3, 4, 5, 9
-for a in ((GTR, 26, 104, 52, 85), (BAS, 34, 100, 64, 20), (ORG, 17, 58, 92, 60), (THE, 78, 78, 74, 100), (RIF, 28, 84, 30, 40), (GLO, 14, 56, 100, 100), (DR, 0, 100, 64, 40)): s.stem(*a)
-ak = {'Em': 'E G B', 'Am': 'A C E', 'C': 'C E G', 'B7': 'B D# A', 'D': 'D F# A', 'G': 'G B D', 'F#': 'F# A C'}
-form = 'Em Em C B7 Em Em C B7  Em Em Am Am C B7 Em B7  G D Am Em C G F# B7  Em Em Am Am C B7 Em B7'.split()
-for m, a in enumerate(form):
-    t = m * 4; r = n(ak[a].split()[0] + '2'); r -= 12 * (r > 43); kw = {'B7': 10, 'F#': 6}.get(a, 7); vol = 8 <= m
-    for i, q in enumerate((0, 0, 12, 0, kw, 0, 12, kw)): s.noot(BAS, r + q, t + i / 2, .42, 96 if i % 2 == 0 else 84)
-    for i in range(8): s.noot(DR, HH if i != 7 else OH, t + i / 2, .2, 66 if i % 2 else 84)
-    for q in (0, 1.5, 2) if vol else (0, 2): s.noot(DR, KICK, t + q, .2, 108)
-    for q in (1, 2.5, 3): s.noot(DR, SNARE, t + q, .2, 104 if q != 2.5 else 70)
-    if m % 8 == 0: s.noot(DR, CRASH, t, 1, 92)
-    if m % 8 == 7: [s.noot(DR, d, t + 2 + i / 4, .2, 88 + i * 3) for i, d in enumerate((SNARE, SNARE, TOM1, TOM1, TOM2, TOM2, SNARE, SNARE))]
-    tonen = [n(x + '4') - 12 * (n(x + '4') > 70) for x in ak[a].split()]
-    for q in (.5, 1.5, 2.5, 3.5): [s.noot(ORG, p, t + q, .22, 74) for p in tonen]
-    if m < 8 or 16 <= m < 24: [s.noot(GLO, p + 12, t + i * .5 + 2, .5, 50) for i, p in enumerate(tonen)]
-rif = 'E3:.5 E3:.5 G3:.5 E3:.5 A3:.5 E3:.5 A#3:.5 B3:.5'
-for m in (0, 1, 4, 5): s.wijs(RIF, m, rif, 92, leg=.6)
-for m in (2, 6): s.wijs(RIF, m, 'C3:.5 C3:.5 E3:.5 C3:.5 G3:.5 C3:.5 A3:.5 G3:.5 | B2:.5 B2:.5 D#3:.5 B2:.5 F#3:.5 A3:.5 B3:.5 D#4:.5', 92, leg=.6)
-s.wijs(THE, 4, 'B4:2 E5:2 | G5:3 F#5:1 | E5:2 C5:2 | B4:3 D#5:1', 84)
-A = 'B4:1.5 E5:.5 G5:1 F#5:.5 E5:.5 | B4:2 G4:.5 A4:.5 B4:1 | C5:1.5 E5:.5 A5:1 G5:.5 F#5:.5 | E5:3 C5:.5 D5:.5 | E5:1 G5:1 F#5:.5 E5:.5 C5:1 | D#5:1 F#5:1 B5:1 A5:1 | '
-s.wijs(GTR, 8, A + 'G5:.5 F#5:.5 E5:3 | r:1 B4:.5 C5:.5 C#5:.5 D5:.5 D#5:1', 100, tril=True)
-s.wijs(GTR, 16, 'D5:2 B4:1 D5:1 | F#5:2 A5:1 F#5:1 | E5:1.5 C5:.5 A4:2 | B4:3 E5:.5 F#5:.5 | G5:2 E5:1 G5:1 | B5:2 D5:2 | C5:1 E5:1 A5:1 G5:1 | F#5:2 D#5:1 B4:1', 98, tril=True)
-s.wijs(THE, 16, 'G5:4 | A5:2 F#5:2 | E5:4 | G5:3 E5:1 | C5:2 E5:2 | D5:4 | A5:2 C5:2 | B5:4', 76)
-s.wijs(GTR, 24, A + 'E5:1 B5:.5 A5:.5 G5:.5 F#5:.5 E5:1 | D#5:.5 E5:.5 F#5:.5 G5:.5 A5:.5 G5:.5 F#5:1', 104, tril=True); s.wijs(THE, 24, 'E5:4 | G5:4 | A5:4 | E5:4 | G5:4 | F#5:4 | E5:4 | D#5:4', 66); s.bewaar('flipper-1', -17)
-# ---- 2. koeienregen, sol groot, 172
-s = Stuk(172, 16); ACC, BAN, TUB, FID, FLU = 0, 1, 2, 3, 4
-for a in ((ACC, 21, 104, 58, 40), (BAN, 105, 88, 34, 30), (TUB, 58, 108, 64, 25), (FID, 110, 92, 92, 45), (FLU, 72, 72, 76, 60), (DR, 0, 104, 64, 35)): s.stem(*a)
-ak2 = {'G': 'G B D', 'C': 'C E G', 'D': 'D F# A', 'E': 'E G# B', 'A': 'A C# E'}
-form = 'G G C G  G E A D  G G C G  C G D G'.split()
-for m, a in enumerate(form):
-    t = m * 4; T = ak2[a].split(); r = n(T[0] + '2'); r -= 12 * (r > 43); k = n(T[2] + '2'); k -= 12 * (k > 43); tonen = [n(x + '4') - 12 * (n(x + '4') > 71) for x in T]
-    for i, q in enumerate((r, k, r, k)): s.noot(TUB, q, t + i, .55, 104); [s.noot(ACC, p, t + i + .5, .25, 82) for p in tonen]; s.noot(DR, KICK, t + i, .2, 110); s.noot(DR, SNARE, t + i + .5, .2, 88); s.noot(DR, HH, t + i, .1, 70); s.noot(DR, HH, t + i + .5, .1, 84)
-    for i in range(16): p = tonen[(0, 2, 1, 2)[i % 4]] + (12 if i % 8 in (3, 7) else 0); s.noot(BAN, p, t + i / 4, .22, 84 if i % 4 == 0 else 68)
-    if m % 4 == 0: s.noot(DR, CRASH, t, 1, 90)
-    for q in (0, 1, 2, 3) if m >= 8 else (): s.noot(DR, COW, t + q + .5, .1, 74)
-    if m % 8 == 7: [s.noot(DR, SNARE, t + 2 + i / 4, .1, 80 + i * 4) for i in range(8)]
-B1 = 'D5:.5 G5:.5 B5:.5 G5:.5 D5:.5 G5:.5 B5:1 | A5:.5 B5:.5 A5:.5 G5:.5 E5:.5 D5:.5 B4:1 | C5:.5 E5:.5 G5:.5 E5:.5 C6:.5 B5:.5 A5:.5 G5:.5 | B5:1 G5:1 D5:1 r:1 | '
-s.wijs(FID, 0, B1 + 'D5:.5 G5:.5 B5:.5 G5:.5 D5:.5 G5:.5 B5:1 | G#5:.5 B5:.5 E6:.5 B5:.5 G#5:.5 E5:.5 B4:1 | C#5:.5 E5:.5 A5:.5 C#6:.5 B5:.5 A5:.5 G5:.5 E5:.5 | F#5:.5 A5:.5 D6:1 D5:.5 E5:.5 F#5:1', 104, leg=.8); s.wijs(FID, 8, B1 + 'E5:.5 G5:.5 C6:.5 G5:.5 E5:.5 G5:.5 C6:1 | B5:.5 A5:.5 G5:.5 A5:.5 B5:.5 D6:.5 B5:1 | A5:.5 F#5:.5 D5:.5 F#5:.5 A5:.5 C6:.5 B5:.5 A5:.5 | G5:1 B5:.5 D6:.5 G6:1 r:1', 108, leg=.8)
-s.wijs(FLU, 8, B1 + 'E5:.5 G5:.5 C6:.5 G5:.5 E5:.5 G5:.5 C6:1 | B5:.5 A5:.5 G5:.5 A5:.5 B5:.5 D6:.5 B5:1 | A5:.5 F#5:.5 D5:.5 F#5:.5 A5:.5 C6:.5 B5:.5 A5:.5 | G5:1 B5:.5 D6:.5 G6:1 r:1', 90, 12, .7); s.bewaar('flipper-2', -16.5)
+KOP, TRP, STR, GTR, BAS, PAU, DR = 0, 1, 2, 3, 4, 5, 9
+AK = {'Dm': 'D F A', 'A#': 'A# D F', 'A': 'A C# E', 'C': 'C E G', 'F': 'F A C', 'Gm': 'G A# D', 'Em': 'E G B', 'D': 'D F# A', 'B': 'B D# F#', 'Am': 'A C E'}
+def leger(s, form, vol, dicht): # gitaar en bas in galop, marstrom, pauken en koperstoten
+    for a in ((KOP, 61, 100, 74, 55), (TRP, 56, 104, 50, 60), (STR, 48, 82, 88, 70), (GTR, 30, 74, 34, 25), (BAS, 36, 104, 64, 10), (PAU, 47, 104, 70, 60), (DR, 0, 112, 64, 35)): s.stem(*a)
+    for m, a in enumerate(form):
+        t = m * 4; T = AK[a].split(); r = n(T[0] + '2'); r -= 12 * (r > 45); k = n(T[2] + '2'); k -= 12 * (k > r + 9)
+        for b in range(4):
+            for q, v in ((0, 100), (.5, 84), (.75, 90)): p = k if b == 3 and q else r; s.noot(BAS, p - 12 * (p > 40), t + b + q, .22, v); [s.noot(GTR, p + 12 + i, t + b + q, .2 if q else .4, v - 14) for i in (0, 7)]
+        for q in (0, .75, 1.5, 2, 2.75) if vol(m) else (0, 2): s.noot(DR, KICK, t + q, .2, 112)
+        for q in (1, 3): s.noot(DR, SNARE, t + q, .2, 114)
+        for q in (.5, .75, 1.5, 1.75, 2.25, 2.5, 3.5, 3.75): s.noot(DR, SNARE, t + q, .1, 52 + (m % 2) * 6)
+        for i in range(8 if not dicht else 16): s.noot(DR, HH if vol(m) else RIDE, t + i * (.5 if not dicht else .25), .1, 78 if i % 2 == 0 else 58)
+        if m % 4 == 0: s.noot(DR, CRASH, t, 1, 104)
+        s.noot(PAU, r, t, .5, 104); s.noot(PAU, r, t + 1.5, .3, 82)
+        if m % 4 == 3: [s.noot(DR, d, t + 2 + i / 4, .2, 90 + i * 4) for i, d in enumerate((SNARE, SNARE, TOM1, TOM1, TOM2, TOM2, SNARE, SNARE))]; [s.noot(PAU, r, t + 3 + i / 4, .2, 84 + i * 8) for i in range(4)]
+        hoog = [n(x + '4') - 12 * (n(x + '4') > 70) for x in T]
+        for q, d in ((0, .3), (1.5, .3), (2.5, .5)) if vol(m) else ((0, 1.5),): [s.noot(KOP, p, t + q, d, 88) for p in hoog]
+        [s.noot(STR, p + 12, t, 3.9, 62) for p in hoog]
+# ---- 1. voorwaarts, re klein, 160
+s = Stuk(160, 32); form = 'Dm Dm A# A  Dm Dm C Dm A# C Dm A  F C Gm Dm A# F Gm A  Dm Dm C Dm A# C Dm A  Gm A A# A'.split(); leger(s, form, lambda m: not 12 <= m < 20, False)
+s.wijs(TRP, 0, 'r:3 A4:.5 A4:.5 | D5:3 A4:.5 A4:.5 | D5:1 F5:1 A#5:2 | A5:.5 A5:.25 A5:.25 A5:.5 G5:.5 E5:1 C#5:1', 96)
+A = 'D5:.75 D5:.25 D5:.5 F5:.5 A5:1.5 G5:.5 | F5:.5 E5:.5 D5:1 A4:1 D5:1 | E5:.75 E5:.25 E5:.5 G5:.5 C6:1.5 A#5:.5 | A5:3 r:1 | A#5:.75 A#5:.25 A#5:.5 A5:.5 G5:1 F5:1 | G5:.75 G5:.25 G5:.5 F5:.5 E5:1 G5:1 | F5:1 E5:.5 D5:.5 A5:2 | A5:1 G5:.5 E5:.5 C#5:1 E5:1'
+s.wijs(TRP, 4, A, 106, leg=.85); s.wijs(KOP, 4, A, 92, -12, .85)
+B = 'A5:2 F5:1 C5:1 | G5:2 E5:1 C5:1 | A#5:1.5 A5:.5 G5:1 D5:1 | F5:3 D5:1 | D5:1 F5:1 A#5:1 D6:1 | C6:2 A5:1 F5:1 | G5:1 A5:1 A#5:1 G5:1 | A5:2 C#6:1 E6:1'
+s.wijs(STR, 12, B, 100); s.wijs(KOP, 12, B, 84, -12)
+s.wijs(TRP, 20, A, 112, leg=.85); s.wijs(KOP, 20, A, 98, -12, .85); s.wijs(STR, 20, 'A5:4 | F5:4 | G5:4 | A5:2 D6:2 | A#5:4 | C6:4 | D6:4 | C#6:2 E6:2', 88)
+C = 'A#5:.5 r:.5 A#5:.5 r:.5 A5:.5 G5:.5 D5:1 | C#5:.5 E5:.5 A5:.5 C#6:.5 E6:2 | D6:.5 r:.5 D6:.5 r:.5 C6:.5 A#5:.5 F5:1 | A5:.5 G5:.5 F5:.5 E5:.5 C#5:1 A4:1'
+s.wijs(TRP, 28, C, 108); s.wijs(KOP, 28, C, 96, -12); s.bewaar('flipper-1', -17)
+# ---- 2. alles of niets, mi klein, 184
+s = Stuk(184, 16); form = 'Em Em C D Em Em C B  Am Em C D Am C B B'.split(); leger(s, form, lambda m: True, True)
+M = 'E5:.5 E5:.5 G5:.5 E5:.5 B5:1 A5:1 | G5:.5 F#5:.5 E5:.5 F#5:.5 G5:1 B4:1 | C5:.5 E5:.5 G5:.5 C6:.5 B5:1 G5:1 | '
+M1 = M + 'A5:1 F#5:1 D5:1 F#5:1 | ' + M + 'B5:1 A5:.5 G5:.5 F#5:1 D#5:1'; s.wijs(TRP, 0, M1, 110, leg=.8); s.wijs(KOP, 0, M1, 94, -12, .8)
+M2 = 'C6:1.5 B5:.5 A5:1 E5:1 | B5:1.5 A5:.5 G5:1 E5:1 | C5:.5 D5:.5 E5:.5 G5:.5 C6:2 | D6:1 A5:1 F#5:1 D6:1 | E6:1.5 D6:.5 C6:1 A5:1 | G5:1 C6:1 E6:2 | D#6:.5 B5:.5 F#5:.5 B5:.5 D#6:.5 B5:.5 F#5:.5 B5:.5 | D#6:1 r:1 B5:.5 C6:.5 C#6:.5 D#6:.5'
+s.wijs(STR, 8, M2, 104); s.wijs(TRP, 8, M2, 104, leg=.85); s.wijs(KOP, 8, M2, 90, -12); s.bewaar('flipper-2', -16.5)
