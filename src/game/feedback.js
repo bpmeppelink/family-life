@@ -27,11 +27,11 @@ export class Feedback {
     w.classList.toggle('typt', typt); w.style.cssText = typt ? `top:${vv ? vv.offsetTop : 0}px;height:${h}px` : '';
   }
   uit() { if (this.titel) this.m.close(); else this.m.book('options'); }
-  bericht() { const s = this.m.s; return `Feedback over Family Life:\n\n${this.tekst.trim()}\n\n(${this.titel ? '' : `Speldag ${s.day}, niveau ${s.level}, `}scherm ${window.innerWidth}x${window.innerHeight})`; }
+  bericht() { const s = this.m.s; return `Feedback over Happy Home Valley:\n\n${this.tekst.trim()}\n\n(${this.titel ? '' : `Speldag ${s.day}, niveau ${s.level}, `}scherm ${window.innerWidth}x${window.innerHeight})`; }
   // tekst na het delen: de telefoon vertelt niet of het bericht echt verstuurd is, dus het blijft staan tot de speler op Klaar tikt
   async stuur() {
     if (this.leeg || this.bezig) return; const text = this.bericht(); this.bezig = true; let stand = '';
-    try { if (navigator.share) { await navigator.share({ title: 'Feedback over Family Life', text }); stand = 'gedeeld'; } } catch (e) { if (e.name === 'AbortError') stand = 'typ'; } // teruggegaan zonder te kiezen
+    try { if (navigator.share) { await navigator.share({ title: 'Feedback over Happy Home Valley', text }); stand = 'gedeeld'; } } catch (e) { if (e.name === 'AbortError') stand = 'typ'; } // teruggegaan zonder te kiezen
     if (!stand) stand = (await this.kopie(text)) ? 'kopie' : 'mis';
     this.bezig = false; this.stand = stand; if (this.m.view && this.m.view.id === 'feedback') this.m.draw();
   }

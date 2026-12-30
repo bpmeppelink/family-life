@@ -1,7 +1,6 @@
 # Het startscherm: zomeravond bij het huis, met de kerk en de molen van het dorp, de moestuin en Hans bij het hek.
-# Gebruik: python3 scripts/startscherm.py. Letters van het logo: Lilita One (OFL), pad naar het ttf-bestand als argument.
+# Gebruik: python3 scripts/startscherm.py. Het logo komt uit scripts/logo.py. Het eerste argument (vroeger het lettertype) wordt niet meer gebruikt.
 import sys
-from PIL import ImageFont
 from kunst import *
 import startdelen as los, startpaar
 from startdelen import stip, loof, kroon, stam
@@ -175,33 +174,6 @@ else: d.zet(d.vlak([(684, 391), (736, 391), (770, 400), (724, 402)]), '#3c1c2c',
 kip = Image.open('src/images/spel/kip-los.webp').convert('RGBA').crop((0, 0, 34, 34)); q = Doek(34, 34); a = np.array(kip).astype(float); q.a, q.al = a[..., :3] * np.array([1.02, .92, .86]), a[..., 3]; leg(q, 706 if wie != 'deur' else 746, H - 48)
 d.img().convert('RGB').save(sys.argv[3] if len(sys.argv) > 3 else 'src/images/start/avond.webp', lossless=True)
 
-# ---- logo: dikke gouden letters met houtnerf, en een bordje aan touwtjes ----
-def letters(tekst, maat, cols, zaad, rand=4, diep=6, wip=0, nerf=.3):
-    f = ImageFont.truetype(sys.argv[1], maat); br = [f.getlength(c) + maat * .035 for c in tekst]; m0 = Image.new('L', (int(sum(br)) + 40, int(maat * 1.25) + 30)); g = ImageDraw.Draw(m0); x = 20.; r = np.random.default_rng(zaad)
-    for i, c in enumerate(tekst): g.text((x, 6 + (r.integers(-wip, wip + 1) if wip else 0)), c, font=f, fill=255); x += br[i]
-    m = np.array(m0) > 110; h, w = m.shape; q = Doek(w, h)
-    def dik(m, n):
-        o = np.zeros_like(m)
-        for a in range(-n, n + 1):
-            for b in range(-n, n + 1):
-                if a * a + b * b <= n * n + 1: o |= np.roll(np.roll(m, a, 0), b, 1)
-        return o
-    om = dik(m, rand)
-    for k in range(diep, 0, -1): q.zet(np.roll(om, k, 0), '#280c18')
-    q.zet(om, '#5c1c18'); q.zet(dik(m, rand - 1), '#8c3418'); ys = np.nonzero(m.any(1))[0]; y0, y1 = ys[0], ys[-1]
-    q.zet(m, q.trap(1 - (q.yy - y0) / (y1 - y0) * .8 - (q.ruis(26, 2.2, zaad, 2) > .6) * .12 * nerf / .3, cols, .8)); S = lambda a, b: np.roll(np.roll(m, a, 0), b, 1)
-    q.zet(m & ~S(-2, 0), cols[1]); q.zet(m & ~S(-1, 0), cols[0]); q.zet(m & ~S(0, -2), cols[1], .7); q.zet(m & ~S(2, 0), '#fffbdc'); q.zet(m & ~S(0, 1), '#fff4c0'); return q
-GOUD = ['#a03c10', '#cc6414', '#f0941c', '#fcbc34', '#ffdc60', '#fff0a0']; A = letters('FAMILY LIFE', 71, GOUD, 5, wip=2); B = letters('HAPPY HOME', 22, ['#c89058', '#e8c088', '#f8e0b0', '#fff4d8', '#ffffff'], 3, 2, 2, nerf=0)
-W2, H2 = A.w + 20, 134; d = Doek(W2, H2); W, H = W2, H2; yy, xx = d.yy, d.xx; bw, bx, by = B.w - 6, 236, 88
-for x in (bx + 16, bx + bw - 18):
-    for y in range(66, by + 4): d.rect(x + (y // 3) % 2, y, 3, 1, '#30141c'); d.rect(x + 1, y, 1, 1, '#f0c078' if (y // 2) % 2 else '#a87040')
-d.rect(bx - 2, by - 2, bw + 4, 34, '#280c18'); m = (xx >= bx) & (xx < bx + bw) & (yy >= by) & (yy < by + 29); d.zet(m, d.trap(.6 + (d.ruis(30, 1.8, 3, 2) - .5) * .9 - (yy - by) / 90 - (yy == by + 16) * .4, ['#50201c', '#803c20', '#a85c2c', '#cc8440', '#ecb068'])); d.rect(bx, by, bw, 1, '#ffd890'); d.rect(bx, by + 27, bw, 2, '#50201c')
-for x in (bx + 3, bx + bw - 6):
-    for y in (by + 3, by + 22): d.rect(x, y, 3, 3, '#30141c'); d.rect(x, y, 2, 2, '#ffe090')
-def leg2(q, x, y): d.op(q, x, y)
-leg2(B, bx - 3, by - 3); leg2(A, 4, 2)
-leg2(loof(60, 40, kroon(30, 20, 26, 14, 8, 4, .5), 3, licht=.7, bloei=['#ffffff', '#f8889c', '#ffc0c8'], bl=.14), 0, 48); leg2(loof(56, 36, kroon(28, 18, 24, 13, 8, 6, .5), 6, licht=.7, bloei=['#ffffff', '#ffe080'], bl=.14), W2 - 64, 0)
-d.img().save('src/images/start/logo.webp', lossless=True); print(d.w, d.h)
 # ---- knoppen en wieken ----
 for n, w, h, g in (('verder', 190, 62, True), ('nieuw', 132, 62, False), ('muziek', 104, 32, False)): los.bord(w, h, g).img().save(f'src/images/start/{n}.webp', lossless=True)
 N = 12; fr = [los.wieken(74, i / N * math.pi / 2) for i in range(N)]; v = Image.new('RGBA', (fr[0].w * N, fr[0].h)); [v.paste(f.img(), (i * f.w, 0)) for i, f in enumerate(fr)]; v.save('src/images/start/wieken.webp', lossless=True); print('wieken', fr[0].w, fr[0].h)

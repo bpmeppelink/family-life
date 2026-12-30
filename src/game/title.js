@@ -1,4 +1,4 @@
-// Startscherm: zomeravond bij het huis. De plaat en het logo komen uit scripts/startscherm.py; hier bewegen alleen de kleine dingen.
+// Startscherm: zomeravond bij het huis. De plaat komt uit scripts/startscherm.py, het logo uit scripts/logo.py; hier bewegen alleen de kleine dingen.
 // De drie platen zitten in het script zelf (?inline): zo kan het startscherm nooit zonder beeld staan als er net een nieuwe versie online is gezet.
 import avond from '../images/start/avond.webp?inline';
 import logo from '../images/start/logo.webp?inline';
@@ -28,7 +28,7 @@ export class Title {
     for (const [a, b, p] of DOTS) { const k = Math.sin(t * 1.3 + p * 2); if (k < 0) continue; const u = Math.round(x + a + Math.sin(t * 0.4 + p) * 14), v = Math.round(y + b + Math.sin(t * 0.7 + p * 3) * 7); c.globalAlpha = k * 0.35; c.fillStyle = '#e8f870'; c.fillRect(u - 1, v - 1, 4, 4); c.globalAlpha = k; c.fillStyle = '#ffffd0'; c.fillRect(u, v, 2, 2); }
     if (this.wacht) return;
     c.globalAlpha = 1; // het logo valt naar binnen en veert even na
-    const z = Math.min(1, (w - 60) / 720) * 0.92, k = Math.min(1, t / 0.9), f = k < 1 ? 1 - Math.abs(Math.cos(k * k * Math.PI * 1.5)) * (1 - k) : 1;
-    c.drawImage(LOGO, Math.round(Math.max(4, (w - 276 - LOGO.width * z) / 2)), Math.round(-160 + 168 * f), LOGO.width * z, LOGO.height * z);
+    const z = Math.min(1, (w - 60) / 720), k = Math.min(1, t / 0.9), f = k < 1 ? 1 - Math.abs(Math.cos(k * k * Math.PI * 1.5)) * (1 - k) : 1;
+    c.drawImage(LOGO, Math.round(Math.max(4, (w - 276 - LOGO.width * z) / 2)), Math.round(-160 + 164 * f), LOGO.width * z, LOGO.height * z);
   }
 }

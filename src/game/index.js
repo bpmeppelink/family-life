@@ -1,4 +1,4 @@
-// Family Life: Happy Home. 16-bit pixel-art van bovenaf: tuinieren, kippen en klusjes in huis.
+// Happy Home Valley. 16-bit pixel-art van bovenaf: tuinieren, kippen en klusjes in huis.
 // Begint met verblindend zonlicht dat wegtrekt; je wordt wakker op het gras in de tuin van je nieuwe huis.
 import { KommandoKip } from './kommandokip.js';
 import { Brouwen } from './brouwen.js';

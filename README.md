@@ -1,4 +1,4 @@
-# Family Life: Happy Home
+# Happy Home Valley
 
 Een gezellig spel voor je telefoon in 16-bit pixel-art: tuinieren, kippen, koken en klusjes in en om je nieuwe huis.
 
