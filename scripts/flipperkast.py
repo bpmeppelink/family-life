@@ -57,9 +57,13 @@ def klein(rgb, al=None, s=S // D, stap=7): # terug naar pixels, met een fijn ras
 def tekst(img, x, y, t, n, kleur, rand=None, s=S, anker='mm', dik=1):
     d = ImageDraw.Draw(img); d.text((x * s, y * s), t, font=FONT(n * s), fill=kleur, anchor=anker, stroke_width=dik * s if rand else 0, stroke_fill=rand)
 nar = lambda i: np.array(i, np.float32)
+def grauw(a, dek=1.): # rauw en somber: doffe middentinten, blauwzwarte schaduw, roet en krassen; vuur en rood blijven diep verzadigd
+    h, w = a.shape[:2]; s = h / TH if h > 1000 else 6; Y, X = np.mgrid[0:h, 0:w].astype(np.float32) / s; g = a.mean(-1, keepdims=True); warm = np.clip((a[..., 0] - a[..., 2] - 50) / 110, 0, 1) * np.clip((a[..., 0] - a[..., 1] - 6) / 60, 0, 1); a = g + (a - g) * (.58 + .5 * warm)[..., None]
+    x = np.clip(a / 255, 0, 1); x = x ** 1.25; x = x * (1.02 + .1 * warm)[..., None] + (1 - x) ** 5 * np.array([.012, .026, .04]); n = ruis(X, Y, 46, 71, 5); x *= (1 - .42 * glad(.5, .74, n))[..., None]; k = glad(.735, .76, ruis(X * .22 + Y * .05, Y * 3.1, 5, 72, 2)) * glad(.45, .6, ruis(X, Y, 40, 73, 2)); x *= (1 + .22 * k)[..., None]; x *= (.955 + .09 * ruis(X, Y, .6, 74, 1))[..., None]
+    return np.clip(x * 255 * dek, 0, 255).astype(np.float32)
 # ---------- het speelveld ----------
 def speelveld():
-    a, _ = schilder(X, Y, S, FONT, ruis, verloop, meng, G); g = a.mean(-1, keepdims=True); a = (g + (a - g) * .9) * .84 # iets rustiger, zodat bal en lampjes eruit springen
+    a, _ = schilder(X, Y, S, FONT, ruis, verloop, meng, G); g = a.mean(-1, keepdims=True); a = grauw(a, .8) # rustiger dan de bal en de lampjes
     # lanceerbaan
     k = (X > 278) & (X < 296) & (Y > 180); a = np.where(k[..., None], verloop(np.abs(X - 287) / 9, [(0, '#58607c'), (.7, '#343858'), (1, '#1c1c38')]) * (.85 + .25 * ((Y / 10).astype(int) % 2))[..., None], a)
     # ---- hoogtes en kleuren van de onderdelen
@@ -136,7 +140,7 @@ def overlaag():
     im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')); d = ImageDraw.Draw(im)
     for x, t in ((49, '3 BALLEN'), (237, 'VEEL SUCCES')): d.rounded_rectangle([(x - 31) * S, 612 * S, (x + 31) * S, 628 * S], 2 * S, fill='#fff0cc', outline='#f8c040', width=S); tekst(im, x, 619.8, t, 11 if len(t) < 9 else 9, '#a01030')
     a = nar(im)
-    b = licht(a, hoog, .55, .22, False); q = np.zeros_like(sch); q[13:, 8:] = sch[:-13, :-8]; return b, al, vaag(q, 3)
+    b = licht(a, hoog, .5, .22, False); b = b * .35 + grauw(b, .95) * .65; q = np.zeros_like(sch); q[13:, 8:] = sch[:-13, :-8]; return b, al, vaag(q, 3)
 OA, OL, SCHADUW = overlaag(); OVER = (OA, OL)
 # ---------- losse figuren: in een eigen klein vlak ----------
 FIJN = 1 # 1 voor het puntenscherm, 2 voor de tafel
@@ -154,7 +158,7 @@ class Vel:
     def img(s): i = klein(s.a, s.al, s.z // FIJN, 8 // FIJN + 2); q = np.array(i); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); return Image.fromarray(q)
 def figuur(w, h, fn): # tekenen met de verf van flipperverf.py, dan terug naar pixels
     z = 8; v = fv.Verf(w, h, z, FONT); fn(v); a, al = v.uit(); a = a / np.maximum(al, 1e-3)[..., None]; i = klein(a, al, z // FIJN, 8 // FIJN + 2); q = np.array(i); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); return Image.fromarray(q)
-def tank(): return figuur(104, 64, lambda v: ff.tank(v, 54, 33, .9))
+def tank(): return figuur(104, 64, lambda v: (setattr(v, 'winst', .86), ff.tank(v, 54, 33, .9)))
 def kooi(): return figuur(28, 28, lambda v: ff.kooi(v, 14, 14, .64))
 def para(): return figuur(32, 42, lambda v: ff.parachute(v, 16, 20, 1.05))
 def held(): return figuur(42, 48, lambda v: ff.heldkop(v, 19, 24, 1.05))
@@ -169,7 +173,9 @@ def paddenstoel(aan, kl): # zeemijn met tuiten
         for i in range(8): h = i * math.pi / 4 + .39; v.lijn([(20 + math.cos(h) * 12, 20 + math.sin(h) * 12), (20 + math.cos(h) * 17, 20 + math.sin(h) * 17)], fv.INKT, 5.4); v.lijn([(20 + math.cos(h) * 12, 20 + math.sin(h) * 12), (20 + math.cos(h) * 16.8, 20 + math.sin(h) * 16.8)], '#c0c8d0' if not aan else '#ffffff', 3.2)
         v.vul(v.rond(20, 20, 14.6), (10, 8, 30, 33, k), 1.5); v.lijn(v.rond(20, 20, 9.6), fv.INKT, .9, True, .6); [v.vul(v.rond(20 + math.cos(q) * 12, 20 + math.sin(q) * 12, 1), '#ffe8c0', .6) for q in np.arange(0, 6.2, .785)]
         v.vul(v.rond(20, 20, 7.6), fv.GOUD if not aan else '#ffffff', 1.1); v.vul([(18.7, 15), (21.3, 15), (20.8, 21.4), (19.2, 21.4)], fv.INKT); v.vul(v.rond(20, 24, 1.3), fv.INKT); v.lijn(glad_boog(20, 20, 12.4, 200, 262), '#ffffff', 1.6, dek=.75)
-    return figuur(40, 40, f)
+    if aan: return figuur(40, 40, f)
+    from flipperrelief import in_vak
+    return figuur(40, 40, lambda v: in_vak(20)(lambda V: (setattr(V, 'mat', 'staal'), V.c.translate(-20, -20), f(V)))(v, 20, 20))
 glad_boog = fv.boogp
 def flipper(h): # punt naar rechts, h = hoek in radialen
     n = 66; v = Vel(n, n); cx, cy = 9, n / 2 - 6; F = G['FL']; c, s = math.cos(h), math.sin(h); u, w = (v.X - cx) * c + (v.Y - cy) * s, -(v.X - cx) * s + (v.Y - cy) * c; t = np.clip(u / F, 0, 1); d = np.hypot(u - t * F, w); R = 7 - t * 2.6
@@ -183,15 +189,20 @@ def molen(h): # wieken, h in graden
         for u in (9, 12, 15, 18): v.lijn([P(u, 0), P(u, 5.6)], .4, '#50607c')
         v.lijn([P(0, 0), P(22, 0)], 1.1, '#c42420')
     v.bol(24, 24, 3.6, 3.6, [(0, '#8c5418'), (.6, '#f0b840'), (1, '#fff8c0')]); return v.img()
-def achterwand(): # brandend dorp, met de commando links; de tank rijdt er in het spel voorlangs
+def achterwand(): # brandend dorp in de nacht, met de commando links; de tank rijdt er in het spel voorlangs
+    from flipperrelief import vuurbal
     w, h, s = 200, 150, 6; y, x = np.mgrid[0:h * s, 0:w * s].astype(np.float32); x, y = (x + .5) / s, (y + .5) / s
-    r = np.hypot(x - 130, y - 118); hk = np.arctan2(y - 118, x - 130); n = ruis((hk + 4) * 40, r * .1 + 20, 3.2, 5, 4); a = verloop(np.round(np.clip(n * 1.4 - .36 + np.exp(-r / 60) * .6, 0, 1) * 10) / 10, [(0, '#0c1c28'), (.22, '#14343c'), (.36, '#2c4c44'), (.5, '#6c4430'), (.63, '#b84c20'), (.78, '#ec8028'), (.92, '#ffc048'), (1, '#fff0a0')])
-    v = fv.Verf(w, h, s, FONT); [fv.wolk(v, *q) for q in ((182, 64, 16, False, 1), (112, 70, 12, False, 2), (150, 58, 11, False, 4))]
-    for q, b, k in ((86, 34, 0), (104, 24, 1), (124, 40, 0), (142, 22, 1), (162, 32, 0), (182, 26, 1)):
-        v.vul([(q, 136), (q, 136 - b), (q + 5, 131 - b), (q + 9, 137 - b), (q + 13, 134 - b * .8), (q + 19, 138 - b * .6), (q + 19, 136)], '#3c2420' if k else '#50302a', 1.2); [v.vul([(q + 3 + i * 6, 134 - j), (q + 3 + i * 6, 129 - j), (q + 6 + i * 6, 129 - j), (q + 6 + i * 6, 134 - j)], '#ffb040' if (i + j + k) % 3 else fv.INKT, .7) for i in (0, 1) for j in range(4, int(b * .7), 9)]
-    fv.wolk(v, 176, 104, 15, True, 1); fv.wolk(v, 98, 112, 12, True, 2); v.vul([(0, 134), (200, 130), (200, 150), (0, 150)], (0, 130, 0, 150, [(0, '#6c5838'), (1, '#28241c')]), 1.4); [v.lijn([(q, 142 + q % 5), (q + 9, 141 + q % 5)], '#8c7848', .9) for q in range(70, 200, 17)]
-    v.ster(44, 92, 58, 36, 14, '#e86020', .1, 1.6); v.ster(44, 92, 46, 29, 14, '#ffc840', .3); ff.held(v, 40, 92, 1.42); fv.vlam(v, 103, 93, 1.1)
-    b, al = v.uit(); a = b + a * (1 - al[..., None]); return klein(a, None, s // 2, 6)
+    n = ruis(x * .8, y * 1.3, 38, 4, 6); g = np.exp(-np.abs(y - 128) / 34) * (.55 + .5 * np.exp(-((x - 140) / 60) ** 2)); a = verloop(np.clip(n * .62 - .16 + g * .72, 0, 1), [(0, '#07090d'), (.2, '#12181e'), (.36, '#2a2a2a'), (.52, '#54301c'), (.68, '#9c4414'), (.84, '#dc7c20'), (1, '#ffc458')])
+    r_ = np.random.default_rng(3)
+    for q in range(56, 206, 9): # huizen in puin, als silhouet met gloed erachter
+        b = 14 + r_.random() * 26; top = 134 - b + np.abs(ruis(x, y * 0 + q, 2.4, q, 3) - .5) * 16 + np.abs(x - q) * (r_.random() * .5); m = (np.abs(x - q) < 7) & (y > top); lt = np.clip((y - top) / 40, 0, 1); a = np.where(m[..., None], np.array([15, 14, 15]) + np.array([30, 13, 5]) * lt[..., None], a)
+        for j in range(int(b // 9)):
+            for z in (-3, 3): m = (np.abs(x - q - z) < 1.1) & (np.abs(y - (128 - j * 8)) < 1.9); a = np.where(m[..., None], hx(('#1c1412', '#ffa438', '#d86418')[int(r_.integers(0, 3))]), a)
+    v = fv.Verf(w, h, s, FONT)
+    for q, k, r, z in ((122, 98, 17, 81), (184, 88, 21, 84), (150, 110, 12, 85)): v.beeld(vuurbal(z + 40, 'rook'), q - r * 1.2, k - r * 2.6, r * 3); v.beeld(vuurbal(z, 'vuur'), q - r * 1.4, k - r * 1.4, r * 2.8)
+    v.beeld(vuurbal(91, 'rook'), 60, 104, 60); v.beeld(vuurbal(92, 'rook'), 130, 112, 74)
+    v.vul([(0, 136), (70, 133), (200, 134), (200, 150), (0, 150)], (0, 133, 0, 150, [(0, '#3c3026'), (1, '#12100f')])); ff.held(v, 41, 94, 1.42); fv.vlam(v, 103, 92, 1.1)
+    b, al = v.uit(); a = b + a * (1 - al[..., None]); a = a * (1 - .5 * glad(70, 118, np.hypot(x - 100, (y - 75) * 1.2)))[..., None]; return klein(a, None, s // 2, 6)
 def logo():
     s = 4; i = Image.new('RGBA', (130 * s, 46 * s)); 
     for dy, k in ((2.4, '#1c0c08'), (0, None)): [tekst(i, 65, y0 + dy, w, n, k or '#fff', k or '#1c0c08', s, dik=2.4) for y0, w, n in ((13, 'OPERATIE', 21), (31, 'EZINGE', 27))]

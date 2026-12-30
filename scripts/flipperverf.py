@@ -64,23 +64,20 @@ def hansuit(): # Hans: hoofd en hemd, uitgesneden met een vorm
 def inktrand(i, al, dik=5, kl=(22, 10, 30), pad=8): # zwarte omtrek, zoals op een echte speelplaat
     a = Image.new('L', (i.width + 2 * pad, i.height + pad)); a.paste(al, (pad, pad)); o = a.filter(ImageFilter.MaxFilter(2 * dik + 1)); q = Image.new('RGBA', a.size, (*kl, 0)); q.putalpha(o); b = Image.new('RGBA', a.size); b.paste(i.convert('RGB'), (pad, pad)); b.putalpha(a); q.alpha_composite(b); return q
 def wolk(v, x, y, r, vuur=True, zaad=0): # ontploffing of rook in strakke bollen
-    if vuur: # de ontploffingen van de shooter (scripts/kommando)
-        i = Image.open(f"scripts/flipper/e_reus{(5, 7, 8)[abs(zaad) % 3]}.png"); v.beeld(i, x - r * 1.2, y - r * 1.2, r * 2.4); return
-    g = np.random.default_rng(zaad); b = [(x, y, r * .72)] + [(x + math.cos(h) * r * .62, y + math.sin(h) * r * .56, r * (.36 + g.random() * .2)) for h in np.arange(0, 6.28, .74) + g.random()]
-    for u, w, k in b: v.vul(v.rond(u, w, k + .9), INKT)
-    for d, z, kl in ((0, 1, '#8c2418' if vuur else '#2c3034'), (.12, .84, '#e0521c' if vuur else '#50585a'), (.22, .64, '#f89828' if vuur else '#788078'), (.3, .42, '#ffe070' if vuur else '#a0a898')):
-        for u, w, k in b: v.vul(v.rond(u - k * d, w - k * d, k * z), kl)
-    vuur and v.vul(v.rond(x - r * .16, y - r * .16, r * .3), '#fffbe0')
+    from flipperrelief import vuurbal
+    v.beeld(vuurbal(abs(zaad) + 1, 'vuur' if vuur else 'rook'), x - r * 1.45, y - r * 1.45, r * 2.9)
 def patroon(v, x, y, h, z=1): # koperen kogel, punt langs hoek h
-    c = v.c; c.save(); c.translate(x, y); c.rotate(h); c.scale(z, z); v.vul([(-7, -2.2), (3, -2.2), (3, 2.2), (-7, 2.2)], (0, -2.2, 0, 2.2, [(0, '#fff0a0'), (.4, '#e0a030'), (1, '#7c4810')]), .9); v.vul(glad([(3, -1.9), (6, -1.5), (8.4, 0), (6, 1.5), (3, 1.9)]), (0, -2, 0, 2, [(0, '#ffd0a0'), (.5, '#c86c38'), (1, '#6c2c18')]), .8); v.lijn([(-5.4, -2), (-5.4, 2)], INKT, .6); c.restore()
+    c = v.c; c.save(); c.translate(x, y); c.rotate(h); c.scale(z, z); v.vul([(-7, -2.2), (3, -2.2), (3, 2.2), (-7, 2.2)], (0, -2.2, 0, 2.2, [(0, '#d8a038'), (.4, '#b87c1c'), (1, '#70420c')]), .9); v.vul(glad([(3, -1.9), (6, -1.5), (8.4, 0), (6, 1.5), (3, 1.9)]), (0, -2, 0, 2, [(0, '#ffd0a0'), (.5, '#c86c38'), (1, '#6c2c18')]), .8); v.lijn([(-5.4, -2), (-5.4, 2)], INKT, .6); c.restore()
 def raket(v, x, y, h, z=1):
     c = v.c; c.save(); c.translate(x, y); c.rotate(math.radians(h)); c.scale(z, z); v.vul(glad([(-14, -3), (-26, -4), (-32, 0), (-26, 4), (-14, 3)], True), '#f8a028', 1); v.vul(glad([(-14, -1.6), (-23, 0), (-14, 1.6)], True), '#fff4b0'); [v.vul([(-14, q * 3), (-17, q * 9), (-9, q * 8), (-5, q * 3)], '#b82028', 1) for q in (-1, 1)]
     v.vul([(-15, -4), (8, -4), (8, 4), (-15, 4)], (0, -4, 0, 4, [(0, '#c8d0a0'), (.45, '#7c8850'), (1, '#343c20')]), 1.1); v.vul(glad([(8, -4), (15, -3), (21, 0), (15, 3), (8, 4)]), (0, -4, 0, 4, [(0, '#ff9080'), (.5, '#d02830'), (1, '#6c0c1c')]), 1.1); v.lijn([(4, -4), (4, 4)], GOUD, 1.6); v.lijn([(-9, -4), (-9, 4)], INKT, .7); v.lijn([(-13, -2), (6, -2)], '#ffffff', .7, dek=.5); c.restore()
 def helm(v, x, y, z, k=('#a0ac68', '#5c6838', '#2c341c')): v.vul(glad([(x - 9 * z, y), (x - 8 * z, y - 6 * z), (x, y - 9.5 * z), (x + 8 * z, y - 6 * z), (x + 9 * z, y)]) + [(x + 11 * z, y + 1.6 * z), (x - 11 * z, y + 1.6 * z)], (x - 6 * z, y - 9 * z, x + 8 * z, y + 2 * z, [(0, k[0]), (.5, k[1]), (1, k[2])]), 1.2)
 def geweer(v, L=34): # zwaar machinegeweer, loop naar rechts, vanaf 0,0
-    ST = (0, -4, 0, 5, [(0, '#c0ccd8'), (.4, '#647084'), (1, '#20283c')]); v.vul([(-16, -2), (-4, -3), (-4, 3), (-15, 6)], (0, -3, 0, 6, [(0, '#c07838'), (1, '#5c2c14')]), 1.2); v.vul([(-5, -4), (12, -4), (12, 4), (-5, 4)], ST, 1.3); v.vul([(12, -2.4), (L, -2.4), (L, 2), (12, 2)], ST, 1.2)
+    ST = (0, -4, 0, 5, [(0, '#888c90'), (.4, '#54585e'), (1, '#24282e')]); v.vul([(-16, -2), (-4, -3), (-4, 3), (-15, 6)], (0, -3, 0, 6, [(0, '#7c5034'), (1, '#4c2c1c')]), 1.2); v.vul([(-5, -4), (12, -4), (12, 4), (-5, 4)], ST, 1.3); v.vul([(12, -2.4), (L, -2.4), (L, 2), (12, 2)], ST, 1.2)
     [v.lijn([(q, -2), (q, 1.6)], INKT, .8) for q in range(15, L - 3, 3)]; v.vul([(L, -3.4), (L + 5, -3.4), (L + 5, 3), (L, 3)], ST, 1.1); v.vul([(0, 4), (4, 4), (2.5, 10), (-1.5, 10)], '#5c2c14', 1.1); v.vul([(6, 4), (12, 4), (13, 11), (7, 12)], '#3c4828', 1.1); v.lijn([(-3, -2.6), (10, -2.6)], '#ffffff', .8, dek=.6); v.vul([(2, -4), (5, -7), (7, -7), (8, -4)], INKT)
-def vlam(v, x, y, z): v.ster(x, y, 13 * z, 5 * z, 7, '#f07020', .2, 1); v.ster(x + z, y, 9.4 * z, 3.6 * z, 7, '#ffd048', .2); v.vul(v.rond(x, y, 3.4 * z), '#fffbe8')
+def vlam(v, x, y, z):
+    from flipperrelief import vuurbal
+    v.beeld(vuurbal(3, 'flits'), x - 17 * z, y - 17 * z, 34 * z)
 def mijn(v, x, y): # waarschuwingskrans onder een zeemijn
     v.vul(v.rond(x, y, 28), INKT); v.vul(v.rond(x, y, 27), GOUD); n = 14
     for i in range(n): a, b, d = i * 2 * math.pi / n, (i + .5) * 2 * math.pi / n, .22; v.vul([(x + math.cos(q) * r, y + math.sin(q) * r) for q, r in ((a, 27), ((a + b) / 2, 27), (b, 27), (b + d, 19), ((a + b) / 2 + d, 19), (a + d, 19))], INKT)
@@ -94,14 +91,18 @@ def strepen(v, p, stap=8): # zwart-gele waarschuwing binnen een vorm
     c.restore(); v.lijn(p, INKT, 1.1, True)
 def schilder(X, Y, S, F, ruis, verloop, meng, G):
     from flipperfig import held, soldaat, generaal, kooi
-    # 1. lucht: kruitdamp en vuur dat uit de tank spat, in vlakke kleuren zoals zeefdruk
+    from flipperrelief import in_vak
+    def los(fn, E, v, x, y, z): v.winst = 1.15; in_vak(E)(fn)(v, x, y, z); v.winst = 1.75
+    raket = lambda v, x, y, h, z=1: los(lambda V: globals()['raket'](V, 0, 0, h), 36, v, x, y, z)
+    patroon = lambda v, x, y, h, z=1: los(lambda V: globals()['patroon'](V, 0, 0, h), 10, v, x, y, z)
+    # 1. lucht: kruitdamp en vuur dat uit de tank spat, in lagen
     dx, dy = X - 148, Y - 250; h = np.arctan2(dy, dx); r = np.hypot(dx, dy); n = ruis((h + 4) * 60, r * .10 + 20, 3.2, 5, 4) * .6 + ruis((h + 4) * 14, r * .05 + 9, 3, 15, 3) * .4; v = n * 1.5 - .40 + np.exp(-r / 90) * .42 - np.clip((r - 150) / 420, 0, .22) + .2 * np.clip((Y - 290) / 110, 0, 1); v = np.round(np.clip(v, 0, 1) * 9) / 9
     a = verloop(v, [(0, '#0c1c28'), (.22, '#14343c'), (.36, '#2c4c44'), (.5, '#6c4430'), (.63, '#b84c20'), (.78, '#ec8028'), (.92, '#ffc048'), (1, '#fff0a0')])
     # 2. grond: camouflage met inktranden
     hor = 418; n1 = ruis(X, Y * 1.25, 34, 31, 3); n2 = ruis(X + 90, Y * 1.25 + 40, 30, 57, 3); g = np.broadcast_to(np.array([92, 104, 56], np.float32), a.shape).copy()
     for q, kl in ((n1 - .54, (56, 72, 44)), (n2 - .56, (132, 104, 60)), (.40 - n1, (34, 44, 36)), (.34 - n2, (160, 144, 92))): g = np.where((q > 0)[..., None], np.array(kl, np.float32), g); g = np.where((np.abs(q) < .007)[..., None], np.array([22, 16, 26], np.float32), g)
     t = np.clip((Y - hor) / 210, 0, 1); g *= (1.05 - .42 * t)[..., None]; a = np.where((Y > hor)[..., None], g, a)
-    v = Verf(300, 640, S, F); c = v.c; b = np.dstack([a[..., 2], a[..., 1], a[..., 0], np.full(X.shape, 255)]).clip(0, 255).astype(np.uint8).copy(order='C'); sf = cairo.ImageSurface.create_for_data(b, cairo.FORMAT_ARGB32, b.shape[1], b.shape[0]); c.save(); c.scale(1 / S, 1 / S); c.set_source_surface(sf, 0, 0); c.paint(); c.restore()
+    v = Verf(300, 640, S, F); v.winst = 1.75; c = v.c; b = np.dstack([a[..., 2], a[..., 1], a[..., 0], np.full(X.shape, 255)]).clip(0, 255).astype(np.uint8).copy(order='C'); sf = cairo.ImageSurface.create_for_data(b, cairo.FORMAT_ARGB32, b.shape[1], b.shape[0]); c.save(); c.scale(1 / S, 1 / S); c.set_source_surface(sf, 0, 0); c.paint(); c.restore()
     P2 = lambda r, h: (154 + math.cos(math.radians(h)) * r, 150 + math.sin(math.radians(h)) * r)
     # 3. patroonbanden langs de rand, rook en vuur
     for z in (1, -1):
@@ -128,7 +129,7 @@ def schilder(X, Y, S, F, ruis, verloop, meng, G):
     v.boogzeg(143, 482, 50.5, 90, 'BONUS', CREME, onder=True)
     # 7. commando tegen soldaat
     c.save(); v.pad([(0, 300), (300, 300), (300, 454), (212, 454)] + boogp(143, 482, 70, -18, -162, 30) + [(74, 454), (0, 454)]); c.clip()
-    v.ster(76, 408, 46, 27, 13, '#ffd048', .1, 1.4); v.ster(76, 408, 36, 22, 13, '#fff0a8', .3); v.ster(214, 408, 44, 26, 13, '#d83c20', .1, 1.4); v.ster(214, 408, 35, 21, 13, '#f88030', .3); held(v, 72, 415, 1.02); vlam(v, 118, 416, .85); soldaat(v, 219, 414, .98); vlam(v, 183, 423, .7); c.restore()
+    wolk(v, 78, 404, 33, True, 71); wolk(v, 214, 404, 32, True, 74); held(v, 72, 415, 1.02); vlam(v, 118, 416, .85); soldaat(v, 219, 414, .98); vlam(v, 183, 423, .7); c.restore()
     kooi(v, 148, 393, .86)
     # 8. letterbanen bovenin
     staal(v, glad([(97, 104), (98, 58), (106, 47), (148, 41), (190, 47), (198, 58), (199, 104), (188, 118), (148, 115), (108, 118)], True)); klink(v, (103, 56), (193, 56), (103, 110), (193, 110), (133, 47.5), (163, 47.5))
