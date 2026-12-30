@@ -1,4 +1,5 @@
-// Sabine is niet thuis: ze appt en belt alleen. Ze ziet Hans dus nooit en loopt nergens binnen.
+// Sabine werkt onregelmatig: 's ochtends is ze al vroeg weg en ze draait nachtdiensten. Ze is er dus nooit als Hans wakker is; ze appt en belt alleen.
+// Hans heeft geen baan, hij is huisman. Wat voor werk Sabine doet, staat nergens.
 // Af en toe stuurt ze iets kleins om te doen, zodat je nooit doelloos rondloopt.
 // can = kan het nu, make = klaarzetten als het al gedaan was, undo = dat weer terugdraaien, find = waar het pijltje naar wijst.
 const hour = (g) => g.state.time / 60;
@@ -18,7 +19,7 @@ export const TASKS = [
   { id: 'stof', q: 'even wil stofzuigen', tip: 'Pak de stofzuiger en loop in huis over vijf stofwolkjes.', short: 'Stofzuigen', ev: 'dust', n: 5, can: (g, c) => c.dust.length >= 5 },
   { id: 'bedden', q: 'de andere bedden ook wil opmaken', tip: 'Eén in de logeerkamer en twee op zolder.', short: 'Bedden opmaken', ev: 'bed2', n: 3, find: /Logeerbed|Kinderbed|Zolderbed/, can: (g, c) => c.home && Object.values(c.home.bed).every(Boolean) },
   { id: 'vouwen', q: 'de schone kleren wil opvouwen', tip: 'Ze liggen op de kast in de logeerkamer.', short: 'Kleren opvouwen', ev: 'fold', find: /Kleren opvouwen/, can: (g, c) => c.home && c.home.vouw },
-  { id: 'mail', q: 'je mail wil bijwerken', tip: 'De computer staat in de werkkamer. Je baas heeft vast al drie keer gemaild.', short: 'Mailtjes lezen', ev: 'mail', find: /Mailtjes lezen/, can: (g, c) => c.home && c.home.mail },
+  { id: 'mail', q: 'je mail wil bijwerken', tip: 'De computer staat in de werkkamer. Je oude baas heeft vast al drie keer gemaild. Hij snapt nog steeds niet dat je weg bent.', short: 'Mailtjes lezen', ev: 'mail', find: /Mailtjes lezen/, can: (g, c) => c.home && c.home.mail },
   { id: 'spiegel', q: 'de spiegel wil poetsen', tip: 'Hij hangt in de badkamer.', short: 'Spiegel poetsen', ev: 'mirror', find: /Spiegel poetsen/, can: (g, c) => c.home && c.home.spiegel },
   { id: 'wc', q: 'de wc wil ontstoppen', tip: 'De plopper staat er al naast.', short: 'Wc ontstoppen', ev: 'plunge', find: /Wc ontstoppen/, can: (g, c) => c.home && c.home.wc },
   { id: 'speelgoed', q: 'het speelgoed wil opruimen', tip: 'Het ligt in de kinderkamer op zolder.', short: 'Speelgoed opruimen', ev: 'toy', n: 5, find: /Speelgoed opruimen/, can: (g, c) => c.home && c.home.speel.length === 5 },
@@ -27,8 +28,13 @@ export const TASKS = [
 ];
 // Sabine is de vriendin van Hans: lief, droog, en ze heeft Patricia allang door
 const THANKS = ['Dank je, schat! Daarom hou ik van je.', 'Mijn eigen klusheld! Kusje!', 'Wat lief! Bel je me vanavond nog even?', 'En ik hoefde het maar één keer te appen! Wie ben jij, en waar is Hans?', 'Heerlijk, lieverd. Ik zou zo weer voor je kiezen.', 'Zit Patricia weer voor het raam? Doe haar de groeten. Van een afstandje.'];
-const OWN = { vuilnis: 'Dank je, schat! Ik kon het hier bijna ruiken.', kippen: 'De dames zijn blij. En deze dame ook. Kusje!', afwas: 'Een man met afwashandschoenen... Stuur eens een foto!', bed: 'Netjes, hoor! Nu nog leren om er op tijd in te liggen.', kachel: 'Lekker warm, hè? Ik wou dat ik naast je zat.', bedden: 'Drie bedden! Zoek er vanavond wel eentje uit, hè?', vouwen: 'Op een nette stapel? Ik geloof het pas als ik een foto zie.', mail: 'Goed zo. En nu die laptop dicht, lieverd.', spiegel: 'En, zag je nog iets moois? Ik wel, elke dag.', wc: 'Een badeendje?! Dáár was hij dus gebleven!', speelgoed: 'Fijn! Nu trapt er niemand meer op een blokje.', boek: 'Nu weet ik eindelijk wie het gedaan heeft. De tuinman!', ramen: 'Mooi zo! Dan kun je tenminste weer naar buiten kijken.', planten: 'Leven ze nog? Ik ben trots op je, lieverd.' };
+const OWN = { vuilnis: 'Dank je, schat! Ik kon het hier bijna ruiken.', kippen: 'De dames zijn blij. En deze dame ook. Kusje!', afwas: 'Een man met afwashandschoenen... Stuur eens een foto!', bed: 'Netjes, hoor! Nu nog leren om er op tijd in te liggen.', kachel: 'Lekker warm, hè? Ik wou dat ik naast je zat, in plaats van op mijn werk.', bedden: 'Drie bedden! Zoek er vanavond wel eentje uit, hè?', vouwen: 'Op een nette stapel? Ik geloof het pas als ik een foto zie.', mail: 'Goed zo. En nu die laptop dicht, lieverd.', spiegel: 'En, zag je nog iets moois? Ik wel, elke dag.', wc: 'Een badeendje?! Dáár was hij dus gebleven!', speelgoed: 'Fijn! Nu trapt er niemand meer op een blokje.', boek: 'Nu weet ik eindelijk wie het gedaan heeft. De tuinman!', ramen: 'Mooi zo! Dan kun je tenminste weer naar buiten kijken.', planten: 'Leven ze nog? Ik ben trots op je, lieverd.' };
 const KORT = ['Oké.', 'Fijn. Tot later.', 'Ja. Dank je.', 'Mooi. Ik ga weer verder.']; // als Sabine Hans een onvoldoende geeft
+// 's ochtends een appje over haar dienst: de eerste keer legt ze het uit, daarna om de paar dagen, om en om vroeg en nacht
+const DIENST = ['Ik ben al aan het werk, schat. Vandaag vroeg, en later deze week heb ik nachtdienst. Zorg jij voor het huis, lieve huisman van me?',
+  'Mijn nachtdienst loopt uit, schat. Wacht maar niet op mij met de koffie. Drink de mijne ook maar op.', 'Ik ben om half zes weggegaan. Je snurkte zo mooi dat ik je maar liet liggen.',
+  'De nachtdienst duurt eindeloos. Gelukkig heb ik een detective bij me. Het was weer de tuinman.', 'Ik moest vroeg weg. Mijn boterham is nu al op en het is pas zeven uur.',
+  'Weer een nachtdienst. De hele nacht denk ik al aan mijn bed. En aan jou natuurlijk, maar vooral aan mijn bed.', 'Vanochtend trok ik in het donker mijn kleren aan. Ik draag nu dus jouw sokken.'], ELKE = 4;
 const LATER = ['"Straks" is bij jou een rekbaar begrip, lieverd.', 'Straks. Ja hoor. Net als dat plankje in de gang.', 'Prima. Ik vraag het zo nog een keer. Reken maar.', 'Zucht. Dan zet ik vast een wekker voor je.'];
 const NO = ['Nee? O. Oké. Er is niks, hoor.', 'Goed om te weten. Dan bel ik vanavond mijn zus wel, in plaats van jou.', 'Prima. Dan vraag ik buurman Manny wel.', 'Nee?! Ik zit hier nu heel hard te zuchten, hoor.'];
 const MADE_UP = ['Vooruit, ik vergeef het je. Dikke kus!', 'Zie je wel dat je het kunt! Ik was ook niet echt boos. Een beetje maar.', 'Goedgemaakt! Maar dat plankje in de gang, hè...'];
@@ -92,6 +98,10 @@ export class Sabine {
   }
   // ging je slapen terwijl ze nog boos was? Dan slaap je slecht
   night() { const s = this.g.state, mad = s.sulk > 0; this.offer = this.again = null; s.regina = null; s.sulk = 0; return mad; }
+  dienst() { // dag 2 of, in een ouder spel, de eerstvolgende ochtend: dan de uitleg
+    const s = this.g.state, d = (s.dienst ||= { n: 0, day: 0 }); if (d.n && (s.day - d.day < ELKE || this.g.secret.cross || this.g.karakter.kortaf)) return [];
+    const t = DIENST[d.n ? 1 + ((d.n - 1) % (DIENST.length - 1)) : 0]; d.n++; d.day = s.day; return [`Sabine appt: ${t}`];
+  }
   soon() { if (!this.cur && !this.offer) this.wait = Math.min(this.wait, 1.5); } // ze heeft meteen iets voor je
   weedy() { if (!this.offer && !this.cur) { this.again = TASKS.find((t) => t.id === 'onkruid'); this.wait = Math.min(this.wait, 6); } }
   ev(kind, n) {
