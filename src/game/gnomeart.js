@@ -23,14 +23,6 @@ export const gnome = (o) => makeSprite(12, 16, (p) => drawGnome(p, o));
 
 // de gouden puntmuts op het hoofd van Hans
 export const goldHat = () => makeSprite(14, 12, (p) => { p.poly([[7, -1], [12, 10], [2, 10]], '#c88818'); p.poly([[7, 0], [10, 9], [2, 9]], '#f8c830'); p.line(6, 3, 4, 8, '#fff4b0'); p.rect(1, 9, 12, 2, '#e8a020'); p.rect(1, 9, 12, 1, '#fff0a0'); p.px(8, 5, '#ffffff'); });
-// schatkaart: n van de vijf stukken zijn al bekend, het midden met het kruis komt als laatste
-export const treasureMap = (n) => makeSprite(61, 72, (p) => {
-  p.rect(0, 0, 61, 72, '#4a2c1c'); for (let i = 0; i < 9; i++) p.rect(0, i * 8, 61, 1, '#5c3a26');
-  p.rect(3, 3, 55, 66, '#e8cc90'); for (let i = 0; i < 40; i++) p.rect(4 + (i * 17) % 52, 4 + (i * 29) % 63, 2, 1, i % 2 ? '#d8b878' : '#f8e4b4');
-  const ink = '#7a4420', r = (x, y, w, h, c = ink) => { p.rect(x, y, w, 1, c); p.rect(x, y + h - 1, w, 1, c); p.rect(x, y, 1, h, c); p.rect(x + w - 1, y, 1, h, c); };
-  r(14, 13, 30, 12); p.line(14, 13, 22, 6, ink); p.line(43, 13, 35, 6, ink); p.rect(22, 6, 14, 1, ink); r(20, 18, 5, 7); r(33, 18, 5, 7); // het huis
-  for (const y of [33, 42, 51]) { r(7, y, 9, 7); p.rect(9, y + 2, 5, 1, ink); p.rect(9, y + 4, 5, 1, ink); } for (let y = 27; y < 60; y += 4) p.rect(20, y, 2, 2, ink); // bakken en pad
-  p.rect(48, 34, 3, 9, ink); p.ellipse(49, 30, 6, 6, ink); p.ellipse(49, 30, 5, 5, '#8cac50'); for (const [x, y] of [[46, 29], [51, 31], [49, 27]]) p.rect(x, y, 2, 2, '#f0d840'); r(8, 60, 14, 7); r(44, 52, 10, 8); p.line(44, 52, 49, 48, ink); p.line(53, 52, 49, 48, ink);
-  for (const [x, y] of [[24, 40], [25, 45], [25, 50], [23, 55]]) p.rect(x, y, 1, 2, '#c83828'); for (const d of [0, 1]) { p.line(12 + d, 60, 18 + d, 66, '#d82818'); p.line(18 + d, 60, 12 + d, 66, '#d82818'); }
-  for (let y = 0; y < 72; y++) for (let x = 0; x < 61; x++) { const j = Math.sin(x * 0.9) * 1.5 + Math.sin(y * 0.7) * 1.5, k = Math.hypot(x - 15, y - 62) < 11 + j ? 4 : y < 32 + j ? (x < 30 + j ? 0 : 1) : (x < 27 + j ? 2 : 3); if (k >= n) p.px(x, y, y % 8 ? '#4a2c1c' : '#5c3a26'); }
-}, { outline: false }).toDataURL();
+// schatkaart: n van de vijf stukken zijn al bekend, het stuk met het kruis komt als laatste (getekend door scripts/schatkaart.py)
+const KAART = import.meta.glob('../images/kaart/*.webp', { eager: true, import: 'default' });
+export const treasureMap = (n) => `${KAART[`../images/kaart/${n}.webp`]}#fijn`; // #fijn: vloeiend verkleind (ui.js)

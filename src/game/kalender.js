@@ -30,7 +30,7 @@ export const year = (day = today) => Math.floor(since(day) / (WEEK * 4)) + 1;
 export const feast = (day = today) => FEASTS.find((f) => f.season === seasonNr(day) && f.at === weekDay(day)) || null;
 export function nextFeast(day = today) { for (let over = 0; ; over++) { const f = feast(day + over); if (f) return { f, over }; } }
 export const isWinter = (day = today) => seasonNr(day) === 3;
-export const inSeason = (crop, day = today) => season(day).crops.includes(crop);
-export const seasonsOf = (crop) => SEASONS.filter((s) => s.crops.includes(crop)).map((s) => s.name.toLowerCase());
+export const inSeason = (crop, day = today) => /^ras/.test(crop) || season(day).crops.includes(crop);
+export const seasonsOf = (crop) => SEASONS.filter((s) => /^ras/.test(crop) || s.crops.includes(crop)).map((s) => s.name.toLowerCase());
 // de klok van de zon: in de winter is het eerder donker en later licht, in de zomer blijft het langer licht
 export function sunHour(h) { const d = season().dusk, k = Math.max(0, Math.min(1, (h - 12) / 4)); return h > 12 ? Math.min(24, h + d * k) : h < 10 ? h - Math.max(0, d) * 0.25 * Math.min(1, (10 - h) / 2) : h; }
