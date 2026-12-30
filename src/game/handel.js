@@ -30,9 +30,11 @@ export class Handel {
     else if (was < LET_OP && m.opval >= LET_OP) g.hud.say('Anita: Het ruikt zo bijzonder bij jullie in de straat, Hans. Ik ben niet de enige die het merkt, hoor.');
     g.saver.soon();
   }
-  // elke nacht zakt de aandacht wat. Is het te veel geweest, dan krijgt de politie misschien een tip
+  // elke nacht zakt de aandacht wat, behalve als Hans een rugzak vol wiet bewaart voor de kabouters (kroegdeal.js). Is het te veel geweest, dan krijgt de politie misschien een tip
   night() {
-    const s = this.g.state, m = this.s; m.tip = m.opval >= GEVAAR && s.day >= m.vrij && Math.random() < 0.1 * (m.opval - GEVAAR + 2) ? s.day : 0; m.opval = Math.max(0, m.opval - 1);
+    const s = this.g.state, m = this.s, was = m.opval, geur = this.g.pub.deal.geur(); m.tip = m.opval >= GEVAAR && s.day >= m.vrij && Math.random() < 0.1 * (m.opval - GEVAAR + 2) ? s.day : 0; m.opval = Math.max(0, Math.min(MAX, m.opval - 1 + geur));
+    if (!geur) return []; if (was < GEVAAR && m.opval >= GEVAAR) return ['Sem appt: Hans, ik ruik je rugzak tot in de klas! Agent Wiersma vroeg waar het vandaan kwam. Doe er snel iets mee!'];
+    return was < LET_OP && m.opval >= LET_OP ? ['Anita appt: Het ruikt zo sterk bij jullie, Hans. Heb je soms iets in je rugzak zitten?'] : [];
   }
   get inval() { return this.s.tip === this.g.state.day; }
   naInval() { const m = this.s; m.opval = 0; m.tip = 0; m.vrij = this.g.state.day + RUST; }
