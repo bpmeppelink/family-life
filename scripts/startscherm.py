@@ -169,7 +169,7 @@ v = np.clip(np.hypot((xx - 480) / 620, (yy - 230) / 330) - .55, 0, 1); d.a *= (1
 # Hans en Sabina, hele figuren op schaal met de deuren (startpaar.py)
 wie = sys.argv[2] if len(sys.argv) > 2 else 'rug'; q = startpaar.PAAR[wie]()
 if wie == 'rug': # vooraan in de tuin, dichter bij ons dan de gevel en dus een kwart groter
-    d.gloed(518, 372, 96, '#6c4418', .62, 6); d.zet(d.el(524, 415, 78, 6), '#0c2420', .55); leg(q, 519 - q.w / 2, 421 - q.h)
+    d.gloed(518, 372, 96, '#6c4418', .62, 6); d.zet(d.el(522, 415, 66, 6), '#0c2420', .55); leg(q, 519 - q.w / 2, 422 - q.h)
 elif wie == 'bank': d.zet(d.el(524, 372, 58, 4), '#0c2420', .5); leg(q, 466, 375 - q.h)
 else: d.zet(d.vlak([(684, 391), (736, 391), (770, 400), (724, 402)]), '#3c1c2c', .5); leg(q, 662, 395 - q.h)
 kip = Image.open('src/images/spel/kip-los.webp').convert('RGBA').crop((0, 0, 34, 34)); q = Doek(34, 34); a = np.array(kip).astype(float); q.a, q.al = a[..., :3] * np.array([1.02, .92, .86]), a[..., 3]; leg(q, 706 if wie != 'deur' else 746, H - 48)
