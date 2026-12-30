@@ -17,7 +17,7 @@ export const VERS = {
   melk: { desc: 'Vers van de wei.', name: 'Melk', plural: 'flessen melk', price: 16, energy: 20, happy: 3 },
   honing: { desc: 'Van je eigen bijen.', name: 'Honing', plural: 'potten honing', price: 40, energy: 25, happy: 6 },
 };
-const drank = { schuurbier: { desc: 'Van je eigen gerst en hop. Lekker, niet gezond.', name: 'Schuurbier', plural: 'flesjes schuurbier', price: 22 } }; // uit de brouwketel in de studio (brouwen.js)
+const drank = { schuurbier: { desc: 'Van je eigen gerst en hop. Lekker, niet gezond.', name: 'Ezinger Goud', plural: 'flesjes Ezinger Goud', price: 22 } }; // uit de brouwketel in de studio (brouwen.js)
 const wei = {
   wol: { desc: 'Zacht, warm en het ruikt naar schaap. Anita breit er zo een trui van.', name: 'Wol', plural: 'bollen wol', price: 54 },
   truffel: { desc: 'Lelijk, duur en gevonden door een varken.', name: 'Truffel', plural: 'truffels', price: 40 },
@@ -70,7 +70,7 @@ export const FULL = 3;
 export const crateValue = (k, n) => Math.round(ITEMS[k].price * (Math.min(n, FULL) + Math.max(0, n - FULL) / 2));
 export const itemIcon = (k) => drawIcon(RECIPES[k]?.oven ? 'pizza' : /^ras/.test(k) ? 'sla' : k); // het simpele plaatje in de wereld; in de menu's staat het echte (eten.js)
 // aantal in gewone taal: een kom wortelsoep, drie tomaten
-const ONE = { schuurbier: 'flesje schuurbier', melk: 'fles melk', honing: 'pot honing', wol: 'bol wol', wiet: 'zakje wiet', sla: 'krop sla', mais: 'maiskolf', boerenkool: 'stronk boerenkool', spruitjes: 'zakje spruitjes', spinazie: 'bos spinazie', erwt: 'bakje doperwten', boon: 'bakje sperziebonen', tarwe: 'bos tarwe', gerst: 'bos gerst', hop: 'mandje hop', maiskolf: 'geroosterde maiskolf', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', spacecake: 'stuk spacecake', pizzawiet: 'pizza Manny' };
+const ONE = { schuurbier: 'flesje Ezinger Goud', melk: 'fles melk', honing: 'pot honing', wol: 'bol wol', wiet: 'zakje wiet', sla: 'krop sla', mais: 'maiskolf', boerenkool: 'stronk boerenkool', spruitjes: 'zakje spruitjes', spinazie: 'bos spinazie', erwt: 'bakje doperwten', boon: 'bakje sperziebonen', tarwe: 'bos tarwe', gerst: 'bos gerst', hop: 'mandje hop', maiskolf: 'geroosterde maiskolf', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', spacecake: 'stuk spacecake', pizzawiet: 'pizza Manny' };
 export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowerCase()}` : `${['', '', 'twee', 'drie', 'vier', 'vijf', 'zes'][n] || n} ${ITEMS[k].plural}`);
 
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----
