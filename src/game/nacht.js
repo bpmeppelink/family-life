@@ -82,7 +82,7 @@ export class Nacht {
     const g = this.g, s = g.state, n = this.s, zon = sunHour(this.h); this.wolk = Math.max(0, (this.wolk || 0) - dt); this.wijs = Math.max(0, (this.wijs || 0) - dt);
     if (n.haan !== s.day && zon >= 6.5 && this.h < 9 && g.phase === 'play') { n.haan = s.day; this.haan = { t: 0, n: 0 }; }
     const q = this.haan; if (!q) return; q.t += dt; q.kraai = Math.max(0, (q.kraai || 0) - dt);
-    if (q.n < 3 && q.t > 0.4 + q.n * 4.5) { q.n++; q.kraai = 1.7; g.sound.haan(g.floorIdx === TUIN ? 1 : 0.55); const p = g.player, out = g.floorIdx === TUIN; if (q.n < 3) g.particles.push({ x: out ? COOP.x * PPM : p.x, y: out ? (COOP.y - 3.4) * PPM : p.y - 46, vx: 0, vy: -7, t: 1.9, text: 'Kukelekuuu!', c: '#ffd868' }); }
+    if (q.n < 3 && q.t > 0.4 + q.n * 4.5) { q.n++; q.kraai = 1.9; g.sound.haan(g.floorIdx === TUIN ? 1 : 0.55); const p = g.player, out = g.floorIdx === TUIN; if (q.n < 3) g.particles.push({ x: out ? COOP.x * PPM : p.x, y: out ? (COOP.y - 3.4) * PPM : p.y - 46, vx: 0, vy: -7, t: 1.9, text: 'Kukelekuuu!', c: '#ffd868' }); }
     if (q.t > 40) this.haan = null;
   }
 
@@ -291,7 +291,7 @@ Sound.prototype.toonlijn = function (type, pts, vol, delay = 0, { vib = 0, form 
   if (form) { const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = form; f.Q.value = q; o.connect(f).connect(g); } else o.connect(g); g.connect(this.master); o.start(t); o.stop(t + end + 0.02);
 };
 Sound.prototype.haan = function (vol = 1) { // ku-ke-le-kuuu
-  if (this.sample('haan', vol)) return;
+  if (this.sample('haan', vol * 0.65)) return; // de eigen opname, een keer kraaien van twee tellen
   for (const [at, pts] of [[0, [[0, 480], [0.06, 640], [0.17, 590]]], [0.22, [[0, 660], [0.05, 780], [0.13, 740]]], [0.38, [[0, 740], [0.05, 880], [0.15, 840]]], [0.56, [[0, 820], [0.12, 1010], [0.55, 960], [0.85, 700], [1.02, 520]]]]) { this.toonlijn('sawtooth', pts, 0.2 * vol, at, { vib: at > 0.5 ? 16 : 0, form: 1500, q: 1.1 }); this.toonlijn('square', pts, 0.07 * vol, at, { vib: at > 0.5 ? 16 : 0, form: 2700, q: 2 }); }
 };
 Sound.prototype.slag = function (n, gap = 0.95, vol = 1) { for (let i = 0; i < n; i++) for (const [f, v, l] of [[196, 0.13, 2], [392, 0.055, 1.4], [466, 0.045, 1.1], [588, 0.03, 0.8]]) { const c = this.ctx, t = c.currentTime + i * gap, o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0006, t + l); o.connect(g).connect(this.master); o.start(t); o.stop(t + l + 0.05); } };
