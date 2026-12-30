@@ -126,8 +126,8 @@ pad = np.clip(1 - np.abs(xx - (cx - 10 - (yy - hB) * 1.7)) / (92 + (yy - hB) * 1
 d.zet(m, d.trap(.62 + (r - .5) * .35 - np.abs(xx - cx) / 900 + d.ruis(3, 2, 6) * .12, ['#5c3040', '#8c5048', '#b87850', '#e0a860', '#fcd888'])); d.zet(m & (((yy - hB) % 6 < 1) | ((xx + (rij % 2) * 8) % 16 < 1)), '#6c3c40', .7)
 for x in (cx - 43, cx + 43): q = np.clip(1 - np.abs(xx - x - (yy - hB) * -.3) / (34 + (yy - hB) * .8), 0, 1) * np.clip(1 - (yy - hB) / 46, 0, 1) * (yy >= hB); d.a += (np.floor(q * 5 + d.b * .9) / 5)[..., None] * hx('#90602c') * .6
 b = Doek(190, 190); stam(b, 96, 90, 186, 11); leg(b, 802, 196); leg(loof(220, 170, kroon(110, 84, 100, 74, 13, 5, .4), 5, [hx(c) for c in ['#101c2c', '#1c3430', '#345034', '#5c7038', '#98944044'[:7], '#dcbc54', '#ffe48c']], bloei=['#f8d860', '#f8f098'], bl=.03, licht=-.3), 796, 134)
-b = Doek(100, 130); stam(b, 50, 50, 128, 6); leg(b, 484, 240); leg(loof(120, 100, kroon(60, 50, 50, 42, 10, 9, .42), 9, licht=.3), 474, 196)
-for x, y, w, h, z, bl in [(548, 340, 74, 46, 3, ['#8c78e0', '#c0a8f8', '#f0e0ff']), (846, 344, 70, 48, 4, ['#f890b0', '#ffd0d8']), (606, 356, 40, 28, 6, ['#fff4d8', '#ffffff'])]: leg(loof(w, h, kroon(w / 2, h / 2, w / 2 - 3, h / 2 - 3, 7, z, .46), z, bloei=bl, bl=.2), x, y)
+b = Doek(100, 130); stam(b, 50, 50, 128, 6); leg(b, 503, 240); leg(loof(120, 100, kroon(60, 50, 50, 42, 10, 9, .42), 9, licht=.3), 493, 196)
+for x, y, w, h, z, bl in [(572, 336, 62, 42, 3, ['#8c78e0', '#c0a8f8', '#f0e0ff']), (846, 344, 70, 48, 4, ['#f890b0', '#ffd0d8']), (606, 356, 40, 28, 6, ['#fff4d8', '#ffffff'])]: leg(loof(w, h, kroon(w / 2, h / 2, w / 2 - 3, h / 2 - 3, 7, z, .46), z, bloei=bl, bl=.2), x, y)
 # lampjesslinger van de boom naar het huis
 for i in range(0, 100): t = i / 99; x, y = 540 + t * 40, 250 + t * 48 + math.sin(t * math.pi) * 22; d.rect(x, y, 1, 1, '#241828')
 for i in range(8): t = (i + .5) / 8; x, y = 540 + t * 40, 252 + t * 48 + math.sin(t * math.pi) * 22; d.gloed(x, y + 2, 11, '#a8702c', .9, 4); d.rect(x - 1, y, 3, 4, '#fff8c8')
@@ -141,31 +141,32 @@ def bed(x, y, w, soort, z):
         if soort == 'tomaat':
             d.lijn(X, y - 44, X, y + 2, '#a87048', 2); leg(loof(26, 46, [(13, 12, 9, 10), (12, 26, 11, 12), (13, 38, 10, 7)], i + z), X - 13, y - 44)
             for a, b in ((-6, -28), (4, -20), (-3, -12), (6, -34), (1, -4)): d.bol(X + a, y + b, 3, 3, ['#a01c20', '#e03c2c', '#ff8860', '#ffe0c0'], RAND, 1.1)
-bed(326, 330, 96, 'tomaat', 3); bed(300, 368, 130, 'pompoen', 5); bed(440, 380, 72, 'kool', 8)
-bed(20, 336, 160, 'kool', 11); bed(190, 342, 96, 'pompoen', 14)
+bed(326, 330, 96, 'tomaat', 3); bed(300, 368, 130, 'pompoen', 5); bed(20, 336, 160, 'kool', 11); bed(190, 342, 96, 'pompoen', 14)
 # zonnebloemen
-for x, y, h in [(436, 366, 78), (452, 370, 60), (424, 372, 52)]:
+for x, y, h in [(430, 352, 70), (444, 358, 54)]:
     d.lijn(x, y - h, x, y, '#2c5c30', 2); [leg(loof(18, 9, [(9, 4, 8, 3)], x + k), x - 16 + k * 14, y - h * (.35 + k * .22)) for k in (0, 1)]
     for a in np.linspace(0, 2 * math.pi, 15)[:-1]: d.lijn(x, y - h, x + math.cos(a) * 10, y - h + math.sin(a) * 9, '#f8b828' if math.cos(a) > .1 else '#ffe470', 2)
     d.bol(x + .5, y - h + .5, 4.6, 4.4, ['#3c1c18', '#6c3820', '#a86430'], None)
 # hek vooraan, met bloemen
 for x in range(-6, W, 15):
-    if 636 < x < 760: continue
+    if 440 < x < 760: continue # open stuk voor het bankje en het pad
     d.poly([(x - 1, H), (x - 1, H - 38), (x + 4, H - 45), (x + 10, H - 38), (x + 10, H)], '#30182c'); d.poly([(x, H), (x, H - 37), (x + 4, H - 43), (x + 9, H - 37), (x + 9, H)], '#f0d4bc' if x < 560 else '#d8b4b0'); d.rect(x, H - 37, 2, 37, '#fffbe8'); d.rect(x + 7, H - 36, 2, 36, '#b48898')
 for y in (H - 30, H - 11):
-    for a, b in ((0, 640), (755, W)): d.rect(a, y, b - a, 6, '#30182c'); d.rect(a, y, b - a, 4, '#ecccb4'); d.rect(a, y, b - a, 1, '#ffffff')
+    for a, b in ((0, 446), (755, W)): d.rect(a, y, b - a, 6, '#30182c'); d.rect(a, y, b - a, 4, '#ecccb4'); d.rect(a, y, b - a, 1, '#ffffff')
 g = np.random.default_rng(2)
 for i in range(30):
     x = -20 + i * 33 + int(g.integers(-6, 6))
-    if 620 < x < 745: continue
+    if 424 < x < 745: continue
     leg(loof(48, 34, kroon(24, 19, 21, 13, 6, i, .5), i + 40, bloei=[['#f8788c', '#ffc0b8'], ['#ffffff', '#fff0b0'], ['#a88cf0', '#dcc8ff'], ['#ffb040', '#ffe080']][i % 4], bl=.16), x, H - 21 + (i % 3) * 3)
 # avondkleur: iets warmer bij de zon, donkerder in de hoeken
 v = np.clip(np.hypot((xx - 480) / 620, (yy - 230) / 330) - .55, 0, 1); d.a *= (1 - np.floor(v * 9 + d.b * .8)[..., None] / 9 * .55); d.gloed(*ZON, 260, '#3c1c08', .55, 7)
 # Hans en Sabina, hele figuren op schaal met de deuren (startpaar.py)
-wie = sys.argv[2] if len(sys.argv) > 2 else 'bank'; q = startpaar.PAAR[wie]()
-if wie == 'bank': d.zet(d.el(524, 372, 58, 4), '#0c2420', .5); leg(q, 466, 375 - q.h)
+wie = sys.argv[2] if len(sys.argv) > 2 else 'voor'; q = startpaar.PAAR[wie]()
+if wie == 'voor': # vooraan in de tuin, dichter bij ons dan de gevel en dus een kwart groter
+    d.gloed(518, 372, 96, '#6c4418', .62, 6); d.zet(d.el(520, 412, 72, 6), '#0c2420', .55); leg(q, 519 - q.w / 2, 416 - q.h)
+elif wie == 'bank': d.zet(d.el(524, 372, 58, 4), '#0c2420', .5); leg(q, 466, 375 - q.h)
 else: d.zet(d.vlak([(684, 391), (736, 391), (770, 400), (724, 402)]), '#3c1c2c', .5); leg(q, 662, 395 - q.h)
-kip = Image.open('src/images/spel/kip-los.webp').convert('RGBA').crop((0, 0, 34, 34)); q = Doek(34, 34); a = np.array(kip).astype(float); q.a, q.al = a[..., :3] * np.array([1.02, .92, .86]), a[..., 3]; leg(q, 706 if wie == 'bank' else 746, H - 48)
+kip = Image.open('src/images/spel/kip-los.webp').convert('RGBA').crop((0, 0, 34, 34)); q = Doek(34, 34); a = np.array(kip).astype(float); q.a, q.al = a[..., :3] * np.array([1.02, .92, .86]), a[..., 3]; leg(q, 706 if wie != 'deur' else 746, H - 48)
 d.img().convert('RGB').save(sys.argv[3] if len(sys.argv) > 3 else 'src/images/start/avond.webp', lossless=True)
 
 # ---- logo: dikke gouden letters met houtnerf, en een bordje aan touwtjes ----
