@@ -54,6 +54,9 @@ export const uiCss = () => {
 #fmenu .body { flex: 1; min-height: 0; display: flex; gap: calc(var(--u) * 7); padding: calc(var(--u) * 5) calc(var(--u) * 7); box-sizing: border-box; }
 #fmenu .grid { display: grid; grid-template-columns: repeat(var(--n, 9), calc(var(--u) * 26)); gap: calc(var(--u) * 1.5); align-content: start; }
 .sl .ic { width: auto !important; }
+/* koken: past ook op een smal scherm, en is de uitleg rechts te lang, dan wordt die een slagje kleiner (passend() in menus.js) */
+#fmenu.kook .body { --uk: min(clamp(1.3px, 0.485vh, 3.2px), 0.218vw); --u: var(--uk); } #fmenu.kook .side { --u: calc(var(--uk) * var(--k, 1)); font-size: calc(var(--u) * 11.5); } #fmenu.kook .side > * { flex-shrink: 0; max-width: 100%; } #fmenu.kook .side .grow { flex: 1 0 auto; }
+#fmenu .voorraad { grid-template-columns: repeat(12, calc(var(--u) * 19)); } #fmenu .voorraad .sl { width: calc(var(--u) * 19); height: calc(var(--u) * 19); } #fmenu .voorraad .sl img { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
 #fmenu .side { flex: 1; padding-top: calc(var(--u) * 6); min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: calc(var(--u) * 3); }
 #fmenu .side .pic { width: calc(var(--u) * 36); height: calc(var(--u) * 36); } #fmenu .side .pic img { width: calc(var(--u) * 27); height: calc(var(--u) * 27); } #fmenu .side .pic img[src$="#fijn"] { width: calc(var(--u) * 32); height: calc(var(--u) * 32); } #fmenu .side .pic.eten { width: calc(var(--u) * 58); height: calc(var(--u) * 48); flex: none; overflow: hidden; } #fmenu .side .pic.eten img { width: calc(var(--u) * 54); height: calc(var(--u) * 54); }
 #fmenu h3 { margin: 0; font-weight: 400; font-size: calc(var(--u) * 15); line-height: 1; } #fmenu p { margin: 0; } #fmenu small { font-size: calc(var(--u) * 10); color: #8a4c24; display: block; }

@@ -8,13 +8,15 @@ import { plaat, klaar, KLEIN, GROOT, DECOR } from './eten.js';
 import { RECIPES } from './items.js';
 
 const W = 264, H = 176;
-export const SOORT = (k) => (/^pizza/.test(k) ? 'pizza' : k === 'brood' ? 'brood' : /salade/.test(k) ? 'kom' : /taart|cake/.test(k) ? 'oven' : /soep|stoof|stamp/.test(k) ? 'soep' : 'pan');
+export const SOORT = (k) => (/^pizza/.test(k) ? 'pizza' : k === 'brood' ? 'brood' : k === 'ratatouille' ? 'gesneden' : /schotel/.test(k) ? 'schotel' : /salade/.test(k) ? 'kom' : /taart|cake/.test(k) ? 'oven' : /soep|stoof|stamp/.test(k) ? 'soep' : 'pan');
 // per soort drie stappen: korte naam, wat je moet doen, en wat er mis is als je te vroeg of te laat tikt
 const st = (kort, zin, vroeg, laat) => ({ kort, zin, vroeg, laat });
 const PER = {
   pan: [st('Boter', 'Tik als de boter bruist!', 'Te koud!', 'Te heet!'), st('Bakken', 'Tik als het gaar is!', 'Nog rauw!', 'Aangebrand!'), st('Eruit', 'Haal het op tijd uit de pan!', 'Te vroeg!', 'Te donker!')],
   soep: [st('Water', 'Tik als het water kookt!', 'Te koud!', 'Overgekookt!'), st('Koken', 'Tik als alles zacht is!', 'Nog hard!', 'Te lang gekookt!'), st('Vuur uit', 'Zet op tijd het vuur uit!', 'Te vroeg!', 'Aangebrand!')],
   oven: [st('Kloppen', 'Tik als het beslag glad is!', 'Nog klontjes!', 'Te lang geklopt!'), st('Oven', 'Tik als de oven heet is!', 'Te koud!', 'Te heet!'), st('Bakken', 'Haal het eruit als het goudbruin is!', 'Nog rauw!', 'Aangebrand!')],
+  gesneden: [st('Snijden', 'Tik als alles gesneden is!', 'Te grof!', 'Te fijn!'), st('Oven', 'Tik als de oven heet is!', 'Te koud!', 'Te heet!'), st('Bakken', 'Haal het eruit als het zacht en bruin is!', 'Nog hard!', 'Aangebrand!')],
+  schotel: [st('Saus', 'Tik als de kaassaus glad is!', 'Nog klontjes!', 'Te lang geklopt!'), st('Oven', 'Tik als de oven heet is!', 'Te koud!', 'Te heet!'), st('Bakken', 'Haal het eruit als het goudbruin is!', 'Nog rauw!', 'Aangebrand!')],
   brood: [st('Kneden', 'Tik als het deeg soepel is!', 'Nog plakkerig!', 'Te lang gekneed!'), st('Oven', 'Tik als de oven heet is!', 'Te koud!', 'Te heet!'), st('Bakken', 'Haal het eruit als het goudbruin is!', 'Nog rauw!', 'Aangebrand!')],
   kom: [st('Snijden', 'Tik als alles gesneden is!', 'Te grof!', 'Te fijn!'), st('Husselen', 'Tik als alles gemengd is!', 'Niet gemengd!', 'Geplet!'), st('Dressing', 'Tik als er genoeg dressing op zit!', 'Te droog!', 'Te nat!')],
   pizza: [st('Deeg', 'Tik als het deeg mooi dun is!', 'Te dik!', 'Te dun!'), st('Vuur', 'Tik als de oven heet is!', 'Te koud!', 'Te heet!'), st('Bakken', 'Haal hem eruit als de kaas bubbelt!', 'Nog rauw!', 'Aangebrand!')],
@@ -116,12 +118,14 @@ Object.assign(MiniGames.prototype, {
 
 // ---------- het decor: per stap een beeld voor en een beeld erna ----------
 // [decor, nummer]; nummer 0 is het hele beeld, de rest zijn alleen de pixels die anders zijn (scripts/eten/maak.py)
-const RIJ = { gebakkenei: 2, omelet: 4, wietomelet: 6, maiskolf: 8, wortelsoep: 2, tomatensoep: 4, wietsoep: 6, pompoensoep: 8, stoofpot: 10, stamppot: 12, perentaart: 2, aardbeientaart: 4, spacecake: 6, brood: 8, salade: 0, lentesalade: 1, bietensalade: 2, pizza: 2, pizzamargherita: 4, pizzakip: 6, pizzamais: 8, pizzapompoen: 10, pizzawinter: 12, pizzapeer: 14, pizzawiet: 16 };
+const RIJ = { gebakkenei: 2, omelet: 4, wietomelet: 6, maiskolf: 8, wortelsoep: 2, tomatensoep: 4, wietsoep: 6, pompoensoep: 8, stoofpot: 10, stamppot: 12, erwtensoep: 14, preisoep: 16, perentaart: 2, aardbeientaart: 4, spacecake: 6, brood: 8, spinazietaart: 10, ratatouille: 12, bloemkoolschotel: 14, spruitjesschotel: 16, salade: 0, lentesalade: 1, bietensalade: 2, bonensalade: 3, pizza: 2, pizzamargherita: 4, pizzakip: 6, pizzamais: 8, pizzapompoen: 10, pizzawinter: 12, pizzapeer: 14, pizzawiet: 16, pizzaspinazie: 18, pizzazomer: 20, pizzabloemkool: 22, pizzaerwt: 24 };
+const SNIJ = [0, 2, 4, 8]; // welk beeld van de snijplank bij welke salade hoort
 function beelden(k) {
   const r = RIJ[k], s = SOORT(k); if (s === 'pan' || s === 'soep') { const d = s === 'pan' ? 'pan' : 'pot'; return [[d, 0, 1], [d, r, r + 1], [d, r + 1, r + 1]]; }
-  if (s === 'oven') { const b = k === 'spacecake' ? 2 : 0; return [['beslag', b, b + 1], ['oven', 0, 1], ['oven', r, r + 1]]; }
+  if (s === 'gesneden') return [['plank', 10, 11], ['oven', 0, 1], ['oven', r, r + 1]];
+  if (s === 'oven' || s === 'schotel') { const b = k === 'spacecake' ? 2 : 0; return [['beslag', b, b + 1], ['oven', 0, 1], ['oven', r, r + 1]]; }
   if (s === 'brood') return [['plank', 6, 7], ['oven', 0, 1], ['oven', r, r + 1]];
-  if (s === 'kom') return [['plank', r * 2, r * 2 + 1], ['kom', r * 3, r * 3 + 1], ['kom', r * 3 + 1, r * 3 + 2]];
+  if (s === 'kom') return [['plank', SNIJ[r], SNIJ[r] + 1], ['kom', r * 3, r * 3 + 1], ['kom', r * 3 + 1, r * 3 + 2]];
   return [['plank', 6, 7], ['buiten', 0, 1], ['buiten', r, r + 1]];
 }
 const RASTER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; let maskers;
@@ -131,7 +135,7 @@ function decorVan(recipe, q) {
   for (const [d, a, b] of rij) for (const n of [0, a, b]) im(d, n); // vast ophalen, zodat er straks niets hapert
   const doek = canvas(W, H), g = doek.getContext('2d'), los = canvas(W, H), lg = los.getContext('2d'), F = { fly: 9, klaar: 0, schud: 0 };
   const beeld = (c, d, n) => { c.clearRect(0, 0, W, H); if (klaar(im(d, 0))) c.drawImage(im(d, 0), 0, 0); if (n && klaar(im(d, n))) c.drawImage(im(d, n), 0, 0); };
-  const warm = (n) => heel === 'pan' || heel === 'soep' || (n > 0 && (heel === 'oven' || heel === 'brood' || heel === 'pizza'));
+  const warm = (n) => heel === 'pan' || heel === 'soep' || (n > 0 && /^(oven|schotel|gesneden|brood|pizza)$/.test(heel));
   return { kleur: '#ffe8b0', stap: (n) => { if (n === 0 && (heel === 'pan' || heel === 'soep')) F.fly = 0; F.schud = 0.3; if (n === 2) F.klaar = 0.01; },
     draw: (x, P, dt, s) => {
       const n = Math.max(0, Math.min(2, s.step)), [d, a, b] = rij[n], mid = s.G.mid || 0.7, p = s.step < 0 ? 0 : s.bezig || s.step > 2 ? s.G.at : s.pos, k = Math.max(0, Math.min(16, Math.round((p / mid) * 16)));
