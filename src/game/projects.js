@@ -61,7 +61,7 @@ export class Projects {
   buy(k) {
     const g = this.g, s = this.s, q = PLANS[k], price = g.score.price(q.price); if (this.has(k) || this.opSlot(k) || s.coins < price) return;
     s.coins -= price; s.plan = { ...s.plan, [k]: s.day }; if (k === 'truus') { s.chickens = [s.chickens[0], s.chickens[1], true]; }
-    g.sound.sfx('quest'); g._applyVisuals(); g.hud.menus.close(); g._confetti(); g.hud.say(q.done); g._gain(40); g.saver.soon();
+    g.sound.sfx('quest'); g._applyVisuals(); g._opzij(); g.hud.menus.close(); g._confetti(); g.hud.say(q.done); g._gain(40); g.saver.soon();
   }
   // 's nachts: de kas laat planten een dag extra groeien, de sproeier maakt het moestuintje nat
   night() {

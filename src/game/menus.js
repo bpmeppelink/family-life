@@ -55,7 +55,7 @@ export class Menus {
     else if (a === 'gnome') g.klik(v === 'kaart' ? 'blad' : this.s.gnome.op ? 'uit' : 'aan'); else if (a === 'seed') g.klik('pak', 3);
     else if (a !== 'tel') g.klik('tik', b.classList.contains('go') ? 1 : 0);
   }
-  draw() { const p = !!this.view.praat; this.el.classList.toggle('praat', p); document.body.classList.toggle('inpraat', p); this.el.innerHTML = this['v_' + this.view.id](this.view); if (p) this.praat.start(); }
+  draw() { const p = !!this.view.praat; this.el.classList.toggle('praat', p); document.body.classList.toggle('inpraat', p); const w = this.view.id === 'shop'; this.el.innerHTML = this['v_' + this.view.id](this.view); this.el.classList.toggle('winkel', w); if (w) this.winkelbalk(); if (p) this.praat.start(); }
   frame(body, { tabs = null, on = '', cls = '' } = {}) {
     const t = tabs ? `<div class="tabs">${tabs.map(([k, n, im]) => `<button class="tab ${k === on ? 'on' : ''}" data-a="tab:${k}"><img src="${im || this.ic[k]}"><span>${n}</span></button>`).join('')}</div>` : '';
     return `<div class="win wood ${cls}">${t}<button class="x" data-a="close">${CROSS}</button>${body}</div>`;
@@ -120,7 +120,7 @@ export class Menus {
   t_quests() {
     const g = this.g, s = this.s, pr = g.prog, q = pr.quest, line = (v, l) => `<div class="ln ${v ? 'v' : ''}"><span class="ck ${v ? 'v' : ''}"></span>${l}</div>`;
     const chores = g.choreList(), done = chores.filter((c) => c.done).length;
-    return `<div class="quest scroll">${q ? `<h3>${q.title}</h3>${q.who ? `<small>${q.who}</small>` : ''}<p>${q.text}</p><div class="row" style="margin-top:calc(var(--u)*3)"><div class="bar"><i style="width:${Math.min(100, (s.quest.n / q.n) * 100)}%"></i><span>${Math.min(s.quest.n, q.n)} / ${q.n}</span></div>${q.coins ? this.coin(q.coins) : ''}</div>` : '<h3>Alles gedaan!</h3><p>Je hebt het hele verhaal uitgespeeld. De buurt hangt nog wel steeds nieuwe briefjes op.</p>'}
+    return `<div class="quest scroll">${q ? `<h3>${q.title}</h3>${q.who ? `<small>${q.who}</small>` : ''}<p>${q.text}</p><p class="doe">► ${q.doe}</p><div class="row" style="margin-top:calc(var(--u)*3)"><div class="bar"><i style="width:${(pr.stand()[0] / pr.stand()[1]) * 100}%"></i><span>${pr.stand().join(' / ')}</span></div>${q.coins ? this.coin(q.coins) : ''}</div>` : '<h3>Alles gedaan!</h3><p>Je hebt het hele verhaal uitgespeeld. De buurt hangt nog wel steeds nieuwe briefjes op.</p>'}
       <div class="cut"></div><h3>Prikbord</h3>${s.orders.map((o) => `<div class="ln">${pr.ready(o) ? `<img class="ic" src="${this.ic.star}">` : '<span class="ck"></span>'}<span>${o.title} (${pr.have(o)}/${o.n})</span><small style="margin-left:auto">${o.who}</small></div>`).join('') || '<p>Morgen hangen er nieuwe briefjes.</p>'}${g.dak.book()}${g.band.book()}</div>
       <div class="list scroll"><small>${this.vandaag()}</small><h3>Klusjes van vandaag</h3><div class="row" style="margin:calc(var(--u)*2) 0"><div class="bar"><i style="width:${(done / chores.length) * 100}%"></i><span>${done} / ${chores.length}</span></div>${this.coin(15)}</div>${chores.map((c) => line(c.done, c.label)).join('')}<div class="cut"></div><h3>En verder in huis</h3>${g.rooms.list().map((c) => line(c.done, c.label)).join('')}</div>`;
   }
@@ -162,7 +162,9 @@ export class Menus {
   v_takeout() { return this.g.wong.card(this); }
 
   // ---------- winkel ----------
-  shop(tab = 'seeds') { this.sel = null; this.open({ id: 'shop', tab }); }
+  // de Dorpswinkel op de telefoon van Hans: overal te openen met de knop naast de rugzak. De buitenkant staat in telefoon.js (winkelCss)
+  shop(tab = 'seeds', sel = null) { this.sel = sel; this.s.tel = 1; this.open({ id: 'shop', tab }); }
+  winkelbalk() { this.el.querySelector('.win').insertAdjacentHTML('beforeend', `<div class="balk"><span>Dorpswinkel<small>Sem brengt het meteen</small></span><b>${this.coin(this.s.coins)}</b></div>`); }
   v_shop({ tab }) {
     if (tab === 'plans' || tab === 'cave') return this.v_plans(tab);
     if (tab === 'outfits') return this.v_outfits();

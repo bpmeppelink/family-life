@@ -15,7 +15,3 @@ const vel = (src, plek) => {
 export const ding = vel(wereld, PLEK);
 // voor in de mancave (scripts/mancave.py)
 export const cave = vel(mancave, { dartbord: [0, 0, 38, 24], massagestoel: [38, 0, 34, 38], pooltafel: [72, 0, 60, 40], motor: [132, 0, 54, 34], popcorn0: [186, 0, 26, 42], popcorn1: [212, 0, 26, 42], popcorn2: [0, 42, 26, 42], flipperkast0: [26, 42, 28, 46], flipperkast1: [54, 42, 28, 46], jukebox0: [82, 42, 30, 44], jukebox1: [112, 42, 30, 44], jukebox2: [142, 42, 30, 44], jukebox3: [172, 42, 30, 44], jukebox4: [202, 42, 30, 44], aquarium0: [0, 88, 46, 38], aquarium1: [46, 88, 46, 38], aquarium2: [92, 88, 46, 38], aquarium3: [138, 88, 46, 38] });
-
-// het kraampje op de oprit (scripts/kraam.py)
-import kraampje from '../images/winkel/kraam.webp';
-export const kraam = () => { const c = canvas(50, 50), im = new Image(); im.onload = () => c.getContext('2d').drawImage(im, 0, 0); im.src = kraampje; return c; };
