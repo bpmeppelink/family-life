@@ -33,7 +33,7 @@ export function growWeed(t, rain = false) {
   if (t.age !== 3) { t.age = 3; t.sun = 0; }
 }
 const randen = new Map(); // de rand om een plaatje, een pixel dik, in een kleur; binnenin is hij doorzichtig
-function omtrek(img, kleur) {
+export function omtrek(img, kleur) {
   let r = randen.get(img); if (!r) randen.set(img, (r = {})); if (r[kleur]) return r[kleur];
   const c = document.createElement('canvas'); c.width = img.width + 2; c.height = img.height + 2; const g = c.getContext('2d');
   for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(img, a, b);
