@@ -92,6 +92,10 @@ const LOCKED = { piano: 'Piano (op slot)', drums: 'Drumstel (op slot)', game: 'G
 const DOING = { piano: 'pianospelen', drums: 'drummen', game: 'gamen', bier: 'een biertje tappen' };
 const padlock = () => makeSprite(11, 13, (p) => { p.rect(2, 0, 7, 2, '#c8ccd8'); p.rect(1, 1, 2, 5, '#c8ccd8'); p.rect(8, 1, 2, 5, '#8890a4'); p.rect(0, 5, 11, 8, '#e8a828'); p.rect(0, 5, 11, 1, '#ffe888'); p.rect(0, 11, 11, 2, '#a86c18'); p.rect(5, 7, 2, 2, '#4a2c10'); p.rect(5, 9, 1, 2, '#4a2c10'); });
 const beerMug = () => makeSprite(10, 11, (p) => { p.rect(0, 2, 7, 9, '#f0a828'); p.rect(1, 3, 1, 7, '#ffe080'); p.rect(0, 0, 7, 3, '#fffdf4'); p.rect(7, 4, 2, 1, '#d8e8f0'); p.rect(8, 4, 1, 5, '#d8e8f0'); p.rect(7, 8, 2, 1, '#d8e8f0'); });
+// druppel boven een plant die water nodig heeft
+const druppel = () => makeSprite(7, 9, (p) => {
+  ['...#...', '..#w#..', '..#b#..', '.#wbb#.', '#wbbbb#', '#wbbbd#', '#bbbdd#', '.#bdd#.', '..###..'].forEach((r, y) => [...r].forEach((k, x) => { if (k !== '.') p.px(x, y, { '#': '#0c2048', w: '#ffffff', b: '#48bcff', d: '#1c74d8' }[k]); }));
+}, { outline: false });
 const cap = (t) => t[0].toUpperCase() + t.slice(1);
 
 export class Game {
@@ -516,6 +520,21 @@ export class Game {
   // wat doet de A-knop nu?
   // sta je bij een plantje of een moestuin, dan pakt Hans vanzelf wat hij daar nodig heeft
   _magHier(k, tx, ty) { return !CROPS[k].veld || this.land.bed(tx, ty); } // mais, hop, tarwe en gerst: alleen op gekochte grond
+  // heeft deze plant nu wat aan water? Zelfde regels als de gieter hieronder; rijpe groente niet, die mag je oogsten
+  _dorst(t) {
+    if (!t.crop || t.watered) return false;
+    if (t.crop === 'wiet') return this._toolFor(t, t.tx, t.ty) === 'can' && !this.farm.ready(t.tx, t.ty);
+    return !t.wet && (t.reus ? t.reus.n < 5 : !this.farm.ready(t.tx, t.ty));
+  }
+  // de druppels zelf, na het avondlicht getekend zodat je ze ook in het donker ziet
+  _druppels(ctx, cx, cy) {
+    if (this.phase !== 'play' || this._sleeping || this._switching || this.under || this.caves.in || this.nacht.wolk > 0 || this.drama.hot || this.hud.menus.praat.v) return;
+    const img = this.druppelImg ||= druppel(), wip = Math.round(Math.sin(this.t * 3)), zet = (x, y) => ctx.drawImage(img, Math.round(x - cx) - 3, Math.round(y - cy) - 9 + wip);
+    if (this.floorIdx === TUIN) { for (const t of this.farm.tiles.values()) if (this._dorst(t)) zet(t.tx * PPM + 8, this.farm.top(t)); return; }
+    if (this.floorIdx !== HUIS && this.floorIdx !== ZOLDER) return;
+    const a = this.floors[HUIS].props.plants, b = this.floors[ZOLDER].props.plants, f = this.floor, hier = (q) => { const z = f.zones.find((k) => k.id === f.roomAt(q.x * PPM, q.y * PPM)); return !z || z.group === this._zone; };
+    for (const i of this.state.chores.plants) { const q = a[i] || b[i - a.length]; if (q && q.floor === this.floorIdx && hier(q)) zet(q.e.x + q.e.img.width / 2, q.e.y - 1); }
+  }
   _toolFor(t, tx, ty) {
     const s = this.state, cur = this.tool, seed = CROP_KEYS.some((k) => s.seeds[k] > 0);
     if (!t) return cur !== 'hoe' && (inBed(tx, ty) || this.land.bed(tx, ty)) && this.farm.farmable(tx, ty) ? 'hoe' : cur;
@@ -902,7 +921,7 @@ export class Game {
     } });
     if (garden) {
       const a = ph === 'play' && this.busy <= 0 ? this.currentAction() : null, blink = Math.floor(this.t * 3) % 2 ? '#ffffff' : '#ffe060';
-      actors.push(...this.farm.actors(cx, cy, this.vw, this.vh, a && a.tile ? this._tile() : null, blink, p.dir === 'up'));
+      actors.push(...this.farm.actors(cx, cy, this.vw, this.vh, a && a.tile ? this._tile() : null, blink, p.dir === 'up', (t) => this._dorst(t), 0.7 + Math.sin(this.t * 3) * 0.3));
       actors.push(...this.chickens.actors(cx, cy), ...this.weather.actors(), ...this.season.actors(cx, cy), ...this.land.actors(cx, cy));
       for (const [wx, wy] of (c && c.weeds) || []) actors.push({ base: wy, drawFn: (g) => g.drawImage(this.weedImg, wx - 6 - cx, wy - 10 - cy) });
       for (const cr of this.critters) {
@@ -936,7 +955,7 @@ export class Game {
       else if (q.heart) { ctx.fillStyle = '#ff5a8a'; ctx.fillRect(x, y, 2, 2); ctx.fillRect(x + 3, y, 2, 2); ctx.fillRect(x, y + 1, 5, 2); ctx.fillRect(x + 1, y + 3, 3, 1); ctx.fillRect(x + 2, y + 4, 1, 1); }
       else { ctx.fillStyle = q.c; ctx.fillRect(x, y, 2, 2); }
     }
-    this.party.decor(ctx, cx, cy); this._light(ctx); this.party.draw(ctx, cx, cy); this.season.draw(ctx, cx, cy); this.high.draw(ctx); this.henk.bubble(ctx); this.politicus.bubble(ctx); this.pastoor.bubble(ctx); this.activist.bubble(ctx); this.kwame.bubble(ctx); this.wong.bubble(ctx); this.buur.bubble(ctx); this.caves.bubble(ctx);
+    this.party.decor(ctx, cx, cy); this._light(ctx); this._druppels(ctx, cx, cy); this.party.draw(ctx, cx, cy); this.season.draw(ctx, cx, cy); this.high.draw(ctx); this.henk.bubble(ctx); this.politicus.bubble(ctx); this.pastoor.bubble(ctx); this.activist.bubble(ctx); this.kwame.bubble(ctx); this.wong.bubble(ctx); this.buur.bubble(ctx); this.caves.bubble(ctx);
   }
 
   // wippend pijltje boven de plek van je opdracht; op een andere verdieping wijst het naar de deur of de trap
@@ -945,7 +964,7 @@ export class Game {
   _soil(ev) {
     const p = this.player, near = (l) => l.sort((a, b) => Math.hypot(a[0] * PPM + 8 - p.x, a[1] * PPM + 8 - p.y) - Math.hypot(b[0] * PPM + 8 - p.x, b[1] * PPM + 8 - p.y))[0], T = [...this.farm.tiles.values()], xy = (t) => [t.tx, t.ty];
     const free = () => { const l = []; for (let x = 0; x < PLOT[2]; x++) for (let y = 0; y < PLOT[3]; y++) if (!this.farm.get(PLOT[0] + x, PLOT[1] + y)) l.push([PLOT[0] + x, PLOT[1] + y]); return l; };
-    const t = near(ev === 'water' ? T.filter((q) => q.crop && !q.watered).map(xy) : ev === 'plant' ? T.filter((q) => !q.crop).map(xy) : free()) || (ev === 'plant' ? near(free()) : null);
+    const t = near(ev === 'water' ? (T.some((q) => this._dorst(q)) ? T.filter((q) => this._dorst(q)) : T.filter((q) => q.crop && !q.watered)).map(xy) : ev === 'plant' ? T.filter((q) => !q.crop).map(xy) : free()) || (ev === 'plant' ? near(free()) : null);
     return t ? [t[0] + 0.5, t[1] + 1.2] : null;
   }
   _where(find) {
