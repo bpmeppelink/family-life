@@ -39,6 +39,7 @@ function omtrek(img, kleur) {
   for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(img, a, b);
   g.globalCompositeOperation = 'source-in'; g.fillStyle = kleur; g.fillRect(0, 0, c.width, c.height); return (r[kleur] = c);
 }
+for (const k of ['ras1', 'ras2', 'ras3']) CROPS[k] = { name: 'Eigen ras', seeds: 'eigen zaadjes', sow: 'Eigen ras', days: 4, price: 10, seed: 0, regrow: 0, aard: '' }; // wat je zelf kruist (ras.js)
 export const SUN = 1.5; // uren zon
 export const CROP_KEYS = Object.keys(CROPS);
 CROPS.wiet = { name: 'Wiet', days: 4, price: 15, regrow: 2 }; // staat vast in de linkerbak, niet te koop als zaadje
@@ -206,6 +207,7 @@ export class Farm {
     const out = [];
     for (const t of this.tiles.values()) {
       if (!t.crop) continue;
+      const reus = t.reus && this.reus && this.reus.teken(t, cx, cy); if (reus) { out.push(...reus); continue; } // reus.js
       const st = this.stage(t), img = this.sprites[t.crop][t.big && st > 2 ? st + 2 : st];
       const x = t.tx * PPM + 1, y = t.ty * PPM + 15 - img.height + 2;
       if (x - cx > vw || y - cy > vh || x + 20 < cx || y + img.height < cy) continue;

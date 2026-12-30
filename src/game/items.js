@@ -66,7 +66,7 @@ export const ITEMS = { ...Object.fromEntries(CROP_KEYS.map((k) => [k, { ...CROPS
 // de verkoopkist: de eerste drie van elke soort voor de volle prijs, daarna de helft
 export const FULL = 3;
 export const crateValue = (k, n) => Math.round(ITEMS[k].price * (Math.min(n, FULL) + Math.max(0, n - FULL) / 2));
-export const itemIcon = (k) => drawIcon(RECIPES[k]?.oven ? 'pizza' : k); // het simpele plaatje in de wereld; in de menu's staat het echte (eten.js)
+export const itemIcon = (k) => drawIcon(RECIPES[k]?.oven ? 'pizza' : /^ras/.test(k) ? 'sla' : k); // het simpele plaatje in de wereld; in de menu's staat het echte (eten.js)
 // aantal in gewone taal: een kom wortelsoep, drie tomaten
 const ONE = { melk: 'fles melk', honing: 'pot honing', wol: 'bol wol', wiet: 'zakje wiet', sla: 'krop sla', mais: 'maiskolf', boerenkool: 'stronk boerenkool', spruitjes: 'zakje spruitjes', spinazie: 'bos spinazie', erwt: 'bakje doperwten', boon: 'bakje sperziebonen', tarwe: 'bos tarwe', gerst: 'bos gerst', hop: 'mandje hop', maiskolf: 'geroosterde maiskolf', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', spacecake: 'stuk spacecake', pizzawiet: 'pizza Manny' };
 export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowerCase()}` : `${['', '', 'twee', 'drie', 'vier', 'vijf', 'zes'][n] || n} ${ITEMS[k].plural}`);

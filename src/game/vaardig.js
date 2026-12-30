@@ -3,7 +3,10 @@
 // stap = nieuwe dingen die je op een ster vrijspeelt: { at: 3, naam, tekst, img }. Zet er alleen iets in wat al in het spel zit;
 // zolang er niets in staat, tonen de kaarten het gewone voordeel.
 export const MIJL = {
-  tuin: { werk: ['harvest', 'keer oogsten'], ook: 'Schoffelen, zaaien, water geven en wieden tellen ook mee.', naam: 'Dubbele oogst', img: 'item:wortel', stap: [],
+  tuin: { werk: ['harvest', 'keer oogsten'], ook: 'Schoffelen, zaaien, water geven en wieden tellen ook mee.', naam: 'Dubbele oogst', img: 'item:wortel', stap: [
+    { at: 3, naam: 'Reuzengroente', tekst: 'Laat iets rijps staan en het groeit elke nacht door. Maar er knaagt iets aan.', uitleg: 'Laat een rijpe groente een nacht staan, dan groeit hij door. Aan de sporen in de aarde zie je wie eraan wil knagen.', img: 'item:pompoen' },
+    { at: 6, naam: 'Je eigen ras', tekst: 'Kruis in je rugzak twee groenten tot een nieuwe. Niemand weet wat eruit komt.', uitleg: 'Kies een groente in je rugzak en tik op Kruisen. De eerste groente geeft de vorm, de tweede de kleur.', img: 'item:radijs' },
+    { at: 9, naam: 'De grootste van Ezinge', tekst: 'Een wedstrijd tegen boer Henk. Hij speelt vals.', img: 'wie:Henk' }],
     nu: (l) => (l ? `Van de 100 keer oogsten krijg je ${l * 4} keer dubbel.` : null) },
   koken: { werk: ['cook', 'keer koken'], ook: 'Eten telt ook een beetje mee.', naam: 'Makkelijker koken', img: 'ic:recipes', stap: [],
     nu: (l) => (l ? `Het groene vlak bij het koken is ${Math.round(l * 4.7)}% breder. Je tikt dus sneller goed.` : null) },
