@@ -3,6 +3,9 @@ import { canvas, PPM } from './pix.js';
 import { ding } from './winkelart.js';
 import { PLOT, BEDS, inPlot } from './garden.js';
 import { CAVE, Mancave } from './mancave.js';
+import { PRIJS, DOEL, DIER } from './land.js';
+import { OUTFITS } from './kleren.js';
+import { DECOR } from './items.js';
 
 const TUIN = 0, HUIS = 2, STUDIO = 3;
 export const PLANS = {
@@ -15,13 +18,19 @@ export const PLANS = {
   keuken: { name: 'Nieuwe keuken', price: 1500, text: 'Een perfect gerecht is genoeg voor drie porties in plaats van twee.', done: 'Wat een keuken! Kook je perfect, dan heb je nu genoeg voor drie porties.' },
   hottub: { name: 'Hottub', price: 2800, text: 'Voor in de studio. Eén keer per dag word je er helemaal fit en gelukkig van.', done: 'De hottub staat in de studio en het water is al warm. Zwembroek aan!' },
 };
-// wat je eerst gedaan moet hebben voordat iets te koop is: nu = hoe ver je bent, n = zo ver moet je zijn
-const ster = (id, naam, n) => ({ nu: (g) => g.prog.skill(id), n, wat: `Te koop als je ${n} sterren hebt voor ${naam}.` }), niveau = (n) => ({ nu: (g) => g.state.level, n, wat: `Te koop vanaf niveau ${n}.` });
+// Wanneer komt iets te koop? Twee dingen: geld = zoveel munten heb je in totaal verdiend (ongeveer als je alles wat goedkoper is hebt gekocht
+// en voor dit ding bijna genoeg hebt gespaard), en een missie: nu = hoe ver je bent, n = zo ver moet je zijn. Hoe duurder, hoe later.
+const ster = (id) => (g) => g.prog.skill(id), verhaal = (g) => g.state.quest.i;
 export const EIS = {
-  kas: ster('tuin', 'tuinieren', 4), keuken: ster('koken', 'koken', 4), hottub: niveau(12), flipperkast: niveau(6), aquarium: ster('dieren', 'dieren', 3), motor: ster('buurt', 'burenhulp', 4),
-  jukebox: { nu: (g) => (g.state.band && g.state.band.n) || 0, n: 3, wat: 'Te koop als je drie keer met je band hebt geoefend.' },
-  massagestoel: { nu: (g) => g.state.helped, n: 20, wat: 'Te koop als je twintig klusjes voor Sabine hebt gedaan. Dan heb je hem echt nodig.' },
-  pooltafel: { nu: (g) => g.state.quest.i, n: 10, wat: 'Te koop als je tien opdrachten uit het verhaal hebt gedaan.' },
+  flipperkast: { geld: 2500, wat: 'Opdrachten uit het verhaal', nu: verhaal, n: 10 },
+  jukebox: { geld: 3100, wat: 'Oefenen met je band', nu: (g) => (g.state.band && g.state.band.n) || 0, n: 3 },
+  kas: { geld: 3900, wat: 'Sterren voor tuinieren', nu: ster('tuin'), n: 4 },
+  aquarium: { geld: 4700, wat: 'Sterren voor dieren', nu: ster('dieren'), n: 4 },
+  massagestoel: { geld: 5600, wat: 'Klusjes voor Sabine', nu: (g) => g.state.helped, n: 25 },
+  pooltafel: { geld: 6800, wat: 'Opdrachten uit het verhaal', nu: verhaal, n: 16 },
+  keuken: { geld: 8000, wat: 'Sterren voor koken', nu: ster('koken'), n: 5 },
+  motor: { geld: 9500, wat: 'Sterren voor burenhulp', nu: ster('buurt'), n: 5 },
+  hottub: { geld: 12000, wat: 'Jouw niveau', nu: (g) => g.state.level, n: 14 },
 };
 export const PLAN_KEYS = Object.keys(PLANS);
 Object.assign(PLANS, CAVE); // de spullen voor de mancave sta je ook voor te sparen, in hun eigen tabblad
@@ -48,7 +57,13 @@ export class Projects {
   }
   get s() { return this.g.state; }
   has(k) { return !!(this.s.plan && this.s.plan[k]); }
-  opSlot(k) { const e = EIS[k]; return !this.has(k) && !!e && e.nu(this.g) < e.n; } // nog niet te koop; wat je al hebt, blijft gewoon van jou
+  get verdiend() { // een spel van voor deze teller: wat je hebt, plus wat alles wat je kocht ongeveer kostte
+    const s = this.s; if (s.verdiend !== undefined) return s.verdiend; const l = s.land, som = (o, prijs) => Object.keys(o || {}).reduce((a, k) => a + (o[k] && prijs[k] ? prijs[k].price : 0), 0);
+    const uit = som(s.plan, PLANS) + som(s.outfits, OUTFITS) + som(s.decor, DECOR) + PRIJS.slice(0, l.own.filter(Boolean).length).reduce((a, n) => a + n, 0) + l.use.reduce((a, u) => a + (DOEL[u] ? DOEL[u].price : 0), 0) + l.dieren.reduce((a, d) => a + DIER[d.k].price, 0);
+    return (s.verdiend = Math.round(s.coins + uit * 0.85 + s.day * 15));
+  }
+  _tel() { const s = this.s; if (this._van !== s) { this._van = s; this._had = s.coins; } const d = s.coins - this._had; this._had = s.coins; const v = this.verdiend; if (d > 0) s.verdiend = v + d; }
+  opSlot(k) { const e = EIS[k]; return !this.has(k) && !!e && (e.nu(this.g) < e.n || this.verdiend < e.geld); } // nog niet te koop; wat je al hebt, blijft gewoon van jou
   glass(t) { return this.has('kas') && inGlass(t.tx, t.ty); } // in de kas is het altijd het goede seizoen
   visuals() {
     for (const [k, l] of Object.entries(this.e)) for (const e of l) e.alpha = this.has(k) ? 1 : 0;
@@ -93,7 +108,7 @@ export class Projects {
   }
   update(dt) {
     const g = this.g, s = this.s, t = g.t; if (g.phase !== 'play' || !s.chores) return;
-    this.cave.update(dt);
+    this._tel(); this.cave.update(dt);
     if (this.has('oven')) this.e.oven[0].img = this.ovens[Math.floor(t * 7) % 3];
     if (this.has('disco')) this.e.disco[0].img = this.balls[Math.floor(t * 5) % 4];
     if (this.has('hottub')) { this.e.hottub[1].img = this.waters[Math.floor(t * 5) % 6]; if (g.floorIdx === STUDIO && Math.random() < dt * 5) g.particles.push({ x: (TUB[0] - 1.1 + Math.random() * 2.2) * PPM, y: (TUB[1] - 1.6) * PPM, vx: (Math.random() - 0.5) * 5, vy: -9 - Math.random() * 7, t: 1.1, c: '#e8f4ff' }); }
@@ -103,7 +118,7 @@ export class Projects {
     this._w = (this._w || 0) + dt; if (this._w > 2) { this._w = 0; this._tell(); }
   }
   _tell() {
-    const g = this.g, s = this.s, open = Object.keys(EIS).filter((k) => !this.opSlot(k)); s.vrij ||= open;
+    const g = this.g, s = this.s, open = Object.keys(EIS).filter((k) => !this.opSlot(k)); s.vrij = s.vrij ? s.vrij.filter((k) => open.includes(k)) : open;
     const nieuw = open.filter((k) => !s.vrij.includes(k)); if (nieuw.length && g.regina._calm()) { s.vrij = open; const l = nieuw.filter((k) => !this.has(k)); if (l.length) { g.sound.sfx('quest'); g.hud.say(`Nieuw in de winkel: ${l.map((k) => NAAM[k] || CAVE[k].een).join(' en ')}!\nHet slotje is eraf.`); return; } }
     const can = ALL_KEYS.filter((k) => !this.has(k) && !this.opSlot(k) && !(s.told || {})[k] && s.coins >= g.score.price(PLANS[k].price)); if (!can.length || s.quest.i < 6 || !g.regina._calm()) return;
     const k = can.sort((a, b) => PLANS[a].price - PLANS[b].price).at(-1); s.told = { ...s.told, ...Object.fromEntries(can.map((q) => [q, 1])) }; g.sound.sfx('coin'); g.hud.say(`Je hebt genoeg gespaard voor ${NAAM[k] || CAVE[k].een}!\nKijk in de winkel bij ${CAVE[k] ? 'Mancave' : 'Grote plannen'}. Of spaar nog even door.`);
