@@ -48,9 +48,9 @@ export class Flipperkast {
     let l = performance.now(); const run = (nu) => { if (!this.open) return; this.raf = requestAnimationFrame(run); if (this.hand) return; const dt = Math.max(0, Math.min(0.05, (nu - l) / 1000)); l = nu; this.beeld(dt); }; this.raf = requestAnimationFrame(run);
   }
   // eerst je naam; de vorige staat er al, dus opnieuw spelen is een tik
-  kiesnaam() { this.begin(); this.kies = true; this.naam = this.g.state.flipnaam || 'HANS'; this.el.classList.add('naam'); }
+  kiesnaam() { this.begin(); this.kies = true; this.naam = ''; this.el.classList.add('naam'); }
   tik(k) {
-    if (k === 'speel') { this.naam = this.naam.trim(); if (!this.naam) return; this.g.klik('tik'); this.g.state.flipnaam = this.naam; this.g.saver.soon(); this.begin(); return; }
+    if (k === 'speel') { this.naam = this.naam.trim(); if (!this.naam) return; this.g.klik('tik'); this.begin(); return; }
     const n = toets(this.naam, k); if (n !== this.naam) { this.naam = n; this.g.klik('tik'); } this.in = k; this.int = 0.12;
   }
   begin(zaad = (Math.random() * 1e9) | 0) {
@@ -61,7 +61,7 @@ export class Flipperkast {
     if (!this.open) return; if (this.S && !this.uitslag && this.S.score > 0) this.verwerk(); this.open = false; this.st.uit(); cancelAnimationFrame(this.raf); this.el.classList.remove('show', 'uit', 'naam'); this.kies = false; if (this.G) this.G.stop(); this.G = null; this.vingers.clear(); this.g.hud._dlgOpen = false; this.g.input.enabled = true; const u = this.uitslag; this.uitslag = null; this.cb(u);
   }
   verwerk() { // sterren, munten en record gaan door dezelfde molen als bij de andere spelletjes
-    const n = this.S.score, q = this.g.score, k = 1 + q.medals('flipper') * 0.15, st = STERREN.filter((s) => n >= s * k).length, w = q.look('flipper', st, n), oud = (q.rec('flipper').pts || 0), perfect = n >= PERFECT * k; q.award('flipper', st, n, false, perfect); const plek = noteer(this.g.state, this.naam || 'HANS', n); this.g.saver.soon(); this.uitslag = { plek, n, st, perfect, record: n > oud, eerste: !oud, munten: w.coins, t: 0, klonk: 0 }; return this.uitslag;
+    const n = this.S.score, q = this.g.score, k = 1 + q.medals('flipper') * 0.15, st = STERREN.filter((s) => n >= s * k).length, w = q.look('flipper', st, n), oud = (q.rec('flipper').pts || 0), perfect = n >= PERFECT * k; q.award('flipper', st, n, false, perfect); const plek = noteer(this.g.state, this.naam, n); this.g.saver.soon(); this.uitslag = { plek, n, st, perfect, record: n > oud, eerste: !oud, munten: w.coins, t: 0, klonk: 0 }; return this.uitslag;
   }
   maat() { // rechtop past de hele tafel in beeld, met het puntenscherm erboven; liggend schuift het beeld mee met de bal
     const { w, h } = this.st, st = this.rechtop = h > w, z = st ? Math.min(w / SB, h / (SK + ST)) : Math.min(w / MW, h / MH); this.W = Math.round(w / z); this.H = st ? Math.round(h / z) : Math.min(TH, Math.round(h / z)); this.cv.width = this.W * D; this.cv.height = this.H * D; this.kast = null;
@@ -96,7 +96,7 @@ export class Flipperkast {
     if (n === 'kwijt' && !d.tilt) T('kwijt', { ...d, spreuk: SPREUK[(this.S.bal + Math.floor(S.score / 500)) % SPREUK.length] }, 3, 8); if (n === 'kwijt') this.muziek(''); if (n === 'bal' && this.G && this.t) this.muziek('nacht');
     if (n === 'land' || n === 'los') this.spat(n === 'los' ? BANEN[d.i].p[BANEN[d.i].top][0] : d.x, n === 'los' ? BANEN[d.i].p[BANEN[d.i].top][1] : d.y, ['#ffffff', '#b0c8ff'], 6, 70, 0.3);
     if (n === 'omhoog') { this.ringen.push({ x: d.x, y: d.y, t: 0, kl: '#ffb040', r: 26 }); this.spat(d.x, d.y, ['#ffb040', '#ffffff'], 14, 90); }
-    if (n === 'einde') { const u = this.verwerk(); T('einde', { score: d.score, record: u.record && !u.eerste, naam: this.naam || 'HANS', plek: u.plek }, 9999, 10); this.el.classList.add('uit'); }
+    if (n === 'einde') { const u = this.verwerk(); T('einde', { score: d.score, record: u.record && !u.eerste, naam: this.naam, plek: u.plek }, 9999, 10); this.el.classList.add('uit'); }
   }
   spat(x, y, kl, n = 6, v = 90, t = 0.45) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, q = v * (0.4 + Math.random() * 0.8); this.fx.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, g: 120, t: t * (0.5 + Math.random() * 0.7), c: kl[i % kl.length], s: Math.random() < 0.35 ? 2 : 1, l: true }); } }
   veren(x, y, n) { for (let i = 0; i < n; i++) this.fx.push({ x, y, vx: (Math.random() - 0.5) * 90, vy: -20 - Math.random() * 50, g: 45, t: 1 + Math.random(), c: ['#ffb040', '#ff6020', '#3c3430'][i % 3], s: 2, veer: Math.random() * 6 }); }
@@ -181,7 +181,7 @@ export class Flipperkast {
     // onderste strook: ballen, koeien en wat er brandt
     const sy = y + 251; x.fillStyle = '#1a1e14'; x.fillRect(a - 2, sy, 204, 33); x.fillStyle = '#6c7840'; x.fillRect(a - 2, sy, 204, 1); const T = (s, i, j, kl, kant = 'left') => { x.font = '15px "Jersey 15"'; x.textAlign = kant; x.fillStyle = kl; x.fillText(s, i, j); };
     T('BAL', a + 4, sy + 13, '#c8d090'); for (let i = 0; i < 3; i++) { x.fillStyle = i + 1 < S.bal ? '#38205c' : i + 1 === S.bal ? '#ffe058' : '#c8d0f0'; x.beginPath(); x.arc(a + 34 + i * 12, sy + 8, 4, 0, 7); x.fill(); } T('BEVRIJD', a + 78, sy + 13, '#c8d090'); for (let i = 0; i < Math.min(3, S.koeien); i++) this.deel(x, 'kooi', a + 120 + i * 18, sy + 1, 15, 15); if (S.koeien > 3) T(`+${S.koeien - 3}`, a + 180, sy + 13, '#ffe058');
-    const nog = this.kies ? [`Versla ${bord(this.g.state)[0].n} aan de top!`, '#ffe058'] : this.uitslag ? [this.uitslag.plek >= 0 ? `${this.naam || 'HANS'} staat op plek ${this.uitslag.plek + 1}!` : 'Net niet op het bord. Nog eens?', '#ffe058'] : S.super ? ['Alles of niets: raak de tank!', '#ff8090'] : S.multi ? ['Schiet beide hellingen: jackpot!', '#ffb060'] : S.open ? ['De tank is open: schiet!', '#68ff80'] : S.koeien % 2 ? ['Nog een keer: luchtaanval!', '#ffe058'] : ['Raak T-N-T en open de tank', '#ffe898']; T(nog[0], a + 100, sy + 28, nog[1], 'center');
+    const nog = this.kies ? [bord(this.g.state).length ? 'Zet jij een nieuwe topscore neer?' : 'Vul je naam in en speel!', '#ffe058'] : this.uitslag ? [this.uitslag.plek >= 0 ? `${this.naam} staat op plek ${this.uitslag.plek + 1}!` : 'Net niet op het bord. Nog eens?', '#ffe058'] : S.super ? ['Alles of niets: raak de tank!', '#ff8090'] : S.multi ? ['Schiet beide hellingen: jackpot!', '#ffb060'] : S.open ? ['De tank is open: schiet!', '#68ff80'] : S.koeien % 2 ? ['Nog een keer: luchtaanval!', '#ffe058'] : ['Raak T-N-T en open de tank', '#ffe898']; T(nog[0], a + 100, sy + 28, nog[1], 'center');
   }
   dorp(x, a, y) { // de commando en de tank voor het brandende dorp
     const B = this.B, t = this.t; x.fillStyle = '#080a08'; x.fillRect(a - 2, y + 4, 204, 150); x.drawImage(B.achter, 0, 0, 200 * D, 146 * D, a, y + 6, 200, 146);
