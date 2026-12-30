@@ -69,7 +69,7 @@ export class Buur extends Bezoeker {
   actions(add) { if (this.here && !this.g.state.today.buurklaar) add(0, this.plaats, 1.4, `Praten met ${this.q.tot}`, () => this.talk(), 'hand', true); }
   update(dt) {
     const g = this.g; this.wordT = Math.max(0, this.wordT - dt); if (g.hud._dlgOpen || g.hud.mini.game) return;
-    const due = this.due;
+    const due = this.mag;
     if (due && this.mode === 'weg') { this.wissel(g.state.today.buur); if (this.key === 'patricia') g.state.today.bell = Math.max(1, g.state.today.bell || 0); }
     this.loop(dt, due, this.q.komt);
     if (!this.here || g.floorIdx !== 0 || !g.regina._calm()) return;
