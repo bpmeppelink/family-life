@@ -46,7 +46,7 @@ import { Party, GATE as PARTY_GATE } from './party.js';
 import { weedPlant, fillWeedBed } from './weed.js';
 import { buildGround, buildAttic, IN, GROUND, LOFT } from './house.js';
 import { Outfits } from './outfit.js';
-import { umbrella, vacuumLayers, VAC, rowFrames, ROW_FRAMES, ROW_TOP, bathFrames, BATH_FRAMES, BATH_X, BATH_TOP } from './sprites.js';
+import { umbrella, canLayers, vacuumLayers, VAC, rowFrames, ROW_FRAMES, ROW_TOP, bathFrames, BATH_FRAMES, BATH_X, BATH_TOP } from './sprites.js';
 import { WALK_CYCLE, WALK_FRAMES, butterflyFrames, birdFrames, toolIcon, dryingRack, trashBag, laundryBasket, CARRY } from './sprites.js';
 import { Sound } from './sound.js';
 import './klik.js';
@@ -628,7 +628,7 @@ export class Game {
     this.hud.msg(['Voetbal! Oranje staat voor.', 'Een natuurfilm over een dolfijn. Mooi, hoor.', 'Een kookprogramma. Dat kun jij ook.', `Het weerbericht voor morgen: ${forecast(s.day + 1)}`][k % PROGS], 5);
     this.sound.sfx('pop'); this.busy = 4.5; this.busyTool = null; this._busyDone = () => { this.tvOn = -1; p.sit = false; [p.x, p.y, p.dir] = back; done(); };
   }
-  _work(sec, snd, tool, done) { this.state.energy = Math.max(0, this.state.energy - this.weather.toil()); this.busy = sec; this.busyTool = tool; this.sound.sfx(snd); this._busyDone = done; }
+  _work(sec, snd, tool, done) { this.state.energy = Math.max(0, this.state.energy - this.weather.toil()); this.busy = this.busyAll = sec; this.busyTool = tool; this.sound.sfx(snd); this._busyDone = done; }
   // in bad: Hans ligt in het water met schuim en damp; daarna staat hij weer naast het bad
   _bathe(done) {
     const e = this.floors[HUIS].props.bath, { img, x, y } = e, F = bathFrames(this.sheet, img); this._work(4.5, 'water', null, () => { this.player.row = null; e.img = img; e.x = x; e.y = y; done(); });
@@ -657,6 +657,14 @@ export class Game {
   }
 
   _dirt(tx, ty) { for (let i = 0; i < 6; i++) this.particles.push({ x: tx * PPM + 8, y: ty * PPM + 8, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 30, t: 0.5, c: '#8a5a34' }); }
+  // waterstralen uit de broes van de gieter, met spatjes waar ze neerkomen
+  _straal(g, x, y, dir) {
+    const t = this.busyAll - this.busy - 0.08; if (t < 0) return; const zij = dir === 'left' ? -1 : dir === 'right' ? 1 : 0, op = dir === 'up', val = op ? 9 : dir === 'down' ? 10 : 6;
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
+      const k = (t * 4 + j / 4 + i * 0.13) % 1; if (k > t * 5) continue; const X = Math.round(x + (zij ? zij * (i * 0.7 + k * 3) - zij * 2 : (i - 2) * (1 + k * 0.6))), Y = Math.round(y + (op ? -8 * k + 14 * k * k : val * k * (0.5 + 0.5 * k)) + (zij ? -(i % 2) : 0));
+      g.fillStyle = (i + j) % 3 ? '#8ac8ff' : '#e0f4ff'; g.fillRect(X, Y, 1, 2); if (k > 0.86 && !op) { g.fillStyle = '#e0f4ff'; g.fillRect(X + (j % 2 ? 2 : -2), Y, 1, 1); }
+    }
+  }
   _splash(tx, ty) { for (let i = 0; i < 8; i++) this.particles.push({ x: tx * PPM + 4 + Math.random() * 8, y: ty * PPM + 2, vx: (Math.random() - 0.5) * 10, vy: 30 + Math.random() * 20, t: 0.4, c: '#8ac8ff' }); }
   _pop(tx, ty, k) { this.particles.push({ x: tx * PPM + 2, y: ty * PPM - 4, vx: 0, vy: -24, t: 0.8, img: this.prodImgs[k] }); }
   _drawSter(ctx, x, y, t) { ctx.globalAlpha = Math.min(1, (2.2 - t) * 3); ster(ctx, 'klein', t < 0.9 ? Math.floor(t * 18) % 8 : 0, x, y, Math.min(1, t * 6)); if (t > 0.9) for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.785, d = 8 + (t - 0.9) * 12; if (t < 1.6) vonk(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, t < 1.25 ? 2 : 1, '#ffe868'); } ctx.globalAlpha = 1; }
@@ -908,7 +916,11 @@ export class Game {
     const vacOn = this.tool === 'vacuum' && ph === 'play' && this.floorIdx === HUIS && !(this.busy > 0) && !p.carry;
     const wetOn = garden && ph === 'play' && this.weather.k > 0.3 && !(this.busy > 0) && !p.carry;
     if (vacOn || wetOn) { const h = vacOn ? 4 : 3; img = p.moving ? this.sheet[p.dir + 'Hold' + h][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)] : this.sheet[p.dir + 'HoldIdle' + h]; }
-    const toolImg = this.busy > 0 && !p.sit ? this.toolImgs[this.busyTool || 'hand'] : null;
+    // de gieter: aan zijn arm als hij ermee loopt, schuin naar voren als hij giet
+    const giet = ph === 'play' && this.busy > 0 && this.busyTool === 'can' && !p.sit, canOn = giet || (this.tool === 'can' && ph === 'play' && (garden || this.floorIdx === HUIS) && !(this.busy > 0) && !p.carry && !p.row && !p.sit && !p.bath);
+    if (garden) f.canEntity.alpha = canOn ? 0 : 1; // dan staat hij niet ook nog naast de regenton
+    if (giet) img = this.sheet[p.dir + 'HoldIdle2']; else if (canOn && !wetOn) img = p.moving ? this.sheet[p.dir + 'Hold1'][Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES)] : this.sheet[p.dir + (this.t % 3.7 < 0.13 ? 'HoldBlink1' : 'HoldIdle1')];
+    const toolImg = this.busy > 0 && !p.sit && !giet ? this.toolImgs[this.busyTool || 'hand'] : null;
     if (!p.row && !this.caves.blink) actors.push({ base: p.y, sh: ph === 'play' && !this.nacht.losseSchaduw ? { img, x: p.x - ox, y: p.y - oy } : null, drawFn: (g) => {
       if (!garden) for (const [w, h] of [[26, 8], [20, 12]]) { g.fillStyle = 'rgba(255,240,190,0.16)'; g.fillRect(sx(p.x - w / 2), sy(p.y - h / 2 - 1), w, h); }
       g.fillStyle = 'rgba(20,30,10,0.3)'; g.fillRect(sx(p.x - 5), sy(p.y - 1), 10, 2); g.fillRect(sx(p.x - 4), sy(p.y - 2), 8, 4);
@@ -923,6 +935,12 @@ export class Game {
       const pole = p.dir === 'left' ? 1 : 15, sway = p.moving ? Math.floor(p.u * WALK_FRAMES) % 2 : 0;
       if (wetOn) { g.fillStyle = '#3a2418'; g.fillRect(px + pole, py - 2 + sway, 2, 19); g.fillStyle = '#c89858'; g.fillRect(px + pole, py - 2 + sway, 1, 18); }
       if (toolImg && p.dir === 'up') g.drawImage(toolImg, px, py + 4);
+      const can = canOn && (this.canImgs ||= canLayers())[p.dir], stap = p.moving ? Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES) : 1, zijw = p.dir === 'left' || p.dir === 'right';
+      const drawCan = () => { // met de paraplu op houdt hij de gieter in zijn andere hand, en die arm zwaait mee
+        const los = wetOn && !giet, dx = !los ? 0 : p.dir === 'left' ? -4 : p.dir === 'right' ? 4 : p.dir === 'up' ? -12 : 0, dy = giet ? Math.floor(this.busy * 10) % 2 : p.moving ? 1 - stap % 2 + (los && !zijw ? [-2, 0, 2, 0][stap] : 0) : 0;
+        g.drawImage(giet ? can.giet : can.loop, px - VAC + dx + (giet && p.dir === 'up' ? 2 : 0), py - VAC + dy); if (giet) this._straal(g, px + can.tuit[0] + (p.dir === 'up' ? 3 : 1), py + can.tuit[1], p.dir);
+      };
+      if (can && ((giet && p.dir === 'up') || (wetOn && zijw))) drawCan();
       const load = p.carry && !(this.busy > 0) ? CARRY[p.carry][p.dir] : null, bob = p.moving ? 1 - Math.floor(p.u * WALK_FRAMES) % 2 : 0;
       const loadImg = p.carry === 'trash' ? this.loads.trash : p.dir === 'left' || p.dir === 'right' ? this.loads.side : this.loads.laundry;
       if (load && load[2]) g.drawImage(loadImg, px + load[0], py + load[1] + bob);
@@ -931,6 +949,7 @@ export class Game {
       if (hat) g.drawImage(hat.img, px + hat.x, py + hat.y + (p.moving && !(this.busy > 0) ? 1 - Math.floor((p.u - Math.floor(p.u)) * WALK_FRAMES) % 2 : 0));
       if (this.state.gnome.muts && this.state.gnome.op && ph === 'play' && !wetOn) g.drawImage(this.goldHat, px + 1, py - 9 + (p.moving ? Math.floor(p.u * WALK_FRAMES) % 2 : 0));
       if (toolImg && p.dir !== 'up') g.drawImage(toolImg, px + DIRV[p.dir][0] * 9, py + 11 + DIRV[p.dir][1] * 5 - (Math.floor(this.busy * 10) % 2));
+      if (can && !((giet && p.dir === 'up') || (wetOn && zijw))) drawCan();
       this.joint.hand(g, px, py);
       if (vac) g.drawImage(vac.front, px - VAC + (p.dir === 'left' || p.dir === 'right' ? buzz : 0), py - VAC + (p.dir === 'down' ? buzz : 0));
       if (load && !load[2]) g.drawImage(loadImg, px + load[0], py + load[1] + bob);
