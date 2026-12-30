@@ -59,13 +59,13 @@ export class High {
         if (q % 3) { ctx.fillRect(x - 2, y, 2, 2); ctx.fillRect(x + 2, y, 2, 2); ctx.fillRect(x, y - 2, 2, 2); ctx.fillRect(x, y + 2, 2, 2); ctx.fillStyle = '#fff4b0'; ctx.fillRect(x, y, 2, 2); } else { ctx.fillRect(x - 2, y, 5, 1); ctx.fillRect(x, y - 2, 1, 5); }
       }
     }
-    if (g.phase !== 'play') return; g.gnome.bubble(ctx); g.pub.bubble(ctx); if (this.wordT > 0) this.bubble(ctx, this.word, g.player.x, g.player.y - 40, this.wordT, 6);
+    if (g.phase !== 'play') return; g.gnome.bubble(ctx); g.pub.bubble(ctx); if (this.wordT > 0 && !(g.nacht.wolk > 0 && !g.nacht.live)) this.bubble(ctx, this.word, g.player.x, g.player.y - 40, this.wordT, 6);
   }
   // wolkje met tekst boven een punt in de wereld
   bubble(ctx, text, wx, wy, left, dx = 0) {
     const g = this.g, W = g.vw;
-      ctx.font = '10px "Jersey 15", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = 2 * Math.ceil(ctx.measureText(text).width / 2) + 12, px = Math.round(wx - g.cam.x), py = Math.round(wy - g.cam.y), x = Math.max(4 + w / 2, Math.min(W - 4 - w / 2, px + dx)), y = py - 14;
-      const box = (o, c) => { ctx.fillStyle = c; ctx.fillRect(x - w / 2 - o + 2, y - 8 - o, w - 4 + o * 2, 16 + o * 2); ctx.fillRect(x - w / 2 - o, y - 6 - o, w + o * 2, 12 + o * 2); ctx.fillRect(px + 2 - o, py - 2 - o, 5 + o * 2, 3 + o * 2); ctx.fillRect(px - 1 - o, py + 4 - o, 3 + o * 2, 2 + o * 2); };
+      ctx.font = '10px "Jersey 15", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = 2 * Math.ceil(ctx.measureText(text).width / 2) + 12, px = Math.round(wx - g.cam.x), py = Math.round(wy - g.cam.y), x = Math.max(4 + w / 2, Math.min(W - 4 - w / 2, px + dx)), over = g.hud.bezet(x - w / 2, py - 24, w, 20), v = over ? -1 : 1, y = over ? py + 60 : py - 14; // geen plek boven het hoofd: dan eronder
+      const box = (o, c) => { ctx.fillStyle = c; ctx.fillRect(x - w / 2 - o + 2, y - 8 - o, w - 4 + o * 2, 16 + o * 2); ctx.fillRect(x - w / 2 - o, y - 6 - o, w + o * 2, 12 + o * 2); const p1 = v > 0 ? py - 2 : py + 45, p2 = v > 0 ? py + 4 : py + 40; ctx.fillRect(px + 2 - o, p1 - o, 5 + o * 2, 3 + o * 2); ctx.fillRect(px - 1 - o, p2 - o, 3 + o * 2, 2 + o * 2); };
       ctx.globalAlpha = Math.min(1, left * 3); box(1, '#3c2850'); box(0, '#fffaf0'); ctx.fillStyle = '#3c2850'; ctx.fillText(text, x, y + 0.5); ctx.globalAlpha = 1;
   }
 }

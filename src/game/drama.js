@@ -38,8 +38,8 @@ const TIP = {
 };
 const KEY = { Henk: 'henk', [POL]: 'politicus', Anita: 'anita', Manny: 'manny', [KWAME]: 'kwame' };
 
-const css = `#l2dr { position: absolute; left: 50%; top: calc(1.5vh + var(--u) * 40); transform: translateX(-50%); display: none; max-width: 56vw; padding: calc(var(--u) * 3) calc(var(--u) * 7); background: #3c1420; border: var(--u) solid #f8d060; color: #fff4d8; font-size: calc(var(--u) * 11); line-height: 1.1; text-align: center; pointer-events: none; z-index: 3; }
-#l2dr.show { display: block; } #l2dr .tb { height: calc(var(--u) * 5); margin-top: calc(var(--u) * 2); background: #1c0a12; } #l2dr .tb i { display: block; height: 100%; background: #f8b030; } #l2dr.snel .tb i { background: #ff5040; } #l2dr .tb.uit { display: none; }`;
+const css = `#l2dr { position: absolute; left: 50%; top: 1.5vh; transform: translateX(-50%); display: none; max-width: min(56vw, calc(96vw - var(--u) * 184)); padding: calc(var(--u) * 1.5) calc(var(--u) * 6) calc(var(--u) * 2.5); background: #3c1420; border: var(--u) solid #f8d060; color: #fff4d8; font-size: calc(var(--u) * 11); line-height: 1.1; text-align: center; pointer-events: none; z-index: 3; }
+#l2dr.show { display: block; } #l2dr .tb { height: calc(var(--u) * 3.5); margin-top: calc(var(--u) * 1.5); background: #1c0a12; } #l2dr .tb i { display: block; height: 100%; background: #f8b030; } #l2dr.snel .tb i { background: #ff5040; } #l2dr .tb.uit { display: none; }`;
 
 export class Drama {
   constructor(game) { this.g = game; this.live = null; this.wait = 6; }
@@ -97,7 +97,7 @@ export class Drama {
     this.burglar(done); return true;
   }
   bar() {
-    const l = this.live, b = this.s.brief, txt = l && l.text ? l.text(this) : b && !b.klaar && this.g.floorIdx === TUIN ? `Afperser: ${b.n} munten, voor middernacht` : '', el = this.el; if (!el) return;
+    const l = this.live, txt = l && l.text ? l.text(this) : '', el = this.el; if (!el) return;
     if (txt !== this._txt) { this._txt = txt; el.classList.toggle('show', !!txt); el.firstChild.textContent = txt; }
     const has = !!(l && l.max); if (has !== this._has) { this._has = has; el.lastChild.classList.toggle('uit', !has); } if (has) { el.lastChild.firstChild.style.width = `${Math.max(0, (l.left / l.max) * 100)}%`; el.classList.toggle('snel', l.left < 15); }
   }

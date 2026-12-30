@@ -17,7 +17,7 @@ const POST = [12.9, 43.8], LADY = [[18.4, 28.6], [16.4, 31.6], [12.8, 29.4], [12
 const pick = (l) => l[Math.floor(Math.random() * l.length)], clamp = (v) => Math.max(0, Math.min(1, v)), full = (day) => weekDay(day) === 7;
 const PHASE = [null, [0.8, false], [0.6, false], [0.4, false], [0.4, true], [0.6, true], [0.8, true], [1, true]]; // elke week een keer volle maan, op de laatste dag
 
-const css = `#l2bed { grid-column: 1 / 3; justify-self: end; display: none; margin-top: calc(var(--u) * 2); padding: 0 calc(var(--u) * 5); background: #18204c; border: var(--u) solid #a8bcf8; color: #e8eeff; font-size: calc(var(--u) * 11); line-height: 1.3; animation: l2bed 1.8s steps(2) infinite; } #l2bed.show { display: block; } #l2clock:has(#l2bed.show) ~ #l2saved { top: calc(1.5vh + var(--u) * 97); }
+const css = `#l2bed { display: none; margin-top: calc(var(--u) * 2); padding: 0 calc(var(--u) * 5); background: #18204c; border: var(--u) solid #a8bcf8; color: #e8eeff; font-size: calc(var(--u) * 11); line-height: 1.3; animation: l2bed 1.8s steps(2) infinite; } #l2bed.show { display: block; } #l2clock:has(#l2bed.show) ~ #l2saved { top: calc(1.5vh + var(--u) * 53); }
 @keyframes l2bed { 50% { background: #34448c; } }`;
 
 export class Nacht {

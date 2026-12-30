@@ -75,7 +75,7 @@ export class Input {
   _showJoy(x, y) {
     this.joyBase.style.left = `${x}px`;
     this.joyBase.style.top = `${y}px`;
-    this.joyBase.style.opacity = '1';
+    this.joyBase.style.opacity = '1'; this._used = true; // daarna weet je waar hij zit en mag hij bijna wegvallen
     this.joyKnob.style.transform = 'translate(0,0)';
   }
   // Loopcirkel staat standaard linksonder zichtbaar (op touchscreens); bij aanraken springt hij naar je duim
@@ -84,7 +84,7 @@ export class Input {
     this.joyBase.style.left = `${Math.max(90, window.innerWidth * 0.12)}px`;
     this.joyBase.style.top = `${window.innerHeight - Math.max(90, window.innerHeight * 0.26)}px`;
     this.joyKnob.style.transform = 'translate(0,0)';
-    this.joyBase.style.opacity = touch ? '0.55' : '0';
+    this.joyBase.style.opacity = touch ? (this._used ? '0.25' : '0.55') : '0';
   }
 
   // Geeft de beweging van dit frame terug en reset de kijk-opslag.
