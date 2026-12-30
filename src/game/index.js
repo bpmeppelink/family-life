@@ -473,7 +473,9 @@ export class Game {
     play('tv', ST.tv, 1.6, 'Tv kijken', () => this._watch(() => { s.energy = Math.min(100, s.energy + 8); fun('tv', 4, 2); this.prog.ev('tv'); }));
     play('game', ST.arcade, 1.2, 'Gamen', () => this.startKommando((u) => { if (!u) return; s.record = Math.max(s.record || 0, u.score); fun('game', 3 + u.st, 2 + u.st * 2); this.prog.ev('game'); this.hud.msg(u.win ? `Missie volbracht! ${u.score.toLocaleString('nl-NL')} punten in Staalstorm.` : `${u.score.toLocaleString('nl-NL')} punten in Staalstorm. Volgende keer haal je de missie.`, 3); }));
     for (const [k, at, rad, l] of [['piano', ST.piano, 1.2, 'Piano spelen'], ['drums', ST.drums, 1.6, 'Drummen']]) if (!this.band.here) play(k, at, rad, l, () => { const mini = this.hud.mini, nr = (s.songs || {})[k] || 0, klaar = (st) => { s.songs = { ...s.songs, [k]: ((s.songs || {})[k] || 0) + 1 }; fun(k, (1 + st) * (this.projects.has('disco') ? 2 : 1), 1 + st * 2); this.prog.ev('jam', 1, k); };
-      if (k !== 'drums') { mini.play('jam', klaar, { kind: k, nr }); return; }
+      if (k !== 'drums') { // geen ster: hetzelfde liedje nog eens, en het telt niet voor opdrachten, geluk of de volgende in de rij
+        const speel = () => mini.play('jam', (st) => (st ? klaar(st) : this.hud.menus.ask('Dat was nog geen liedje. Zonder ster telt het niet mee.\nTik op de gekleurde knop als de noot er precies op ligt.', [{ label: 'Opnieuw proberen', fn: speel }, { label: 'Stoppen' }])), { kind: k, nr }); speel(); return;
+      }
       this.hud.menus.ask('Je kruipt achter het drumstel. Je mag met meerdere vingers tegelijk slaan.', [{ label: 'Nummer spelen', fn: () => mini.play('vingerdrum', klaar, { nr }) }, { label: 'Vrij drummen', fn: () => mini.play('vingerdrum', () => {}, { vrij: true }) }]); });
     if (this.drama.gone('gitaar')) play('gitaar', ST.guitar, 1.5); // solo spelen kan niet meer; wel laten maken na brand, of zien dat hij gestolen is
     // voeren kan overal in de tuin (zie _action); dit wijst alleen de weg voor de gele pijl

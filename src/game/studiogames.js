@@ -30,7 +30,7 @@ Object.assign(MiniGames.prototype, {
     const song = PIANO[nr % PIANO.length], beat = 60 / (song.bpm * (Math.min(1, 0.74 + nr * 0.05) + this.lvl * 0.05)), lead = 2.8; // begint rustig, elke keer iets vlotter
     const notes = song.notes.map((n) => ({ ...n, at: lead + n.t * beat }));
     const last = notes[notes.length - 1].at;
-    const G = { notes, text: `${song.name}: tik mee op de maat!`, combo: 0, hit: 0, stray: 0, was: [-9, -9, -9, -9], flash: [0, 0, 0, 0], t0: this.time };
+    const G = { notes, text: `${song.name}: tik mee op de maat!`, combo: 0, hit: 0, punt: 0, stray: 0, was: [-9, -9, -9, -9], flash: [0, 0, 0, 0], t0: this.time };
     // Alles loopt op de echte klok, niet op beeldjes: een haperend beeld kost je dan nooit een noot.
     const play = (n, vol = 1) => { if (this.g.sound) this.g.sound.vleugel(n.m, n.c, vol); };
     const clock = () => performance.now() / 1000, ctx = this.g.sound && this.g.sound.ctx;
@@ -46,11 +46,12 @@ Object.assign(MiniGames.prototype, {
       G.flash[n ? n.lane : l] = 0.18;
       if (!n) { play({ m: [72, 74, 76, 77][l] }, 0.35); if (t > lead - 0.4 && t < last + 0.3 && t - G.was[l] > 0.2) { G.stray++; G.combo = 0; } return; } // een paar keer mis is niet erg, maar rammen kost sterren
       const off = Math.abs(n.at - t); bias = Math.max(-0.12, Math.min(0.16, bias + (raw - n.at - bias) * 0.12)); localStorage.setItem(BIAS, bias.toFixed(3));
-      n.done = true; G.was[n.lane] = t; G.hit++; G.combo++; G.good = off < 0.11 ? 'Perfect!' : 'Goed!'; G.goodT = 0.4; G.bob = 0.14; play(n); this.puff(LX + n.lane * LW + LW / 2, LINE, COL[n.lane], 9, 90, 120, 2);
+      n.done = true; G.was[n.lane] = t; G.hit++; G.combo++; G.punt += off < 0.12 ? 1 : off < 0.2 ? 0.7 : 0.3; G.good = off < 0.12 ? 'Perfect!' : off < 0.2 ? 'Goed!' : 'Bijna!'; // ver naast de maat telt maar een beetje mee
+      G.goodT = 0.4; G.bob = 0.14; play(n); this.puff(LX + n.lane * LW + LW / 2, LINE, COL[n.lane], 9, 90, 120, 2);
     };
     G.tap = (x, y, stamp) => { const u = (x - LX) / LW; if (u < -0.6) return; const l = Math.max(0, Math.min(3, Math.floor(u))); G.press(l, u - l, stamp); };
     G.key = (c) => { const l = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(c); if (l >= 0) G.press(l); };
-    G.auto = () => { for (const n of notes) { n.done = true; G.hit++; } G.t0 = clock() - last - 1.2; };
+    G.auto = () => { for (const n of notes) { n.done = true; G.hit++; G.punt++; } G.t0 = clock() - last - 1.2; };
     G.draw = (x, dt) => {
       const c = clock(); if (c - G.seen > 0.4) G.t0 += c - G.seen; G.seen = c; // spel stond even stil (melding, ander scherm)
       const t = now(), P = new Pen(x), bt = Math.floor((t - lead) / beat); x.drawImage(MUZIEK, 0, 0);
@@ -75,7 +76,10 @@ Object.assign(MiniGames.prototype, {
       x.restore();
       G.goodT = Math.max(0, (G.goodT || 0) - dt); if (G.goodT) text(x, G.good, LX + LW * 2, 92 + G.goodT * 20, 22, G.good === 'Perfect!' ? '#ffe858' : '#c8ff98'); if (G.combo > 3) text(x, `${G.combo} op rij`, 44, 66, 17, '#ffffff');
       if (t < lead - 0.3) text(x, t < 0.9 ? 'Klaar?' : t < 1.6 ? 'En...' : 'Spelen!', LX + LW * 2, 92, 26, '#ffffff');
-      if (t > last + 0.7 && !this.over) { const k = (G.hit - Math.max(0, G.stray - notes.length * 0.1) * 0.35) / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; G.perfect = G.hit === notes.length && !G.stray; this.finish(s, ['De kippen vonden het mooi', 'Dat swingt al een beetje!', 'Wat een optreden!', 'De hele buurt klapt!'][s], s); }
+      if (t > last + 0.7 && !this.over) { // zomaar wat tikken of rammen is geen ster waard, en zonder ster telt het liedje nergens voor mee (G.mislukt)
+        const k = (G.punt - Math.max(0, G.stray - notes.length * 0.1) * 0.6) / notes.length, s = k > 0.8 ? 3 : k > 0.55 ? 2 : k > 0.3 ? 1 : 0; G.perfect = G.hit === notes.length && !G.stray; G.mislukt = !s;
+        this.finish(s, ['Dat was nog geen liedje...', 'Dat swingt al een beetje!', 'Wat een optreden!', 'De hele buurt klapt!'][s], s);
+      }
     };
     return G;
   },
