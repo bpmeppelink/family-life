@@ -1,15 +1,8 @@
 // Gegeten van iets met wiet erin, of een joint gerookt (joint.js): eerst merkt Hans niks, dan golft de wereld, krijgt hij diepe gedachten en trek, en daarna is hij gaar.
 import { canvas } from './pix.js';
+import { denk, plek } from './gedachten.js';
 
 const WAIT = 7, LEN = 34, EXTRA = 9; // seconden tot het begint, basisduur, en extra per sterkte
-const pick = (l) => l[Math.floor(Math.random() * l.length)];
-const THINK = {
-  buiten: ['Hebben kippen eigenlijk knieën?', 'Dat gras is zo... groen, man.', 'Ik voel de wortels groeien.', 'Zou een wolk weten dat hij een wolk is?', 'Die kip weet meer dan ze zegt.'],
-  binnen: ['Wie heeft bedacht dat dit een stoel heet?', 'De koelkast zingt. Best mooi.', 'Mijn handen zijn echt heel ver weg.', 'Is een trap naar boven ook naar beneden?', 'Waarom ging ik ook alweer hierheen?'],
-};
-const TEXTS = ['Sabina appt: Waarom stuur jij mij een foto van een wortel?\nHans: Kijk dan hoe oranje hij is.', 'Sabina belt: Je praat zo langzaam. Gaat het wel?\nHans: Ik... heb... een kip geaaid.', 'Sabina appt: Je hebt me net elf hartjes en een pompoen gestuurd.\nHans: Zo voel ik me.', 'Sabina belt: Waar lach je zo om?\nHans: Zeg het woord "lepel" nog eens.'];
-const ROOK = ['Sabina appt: Ik zie op je foto alleen maar mist. Is het zo koud daar?\nHans: Nee hoor. Heel... zacht weer.', 'Sabina belt: Je hoest. Word je ziek?\nHans: Nee schat. Ik was de tuin aan het... inademen.', 'Sabina appt: Waarom heb je me een foto van een wolk gestuurd?\nHans: Die heb ik zelf gemaakt.'];
-const START = ['Hé... de vloer ademt.', 'O. Daar is het.', 'Wauw. Kleuren.'];
 const TINT = ['#ff9ad0', '#ffd070', '#90f0a0', '#80c8ff', '#c8a0ff'];
 
 export class High {
@@ -36,13 +29,13 @@ export class High {
     const g = this.g, s = g.state, h = s.high, calm = g.phase === 'play' && !g._sleeping && !g._switching && !g.hud._dlgOpen;
     const to = Math.max(this.on ? Math.min(1, 0.45 + h.n * 0.18) * Math.min(1, h.t / 5) : 0, g.pub.haze > 0 ? 0.6 * Math.min(1, g.pub.haze / 5) : 0); this.k += Math.max(-dt * 0.4, Math.min(dt * 0.25, to - this.k)); this.wordT = Math.max(0, this.wordT - dt);
     if (!h || !calm || g.under) return; // in de kroeg staat de klok stil
-    if (h.wait > 0) { h.wait -= dt; if (h.wait <= 0) { this.say(pick(START)); this.next = 7; this.hint = 3.5; g.sound.sfx('app'); } return; }
+    if (h.wait > 0) { h.wait -= dt; if (h.wait <= 0) { this.say(denk(s, ['start'])); this.next = 7; this.hint = 3.5; g.sound.sfx('app'); } return; }
     if (!g.gnome.hide) { h.t -= dt; this.next -= dt; } // tijdens verstoppertje raakt het niet uitgewerkt
     if (this.hint > 0) { this.hint -= dt; if (this.hint <= 0) g.hud.say('Hans is zo stoned als een garnaal. Hij loopt traag, maar heeft enorme trek. Gewoon eten geeft nu veel meer energie en hartjes.'); if (this.hint <= 0 && g.gnome.owned) g.hud.say('Hoorde je dat? Er fluisterde iemand. Het leek wel... de tuinkabouter?'); }
-    if (this.next <= 0 && h.t > 5 && !(g.gnome.wordT > 0)) { this.next = 9 + Math.random() * 4; const l = THINK[g.floorIdx === 0 ? 'buiten' : 'binnen'].filter((q) => q !== this.word); this.say(pick(l)); }
+    if (this.next <= 0 && h.t > 5 && !(g.gnome.wordT > 0)) { this.next = 9 + Math.random() * 4; this.say(denk(s, plek(g))); }
     if (h.t <= 0) {
-      const hungry = !h.food, l = h.rook ? ROOK : TEXTS; s.high = null; if (hungry) s.energy = Math.max(5, s.energy - 10);
-      g.hud.say(hungry ? 'Het is uitgewerkt. Hans rammelt van de honger en is gaar.' : 'Het is uitgewerkt. Gelukkig heeft Hans goed gegeten!'); if (s.today.high !== s.day && !g.under) { s.today.high = s.day; g.hud.say(pick(l)); }
+      const hungry = !h.food, l = h.rook ? 'gerookt' : 'gegeten'; s.high = null; if (hungry) s.energy = Math.max(5, s.energy - 10);
+      g.hud.say(hungry ? 'Het is uitgewerkt. Hans rammelt van de honger en is gaar.' : 'Het is uitgewerkt. Gelukkig heeft Hans goed gegeten!'); if (s.today.high !== s.day && !g.under) { s.today.high = s.day; g.hud.say(denk(s, [l])); }
     }
   }
   // over het beeld: golvende stroken, zachte wisselende kleuren en een denkwolkje
