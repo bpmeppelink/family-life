@@ -4,7 +4,6 @@ import { ster, vonk } from './ster.js';
 import { makeSprite, PPM, canvas, rng } from './pix.js';
 import { Floor } from './world.js';
 import { buildGarden, makeHouseExterior, HX, HY, HW, HD, WORLD_W, WORLD_H, KITCHEN_DOOR, LIVING_DOOR, KITCHEN_WIN, LIVING_WIN, SPOTS, BEDS, PLOT, inPlot, inBed } from './garden.js';
-import { kraam } from './winkelart.js';
 import { buildStudio, studioSign, ST, STUDIO_SIZE, CAVE_W, PROGS } from './studio.js';
 import './studiogames.js';
 import './vingerdrum.js';
@@ -108,7 +107,7 @@ export class Game {
     this.chickens = new Chickens(f0);
     this.decor = {};
     for (const [k, d] of Object.entries(DECOR)) this.decor[k] = f0.add(decorImg(k), d.at[0], d.at[1], { base: d.base || d.at[1], alpha: 0 });
-    f0.add(studioSign(), SPOTS.shedDoor[0] + 0.1, 40.0, { base: 41.76, group: 'shed' }); f0.stallEntity = f0.add(kraam(), SPOTS.stall[0], SPOTS.stall[1], { solid: [SPOTS.stall[0] - 1.45, SPOTS.stall[1] - 0.75, SPOTS.stall[0] + 1.5, SPOTS.stall[1]] }); f0.stallEntity.zone = [13.3, 42.0, 16.5, 44.4];
+    f0.add(studioSign(), SPOTS.shedDoor[0] + 0.1, 40.0, { base: 41.76, group: 'shed' });
     this.lock = f0.add(padlock(), SPOTS.shedDoor[0] + 0.1, 41.5, { base: 41.78, group: 'shed' });
     f0.bake();
     const dark = { bg: [24, 18, 24] };
@@ -447,7 +446,7 @@ export class Game {
     });
     this.drama.actions(add); this.dak.actions(add); this.rooms.actions(add); this.weather.actions(add); this.projects.actions(add); this.land.actions(add); this.kast.actions(add); this.gnome.actions(add); this.band.actions(add); this.henk.actions(add); this.politicus.actions(add); this.pastoor.actions(add); this.activist.actions(add); this.kwame.actions(add); this.wong.actions(add); this.buur.actions(add); this.season.actions(add); this.pub.actions(add);
     add(HUIS, IN.cooker, 1.0, 'Koken', () => this.hud.menus.kitchen());
-    for (const q of [SPOTS.stall, SPOTS.seedStand]) add(0, q, 1.3, 'Winkel', () => this.hud.menus.shop());
+    add(0, SPOTS.seedStand, 1.3, 'Zaadjes bestellen', () => this.hud.menus.shop());
     if (this.party.open) add(0, PARTY_GATE, 1.1, 'Naar het feestje', () => this.party.enter());
     if (this.bell.waiting) add(HUIS, DOOR, 1.3, 'Opendoen', () => this.bell.open());
     // de studio in de schuur
@@ -543,7 +542,7 @@ export class Game {
       this._work(0.45, 'water', 'can', () => { this.farm.water(tx, ty); s.water--; s.energy = Math.max(0, s.energy - 1); this._splash(tx, ty); this._gain(1); this.prog.ev('water', 1, t.crop); });
     } };
     if (tool === 'seeds' && t && !t.crop) return { tool, label: (s.seeds[this.seedKind] || 0) > 0 ? `${CROPS[this.seedKind].sow} zaaien` : `Geen ${CROPS[this.seedKind].seeds}`, tile: true, fn: () => {
-      if (!(s.seeds[this.seedKind] > 0)) { this.sound.sfx('bad'); this.hud.msg('Deze zaadjes zijn op. Koop nieuwe bij het kraampje op de oprit.', 2.5); return; }
+      if (!(s.seeds[this.seedKind] > 0)) { this.sound.sfx('bad'); this.hud.menus.shop('seeds', this.seedKind); return; } // op? Dan pakt Hans zijn telefoon
       if (!this._magHier(this.seedKind, tx, ty)) { this.sound.sfx('bad'); this.hud.msg(`${CROPS[this.seedKind].name} groeit alleen in een moestuin op de grond naast je tuin.`, 3.5); return; }
       this._work(0.3, 'plant', 'seeds', () => { this.farm.plant(tx, ty, this.seedKind); s.seeds[this.seedKind]--; this._gain(1); this._applyVisuals(); this.prog.ev('plant'); });
     } };
@@ -626,6 +625,12 @@ export class Game {
       ctx.fillStyle = '#5a544a'; ctx.fillRect(x + (d.seed % 3) - 1, y + 2, 1, 1);
     }
     ctx.globalAlpha = 1;
+  }
+
+  // kopen kan overal, dus er kan iets groots precies op Hans terechtkomen: dan stapt hij naar de dichtstbijzijnde vrije plek
+  _opzij() {
+    const p = this.player, f = this.floors[this.floorIdx]; if (p.sit || this._fits(f, p.x, p.y)) return;
+    for (let r = 2; r < 90; r += 2) for (let i = 0; i < 24; i++) { const a = Math.PI / 2 + (i / 24) * Math.PI * 2, x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r; if (this._fits(f, x, y)) { p.x = x; p.y = y; return; } }
   }
 
   _applyVisuals() {
@@ -754,6 +759,7 @@ export class Game {
     this._low = this.phase === 'play' ? Math.max(0, (this._low || 0) - dt * 1.2) : 1;
     this._gesprek = Math.max(0, Math.min(1, (this._gesprek || 0) + (this.hud.menus.praat.v ? dt * 5 : -dt * 7))); // tijdens een gesprek staat Hans boven het venster
     this._snapCam();
+    if (s.tel === undefined && s.day > 1 && !this.under && this.phase === 'play' && this.regina._calm()) { s.tel = 0; this.sound.sfx('app'); this.hud.say('Sabine appt: De Dorpswinkel zit nu op je telefoon! De knop zit linksboven, naast je rugzak. Bestel je iets, dan brengt Sem het meteen langs.'); }
     if (this.phase === 'play' && s.chores) { this.weather.update(dt); if (!this.under) this.bell.update(dt); } this.tipsy = Math.max(0, (this.tipsy || 0) - dt);
     this.rooms.update(dt); if (this.phase === 'play') { this.score.update(); this.pub.update(dt); this.caves.update(dt); }
     if (this.under) { this.hud.regina(null, this.regina.cur); this.hud.patricia(null, this.pat.cur); } else { this.regina.update(dt); if (this.state.chores) this.pat.update(dt); } // onder de grond is geen bereik
@@ -839,7 +845,7 @@ export class Game {
     const ease = (e, to) => { e.alpha += (to - e.alpha) * 0.15; };
     for (const e of f.overhead) if (e.zone) ease(e, under(e.zone) ? 0.45 : 1);
     if (garden) {
-      ease(f.shedEntity, under(f.shedEntity.zone) ? 0.4 : 1); ease(f.stallEntity, under(f.stallEntity.zone) ? 0.45 : 1);
+      ease(f.shedEntity, under(f.shedEntity.zone) ? 0.4 : 1);
       const lx = p.x / PPM - HX, near = p.y < (HY + HD + 1.3) * PPM && ph0 === 'play';
       [KITCHEN_DOOR, LIVING_DOOR].forEach((d, i) => ease(f.doors[i], near && lx > d[0] - 0.2 && lx < d[1] + 0.2 ? 1 : 0));
     }

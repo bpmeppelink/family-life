@@ -54,7 +54,7 @@ export class Menus {
     else if (a === 'gnome') g.klik(v === 'kaart' ? 'blad' : this.s.gnome.op ? 'uit' : 'aan'); else if (a === 'seed') g.klik('pak', 3);
     else if (a !== 'tel') g.klik('tik', b.classList.contains('go') ? 1 : 0);
   }
-  draw() { const p = !!this.view.praat; this.el.classList.toggle('praat', p); document.body.classList.toggle('inpraat', p); this.el.innerHTML = this['v_' + this.view.id](this.view); if (p) this.praat.start(); }
+  draw() { const p = !!this.view.praat; this.el.classList.toggle('praat', p); document.body.classList.toggle('inpraat', p); const w = this.view.id === 'shop'; this.el.innerHTML = this['v_' + this.view.id](this.view); this.el.classList.toggle('winkel', w); if (w) this.winkelbalk(); if (p) this.praat.start(); }
   frame(body, { tabs = null, on = '', cls = '' } = {}) {
     const t = tabs ? `<div class="tabs">${tabs.map(([k, n, im]) => `<button class="tab ${k === on ? 'on' : ''}" data-a="tab:${k}"><img src="${im || this.ic[k]}"><span>${n}</span></button>`).join('')}</div>` : '';
     return `<div class="win wood ${cls}">${t}<button class="x" data-a="close">${CROSS}</button>${body}</div>`;
@@ -160,7 +160,9 @@ export class Menus {
   v_takeout() { return this.g.wong.card(this); }
 
   // ---------- winkel ----------
-  shop(tab = 'seeds') { this.sel = null; this.open({ id: 'shop', tab }); }
+  // de Dorpswinkel op de telefoon van Hans: overal te openen met de knop naast de rugzak. De buitenkant staat in telefoon.js (winkelCss)
+  shop(tab = 'seeds', sel = null) { this.sel = sel; this.s.tel = 1; this.open({ id: 'shop', tab }); }
+  winkelbalk() { this.el.querySelector('.win').insertAdjacentHTML('beforeend', `<div class="balk"><span>Dorpswinkel<small>Sem brengt het meteen</small></span><b>${this.coin(this.s.coins)}</b></div>`); }
   v_shop({ tab }) {
     if (tab === 'plans' || tab === 'cave') return this.v_plans(tab);
     if (tab === 'outfits') return this.v_outfits();

@@ -9,7 +9,7 @@ import '@fontsource/jersey-15/latin-400.css';
 import { makeSprite } from './pix.js';
 import { ITEMS, itemIcon } from './items.js';
 import { zaadje } from './winkelart.js';
-import { TOOL_DRAW, seedIcon, backpackIcon } from './icons.js';
+import { TOOL_DRAW, seedIcon, backpackIcon, shopPhone } from './icons.js';
 import { CROP_KEYS } from './farm.js';
 import { uiCss } from './ui.js';
 import { Menus } from './menus.js';
@@ -47,7 +47,7 @@ const css = () => `
 #l2ui button { font-family: inherit; font-weight: inherit; color: inherit; }
 #l2ui .panel { background: rgba(16, 20, 72, 0.94); background-clip: padding-box; border: 12px solid transparent; border-image: url(${goldFrame()}) 32 / 12px stretch; text-shadow: 2px 2px 0 #04061c; }
 /* links boven: rugzak en opdracht */
-#l2top { position: absolute; left: 1.6vw; top: 1.5vh; display: flex; gap: calc(var(--u) * 4); align-items: center; text-shadow: var(--out); font-size: calc(var(--u) * 11); line-height: 1.1; }
+#l2top { position: absolute; left: 1.6vw; top: 1.5vh; display: flex; gap: calc(var(--u) * 4); align-items: flex-start; text-shadow: var(--out); font-size: calc(var(--u) * 11); line-height: 1.1; }
 #l2top .lvl { display: flex; align-items: center; gap: calc(var(--u) * 3); }
 #l2top .xp { width: calc(var(--u) * 26); height: calc(var(--u) * 4); background: #100c18; outline: calc(var(--u) * 0.8) solid #f8f0d8; border-radius: 2px; } #l2top .xp i { display: block; height: 100%; background: #48a8f0; border-top: 1px solid #b8e8ff; box-sizing: border-box; }
 /* rechts boven: zonnewijzer, dag, geluk, tijd en geld */
@@ -85,7 +85,9 @@ const css = () => `
 #l2act .lbl { padding: 0 6px; line-height: 1.1; font-size: clamp(15px, 4.7vh, 22px); white-space: nowrap; }
 #l2act.off .lbl { opacity: 0; }
 #l2tasksBtn { flex: none; pointer-events: auto; width: calc(var(--u) * 27); height: calc(var(--u) * 27); padding: 0; } #l2tasksBtn img { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
-#l2reg { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffb0d4 !important; font-size: 1em; line-height: 1.05; } #l2reg { white-space: pre; } #l2reg:empty { display: none; } #l2reg.late { color: #ff7060 !important; } #l2reg.soon { color: #ffd848 !important; animation: soon 1s steps(2, jump-none) infinite; } @keyframes soon { from { opacity: 1; } to { opacity: 0.55; } }
+#l2tel { flex: none; pointer-events: auto; width: calc(var(--u) * 21); height: calc(var(--u) * 27); padding: 0; margin-left: calc(var(--u) * -2); } #l2tel img { width: calc(var(--u) * 12); height: calc(var(--u) * 19); }
+#l2tel.roept { animation: l2tel 1.5s ease-in-out infinite; } @keyframes l2tel { 0%, 40%, 100% { transform: none; filter: none; } 8%, 24% { transform: rotate(-7deg) scale(1.1); filter: brightness(1.15); } 16%, 32% { transform: rotate(7deg) scale(1.1); filter: brightness(1.15); } }
+#l2reg { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffb0d4 !important; font-size: 1em; line-height: 1.05; } #l2reg { white-space: pre-wrap; } #l2reg, #l2patl { max-width: min(27vw, calc(48vw - var(--u) * 110)); } #l2reg:empty { display: none; } #l2reg.late { color: #ff7060 !important; } #l2reg.soon { color: #ffd848 !important; animation: soon 1s steps(2, jump-none) infinite; } @keyframes soon { from { opacity: 1; } to { opacity: 0.55; } }
 #l2patl { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffc068 !important; font-size: 1em; line-height: 1.05; } #l2patl:empty { display: none; }
 #l2pat { width: calc(var(--u) * 152) !important; display: flex; align-items: center; gap: calc(var(--u) * 5); }
 /* appje van Sabine: schuift links in beeld, het midden blijft vrij */
@@ -94,7 +96,7 @@ const css = () => `
 #l2pop { width: calc(var(--u) * 142) !important; display: flex; flex-direction: column; } #l2pop b { order: -1; display: flex; align-items: center; gap: calc(var(--u) * 5); margin-bottom: calc(var(--u) * 2); } #l2pop b span { flex: 1; }
 #l2pop.show, #l2pat.show { transform: none; visibility: visible; pointer-events: auto; } #l2pop p { margin: 0 0 calc(var(--u) * 2); } #l2pop div { display: flex; gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 4); } #l2pop .wbtn { flex: 1; flex-direction: column; font-size: calc(var(--u) * 11); padding: calc(var(--u) * 1.5) 0; line-height: 1; white-space: nowrap; } #l2pop .wbtn i { display: block; font-style: normal; font-size: calc(var(--u) * 9); color: #b01830; }
 #l2hearts.ouch { animation: ouch 0.12s linear 6; } @keyframes ouch { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-#l2quest { display: block; background: none; border: 0; padding: 2px 0; text-align: left; text-shadow: inherit; pointer-events: auto; max-width: 25vw; color: #ffe890; font-size: 1em; line-height: 1.05; }
+#l2quest { display: block; background: none; border: 0; padding: 2px 0; text-align: left; text-shadow: inherit; pointer-events: auto; max-width: min(25vw, calc(48vw - var(--u) * 110)); color: #ffe890; font-size: 1em; line-height: 1.05; }
 `;
 
 export const TOOLS = [
@@ -114,7 +116,7 @@ export class Hud {
     const ui = this.el = document.createElement('div');
     ui.id = 'l2ui'; ui.className = 'fl';
     ui.innerHTML = `
-      <div id="l2top"><button id="l2tasksBtn" class="wbtn" aria-label="Menu"></button><div>
+      <div id="l2top"><button id="l2tasksBtn" class="wbtn" aria-label="Menu"></button><button id="l2tel" class="wbtn" aria-label="Winkelen op je telefoon"></button><div>
         <button id="l2quest"></button><button id="l2reg"></button><button id="l2patl"></button>
         <div class="lvl"><span class="lv"></span><span class="xp"><i></i></span></div>
       </div></div>
@@ -131,7 +133,7 @@ export class Hud {
     this.$ = (s) => ui.querySelector(s);
     const coin = document.createElement('canvas'); coin.width = coin.height = 8;
     const c = coin.getContext('2d'); c.fillStyle = '#8a5a10'; c.fillRect(1, 0, 6, 8); c.fillRect(0, 1, 8, 6); c.fillStyle = '#f8c830'; c.fillRect(1, 1, 6, 6); c.fillStyle = '#fff0a0'; c.fillRect(2, 2, 2, 2); c.fillStyle = '#c89010'; c.fillRect(4, 3, 1, 3);
-    this.$('#l2money .coin').src = this.coinUrl = coin.toDataURL(); this.$('#l2tasksBtn').innerHTML = `<img src="${backpackIcon().toDataURL()}">`;
+    this.$('#l2money .coin').src = this.coinUrl = coin.toDataURL(); this.$('#l2tasksBtn').innerHTML = `<img src="${backpackIcon().toDataURL()}">`; this.$('#l2tel').innerHTML = `<img src="${shopPhone().toDataURL()}">`;
     this.hearts = [0, 1, 2].map(heart);
     this.icons = {};
     for (const t of TOOLS) this.icons[t.id] = toolImg(t.id).toDataURL();
@@ -150,6 +152,7 @@ export class Hud {
     const act = this.$('#l2act .btn');
     act.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.g.action(); });
     this.$('#l2tasksBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('bag'); });
+    this.$('#l2tel').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const g = this.g; if (g.phase !== 'play' || g.busy > 0) return; if (g.under) { g.sound.sfx('bad'); this.msg('Hier onder de grond heb je geen bereik.', 2.5); return; } this.menus.shop(); });
     for (const id of ['#l2hot', '#l2act', '#l2top']) this.$(id).addEventListener('pointerdown', (e) => e.stopPropagation());
     window.addEventListener('keydown', (e) => {
       if (this.menus.praat.v) { this.menus.praat.key(e); return; }
@@ -216,7 +219,7 @@ export class Hud {
     const h = Math.floor(s.time / 60) % 24, m = Math.floor(s.time % 60 / 10) * 10;
     const txt = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`, day = `Dag ${s.day}`, nr = seasonNr(); if (nr !== this._nr) { this._nr = nr; this.$('#l2clock .szn').src = seasonIcon(nr).toDataURL(); }
     if (day + txt !== this._t) { this._t = day + txt; this.$('#l2clock .d span').textContent = day; this.$('#l2clock .t span').textContent = txt; this._dial((s.time / 60 - 6) / 18); }
-    this.$('#l2money .coins').textContent = s.coins;
+    this.$('#l2money .coins').textContent = s.coins; this.$('#l2tel').classList.toggle('roept', !g.under && (!s.tel || !!(g.prog.quest && g.prog.quest.ev === 'decor')));
     this.$('#l2top .lv').textContent = `Niveau ${s.level}`; this.$('#l2top .xp i').style.width = `${Math.round(g.prog.xpPart() * 100)}%`;
     const q = g.prog.quest, qt = q && g.phase === 'play' ? `► ${q.title}${q.n > 1 ? ` ${Math.min(s.quest.n, q.n)}/${q.n}` : ''}` : '';
     if (qt !== this._q) { this._q = qt; this.$('#l2quest').textContent = qt; }
