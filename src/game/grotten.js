@@ -318,7 +318,7 @@ export class Caves {
   bubble(ctx) { if (this.in) { this.wijs(ctx); if (this.s.zwaard && this.voet) { const cam = this.g.cam; this.slag.boven(ctx, Math.floor(cam.x), Math.floor(cam.y), ...this.voet, !!this.s.kist.slijpsteen); } } if (this.in && this.roep && this.baas) this.g.high.bubble(ctx, this.roep.t, this.baas.x, this.baas.y - 58, this.roep.l); }
 }
 export const grotCss = `
-#l2hp, #l2doel { display: none; } #l2ui.grot #l2hot, #l2ui.grot #l2quest, #l2ui.grot #l2reg, #l2ui.grot #l2patl { display: none !important; }
+#l2hp, #l2doel { display: none; } #l2ui.grot #l2hot, #l2ui.grot #l2tel, #l2ui.grot #l2quest, #l2ui.grot #l2reg, #l2ui.grot #l2patl { display: none !important; }
 #l2ui.grot #l2hp { position: absolute; right: calc(1.6vw + var(--u) * 16); bottom: 3vh; width: calc(var(--u) * 14); height: calc(var(--u) * 66); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; border-width: calc(var(--u) * 4); border-image-width: calc(var(--u) * 4); }
 #l2hp b { font-weight: 400; font-size: calc(var(--u) * 10); line-height: 0.9; color: #c02030; } #l2hp span { flex: 1; width: 100%; background: #6a3018; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
 #l2hp i { background: linear-gradient(90deg, #98182c 0 22%, #ff6070 22% 60%, #d83048 60%); border-top: 2px solid #ffd0d0; transition: height 0.2s; } #l2hp.laag { animation: soon 0.6s steps(2, jump-none) infinite; }

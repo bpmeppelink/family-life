@@ -4,28 +4,28 @@ import { C } from './world.js';
 import { inSeason } from './kalender.js';
 
 export const CROPS = {
-  wortel: { name: 'Wortel', seeds: 'wortelzaadjes', sow: 'Wortels', days: 3, price: 8, seed: 4, regrow: 0 },
-  sla: { name: 'Sla', seeds: 'slazaadjes', sow: 'Sla', days: 3, price: 7, seed: 3, regrow: 0 },
+  wortel: { name: 'Wortel', seeds: 'wortelzaadjes', sow: 'Wortels', days: 3, price: 10, seed: 4, regrow: 0 },
+  sla: { name: 'Sla', seeds: 'slazaadjes', sow: 'Sla', days: 3, price: 9, seed: 3, regrow: 0 },
   tomaat: { name: 'Tomaat', seeds: 'tomatenzaadjes', sow: 'Tomaten', days: 5, price: 9, seed: 12, regrow: 2 },
   aardbei: { name: 'Aardbei', seeds: 'aardbeienzaadjes', sow: 'Aardbeien', days: 4, price: 11, seed: 18, regrow: 3 },
-  pompoen: { name: 'Pompoen', seeds: 'pompoenzaadjes', sow: 'Pompoenen', days: 6, price: 32, seed: 14, regrow: 0 },
+  pompoen: { name: 'Pompoen', seeds: 'pompoenzaadjes', sow: 'Pompoenen', days: 6, price: 36, seed: 14, regrow: 0 },
   // groente die bij een seizoen hoort (kalender.js bepaalt welk)
-  radijs: { name: 'Radijs', seeds: 'radijszaadjes', sow: 'Radijzen', days: 2, price: 5, seed: 3, regrow: 0 },
-  mais: { name: 'Mais', seeds: 'maiskorrels', sow: 'Mais', days: 5, price: 20, seed: 9, regrow: 0, veld: true },
-  biet: { name: 'Biet', seeds: 'bietenzaadjes', sow: 'Bieten', days: 4, price: 14, seed: 6, regrow: 0 },
+  radijs: { name: 'Radijs', seeds: 'radijszaadjes', sow: 'Radijzen', days: 2, price: 7, seed: 3, regrow: 0 },
+  mais: { name: 'Mais', seeds: 'maiskorrels', sow: 'Mais', days: 5, price: 26, seed: 9, regrow: 0, veld: true },
+  biet: { name: 'Biet', seeds: 'bietenzaadjes', sow: 'Bieten', days: 4, price: 17, seed: 6, regrow: 0 },
   boerenkool: { name: 'Boerenkool', seeds: 'boerenkoolzaadjes', sow: 'Boerenkool', days: 4, price: 9, seed: 12, regrow: 2 },
-  spruitjes: { name: 'Spruitjes', seeds: 'spruitjeszaadjes', sow: 'Spruitjes', days: 5, price: 20, seed: 9, regrow: 0 },
-  spinazie: { name: 'Spinazie', seeds: 'spinaziezaadjes', sow: 'Spinazie', days: 2, price: 6, seed: 4, regrow: 0 },
+  spruitjes: { name: 'Spruitjes', seeds: 'spruitjeszaadjes', sow: 'Spruitjes', days: 5, price: 24, seed: 9, regrow: 0 },
+  spinazie: { name: 'Spinazie', seeds: 'spinaziezaadjes', sow: 'Spinazie', days: 2, price: 9, seed: 4, regrow: 0 },
   erwt: { name: 'Doperwten', seeds: 'erwtenzaadjes', sow: 'Doperwten', days: 4, price: 8, seed: 12, regrow: 2 },
   boon: { name: 'Sperziebonen', seeds: 'bonenzaadjes', sow: 'Sperziebonen', days: 4, price: 9, seed: 13, regrow: 2 },
   courgette: { name: 'Courgette', seeds: 'courgettezaadjes', sow: 'Courgettes', days: 4, price: 10, seed: 13, regrow: 2 },
-  paprika: { name: 'Paprika', seeds: 'paprikazaadjes', sow: 'Paprika\'s', days: 6, price: 26, seed: 12, regrow: 0 },
-  prei: { name: 'Prei', seeds: 'preizaadjes', sow: 'Prei', days: 4, price: 13, seed: 6, regrow: 0 },
-  bloemkool: { name: 'Bloemkool', seeds: 'bloemkoolzaadjes', sow: 'Bloemkool', days: 5, price: 20, seed: 9, regrow: 0 },
+  paprika: { name: 'Paprika', seeds: 'paprikazaadjes', sow: 'Paprika\'s', days: 6, price: 32, seed: 12, regrow: 0 },
+  prei: { name: 'Prei', seeds: 'preizaadjes', sow: 'Prei', days: 4, price: 17, seed: 6, regrow: 0 },
+  bloemkool: { name: 'Bloemkool', seeds: 'bloemkoolzaadjes', sow: 'Bloemkool', days: 5, price: 25, seed: 9, regrow: 0 },
   // veld: groeit net als mais alleen in een moestuin op gekochte grond (land.js)
-  tarwe: { name: 'Tarwe', seeds: 'tarwekorrels', sow: 'Tarwe', days: 4, price: 16, seed: 6, regrow: 0, veld: true },
-  gerst: { name: 'Gerst', seeds: 'gerstekorrels', sow: 'Gerst', days: 3, price: 12, seed: 5, regrow: 0, veld: true },
-  hop: { name: 'Hop', seeds: 'hopstekjes', sow: 'Hop', days: 5, price: 12, seed: 18, regrow: 2, veld: true },
+  tarwe: { name: 'Tarwe', seeds: 'tarwekorrels', sow: 'Tarwe', days: 4, price: 22, seed: 6, regrow: 0, veld: true },
+  gerst: { name: 'Gerst', seeds: 'gerstekorrels', sow: 'Gerst', days: 3, price: 17, seed: 5, regrow: 0, veld: true },
+  hop: { name: 'Hop', seeds: 'hopstekjes', sow: 'Hop', days: 5, price: 15, seed: 18, regrow: 2, veld: true },
 };
 // wiet groeit van water (een bui of de gieter) en is daarna pas te plukken als de zon er een paar uur op heeft geschenen
 export function growWeed(t, rain = false) {
@@ -33,7 +33,7 @@ export function growWeed(t, rain = false) {
   if (t.age !== 3) { t.age = 3; t.sun = 0; }
 }
 const randen = new Map(); // de rand om een plaatje, een pixel dik, in een kleur; binnenin is hij doorzichtig
-function omtrek(img, kleur) {
+export function omtrek(img, kleur) {
   let r = randen.get(img); if (!r) randen.set(img, (r = {})); if (r[kleur]) return r[kleur];
   const c = document.createElement('canvas'); c.width = img.width + 2; c.height = img.height + 2; const g = c.getContext('2d');
   for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(img, a, b);

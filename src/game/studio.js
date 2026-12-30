@@ -1,7 +1,6 @@
 // De studio in de zwarte schuur: bar met biertap, tv-hoek, speelautomaat en een complete band. Eigen kaart, net als het huis.
 import { PPM, Pen, canvas, makeSprite, mix } from './pix.js';
 import { setup } from './house.js';
-import { wood } from './art.js';
 import { houseplant } from './flora.js';
 import vel from '../images/studio/studio.webp';
 
@@ -76,12 +75,5 @@ export function buildStudio(f) {
   for (const [gx, gy, rad, col] of [[2.7, 4, 3.2, '255,180,70'], [11.8, 2.6, 2.6, '255,80,190'], [14.8, 3.4, 3.4, '255,190,110'], [6.7, 3.4, 3, '110,120,255'], [18.4, 2.6, 2.4, '90,190,255'], [21.6, 3.2, 3.2, '255,140,200'], [20.2, 7, 3.2, '255,200,120']]) { const g = x.createRadialGradient(gx * PPM, gy * PPM, 0, gx * PPM, gy * PPM, rad * PPM); g.addColorStop(0, `rgba(${col},0.15)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, 0, f.w, f.h); }
 }
 
-// kraampje met gestreepte luifel op de oprit: hier zit nu de winkel
-export const stall = () => makeSprite(34, 38, (p) => {
-  p.rect(1, 6, 2, 32, '#8a5a30'); p.rect(31, 6, 2, 32, '#8a5a30'); p.rect(3, 11, 28, 12, '#5a3a24'); for (let x = 0; x < 34; x++) { const c = (x >> 2) % 2; p.rect(x, 0, 1, 9, c ? '#f8f0e0' : '#d84038'); p.rect(x, 0, 1, 1, c ? '#ffffff' : '#f88070'); p.rect(x, 9, 1, 2 - ((x % 4 === 0 || x % 4 === 3) ? 1 : 0), c ? '#d0c4b0' : '#9c2828'); }
-  ['#e88a34', '#7cc04c', '#d84838', '#f0b030', '#e8506a'].forEach((c, i) => { p.rect(4 + i * 5, 14, 4, 6, '#f0e4c4'); p.rect(5 + i * 5, 16, 2, 3, c); });
-  wood(p, 0, 21, 34, 5, '#c89058', { plank: 5 }); p.rect(0, 21, 34, 1, '#f0c890'); p.rect(1, 26, 32, 11, '#9c6838'); for (let x = 5; x < 32; x += 6) p.rect(x, 26, 1, 11, '#5c3a1e');
-  p.rect(10, 28, 14, 7, '#fff4d8'); p.ellipse(17, 31, 2, 2, '#e8b030'); p.px(16, 30, '#fff4a0'); p.rect(3, 19, 6, 3, '#e88030'); p.rect(25, 18, 5, 4, '#58a040');
-});
 // houten bord boven de schuurdeur
 export const studioSign = () => makeSprite(34, 11, (p) => { p.rect(0, 0, 34, 11, '#5a3018'); p.rect(1, 1, 32, 9, '#241828'); neon(p, 'STUDIO', 5, 3, '#a02878', '#ffb0e8'); });
