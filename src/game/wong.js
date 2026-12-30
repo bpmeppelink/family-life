@@ -115,6 +115,8 @@ export class Wong extends Bezoeker {
     const g = this.g.state, d = this.s.due; if (d) return g.time >= d.at;
     return !this.s.met && g.day > 1 && g.time >= OPEN + 30 && g.time < 20 * 60;
   }
+  get bezig() { return this.rit !== 'weg' || this.mode !== 'weg'; }
+  get spoed() { return !!this.s.due && this.due; } // het eten wordt koud
   actions(add) {
     if (this.here && this.due) add(0, this.plaats, 1.5, this.s.due ? 'Eten aannemen' : 'Praten met meneer Wong', () => this.talk(), 'hand', true);
     if (this.s.met) add(HUIS, FRIDGE, 0.9, 'Eten bestellen', () => this.g.hud.menus.takeout());
@@ -123,7 +125,7 @@ export class Wong extends Bezoeker {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     if (g.hud._dlgOpen || g.hud.mini.game) return;
     if (this.hush > 0) { this.hush -= dt; if (this.hush <= 0 && g.henk.here) { this.wordT = 0; g.henk.say('Ssst! Niet hier!', 3); } }
-    if (this.due && this.rit === 'weg') { this.rit = 'komt'; this.y = garden ? FROM : BIKE[1]; g.sound.sfx('toet'); g.hud.say(this.s.due ? 'Toet toet! Meneer Wong parkeert zijn scooter en komt met je eten de tuin in.' : 'Toet toet! Er stopt een rode scooter op je oprit. De bestuurder loopt zomaar de tuin in.'); }
+    const mag = this.mag; if (mag && this.rit === 'weg') { this.rit = 'komt'; this.y = garden ? FROM : BIKE[1]; g.sound.sfx('toet'); g.hud.say(this.s.due ? 'Toet toet! Meneer Wong parkeert zijn scooter en komt met je eten de tuin in.' : 'Toet toet! Er stopt een rode scooter op je oprit. De bestuurder loopt zomaar de tuin in.'); }
     if (this.rit === 'komt') { this.y = Math.max(BIKE[1], this.y - RIJ * dt); if (this.y <= BIKE[1]) this.rit = 'staat'; }
     else if (this.rit === 'staat') { const was = this.mode; this.loop(dt, this.due && !(this.wait > 0), ''); if (this.here && was !== 'staat') this.shout = 1; this.wait = Math.max(0, (this.wait || 0) - dt); if (this.mode === 'weg' && !this.due) this.rit = 'gaat'; }
     else if (this.rit === 'gaat') { this.y += RIJ * dt; if (this.y >= FROM || !garden) this.rit = 'weg'; }

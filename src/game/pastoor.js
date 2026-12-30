@@ -157,8 +157,8 @@ export class Pastoor extends Bezoeker {
     if (g.hud._dlgOpen || g.hud.mini.game) return; // tijdens het gesprek blijft hij staan
     this.devil(dt); const calm = g.regina._calm() && !g.under && !g.party.in;
     if (this.asks && calm) { this.asks = false; this.join(); return; } // pas na het verslag van de dienst
-    if (this.due && this.mode === 'weg' && !calm) return;
-    if (this.due && this.mode === 'weg') g.sound.sfx('klok'); this.loop(dt, this.due, `De kerkklok luidt. ${PASTOOR} loopt achterom je tuin in.`);
+    const mag = this.mag; if (mag && this.mode === 'weg' && !calm) return;
+    if (mag && this.mode === 'weg') g.sound.sfx('klok'); this.loop(dt, mag, `De kerkklok luidt. ${PASTOOR} loopt achterom je tuin in.`);
     if (!this.here || !garden || !calm) return;
     this.shout -= dt; if (this.shout <= 0) { this.shout = 8 + Math.random() * 4; this.say(pick(this.s.lid ? SHOUT_LID : SHOUT)); }
   }

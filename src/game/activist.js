@@ -118,7 +118,7 @@ export class Activist extends Bezoeker {
     const two = (o) => [0, 1].map((wave) => activistSprite({ ...o, wave })); this.img = { sta: two({}), praat: two({ talk: true }), knip: two({ blink: true }), heen: [1, 2].map((step) => activistSprite({ back: true, step, wave: step - 1 })), terug: [1, 2].map((step) => activistSprite({ step, wave: step - 1 })), bord: beeSign() };
   }
   get find() { return new RegExp(`^Praten met ${ACTIVIST}`); }
-  // tegenover de pastoor of het raadslid (als je ze allebei kent), en anders 's middags op het gras. Eén keer per dag gekozen, zodat hij niet halverwege omdraait
+  // 's middags op het gras. 'tuin' en 'raad' (ruzie met de pastoor of het raadslid) staan niet meer in de agenda, want er is maar één bezoeker tegelijk. Eén keer per dag gekozen, zodat hij niet halverwege omdraait
   get today() {
     const s = this.g.state, w = agenda(s.day).activist, met = (k) => this.s.met && s[k] && s[k].met && !(s.weg && s.weg[k] > s.day);
     return (s.today.robin ||= w === 'tuin' && met('pastoor') ? 'tuin' : w === 'raad' && met('politicus') ? 'raad' : 'gras');
@@ -132,7 +132,7 @@ export class Activist extends Bezoeker {
     if (g.hud._dlgOpen || g.hud.mini.game) return; // tijdens het gesprek blijft de demonstrant staan
     const calm = g.regina._calm() && !g.under && !g.party.in; this.notice(dt, calm);
     if (this.asks && calm) { this.asks = false; this.join(); return; } // pas na het verslag van de demonstratie
-    this.loop(dt, this.due, `${this.s.met ? P : 'Iemand'} loopt met een vlag achterom je tuin in.`);
+    this.loop(dt, this.mag, `${this.s.met ? P : 'Iemand'} loopt met een vlag achterom je tuin in.`);
     if (this.reply && (this.reply.t -= dt) <= 0) { const { who, text } = this.reply; this.reply = null; if (this.here && who.here) who.say(text); }
     if (!this.here || !garden || !calm) return;
     this.shout -= dt; if (this.shout > 0) return; this.shout = 7 + Math.random() * 4;

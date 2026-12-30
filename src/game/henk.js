@@ -123,7 +123,7 @@ export class Henk extends Bezoeker {
   update(dt) {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     const busy = g.hud._dlgOpen || g.hud.mini.game; if (busy) return; // tijdens het gesprek blijft hij staan
-    this.loop(dt, this.due, this.s.met ? 'Boer Henk loopt achterom je tuin in.' : 'Er loopt een boer met een schop zomaar je tuin in.');
+    this.loop(dt, this.mag, this.s.met ? 'Boer Henk loopt achterom je tuin in.' : 'Er loopt een boer met een schop zomaar je tuin in.');
     if (!this.here || !garden || !g.regina._calm()) return;
     this.shout -= dt; if (this.shout <= 0) { this.shout = 8 + Math.random() * 4; this.say(this.s.met ? pick(this.s.kroeg && this.s.kroeg.klaar ? SHOUT_NA : SHOUT) : SHOUT[0]); }
   }
