@@ -53,7 +53,7 @@ import { Farm, CROPS, CROP_KEYS } from './farm.js';
 import { ITEMS, RECIPES, TAKEOUT, VERS, DECOR, crateValue, itemIcon, decorImg, weedSprite, amount } from './items.js';
 import { Progress } from './quests.js';
 import { Chickens, RUN, COOP, FEEDER } from './chickens.js';
-import { Hud } from './hud.js';
+import { Hud, TOOLS } from './hud.js';
 import { Saver, SAVE_KEY, keepGame } from './save.js';
 import { Score, SOMBER } from './score.js';
 import { Projects } from './projects.js';
@@ -69,6 +69,7 @@ const LAYOUT = 4;                  // indeling van tuin en huis; oudere opgeslag
 const STEP_MAT = { grass: 'grass', gravel: 'gravel', oak: 'wood', oakPale: 'wood', pine: 'wood', other: 'wood', terracotta: 'tile', whiteTile: 'tile', greyTile: 'tile', soil: 'grass', wei: 'grass', zand: 'gravel', border: 'grass', darkwood: 'wood', bathWood: 'wood' };
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
+const vak = (t) => (TOOLS.some((q) => q.id === t) ? t : 'hand'); // een spons of doek heeft geen vakje bij het gereedschap: dan staat de hand voor
 function newState() {
   return {
     day: 1, time: 9 * 60, coins: 50, energy: 100, happy: 60, water: 20,
@@ -525,7 +526,7 @@ export class Game {
   }
   currentAction() {
     const keep = this.tool, a = this._action(); if (!a || !a.tool || a.tool === keep) return a;
-    return { ...a, fn: () => { this.tool = a.tool; a.fn(); } };
+    return { ...a, fn: () => { this.tool = vak(a.tool); a.fn(); } };
   }
   _action() {
     if (this.phase !== 'play' || this.busy > 0 || this._switching || this._sleeping) return null;
