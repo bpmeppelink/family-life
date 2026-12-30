@@ -8,6 +8,7 @@ import { STUDIO_SIZE, ST, lampjes } from './studio.js';
 import { portrait } from './portraits.js';
 import { KroegHenk, PLEK } from './kroeghenk.js';
 import { Dames } from './kroegdames.js';
+import { KroegDeal, NA } from './kroegdeal.js';
 import { PLEK as DEEL } from './kroegvel.js';
 import vel from '../images/kroeg/kroeg.webp';
 
@@ -48,16 +49,6 @@ const SMOKE = ['Knor geeft door. Hans blaast een kringetje. Knor blaast er een k
 const SING = ['Hans zingt uit volle borst. Hij kent de woorden niet, maar dat geldt voor iedereen.', 'De hele kroeg haakt in. Hans moet wel bukken.', 'Daar in dat kleine café onder de boom! Er wordt gestampt en geklapt.', 'Hans zingt zo hard dat boven een peer uit de boom valt.'];
 const SNACK = ['Bitterballen! Ze zijn zo groot als een knikker, dus Hans neemt er twintig.', 'Nog een handje bitterballen. Er komen er vanzelf nieuwe bij.'];
 const IDLE = ['Proost!', 'Hé, Hans!', 'Haha!', 'Nog een rondje!', 'Gezellig hè?', 'Lalala...', 'Bukken, Hans!', 'Hik!'];
-// wat de nachtploeg kan doen
-export const CREW = {
-  water: ['Planten water geven', 'De kabouters hebben vannacht al je planten water gegeven.', (g) => { for (const t of g.farm.tiles.values()) if (t.crop) g.farm.water(t.tx, t.ty); }],
-  onkruid: ['Onkruid wieden', 'De kabouters hebben vannacht al het onkruid gewied.', (g, c) => { c.weeds = []; }],
-  kippen: ['Kippen voeren', 'De kabouters hebben de kippen al gevoerd. Straks ligt er een ei.', (g) => { const s = g.state; if (!s.chickens.some(Boolean)) return; s.fed = true; s.layAt = s.time + 120; }],
-  ramen: ['Ramen lappen', 'De kabouters hebben vannacht de ramen gelapt. Op elkaars schouders.', (g, c) => { for (const k of Object.keys(c.windows)) c.windows[k] = false; }],
-  stof: ['Stofzuigen', 'De kabouters hebben het huis geveegd. Er ligt nergens meer stof.', (g, c) => { c.dust = []; }],
-  afwas: ['Afwassen', 'De kabouters hebben de afwas gedaan. Je kopjes staan nu wel heel laag.', (g, c) => { c.dishes = false; }],
-};
-
 // ---------- tekeningen ----------
 // Alles in de kroeg is getekend door scripts/kroeg.py en staat samen op een vel. Een canvas is leeg tot het vel geladen is en wordt dan vanzelf gevuld.
 const VEL = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: vel }), wacht = [], klaar = {};
@@ -121,7 +112,7 @@ export class Pub {
   constructor(game) {
     this.g = game; this.haze = 0; this.dance = 0; this.word = ''; this.wordT = 0; this.who = 'Toon'; this.next = 4; this.smoke = []; this.turn = {}; this.last = null;
     this.img = Object.fromEntries([...Object.keys(GUESTS), ...Object.keys(TWEELING)].map((n) => [n, gast(n)]));
-    this.acc = [0, 1, 2, 3].map((i) => stuk(`acc${i}`)); this.ground = { rug: rug(), trap: trap(), hatch: hatch() }; this.floor = KROEG; this.henk = new KroegHenk(this); this.dames = new Dames(this);
+    this.acc = [0, 1, 2, 3].map((i) => stuk(`acc${i}`)); this.ground = { rug: rug(), trap: trap(), hatch: hatch() }; this.floor = KROEG; this.henk = new KroegHenk(this); this.dames = new Dames(this); this.deal = new KroegDeal(this);
   }
   get in() { return this.g.floorIdx === KROEG; }
   get s() { return this.g.gnome.s; }
@@ -149,7 +140,7 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
     const g = this.g, m = this.s; m.pub = true; this.ask('Toon', 'Daar is hij! Welkom in De Gouden Puntmuts, Hans. Hier staat de klok stil, heb je geen bereik en is alles gratis.', [{ label: 'Droom ik?', fn: () => this.gift('Nee joh. Dromen zijn boven. Hier kun je gewoon jezelf zijn.') }, { label: 'Doe mij een biertje', fn: () => this.gift('Kijk, die hoort hier. Neem er zoveel als je wilt, je krijgt er nergens last van.') }]);
   }
   gift(t) {
-    const g = this.g, m = this.s; this.ask('Toon', `${t}\nEn deze is voor jou: de gouden puntmuts. Draag je hem, dan versta je Bertus altijd.`, [{ label: 'Opzetten!', fn: () => { m.muts = m.op = true; g.sound.sfx('quest'); g._confetti(); g._gain(20); g.saver.soon(); g.hud.say('Toon: Hij staat je goed! Hij zit in je rugzak als je hem af wilt zetten. O ja, zeg het maar als wij \'s nachts een klusje voor je moeten doen.'); } }]);
+    const g = this.g, m = this.s; this.ask('Toon', `${t}\nEn deze is voor jou: de gouden puntmuts. Draag je hem, dan versta je Bertus altijd.`, [{ label: 'Opzetten!', fn: () => { m.muts = m.op = true; g.sound.sfx('quest'); g._confetti(); g._gain(20); g.saver.soon(); g.hud.say('Toon: Hij staat je goed! Hij zit in je rugzak als je hem af wilt zetten. En kom straks even bij me aan de bar, ik wil je iets vragen.'); } }]);
   }
   ask(who, text, opts) { this.g.hud.menus.ask(text, opts, portrait(who)); }
 
@@ -166,15 +157,13 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
   }
   snack() { const g = this.g, s = g.state, first = !s.today.bal; g._work(1, 'eat', 'hand', () => { s.today.bal = 1; if (first) s.energy = Math.min(100, s.energy + 25); this.fun('hap'); g.hud.msg(first ? `${SNACK[0]}\nJe krijgt er 25 energie van.` : SNACK[1], 3.5); }); }
   talk(n) {
-    const g = this.g; g.sound.giggle(0.7); if (n !== 'Toon') { this.chat(n); return; }
-    this.ask(n, 'Zeg het eens, Hans.', [{ label: 'Even kletsen', fn: () => this.chat(n) }, { label: 'Klusje voor vannacht', fn: () => this.crew() }, { label: 'Dag, Toon' }]);
+    const g = this.g; g.sound.giggle(0.7); if (n !== 'Toon' || this.deal.klaar) { this.chat(n); return; } if (!this.deal.open) { this.deal.begin(); return; }
+    this.ask(n, 'Zeg het eens, Hans.', [{ label: 'Even kletsen', fn: () => this.chat(n) }, { label: 'Over mijn wiet', fn: () => this.deal.keus() }, { label: 'Dag, Toon' }]);
   }
-  chat(n) { const l = TALK[n], i = this.turn[n] ?? Math.floor(Math.random() * l.length), [text, a] = l[i]; this.turn[n] = (i + 1) % l.length; this.ask(n, text, a.map(([label, back]) => ({ label, fn: () => { this.g.sound.giggle(0.7); this.ask(n, back, [{ label: 'Proost!' }]); } }))); }
-  crew() {
-    const m = this.s, now = CREW[m.job]; this.ask('Toon', now ? `Nu doen we elke nacht: ${now[0].toLowerCase()}. Wat wordt het?` : 'De jongens doen elke nacht één klusje voor je. Wat wordt het?', Object.entries(CREW).map(([k, q]) => ({ label: q[0], fn: () => { m.job = k; this.g.saver.soon(); this.ask('Toon', 'Komt voor elkaar! Vanaf vannacht, en elke nacht weer. Tot je iets anders kiest.', [{ label: 'Bedankt!' }]); } })));
-  }
-  // na het slapen: de kabouters hebben hun klusje gedaan
-  night() { this.haze = 0; const q = (this.s.open || this.s.luik) && CREW[this.s.job], henk = this.henk.night(); if (q) q[2](this.g, this.g.state.chores); return [q && q[1], henk].filter(Boolean); }
+  praat(n) { return this.deal.klaar && NA[n] ? [...TALK[n], ...NA[n]] : TALK[n]; }
+  volgende(n) { this.turn[n] = TALK[n].length; } // na de wietdeal begint hij daar het eerst over
+  chat(n) { const l = this.praat(n), i = this.turn[n] ?? Math.floor(Math.random() * l.length), [text, a] = l[i]; this.turn[n] = (i + 1) % l.length; this.ask(n, text, a.map(([label, back]) => ({ label, fn: () => { this.g.sound.giggle(0.7); this.ask(n, back, [{ label: 'Proost!' }]); } }))); }
+  night() { this.haze = 0; return [this.henk.night()].filter(Boolean); }
 
   say(who, t, sec = 1.8) { this.who = who; this.word = t; this.wordT = sec; }
   puff(x, y, n = 2) { if (this.smoke.length < 90) this.smoke.push({ x, y, r: n, t: 0, l: 3 + Math.random() * 2.5, s: Math.random() * 6 }); }

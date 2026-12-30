@@ -2,6 +2,7 @@
 import { canvas, makeSprite } from './pix.js';
 import { ITEMS, RECIPES, TAKEOUT, VERS, DECOR, crateValue } from './items.js';
 import { isWiet, mannyPrijs } from './handel.js';
+import { PRIJS as DEAL } from './kroegdeal.js';
 import { CROPS, CROP_KEYS } from './farm.js';
 import * as I from './icons.js';
 import { portrait, faceOf, hansFace, pakFace } from './portraits.js';
@@ -82,9 +83,9 @@ export class Menus {
     else if (cur) {
       const [t, k, im, n] = cur, it = ITEMS[k], food = RECIPES[k] || TAKEOUT[k] || VERS[k]; this.sel = t + k;
       const name = t === 'z' ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : t === 'w' ? 'Brandhout' : t === 'm' ? (k === 'muts' ? 'Gouden puntmuts' : 'Schatkaart') : it.name;
-      const desc = t === 'z' ? `Oogst na ${CROPS[k].days} dagen water. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : t === 'm' ? (k === 'muts' ? 'Draag je hem, dan versta je Bertus ook als je nuchter bent.' : 'Van Bertus. Elke keer dat je stoned bent, vertelt hij je er een stukje bij.') : it.desc;
-      side = `<div class="sl pic ${t === 'i' && GROOT[k] ? 'eten' : ''}" ${food ? 'style="height:calc(var(--u)*36);margin-top:calc(var(--u)*-6)"' : ''}><img src="${(t === 'i' && GROOT[k]) || im}"></div><h3>${name}</h3><small>${n === 1 ? '1 stuk' : `${n} stuks`}</small><p class="grow">${desc}</p>`
-        + (food ? `<div class="row good">+${food.energy} energie <img class="ic" src="${this.ic.heart}">+${food.happy}</div>` : '') + (t === 'i' && it.price ? `<div class="row">${isWiet(k) ? 'Manny geeft' : 'Waarde'} ${this.coin(isWiet(k) ? mannyPrijs(k) : it.price)}</div>` : '')
+      const desc = t === 'z' ? `Oogst na ${CROPS[k].days} dagen water. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : t === 'm' ? (k === 'muts' ? 'Draag je hem, dan versta je Bertus ook als je nuchter bent.' : 'Van Bertus. Elke keer dat je stoned bent, vertelt hij je er een stukje bij.') : k === 'wiet' ? (this.g.pub.deal.open ? `Manny geeft ${mannyPrijs(k)} munten, Toon één keer ${DEAL}.` : `Manny geeft ${mannyPrijs(k)} munten per zakje.`) : it.desc;
+      side = `<div class="sl pic ${t === 'i' && GROOT[k] ? 'eten' : ''}" ${food || (t === 'i' && k === 'wiet') ? 'style="height:calc(var(--u)*36);margin-top:calc(var(--u)*-6)"' : ''}><img src="${(t === 'i' && GROOT[k]) || im}"></div><h3>${name}</h3><small>${n === 1 ? '1 stuk' : `${n} stuks`}</small><p class="grow">${desc}</p>`
+        + (food ? `<div class="row good">+${food.energy} energie <img class="ic" src="${this.ic.heart}">+${food.happy}</div>` : '') + (t === 'i' && it.price && k !== 'wiet' ? `<div class="row">${isWiet(k) ? 'Manny geeft' : 'Waarde'} ${this.coin(isWiet(k) ? mannyPrijs(k) : it.price)}</div>` : '')
         + (t === 'i' && isWiet(k) ? '<div class="row" style="justify-content:center;gap:calc(var(--u)*3)">' : '') + (food ? this.btn(k === 'melk' ? 'Opdrinken' : 'Opeten', `eat:${k}`, { go: true }) : t === 'z' ? this.btn('Zaaien', `seed:${k}`, { go: true }) : t === 'm' ? this.btn(k === 'kaart' ? 'Bekijken' : s.gnome.op ? 'Afzetten' : 'Opzetten', `gnome:${k}`, { go: true }) : k === 'wiet' ? this.btn('Roken', 'joint', { go: true }) : k === 'schuurbier' ? `<div class="row" style="justify-content:center;gap:calc(var(--u)*3)">${this.btn('Drinken', 'drink', { go: true })}${this.btn('Verkopen', 'bier', { go: true })}</div>` : '') + (t === 'i' && isWiet(k) ? this.btn('Verkopen', `manny:${k}`, { go: true }) + '</div>' : '') + (t === 'i' && this.g.reus.kruisbaar(k) ? this.btn('Kruisen', `kruis:${k}`, { go: true }) : '');
     }
     return `<div class="grid" style="--n:9">${list.map(([t, k, im, n]) => this.slot(`pick:${t + k}`, im, n, t + k === this.sel ? 'on' : eerst && !(t === 'i' && k !== eerst && this.g.reus.kruisbaar(k)) ? 'poor' : '')).join('')}${this.empty(45 - list.length)}</div><div class="side">${side}</div>`;
