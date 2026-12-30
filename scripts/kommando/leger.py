@@ -129,7 +129,7 @@ def soldaat(k, vA=(-4, 0, 0), vB=(4, 0, 0), heup=(0, -15), leun=0, hand=(9, -20)
     if uniform is WITK: k.samen(1).doos(.4, -8.2, 0, 4.7, 4.6, 5, RUSV, rond=2).apart()
     k.buis((0, -.9, 0), (0, .7, 0), 4.9, SCHOEN); k.doos(4.4, 0, 2.4, .7, 1.1, 1.2, MESGEEL, rond=.2); k.pil((2.6, -13, 4), (-2.6, -.4, 4.9), .8, .8, SCHOEN) # koppel, gesp, schouderriem
     for q in (0, 1): k.doos(.9 + q * 2.6, .8, 4.8 - q * .6, 1.1, 1.8, 1, RUSV, rond=.3); k.doos(.9 + q * 2.6, -.4, 5.3 - q * .6, 1.2, .6, .7, SCHOEN, rond=.2)
-    k.doos(2.8, -13.6, 3.6, 1.3, .8, .7, DROOD, 30, rond=.2); k.samen(1).doos(-6, -8, 0, 2.2, 4.2, 3.8, RUSV, rond=1).apart(); k.buis((-6, -13.4, -4), (-6, -13.4, 4), 1.7, st); [k.doos(-6, -10 + q * 3.8, 4, 2.3, .3, .3, SCHOEN, rond=.1) for q in (0, 1)]; k.bol(-3.4, 1.8, 4.6, 1.9, 2.3, 1, HELM); k.pop()
+    k.doos(2.4, -12.2, 4, 1.3, .8, .7, DROOD, 30, rond=.2); k.samen(1).doos(-6, -8, 0, 2.2, 4.2, 3.8, RUSV, rond=1).apart(); k.buis((-6, -13.4, -4), (-6, -13.4, 4), 1.7, st); [k.doos(-6, -10 + q * 3.8, 4, 2.3, .3, .3, SCHOEN, rond=.1) for q in (0, 1)]; k.bol(-3.4, 1.8, 4.6, 1.9, 2.3, 1, HELM); k.pop()
     cbeen(k, (x + .8, y), vB[:2], vB[2], 2.8, st, ZWLEER, False, uniform is WITK, 7); ruskop(k, sx + 1 + math.sin(r) * 5, sy - 6.4, leun * .5 + kopd, helm, bek, oog, uniform)
     if wapen and gun is not None and hand: rusgeweer(k, hand[0] + .8, hand[1] + (0 if wapen == 'geweer' else -2), 6.2, gun, wapen)
     if hand:

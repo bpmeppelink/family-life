@@ -173,13 +173,15 @@ def voorgrond(M):
 if __name__ == '__main__':
     import os; from concurrent.futures import ThreadPoolExecutor; T = 'src/images/kommando/'
     for nr in [int(q) for q in sys.argv[1:] if q.isdigit()] or [0]:
-        M = KAART[nr]; n = nr + 1; P = '/tmp/lagen%d.npz' % n; oud = dict(np.load(P)) if os.path.exists(P) else {}
-        if 'v' not in sys.argv or 'verte' not in ' '.join(oud): lagen = verte(M); oud.update({f'verte{i}': q.astype('uint8') for i, q in enumerate(lagen)})
-        if 'a' not in sys.argv: oud['voor'] = voorgrond(M).astype('uint8')
+        M = KAART[nr]; n = nr + 1; verte_, voor_, mist_, mn = verte, voorgrond, mistlaag, 'mist'
+        if M['sfeer'] == 'regen': import front2; verte_, voor_, mist_, mn = front2.verte, front2.voorgrond, front2.mistlaag, f'm{n}-mist'
+        P = '/tmp/lagen%d.npz' % n; oud = dict(np.load(P)) if os.path.exists(P) else {}
+        if 'v' not in sys.argv or 'verte' not in ' '.join(oud): lagen = verte_(M); oud.update({f'verte{i}': q.astype('uint8') for i, q in enumerate(lagen)})
+        if 'a' not in sys.argv: oud['voor'] = voor_(M).astype('uint8')
         np.savez(P, **oud); W = 480 * S2; Z = [('lucht', oud['verte0'], 0), ('stad', oud['verte1'], .08), ('ver', oud['verte2'], .2), ('mid', oud['verte3'], .42), ('dicht', oud['verte4'], .68), ('voor', oud['voor'], 1), ('vlak', oud['verte5'], 1.5)]
         if 'kijk' not in sys.argv:
             def schrijf_(q): Image.fromarray(q[1], 'RGBA').save(T + q[0] + '.webp', lossless=True, method=6)
-            dl = [(f'm{n}-{q}', D) for q, D, _ in Z if q != 'voor'] + [(f'm{n}-voor{i}', oud['voor'][:, x:x + 2048]) for i, x in enumerate(range(0, oud['voor'].shape[1], 2048))] + [('mist', mistlaag().astype('uint8'))]
+            dl = [(f'm{n}-{q}', D) for q, D, _ in Z if q != 'voor'] + [(f'm{n}-voor{i}', oud['voor'][:, x:x + 2048]) for i, x in enumerate(range(0, oud['voor'].shape[1], 2048))] + [(mn, mist_().astype('uint8'))]
             with ThreadPoolExecutor(4) as E: list(E.map(schrijf_, dl))
         for i, cx in enumerate((0, 420, 900, 1450, 1880, 2540, M['lang'] - 480)):
             f = Image.new('RGBA', (W, HH))

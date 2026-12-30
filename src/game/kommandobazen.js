@@ -30,4 +30,40 @@ class Tank extends Baas {
     if (!p.dood && !p.val && this.st !== 'op' && p.x > this.x - (p.y > this.y - 44 ? 126 : 70) && p.y > this.y - 88) { if (S.raakSpeler('baas') && !p.wagen) return; if (!p.wagen) p.x = Math.max(S.cx + 12, this.x - 130); else { p.wagen.x = Math.max(S.cx + 36, this.x - 166); p.wagen.vx = -160; } }
   }
 }
-export const BAZEN = { tank: Tank };
+// ---------- 2: de gevechtshelikopter ----------
+// Raketten: een rode straal volgt je, dan komt er een salvo (je kunt raketten uit de lucht schieten). Strook: het neuskanon trekt een lijn kogels over de straat, onder hem
+// ben je veilig. Bommen: hij vliegt over en laat ze op de kruisjes vallen, met één gat. Duik: hij scheert laag over de straat, dan moet je bukken.
+class Heli extends Baas {
+  constructor(S) { super(S, 215); this.soort = 'heli'; this.kant = 1; this.dir = -1; this.x = S.M.lang + 170; this.y = 40; this.vx = 0; this.vy = 0; this.kan = 0; this.rijen = [['raket', 'strook', 'raket', 'bom'], ['duik', 'raket', 'bom', 'strook']]; }
+  vakken() { const d = this.dir, x = this.x, y = this.y, V = (a, b, c, e) => [d > 0 ? x + a : x - b, y + c, b - a, e - c]; return [V(-40, 74, -32, 16), V(-122, -40, -26, 2)]; }
+  get loop() { return [this.x + this.dir * 84, this.y + 23]; }
+  naar(tx, ty, v, dt) { const g = klem((tx - this.x) * 2.4, -v, v), h = klem((ty - this.y) * 2.4, -v * 0.8, v * 0.8); this.vx += klem(g - this.vx, -420 * dt, 420 * dt); this.vy += klem(h - this.vy, -300 * dt, 300 * dt); this.x += this.vx * dt; this.y += this.vy * dt; return Math.abs(tx - this.x) < 9 && Math.abs(ty - this.y) < 9; }
+  stap(dt) {
+    const S = this.S, p = S.p, g = S.M.grond.at(-1)[1]; this.basis(dt);
+    if (this.dood) { this.dood < 2.2 && (this.kan += dt * 0.35 * this.dir); this.vy = Math.min(60, (this.vy || 0) + 26 * dt); this.y = Math.min(g - 26, this.y + this.vy * dt); this.x += Math.sin(this.dood * 5) * 26 * dt; this.sterf(dt, 150, 50); return; }
+    const snel = this.fase === 2, W = S.W, plek = (k) => S.cx + W * (k > 0 ? 0.77 : 0.23), hoog = 74 + Math.sin(this.tt * 1.7) * 5; let kan = klem(this.vx * this.dir * 0.0016, -0.22, 0.22);
+    if (this.st === 'op') { this.naar(plek(1), hoog, 170, dt); if (this.t > 2.8) this.zet('wacht'); }
+    else if (this.st === 'wacht') {
+      this.naar(plek(this.kant), hoog, 150, dt); this.dir = this.kant > 0 ? -1 : 1;
+      if (this.hp < this.max * 0.5 && !snel) { this.fase = 2; this.i = 0; this.zet('breek'); S.meld('breek', { x: this.x, y: this.y, tekst: 'MOTOR GERAAKT!' }); for (let i = 0; i < 3; i++) S.boem('groot', this.x + (i - 1) * 34, this.y - 22 + (i % 2) * 20); S.items.push({ s: 'kist', w: 'V', x: S.cx + W * 0.5, y: -20, vx: 0, vy: 0, t: 0 }); }
+      else if (this.t > (snel ? 0.75 : 1.15) && Math.abs(plek(this.kant) - this.x) < 34 && !p.dood && !p.val) { const r = this.rijen[this.fase - 1]; this.zet(r[this.i++ % r.length]); this.vast = 0; this.mik = null; if (this.st === 'duik') S.meld('gil2', {}); }
+    } else if (this.st === 'breek') { this.vx += klem(-this.vx, -300 * dt, 300 * dt); this.x += this.vx * dt; this.y += Math.sin(this.t * 22) * 40 * dt; kan = Math.sin(this.t * 9) * 0.2 * Math.max(0, 1 - this.t / 1.6); if (this.t > 1.6) { for (const f of [0.3, 0.65]) S.maak('para', S.cx + W * f, { golf: 1 }); this.zet('wacht'); } }
+    else if (this.st === 'raket') {
+      this.naar(plek(this.kant), hoog, 90, dt); const T = snel ? 0.95 : 1.15, n = snel ? 5 : 3; if (this.t < T - 0.38) this.mik = [p.x + p.vx * 0.12, p.y - 14]; else if (!this.vast) { this.vast = 1; S.meld('laad', { x: this.x, y: this.y }); }
+      if (this.t >= T && this.n < n && this.t > T + this.n * 0.17) { const x = this.x + this.dir * 12, y = this.y + 10, h = Math.atan2(this.mik[1] - y, this.mik[0] - x) + (this.n - (n - 1) / 2) * 0.13; this.n++; S.schiet(x + Math.cos(h) * 14, y + Math.sin(h) * 14, h, 130, 'raket', { hp: 1 }); S.meld('raket', { x, y }); } if (this.n >= n) this.mik = null; if (this.t > T + n * 0.17 + 0.5) { this.zet('wacht'); if (snel || this.i % 2 === 0) this.kant *= -1; }
+    } else if (this.st === 'strook') { // van ver weg naar vlak voor zijn eigen neus
+      this.naar(plek(this.kant), hoog, 60, dt); const [a, b] = this.loop, ver = this.kant > 0 ? S.cx + 8 : S.cx + W - 8, dicht = this.x + this.dir * 62, D = snel ? 1.5 : 1.9, u = klem((this.t - 0.85) / D, 0, 1), tx = ver + (dicht - ver) * u; this.mik = this.t < 0.85 + D ? [tx, g - 2] : null; this.vast = this.t > 0.55 ? 1 : 0;
+      if (this.t > 0.85 && this.t < 0.85 + D && Math.floor(this.t * 13) > this.n) { this.n = Math.floor(this.t * 13); if (this.n % 7 < 5) { S.schiet(a, b, Math.atan2(g - b, tx - a), 300); S.meld('vschot', { x: a, y: b }); this.knal = 0.05; } } if (this.t > D + 1.4) this.zet('wacht');
+    } else if (this.st === 'bom') {
+      const naar = -this.kant, v = snel ? 215 : 175; if (!this.n) { this.n = 1; this.gat = S.cx + W * (0.2 + S.r() * 0.6); const x0 = plek(this.kant), n = Math.floor(W / 40); for (let i = 0; i < n; i++) { const x = S.cx + 20 + i * 40; if (Math.abs(x - this.gat) < 38 || (x - this.x) * naar < 6) continue; S.gr.push({ s: 'valbom', x, y: 92, vx: 0, vy: 40, g: 330, wacht: 0.95 + Math.abs(x - x0) / v, van: 1, t: 0, kruis: 1 }); } S.meld('laad', { x: this.x, y: this.y }); }
+      this.dir = naar; if (this.t > 0.7) { this.vx += klem(naar * v - this.vx, -700 * dt, 700 * dt); this.x += this.vx * dt; this.y += (64 - this.y) * dt * 2; } if (this.t > 0.7 && (plek(naar) - this.x) * naar < 30) { this.kant = naar; this.zet('wacht'); }
+    } else if (this.st === 'duik') { // eerst naar buiten beeld zakken, dan laag voorbij
+      const laag = g - 57, k = this.kant, uit = k > 0 ? S.cx + W + 150 : S.cx - 150; if (this.n === 0) { this.dir = -k; this.vy = 0; this.x += (uit - this.x > 0 ? 1 : -1) * Math.min(240 * dt, Math.abs(uit - this.x)); this.y += (laag - this.y) * dt * 2.6; if (Math.abs(uit - this.x) < 2) { this.n = 1; this.tk = this.t; S.meld('duik', {}); } }
+      else if (this.t > this.tk + 0.95) { this.y = laag; this.vx = -k * 330; this.x += this.vx * dt; kan = 0.1; if ((this.x - (k > 0 ? S.cx - 170 : S.cx + W + 170)) * k < 0) { this.kant = -k; this.y = -30; this.vx = 0; this.x = plek(-k) - k * 60; this.zet('wacht'); } }
+    }
+    this.kan += (kan - this.kan) * Math.min(1, dt * 6); this.knal = Math.max(0, (this.knal || 0) - dt); if (!['raket', 'strook'].includes(this.st)) this.mik = null;
+    if (snel && Math.floor(this.tt * 5) !== Math.floor((this.tt - dt) * 5)) S.meld('rook', { x: this.x - this.dir * 20, y: this.y - 26 });
+    if (!p.dood && !p.val && Math.abs(p.x - this.x) < (p.wagen ? 96 : 72) && p.y - (p.wagen ? 40 : p.buk ? 19 : 32) < this.y + 28 && p.y > this.y - 20) S.raakSpeler('baas');
+  }
+}
+export const BAZEN = { tank: Tank, heli: Heli };
