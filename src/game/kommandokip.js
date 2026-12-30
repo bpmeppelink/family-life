@@ -16,10 +16,10 @@ const klem = (v, a, b) => Math.max(a, Math.min(b, v)), R = (n) => Math.random() 
 export class KommandoKip {
   constructor(g) {
     this.g = g; const el = this.el = document.createElement('div'); el.id = 'fkom'; el.className = 'fl';
-    el.innerHTML = `<style>#fkom{position:fixed;inset:0;z-index:16;display:none;background:#08060c;touch-action:none;user-select:none;-webkit-user-select:none}#fkom.show{display:block}#fkom canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#fkom .x{position:absolute;right:calc(var(--u)*4 + env(safe-area-inset-right));top:calc(var(--u)*4);padding:0;width:calc(var(--u)*24);height:calc(var(--u)*24)}#fkom .klaar{position:absolute;left:0;right:0;bottom:calc(var(--u)*10);display:none;justify-content:center;gap:calc(var(--u)*8)}#fkom.uit .klaar{display:flex}</style><canvas></canvas><button class="wbtn x" aria-label="Stoppen"><span style="width:calc(var(--u)*14);display:block">${CROSS}</span></button><div class="klaar"><button class="wbtn go weer">Nog een keer</button><button class="wbtn menu">Menu</button></div>`;
+    el.innerHTML = `<style>#fkom{position:fixed;inset:0;z-index:16;display:none;background:#08060c;touch-action:none;user-select:none;-webkit-user-select:none}#fkom.show{display:block}#fkom canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}#fkom .x{position:absolute;right:calc(var(--u)*4 + env(safe-area-inset-right));top:calc(var(--u)*4);padding:0;width:calc(var(--u)*24);height:calc(var(--u)*24)}#fkom .klaar{position:absolute;left:0;right:0;bottom:calc(var(--u)*10);display:none;justify-content:center;gap:calc(var(--u)*8)}#fkom.uit .klaar{display:flex}#fkom .muz{position:absolute;left:calc(var(--u)*4 + env(safe-area-inset-left));top:calc(var(--u)*4);display:none}#fkom.keuze .muz{display:block}</style><canvas></canvas><button class="wbtn x" aria-label="Stoppen"><span style="width:calc(var(--u)*14);display:block">${CROSS}</span></button><button class="wbtn muz"></button><div class="klaar"><button class="wbtn go weer">Nog een keer</button><button class="wbtn menu">Menu</button></div>`;
     this.cv = el.querySelector('canvas'); this.x = this.cv.getContext('2d'); document.body.append(el);
     const op = (q, fn) => el.querySelector(q).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
-    op('.x', () => { g.klik('dicht'); if (this.S && !this.uitslag && !this.zeker) { this.zeker = 2.5; return; } this.dicht(); }); op('.weer', () => { g.klik('tik'); if (!this.laadt) this.naar(this.volgende); }); op('.menu', () => { g.klik('tik'); this.menu(); });
+    op('.x', () => { g.klik('dicht'); if (this.S && !this.uitslag && !this.zeker) { this.zeker = 2.5; return; } this.dicht(); }); op('.weer', () => { g.klik('tik'); if (!this.laadt) this.naar(this.volgende); }); op('.menu', () => { g.klik('tik'); this.menu(); }); op('.muz', () => this.zetMuziek());
     this.duim = matchMedia('(pointer: coarse)').matches; this.vingers = new Map(); this.stok = null; this.toets = new Set(); this.springt = this.gooit = false;
     const punt = (e) => { const r = this.cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * this.W, ((e.clientY - r.top) / r.height) * this.H]; };
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); if (e.pointerType === 'touch') this.duim = true; const [a, b] = punt(e); if (!this.S) { this.start1(a, b); return; } if (this.uitslag) return; if (!this.duim) { this.toets.add(e.button === 2 ? 'KeyC' : 'KeyZ'); this.muis = true; return; } this.neer(e.pointerId, a, b); });
@@ -46,7 +46,7 @@ export class KommandoKip {
   gloed(x, px, py, r, a = 1, kl) { x.globalCompositeOperation = 'lighter'; x.globalAlpha = Math.min(1, a); x.drawImage(kl ? this.glk[kl] : this.gl, Math.round(px - r), Math.round(py - r), r * 2, r * 2); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; }
   async start(cb) {
     if (this.open) return; this.open = true; this.cb = cb; this.laatste = null; this.g.hud.hideMsg(); this.g.hud._dlgOpen = true; this.g.input.enabled = false; await this.laadBeeld(); this.kiesnr = Math.min(this.vrijTot, KLAAR - 1); await this.laadDecor(this.kiesnr); if (!this.open) return;
-    const s = this.g.sound; s.resume(); this.G = new KomGeluid(s.ctx, s.master, !this.g.music || this.g.music.on); this.G.laad(); this.el.classList.add('show'); this.maat(); this.menu();
+    const s = this.g.sound; s.resume(); this.G = new KomGeluid(s.ctx, s.master, this.muziekAan); this.G.laad(); this.el.classList.add('show'); this.maat(); this.menu();
     let l = performance.now(); const run = (nu) => { if (!this.open) return; this.raf = requestAnimationFrame(run); if (this.hand) return; const dt = Math.min(0.05, (nu - l) / 1000); l = nu; this.beeld(dt); }; this.raf = requestAnimationFrame(run);
   }
   dicht() { if (!this.open) return; this.open = false; cancelAnimationFrame(this.raf); this.el.classList.remove('show', 'uit'); if (this.G) this.G.stop(); this.G = null; this.S = null; this.vingers.clear(); this.stok = null; this.toets.clear(); this.g.hud._dlgOpen = false; this.g.input.enabled = true; this.cb(this.laatste); }
@@ -54,7 +54,10 @@ export class KommandoKip {
     const w = innerWidth, h = innerHeight, z = Math.min(h / HB, w / 392); this.W = Math.min(520, Math.round(w / z)); this.H = Math.round(h / z * (this.W / (w / z))); this.cv.width = this.W * Z; this.cv.height = this.H * Z; this.oy = this.H > HB ? Math.min(this.H - HB, Math.max(0, Math.round((this.H - HB) / 2))) : this.H - HB; if (this.S) this.S.W = this.W;
     const k = this.k = this.H / h, m = (css) => css * k, W = this.W, H = this.H; this.rand = { l: 0 }; this.knop = { vuur: { x: W - m(142), y: H - m(62), r: m(41) }, spring: { x: W - m(54), y: H - m(92), r: m(37) }, ei: { x: W - m(118), y: H - m(150), r: m(27) } };
   }
-  menu() { this.S = null; this.uitslag = null; this.t = 0; this.schok = 0; this.el.classList.remove('uit'); this.muziek('menu'); }
+  get muziekAan() { return localStorage.getItem('family-life-staalmuziek') !== 'uit' && !this.g.muted; } // eigen knop, los van de tuinmuziek
+  toonMuz() { this.el.querySelector('.muz').textContent = `Muziek ${this.muziekAan ? 'aan' : 'uit'}`; }
+  zetMuziek() { const aan = !this.muziekAan; localStorage.setItem('family-life-staalmuziek', aan ? 'aan' : 'uit'); if (aan && this.g.muted) this.g.setMuted(false); this.g.klik(aan ? 'aan' : 'uit'); if (this.G) this.G.zet(aan); this.toonMuz(); }
+  menu() { this.S = null; this.el.classList.add('keuze'); this.toonMuz(); this.uitslag = null; this.t = 0; this.schok = 0; this.el.classList.remove('uit'); this.muziek('menu'); }
   get vrijTot() { return Math.min(KLAAR - 1, this.g.state.staal || 0); } // zoveel missies heb je gehaald
   get niveau() { return this.g.state.staalniveau ?? 1; }
   platen() { const w = Math.min(96, this.W / 3.6), h = 26; return NIVEAU.map((n, i) => ({ x: Math.round(this.W / 2 + (i - 1) * (w + 8) - w / 2), y: Math.round(this.H * 0.73), w: Math.round(w), h, n: n.naam })); } // makkelijk, normaal, moeilijk: tikken is meteen beginnen
@@ -64,7 +67,7 @@ export class KommandoKip {
   async naar(nr) { this.laadt = true; await this.laadDecor(nr); this.laadt = false; if (this.open) { this.kiesnr = nr; this.begin(nr); } }
   begin(nr, zaad = (Math.random() * 1e9) | 0) {
     this.nr = nr; this.el.classList.remove('uit'); this.uitslag = null; this.t = 0; this.rest = 0; this.schok = 0; this.deel = []; this.tekst = []; this.vogels = []; this.flits = 0; this.traag = 0; this.kop = null; this.ga = 0; this.combo = { m: 1, t: 9 }; this.vingers.clear(); this.stok = null; this.springt = this.gooit = false; this.vel = 0; this.wapenlicht = 9; this.zeker = 0; this.stil = 0; this.getal = 0; this.rood = 0;
-    this.S = new Spel((n, d) => this.uit(n, d), nr, { W: this.W, zaad, lvl: this.lvl, niveau: this.niveau }); this.muziek(this.S.M.stuk);
+    this.S = new Spel((n, d) => this.uit(n, d), nr, { W: this.W, zaad, lvl: this.lvl, niveau: this.niveau }); this.muziek(this.S.M.stuk); this.el.classList.remove('keuze'); if (this.G && this.G.vast) this.G.vast([this.S.M.stuk, this.S.M.baasstuk || 'baas', 'winst']);
   }
   get lvl() { return this.g.score.medals('kip'); }
   geluid(n, d = {}) { if (this.G) this.G.fx(n, d, this.klok ? this.klok() : undefined); } muziek(k) { if (this.G) this.G.muziek(k, this.klok ? this.klok() : undefined); }
@@ -150,7 +153,7 @@ export class KommandoKip {
     for (const j of S.jets) if (j.wacht < 0.1) { this.schim = false; this.b(x, 'j_jet' + (Math.floor(t * 24) % 2), j.x, j.y, j.dir < 0); this.schim = true; this.gloed(x, j.x - j.dir * 80, j.y, 60, 0.8); this.rook(j.x - j.dir * 92, j.y, 0); }
     const B = S.baas; if (B && !B.uit) this.baas(x, B);
     for (const v of S.V) this.vijand(x, v, t);
-    for (const i of S.items) if (i.t < 11 || Math.floor(i.t * 10) % 2) { const y = i.y - (i.vy === 0 ? Math.abs(Math.sin(i.t * 4)) * 3 : 0); this.b(x, i.s === 'kist' ? 'e_kist' + i.w : i.s === 'munt' && S.M.leger[0] === 'u' ? 'j_munt' : 'e_' + i.s, i.x, y, false, i.s === 'kist' && Math.floor(i.t * 6) % 4 === 0); }
+    for (const i of S.items) if (i.t < 11 || Math.floor(i.t * 10) % 2) { const y = i.y - (i.vy === 0 ? Math.abs(Math.sin(i.t * 4)) * 3 : 0); this.b(x, i.s === 'kist' ? 'e_kist' + i.w : i.s === 'munt' && S.M.leger?.[0] === 'u' ? 'j_munt' : 'e_' + i.s, i.x, y, false, i.s === 'kist' && Math.floor(i.t * 6) % 4 === 0); }
     if (!p.wagen) this.henny(x, p);
     this.schim = false; for (const k of S.knal) { const r = { klein: 60, groot: 120, reus: 200 }[k.s] || 60, u = Math.max(0, 1 - k.t / 0.42); if (u) this.gloed(x, k.x, k.y, r, u * 1.1); } this.schoten(x); this.weer(x); for (const k of S.knal) { let n = Math.floor(k.t * (k.s === 'reus' ? 19 : 22)); this.b(x, `e_${k.s}${n}`, k.x, k.y); }
     this.deel = this.deel.filter((q) => (q.t += dt) < q.d); for (const q of this.deel) this.korrel(x, q, dt);

@@ -32,11 +32,15 @@ const tv = (k, f) => makeSprite(52, 30, (p, w, h, c) => {
   if (k < 0) { for (let y = 0; y < 25; y++) p.rect(0, y, 48, 1, mix([22, 26, 38], [44, 52, 74], y / 25)); p.poly([[10, 0], [20, 0], [6, 25], [-4, 25]], '#3a445c'); p.poly([[24, 0], [27, 0], [13, 25], [10, 25]], '#343e54'); } else tvPic(p, k, f, 48, 25);
   c.restore(); p.rect(23, 28, 6, 1, '#50566a'); p.px(48, 28, k < 0 ? '#f04038' : '#58f078');
 });
-// speelkast: de knipperende lichtbak en de kip die over de tractor springt
+// speelkast met Staalstorm: knipperende lichtbak, en op het scherm rent de commando met zijn blauwe baret schietend op een tank af
+const STAAL = ['11 111 111 111 1 ', '1   1  1 1 1 1 1 ', ' 1  1  111 111 1 ', '11  1  1 1 1 1 11'];
 const arcade = (f) => stuk('speelkast', (p) => {
-  p.rect(4, 3, 17, 6, f % 2 ? '#ffe060' : '#ffb830'); p.rect(4, 3, 17, 1, '#fffbd8'); p.rect(4, 8, 17, 1, '#d87818'); for (const [x, y, w, h] of [[6, 4, 1, 4], [7, 5, 1, 1], [8, 4, 1, 1], [7, 6, 1, 1], [8, 7, 1, 1], [10, 4, 1, 4], [12, 4, 1, 4], [13, 4, 1, 1], [14, 4, 1, 3], [13, 6, 1, 1], [17, 4, 1, 2], [17, 7, 1, 1]]) p.rect(x, y, w, h, '#a81860');
-  p.rect(5, 10, 15, 13, '#48b0f0'); p.rect(5, 10, 15, 4, '#2c80d8'); p.rect(15, 11, 3, 2, '#fff080'); p.rect(6 + (f >> 2), 12, 4, 1, '#d8f0ff'); p.rect(5, 17, 15, 1, '#308850'); p.rect(5, 18, 15, 5, '#50b840'); p.rect(5, 18, 15, 1, '#90e068'); for (let i = 0; i < 4; i++) p.px(5 + ((i * 4 - f + 26) % 15), 21, '#2c8430');
-  const h = 5 + (12 - (f * 2) % 13); p.rect(h, 16, 2, 3, '#8c4c20'); p.rect(h, 16, 2, 1, '#e8a860'); const y = [0, 2, 3, 2, 0, 0][f % 6]; p.rect(7, 15 - y, 3, 3, '#ffffff'); p.px(6, 14 - y, '#e0d8d0'); p.px(9, 14 - y, '#e83030'); p.px(10, 16 - y, '#ffa820'); p.px(9, 15 - y, '#181018');
+  p.rect(4, 3, 17, 6, f % 2 ? '#c82818' : '#a01c14'); p.rect(4, 3, 17, 1, f % 2 ? '#ff8858' : '#e05838'); p.rect(4, 8, 17, 1, '#5c0c0c'); STAAL.forEach((r, y) => [...r].forEach((q, x) => { if (q === '1') p.px(4 + x, 4 + y, y < 2 ? '#ffffff' : '#c8d8ec'); }));
+  p.rect(5, 10, 15, 13, '#241440'); p.rect(5, 13, 15, 3, '#4c1c50'); p.rect(5, 16, 15, 2, '#8c2c4c'); p.rect(5, 18, 15, 1, '#e87838'); // avondlucht
+  p.rect(5, 19, 15, 4, '#4c3828'); p.rect(5, 19, 15, 1, '#b08850'); for (let i = 0; i < 4; i++) p.px(5 + ((i * 4 - f + 26) % 15), 21, '#2c2018');
+  p.rect(14, 16, 6, 2, '#7c9050'); p.rect(15, 14, 4, 2, '#98ac64'); p.rect(12, 14, 3, 1, '#c0cc90'); p.rect(14, 18, 6, 1, '#181c10'); p.px(17, 15, '#f03828'); // tank
+  const b = f % 2; p.rect(6, 12, 3, 1, '#58a0ff'); p.rect(5, 12, 1, 1, '#3870e0'); p.rect(6, 13, 3, 1, '#f0c098'); p.rect(6, 14, 2, 3, '#58a848'); p.rect(8, 15, 2, 1, '#d8dce8'); p.px(b ? 6 : 5, 18, '#d0c090'); p.px(b ? 7 : 8, 18, '#d0c090'); p.rect(6, 17, 2, 1, '#d0c090');
+  if (f % 3 !== 2) p.px(10, 15, '#fff0a0'); if (f % 6 === 4) { p.rect(12, 14, 3, 3, '#ffb030'); p.px(13, 15, '#ffffff'); } else if (f % 3 === 1) p.px(11, 15, '#ffe060');
   for (let y = 11; y < 23; y += 2) p.rect(5, y, 15, 1, 'rgba(10,8,40,0.13)'); p.rect(5, 10, 6, 1, 'rgba(255,255,255,0.4)');
 });
 // het geluid op de laptop beweegt mee
