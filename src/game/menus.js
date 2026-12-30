@@ -52,7 +52,7 @@ export class Menus {
     const g = this.g, n = [...b.parentNode.children].filter((q) => q.dataset.a).indexOf(b);
     if (/^(buy|order|sell|back|sellall|eat|give|mute|music)$/.test(a)) return;
     if (a === 'close' || a === 'quit' || (a === 'tel' && this.view.opts[+v].end)) g.klik('dicht');
-    else if (a === 'pick') g.klik('kies', n); else if (a === 'tab' || a === 'story' || a === 'med' || a === 'skill') g.klik('blad');
+    else if (a === 'pick') g.klik('kies', n); else if (a === 'tab' || a === 'story' || a === 'med' || a === 'skill' || a === 'opdr') g.klik('blad');
     else if (a === 'gnome') g.klik(v === 'kaart' ? 'blad' : this.s.gnome.op ? 'uit' : 'aan'); else if (a === 'seed') g.klik('pak', 3);
     else if (a !== 'tel') g.klik('tik', b.classList.contains('go') ? 1 : 0);
   }
@@ -73,7 +73,7 @@ export class Menus {
   }
 
   // ---------- boek met tabbladen ----------
-  book(tab = 'bag') { this.sel = null; this.open({ id: 'book', tab }); }
+  book(tab = 'bag', sel = null) { this.sel = sel; this.open({ id: 'book', tab }); }
   v_book({ tab }) { return this.frame(`<div class="body">${this['t_' + tab]()}</div>`, { tabs: TABS, on: tab, cls: 'boek' }); }
   t_bag() {
     const s = this.s, list = this.bagList(), cur = list.find((q) => q[0] + q[1] === this.sel) || list[0];
@@ -119,12 +119,27 @@ export class Menus {
     const half = Math.ceil(list.length / 2), kol = (l) => `<div>${l.map(cell).join('')}</div>`;
     return `<div class="medals"><div class="mt"><img src="${this.medal[Math.min(cur.m, 2)]}"><p>${text}</p></div><div class="mg">${kol(list.slice(0, half))}${kol(list.slice(half))}</div></div>`;
   }
+  // links de soorten, van kort naar lang; rechts maar een soort tegelijk, met bovenaan hoe lang je ervoor hebt
   t_quests() {
-    const g = this.g, s = this.s, pr = g.prog, q = pr.quest, line = (v, l) => `<div class="ln ${v ? 'v' : ''}"><span class="ck ${v ? 'v' : ''}"></span>${l}</div>`;
-    const chores = g.choreList(), done = chores.filter((c) => c.done).length;
-    return `<div class="quest scroll">${q ? `<h3>${q.title}</h3>${q.who ? `<small>${q.who}</small>` : ''}<p>${q.text}</p><p class="doe">► ${q.doe}</p><div class="row" style="margin-top:calc(var(--u)*3)"><div class="bar"><i style="width:${(pr.stand()[0] / pr.stand()[1]) * 100}%"></i><span>${pr.stand().join(' / ')}</span></div>${q.coins ? this.coin(q.coins) : ''}</div>` : '<h3>Alles gedaan!</h3><p>Je hebt het hele verhaal uitgespeeld. De buurt hangt nog wel steeds nieuwe briefjes op.</p>'}
-      <div class="cut"></div><h3>Prikbord</h3>${s.orders.map((o) => `<div class="ln">${pr.ready(o) ? `<img class="ic" src="${this.ic.star}">` : '<span class="ck"></span>'}<span>${o.title} (${pr.have(o)}/${o.n})</span><small style="margin-left:auto">${o.who}</small></div>`).join('') || '<p>Morgen hangen er nieuwe briefjes.</p>'}${g.dak.book()}${g.band.book()}</div>
-      <div class="list scroll"><small>${this.vandaag()}</small><h3>Klusjes van vandaag</h3><div class="row" style="margin:calc(var(--u)*2) 0"><div class="bar"><i style="width:${(done / chores.length) * 100}%"></i><span>${done} / ${chores.length}</span></div>${this.coin(15)}</div>${chores.map((c) => line(c.done, c.label)).join('')}<div class="cut"></div><h3>En verder in huis</h3>${g.rooms.list().map((c) => line(c.done, c.label)).join('')}</div>`;
+    const g = this.g, s = this.s, pr = g.prog, ch = g.choreList(), dak = g.dak.book(), band = g.band.book(), [af, van] = pr.stand();
+    const L = [['vandaag', 'Vandaag', 'elke dag nieuw', this.ic.house, `${ch.filter((c) => c.done).length}/${ch.length}`], ['buren', 'Buren', 'een paar dagen', this.ic.people, s.orders.some((o) => pr.ready(o)) ? `<img class="st" src="${this.ic.star}">` : s.orders.length], ['verhaal', 'Verhaal', 'geen haast', this.ic.quests, pr.quest ? `${af}/${van}` : '']];
+    if (dak) L.push(['dak', 'Kerkdak', 'groot project', faceOf('Kwame'), '']); if (band) L.push(['band', 'De band', 'groot project', faceOf('Manny'), '']);
+    const cur = L.some((q) => q[0] === this.sel) ? this.sel : 'vandaag', groot = (h) => h.replace('<div class="cut"></div>', '').replace('</h3>', '</h3><small>Groot project. Dit duurt vele dagen.</small>');
+    const blad = { vandaag: () => this.qVandaag(ch), buren: () => this.qBuren(), verhaal: () => this.qVerhaal(), dak: () => groot(dak), band: () => groot(band) }[cur]();
+    return `<div class="vks qs">${L.map(([k, naam, duur, img, n]) => `<button class="vk ${k === cur ? 'on' : ''}" data-a="opdr:${k}"><img src="${img}"><span>${naam}<small>${duur}</small></span><b>${n}</b></button>`).join('')}</div><div class="qr scroll">${blad}</div>`;
+  }
+  balk(a, b, coins) { return `<div class="row qb"><div class="bar"><i style="width:${(a / b) * 100}%"></i><span>${a} / ${b}</span></div>${coins ? this.coin(coins) : ''}</div>`; }
+  qVandaag(ch) {
+    const line = (c) => `<div class="ln ${c.done ? 'v' : ''}"><span class="ck ${c.done ? 'v' : ''}"></span>${c.label}</div>`, rij = (l) => [...l.filter((c) => !c.done), ...l.filter((c) => c.done)].map(line).join(''), n = ch.filter((c) => c.done).length;
+    return `<h3>Klusjes van vandaag</h3><small>${this.vandaag()}</small><p>${n === ch.length ? 'Alles is klaar! Morgen zijn er nieuwe klusjes.' : 'Doe ze voor je gaat slapen. Alles klaar? Dan krijg je munten.'}</p>${this.balk(n, ch.length, 15)}${rij(ch)}<div class="cut"></div><h3>Extra in huis</h3><p>Dit hoeft niet, maar je wordt er blij van.</p>${rij(this.g.rooms.list())}`;
+  }
+  qBuren() {
+    const s = this.s, pr = this.g.prog, rij = (o) => { const n = 5 - (s.day - o.day), klaar = pr.ready(o); return `<div class="br ${klaar ? 'klaar' : ''}"><img src="${faceOf(o.who) || this.ic.people}"><span>${o.title}<small>${klaar ? 'Klaar! Lever het in.' : `${o.who}, ${n > 1 ? `nog ${n} dagen` : 'laatste dag!'}`}</small></span><b>${pr.have(o)}/${o.n}</b>${this.coin(o.coins)}</div>`; };
+    return `<h3>Briefjes van de buren</h3><p>Kies zelf wat je doet. Inleveren doe je bij het prikbord in de keuken.</p>${s.orders.map(rij).join('') || '<p>Morgen hangen er nieuwe briefjes.</p>'}`;
+  }
+  qVerhaal() {
+    const pr = this.g.prog, q = pr.quest; if (!q) return '<h3>Alles gedaan!</h3><p>Je hebt het hele verhaal uitgespeeld. De buren hangen nog wel steeds nieuwe briefjes op.</p>';
+    return `<h3>${q.title}</h3><small>${q.who ? `${q.who}. ` : ''}Je hebt alle tijd.</small><p class="doe">► ${q.doe}</p>${this.balk(...pr.stand(), q.coins)}${q.ev === 'alldone' ? this.btn('Bekijk de klusjes', 'opdr:vandaag') : ''}<p class="vt">${q.text}</p>`;
   }
   t_folk() { return folkTab(this); }
   t_secrets() { return this.g.secret.tab(this); }
@@ -240,6 +255,7 @@ export class Menus {
     if (a === 'close') return this.close();
     if (a === 'tab') { this.sel = null; view.kruis = ''; if ('tab' in view) view.tab = v; return this.draw(); }
     if (a === 'pick') { this.sel = v; return this.draw(); }
+    if (a === 'opdr') { this.sel = v; return this.draw(); }
     if (a === 'med') { this.sel = null; view.med = true; return this.draw(); }
     if (a === 'skill') { this.sel = v; view.med = false; return this.draw(); }
     if (a === 'story') { view.story = !view.story; return this.draw(); }
