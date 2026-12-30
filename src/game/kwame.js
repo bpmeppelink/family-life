@@ -101,6 +101,7 @@ export class Kwame extends Bezoeker {
   }
   // met = kennisgemaakt, n = volgende praatje, hfst = volgende hoofdstuk, ruzie = welke ruzies met Henk er al geweest zijn, laatst = de vorige keer was het ruzie
   get due() { const s = this.g.state, at = henkHour(s.day) * 60 + AFTER; return s.day >= FIRST_DAY && !!comes(s, 'kwame') && (feast() || {}).id !== 'koningsdag' && !s.today.kwame && s.time >= at && s.time < Math.min(at + STAY, LAST); }
+  // Sinds er maar één dorpsgenoot tegelijk op bezoek is (bezoeker.js) staan ze niet meer samen in de tuin en komt deze ruzie niet meer voor
   get fighting() { return this.here && !!this.s.met && !this.s.laatst && this.g.henk.here && !!this.g.state.henk.met; } // eerst moet Hans ze allebei kennen, en nooit twee keer achter elkaar
   actions(add) { if (this.here && !this.g.state.today.kwame) add(0, this.plaats, 1.4, this.fighting ? 'Naar Kwame en Henk luisteren' : 'Praten met Kwame', () => this.talk(), 'hand', true); }
 
@@ -108,7 +109,7 @@ export class Kwame extends Bezoeker {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     if (g.hud._dlgOpen || g.hud.mini.game) return; // tijdens het gesprek blijft hij staan
     this.hoog = this.g.henk.here && this.g.henk.wordT > 0 ? 56 : 38; // zijn wolkje boven dat van Henk
-    this.loop(dt, this.due, this.s.met ? 'Kwame loopt achterom je tuin in.' : 'Er loopt een man in een groene ruitjesjas je tuin in.');
+    this.loop(dt, this.mag, this.s.met ? 'Kwame loopt achterom je tuin in.' : 'Er loopt een man in een groene ruitjesjas je tuin in.');
     if (!this.here || !garden || !g.regina._calm()) return;
     if (this.reply) { this.reply.t -= dt; if (this.reply.t <= 0) { g.henk.wordT = 0; this.say(this.reply.text, 2.8); this.reply = null; } return; }
     this.shout -= dt; if (this.shout > 0 || g.henk.wordT > 0) return; this.shout = 8 + Math.random() * 4;

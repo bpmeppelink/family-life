@@ -12,6 +12,7 @@ const POORT = [13.1, 47.4], IN = [13.1, 45]; // waar ze vandaan komen, en het ee
 const ST = 4;                                // het raster om een route te zoeken (px)
 const BEL = 0.3, BEL_NAT = 0.75;             // kans dat iemand aanbelt in plaats van achterom te lopen: droog, en als het regent
 const U = ['pastoor', 'wong'];              // tegen wie Hans u zegt
+const GEDULD = 75, PAUZE = 20;               // wie er staat, maakt na zoveel minuten op de klok plaats als er iemand wacht; zo lang is de tuin daarna even leeg
 const VRAAG = 2;                             // zoveel vragen kun je per bezoek stellen
 
 // kortste weg over het erf van de oprit naar een plek, om alles heen wat in de weg staat en niet door de moestuin
@@ -51,9 +52,22 @@ export class Bezoeker {
     const r = rng(s.day * 613 + this.key.length * 97 + this.key.charCodeAt(0)); for (let i = 0; i < 4; i++) r(); if (r() > (g.weather.k > 0.3 ? BEL_NAT : BEL)) return false;
     if (!g.bell.bezoek(this)) return false; s.today[k] = 1; return true;
   }
+  // ---------- één tegelijk ----------
+  // Er is nooit meer dan één dorpsgenoot op bezoek. Wie ook wil komen, wacht tot de ander helemaal weg is. Meneer Wong met een bestelling gaat voor
+  get anderen() { const g = this.g; return [g.henk, g.politicus, g.pastoor, g.activist, g.kwame, g.wong, g.buur].filter((v) => v && v !== this); }
+  get bezig() { return this.mode !== 'weg'; }
+  get wil() { return this.due && !this.g.state.today[`plaats:${this.key}`]; }
+  get spoed() { return false; }
+  get vrij() { const s = this.g.state; return !this.anderen.some((v) => v.bezig || (v.spoed && !this.spoed)) && (this.spoed || s.time - (s.today.bezoekT ?? -999) >= PAUZE); }
+  // hoort hij er nu te zijn, en mag het ook?
+  get mag() {
+    if (!this.wil) return false; if (!this.bezig) return this.vrij; if (this.mode !== 'staat') return true;
+    const s = this.g.state, t = s.time - (this.sinds ??= s.time), wacht = this.anderen.filter((v) => v.wil); if (this.spoed || !wacht.length || t < (wacht.some((v) => v.spoed) ? 5 : GEDULD)) return true;
+    s.today[`plaats:${this.key}`] = 1; return false;
+  }
   // lopen: due = hoort hij er nu te zijn? tekst = de melding als hij eraan komt
   loop(dt, due, tekst) {
-    const g = this.g, garden = g.floorIdx === 0;
+    const g = this.g, garden = g.floorIdx === 0; if (this.bezig) g.state.today.bezoekT = g.state.time; if (this.mode !== 'staat') this.sinds = undefined;
     if (this.mode === 'binnen') { if (!due) this.mode = 'weg'; return; } // hij staat bij Hans in de gang
     if (this.mode === 'deur') { if (g.bell.waiting) return; this.mode = 'weg'; }
     if (due) {

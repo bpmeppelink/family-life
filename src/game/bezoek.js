@@ -1,9 +1,9 @@
-// De agenda van het dorp: wie komt er vandaag langs? Hooguit drie bezoekers per dag, en ze lopen elkaar niet in de weg.
+// De agenda van het dorp: wie komt er vandaag langs? Hooguit drie bezoekers per dag, en nooit meer dan één tegelijk (bezoeker.js).
 // Een ritme van zes dagen. Meneer Wong staat er niet bij: die komt alleen als Hans iets bestelt.
 const PLAN = [
-  { pastoor: 1, activist: 'tuin', buur: 1 },     // Robin en de pastoor op het gras
-  { pastoor: 1, henk: 1, kwame: 1 },             // Henk en Kwame naast elkaar in de tuin
-  { politicus: 1, activist: 'raad', buur: 1 },   // Robin maakt het raadslid wakker
+  { pastoor: 1, activist: 'gras', buur: 1 },
+  { pastoor: 1, henk: 1, kwame: 1 },
+  { politicus: 1, activist: 'gras', buur: 1 },
   { pastoor: 1, kwame: 1, activist: 'gras' },
   { politicus: 1, henk: 1, buur: 1 },          // buur = een van de anderen (buren.js)
   { henk: 1, kwame: 1, activist: 'gras' },
