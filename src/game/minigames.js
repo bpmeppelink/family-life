@@ -1,6 +1,6 @@
 // Minigames in een eigen houten lijst: afwassen, ramen lappen en peren vangen. Koken staat in koken.js. Tekening van 264 x 176 pixels.
 import { canvas, Pen, hash, rgb } from './pix.js';
-import { ster, sterren, kuil, STERTIJD, VALT, LAND } from './ster.js';
+import { ster, sterren, kuil, STERTIJD, VALT, LAND, REGEN, perfectTekst } from './ster.js';
 import { RECIPES } from './items.js';
 import { CROSS } from './ui.js';
 import { keyOf, secs } from './score.js';
@@ -38,17 +38,18 @@ export class MiniGames {
   // cb(resultaat); null = weggetikt, dan verandert er niets
   play(kind, cb, data) {
     this.hud.hideMsg(); this.hud._dlgOpen = true; this.g.input.enabled = false; this.cb = cb; this.fx = []; this.time = 0; this.over = 0; this.ptr = [W / 2, H / 2]; this.down = false;
-    this.key = keyOf(kind, data); this.lvl = this.g.score.medals(this.key); this.stars = 0; this.pts = null; this.low = false; this.began = false; this.used = (this.carry ||= {})[this.key] || 0; // wie wegtikt en opnieuw begint, houdt zijn tijd
+    this.key = keyOf(kind, data); this.lvl = this.g.score.medals(this.key); this.stars = 0; this.perfect = false; this.pts = null; this.low = false; this.began = false; this.used = (this.carry ||= {})[this.key] || 0; // wie wegtikt en opnieuw begint, houdt zijn tijd
     this.game = this[kind](data); this.cap.textContent = this.game.text; this.el.classList.add('show');
     let last = performance.now(); cancelAnimationFrame(this.raf);
     const run = (now) => { this.raf = requestAnimationFrame(run); this.frame(Math.min(0.05, (now - last) / 1000)); last = now; }; this.raf = requestAnimationFrame(run);
   }
-  stop(result) { const par = this.game && this.game.par; if (par) this.carry[this.key] = result === null ? this.used : 0; if (result !== null && !this.game.vrij) this.g.score.award(this.key, this.stars, this.pts, this.low);
+  stop(result) { const par = this.game && this.game.par; if (par) this.carry[this.key] = result === null ? this.used : 0; if (result !== null && !this.game.vrij) this.g.score.award(this.key, this.stars, this.pts, this.low, this.perfect);
     cancelAnimationFrame(this.raf); this.el.classList.remove('show'); if (this.game && this.game.einde) this.game.einde(); this.game = null; this.hud._dlgOpen = false; this.g.input.enabled = true; if (result !== null) this.cb(result); }
-  // par = [seconden voor drie sterren, voor twee]; elke medaille maakt de tijd wat krapper
-  parStars() { const [a, b] = this.game.par, k = 1 - this.lvl * 0.12; return this.used <= a * k ? 3 : this.used <= b * k ? 2 : 1; }
+  // par = [seconden voor drie sterren, voor twee, voor perfect]; elke medaille maakt de eerste twee wat krapper (krap = hoeveel)
+  parStars() { const [a, b] = this.game.par, k = 1 - this.lvl * (this.game.krap || 0.12); return this.used <= a * k ? 3 : this.used <= b * k ? 2 : 1; }
   finish(result, text, stars, pts = null) { if (this.over) return; if (this.game.par) { stars = this.parStars(); pts = Math.round(this.used * 10) / 10; this.low = true; }
-    this.pts = pts; this.win = this.game.vrij ? {} : this.g.score.look(this.key, stars, pts, this.low); this.over = this.top = this.game.vrij ? 2 : 2.6; this.result = result; this.cap.textContent = text; this.stars = stars; this.klonk = 0; if (this.game.vrij || !stars) this.sfx(this.game.vrij && result ? 'quest' : 'bad'); /* sterren hebben hun eigen geluid */ for (let i = 0; i < 30; i++) this.fx.push({ x: W / 2, y: 70, vx: (Math.random() - 0.5) * 190, vy: -60 - Math.random() * 110, g: 210, t: 1.6, c: ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff'][i % 5], s: 3 }); }
+    this.perfect = !this.game.vrij && stars === 3 && (this.game.par ? this.used <= this.game.par[2] : !!this.game.perfect); this.regen = false; // spellen zonder tijd zetten zelf G.perfect
+    this.pts = pts; this.win = this.game.vrij ? {} : this.g.score.look(this.key, stars, pts, this.low); this.over = this.top = this.game.vrij ? 2 : this.perfect ? 4 : 2.6; this.result = result; this.cap.textContent = text; this.stars = stars; this.klonk = 0; if (this.game.vrij || !stars) this.sfx(this.game.vrij && result ? 'quest' : 'bad'); /* sterren hebben hun eigen geluid */ for (let i = 0; i < 30; i++) this.fx.push({ x: W / 2, y: 70, vx: (Math.random() - 0.5) * 190, vy: -60 - Math.random() * 110, g: 210, t: 1.6, c: ['#f85878', '#f8d040', '#58c048', '#48a8e8', '#ffffff'][i % 5], s: 3 }); }
   puff(x, y, c, n = 6, sp = 40, g = 0, s = 2, t = 0.7) { for (let i = 0; i < n; i++) this.fx.push({ x, y, vx: (Math.random() - 0.5) * sp, vy: (Math.random() - 0.7) * sp, g, t: t * (0.6 + Math.random() * 0.6), c: Array.isArray(c) ? c[i % c.length] : c, s }); }
   frame(dt) {
     const x = this.ctx; x.imageSmoothingEnabled = false; x.globalAlpha = 1; this.time += dt; if (this.game.par && this.began && !this.over) this.used += dt; this.game.draw(x, dt);
@@ -57,11 +58,12 @@ export class MiniGames {
     x.globalAlpha = 1; this.fx = this.fx.filter((q) => q.t > 0);
     if (this.over && !this.game.vrij && this.g.sound) { // elke ster klinkt als hij valt en als hij landt; klonk telt die momenten
       const t = this.top - this.over + dt; while (this.klonk < this.stars * 2 && t >= (this.klonk % 2 ? LAND : VALT)(this.klonk >> 1)) { const i = this.klonk++; this.g.sound[i % 2 ? 'ster' : 'val'](i >> 1, i === this.stars * 2 - 1); }
+      if (this.perfect && !this.regen && t >= REGEN) { this.regen = true; this.g.sound.perfect(); }
     }
     if (this.over && this.game.slot) { this.over -= dt; this.game.slot(x, this.top - this.over); if (this.over <= 0) this.stop(this.result); } // eigen eindscherm (koken.js)
     else if (this.over) {
       this.over -= dt; const t = this.top - this.over;
-      if (!this.game.vrij) { x.fillStyle = `rgba(30,14,24,${Math.min(0.5, t * 2.5)})`; x.fillRect(0, 0, W, H); sterren(x, t, this.stars, { cx: W / 2, cy: 80, straal: 190 }); }
+      if (!this.game.vrij) { x.fillStyle = `rgba(30,14,24,${Math.min(0.5, t * 2.5)})`; x.fillRect(0, 0, W, H); sterren(x, t, this.stars, { cx: W / 2, cy: 80, straal: 190, perfect: this.perfect }); if (this.perfect) perfectTekst(x, t, W / 2, 38, 34); }
       if (t > (this.game.vrij ? 0.7 : STERTIJD)) {
         const w = this.win, l = [w.record ? 'Nieuw record!' : '', this.low ? secs(this.pts) : '', w.coins ? `+${w.coins} ${w.coins === 1 ? 'munt' : 'munten'}` : ''].filter(Boolean).join('   '); x.font = '19px "Jersey 15"'; x.textAlign = 'center';
         x.fillStyle = '#2a1410'; for (const [a, b] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 2]]) x.fillText(l, W / 2 + a, 130 + b); x.fillStyle = w.record ? '#ffe858' : '#ffffff'; x.fillText(l, W / 2, 130);
@@ -78,7 +80,7 @@ export class MiniGames {
   }
   // ---------- schoonvegen: veeg met je vinger het vuil weg ----------
   _wipe({ par, rain, clean, areas, tool, r, text, done, paint, front }) { // areas = [x, y, w, h, rond?]
-    const G = { text, n: 0, par }, C = 4; let cells, dirt, total;
+    const G = { text, n: 0, par, krap: 0.06 }, C = 4; let cells, dirt, total;
     const load = () => {
       const [ax, ay, aw, ah, round] = areas[G.n]; cells = new Set(); dirt = canvas(W, H); const g = dirt.getContext('2d'), p = new Pen(g); paint(p, areas[G.n], G.n);
       for (let y = ay; y < ay + ah; y += C) for (let x = ax; x < ax + aw; x += C) { const nx = (x + 2 - ax - aw / 2) / (aw / 2), ny = (y + 2 - ay - ah / 2) / (ah / 2); if (!round || nx * nx + ny * ny < 0.9) cells.add(y * 1000 + x); }
@@ -112,35 +114,35 @@ export class MiniGames {
 
   ramen() {
     const rain = this.g.weather.raining;
-    return this._wipe({ clean: () => RAAM, front: VOOR, par: rain ? [11, 16] : [6, 10], rain, areas: [[56, 26, 152, 114]], tool: spons(), r: 15, text: rain ? 'Regen! Veeg de nieuwe strepen ook weg.' : 'Veeg het raam schoon met je vinger!', done: 'Het raam glimt weer!', paint: (p, [ax, ay]) => { p.ctx.globalAlpha = rain ? 0.75 : 1; p.ctx.drawImage(VUIL, ax, ay); p.ctx.globalAlpha = 1; } });
+    return this._wipe({ clean: () => RAAM, front: VOOR, par: rain ? [5, 8.5, 2.8] : [4, 7, 2.3], rain, areas: [[56, 26, 152, 114]], tool: spons(), r: 15, text: rain ? 'Regen! Veeg de nieuwe strepen ook weg.' : 'Veeg het raam schoon met je vinger!', done: 'Het raam glimt weer!', paint: (p, [ax, ay]) => { p.ctx.globalAlpha = rain ? 0.75 : 1; p.ctx.drawImage(VUIL, ax, ay); p.ctx.globalAlpha = 1; } });
   }
   afwas() {
     const cv = canvas(W, H), clean = (n, t) => {
       const g = cv.getContext('2d'); g.drawImage(BAK, 0, 0); for (let i = 0; i < n; i++) deel(g, `b${i}`, 222, 128 - i * 5, 0.34); // schoon: op een stapeltje
       deel(g, `b${n}`, 79, 45); for (let i = 0; i < 30; i++) { const a = (i * 2.4) % 6.28, k = 0.86 + ((i * 7) % 5) * 0.07; deel(g, `bel${i % 3}`, 123 + Math.cos(a) * 72 * k + Math.sin(t + i) * 1.5, 88 + Math.sin(a) * 56 * k + Math.sin(t * 1.5 + i) * 1.5); } return cv;
     };
-    return this._wipe({ par: [9, 14], clean, areas: [0, 1, 2].map(() => [84, 50, 96, 92, true]), tool: spons(), r: 13, text: 'Boen drie borden schoon!', done: 'De afwas is klaar!', paint: (p, [ax, ay], n) => deel(p.ctx, `v${n}`, ax - 1, ay - 1) });
+    return this._wipe({ par: [6.2, 10, 4.4], clean, areas: [0, 1, 2].map(() => [84, 50, 96, 92, true]), tool: spons(), r: 13, text: 'Boen drie borden schoon!', done: 'De afwas is klaar!', paint: (p, [ax, ay], n) => deel(p.ctx, `v${n}`, ax - 1, ay - 1) });
   }
 
   // ---------- peren vangen: schuif de mand heen en weer ----------
   peren() {
     const w = this.g.weather, rain = w.raining, wind = w.wind > 0.5 ? w.wind : 0, N = wind ? 17 : 14; // wind schudt er meer peren uit, maar ze waaien weg; regen maakt de mand glad
-    const G = { text: wind ? 'Harde wind: meer peren, maar ze zwaaien!' : rain ? 'Je mand is glad van de regen. Vang de rijpe peren!' : 'Vang de rijpe peren! Laat de bruine vallen.', got: 0, x: 132, fall: [], next: 0.5, made: 0, bounce: 0 };
+    const G = { text: wind ? 'Harde wind: meer peren, maar ze zwaaien!' : rain ? 'Je mand is glad van de regen. Vang de rijpe peren!' : 'Vang de rijpe peren! Laat de bruine vallen.', got: 0, mis: 0, x: 132, fall: [], next: 0.5, made: 0, bounce: 0 };
     G.drag = (x) => { G.to = x; }; G.tap = (x) => { G.to = x; };
     G.draw = (x, dt) => {
       const t = this.time, P = new Pen(x); if (G.to != null) G.x += (Math.max(26, Math.min(W - 26, G.to)) - G.x) * Math.min(1, dt * (rain ? 7 : 16));
       x.drawImage(PEREN, 0, 0);
       if (!this.over) { G.next -= dt; if (G.next <= 0 && G.made < N) { G.made++; G.next = (0.72 - G.made * 0.018) * (1 - this.lvl * 0.08); G.fall.push({ x: 40 + Math.random() * 184, y: 38 + Math.random() * 12, vy: 0, wait: 0.45, bad: G.made > 2 && Math.random() < 0.24, r: Math.random() * 6 }); } }
       for (const f of G.fall) { if (f.wait > 0) { f.wait -= dt; f.sh = Math.round(Math.sin(t * 40) * 1.5); if (f.wait <= 0) this.puff(f.x, f.y, ['#58a838', '#90d050'], 4, 30, 60); } else { f.sh = 0; f.vy += 135 * (1 + this.lvl * 0.25) * dt; f.y += f.vy * dt; if (wind) f.x = Math.max(16, Math.min(W - 16, f.x + (14 + 30 * Math.sin(t * 1.7)) * wind * dt)); }
-        if (!f.done && f.y > 138 && f.y < 152 && Math.abs(f.x - G.x) < 25) { f.done = true; f.gone = true; G.bounce = 0.15; if (f.bad) { G.got = Math.max(0, G.got - 1); this.sfx('bad'); this.puff(f.x, 140, ['#6a4020', '#4a2c18'], 8, 60, 90); } else { G.got++; this.sfx('pop'); this.puff(f.x, 138, ['#ffffff', '#fff090', '#e4e450'], 9, 70, 60); } }
-        if (f.y > 164 && !f.gone) { f.gone = true; this.puff(f.x, 164, f.bad ? '#6a4020' : '#d8d848', 6, 46, 100); } }
+        if (!f.done && f.y > 138 && f.y < 152 && Math.abs(f.x - G.x) < 25) { f.done = true; f.gone = true; G.bounce = 0.15; if (f.bad) { G.got = Math.max(0, G.got - 1); G.mis++; this.sfx('bad'); this.puff(f.x, 140, ['#6a4020', '#4a2c18'], 8, 60, 90); } else { G.got++; this.sfx('pop'); this.puff(f.x, 138, ['#ffffff', '#fff090', '#e4e450'], 9, 70, 60); } }
+        if (f.y > 164 && !f.gone) { f.gone = true; if (!f.bad) G.mis++; this.puff(f.x, 164, f.bad ? '#6a4020' : '#d8d848', 6, 46, 100); } }
       G.bounce = Math.max(0, G.bounce - dt); const by = 146 + (G.bounce > 0 ? 3 : 0), bx = Math.round(G.x) - 31; fruit(x, 'achter', bx, by - 20);
       for (let i = 0; i < Math.min(7, G.got); i++) fruit(x, 'peer', bx + 21 + [-13, 13, 0, -7, 7, -3, 4][i], by - [11, 11, 12, 15, 15, 20, 19][i]); fruit(x, 'voor', bx, by - 20);
       for (const f of G.fall) if (!f.gone) fruit(x, f.bad ? 'rot' : 'peer', f.x - 10 + f.sh, f.y - 13); G.fall = G.fall.filter((f) => !f.gone); this._weather(x, { rain: rain ? 1 : 0, wind, lean: 0.15 + w.wind * 0.4 }, dt);
       fruit(x, 'bord', 5, 146); fruit(x, 'peer', 10, 146); x.font = '15px "Jersey 15"'; x.textAlign = 'left'; x.fillStyle = '#30140c'; x.fillText(`${G.got}`, 33, 165); x.fillStyle = '#ffe8b0'; x.fillText(`${G.got}`, 33, 164);
       if (G.made >= N && !G.fall.length) end();
     };
-    const end = () => { const s = G.got >= 9 ? 3 : G.got >= 6 ? 2 : G.got >= 4 ? 1 : 0; this.finish(Math.max(1, Math.ceil(G.got / 2)), G.got ? G.got === 1 ? 'Eén peer gevangen!' : `${G.got} peren gevangen!` : 'Er lag er nog één in het gras.', s, G.got); };
+    const end = () => { G.perfect = !G.mis && G.made >= N; const s = G.got >= 9 ? 3 : G.got >= 6 ? 2 : G.got >= 4 ? 1 : 0; this.finish(Math.max(1, Math.ceil(G.got / 2)), G.got ? G.got === 1 ? 'Eén peer gevangen!' : `${G.got} peren gevangen!` : 'Er lag er nog één in het gras.', s, G.got); };
     G.quit = () => { if (G.made < 3) return false; end(); return true; };
     G.auto = () => { G.got = 8; G.made = N; G.fall = []; };
     return G;

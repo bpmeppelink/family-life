@@ -3,7 +3,6 @@ import { canvas, PPM } from './pix.js';
 import { ding } from './winkelart.js';
 import { PLOT, BEDS, inPlot } from './garden.js';
 import { CAVE, Mancave } from './mancave.js';
-import { STORY } from './quests.js';
 
 const TUIN = 0, HUIS = 2, STUDIO = 3;
 export const PLANS = {
@@ -19,10 +18,10 @@ export const PLANS = {
 // wat je eerst gedaan moet hebben voordat iets te koop is: nu = hoe ver je bent, n = zo ver moet je zijn
 const ster = (id, naam, n) => ({ nu: (g) => g.prog.skill(id), n, wat: `Te koop als je ${n} sterren hebt voor ${naam}.` }), niveau = (n) => ({ nu: (g) => g.state.level, n, wat: `Te koop vanaf niveau ${n}.` });
 export const EIS = {
-  kas: ster('tuin', 'tuinieren', 6), keuken: ster('koken', 'koken', 7), hottub: niveau(15), flipperkast: niveau(10), aquarium: ster('dieren', 'dieren', 5), motor: ster('buurt', 'burenhulp', 7),
-  jukebox: { nu: (g) => (g.state.band && g.state.band.done ? 1 : 0), n: 1, wat: 'Te koop als je met je band hebt opgetreden op het feest van Patricia.' },
-  massagestoel: { nu: (g) => g.state.helped, n: 40, wat: 'Te koop als je veertig klusjes voor Sabine hebt gedaan. Dan heb je hem echt nodig.' },
-  pooltafel: { nu: (g) => g.state.quest.i, n: STORY.length, wat: 'Te koop als je alle opdrachten uit het verhaal hebt gedaan.' },
+  kas: ster('tuin', 'tuinieren', 4), keuken: ster('koken', 'koken', 4), hottub: niveau(12), flipperkast: niveau(6), aquarium: ster('dieren', 'dieren', 3), motor: ster('buurt', 'burenhulp', 4),
+  jukebox: { nu: (g) => (g.state.band && g.state.band.n) || 0, n: 3, wat: 'Te koop als je drie keer met je band hebt geoefend.' },
+  massagestoel: { nu: (g) => g.state.helped, n: 20, wat: 'Te koop als je twintig klusjes voor Sabine hebt gedaan. Dan heb je hem echt nodig.' },
+  pooltafel: { nu: (g) => g.state.quest.i, n: 10, wat: 'Te koop als je tien opdrachten uit het verhaal hebt gedaan.' },
 };
 export const PLAN_KEYS = Object.keys(PLANS);
 Object.assign(PLANS, CAVE); // de spullen voor de mancave sta je ook voor te sparen, in hun eigen tabblad

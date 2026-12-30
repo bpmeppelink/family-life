@@ -21,9 +21,9 @@ export class Score {
     const r = this.rec(key), paid = (this.s.today[`potje:${key}`] || 0) < PAID;
     return { coins: paid ? COINS[stars] : 0, xp: paid ? XP[stars] : 0, record: pts !== null && r.pts !== undefined && (low ? pts < r.pts : pts > r.pts) };
   }
-  award(key, stars, pts = null, low = false) {
+  award(key, stars, pts = null, low = false, perfect = false) {
     const s = this.s, w = this.look(key, stars, pts, low), old = this.medals(key), r = { ...this.rec(key) }, k = `potje:${key}`;
-    s.today[k] = (s.today[k] || 0) + 1; r.best = Math.max(r.best, stars); if (stars === 3) r.three++;
+    s.today[k] = (s.today[k] || 0) + 1; r.best = Math.max(r.best, stars); if (stars === 3) r.three++; if (perfect) r.perf = (r.perf || 0) + 1; // foutloos: alleen voor de eer, geen munten
     if (pts !== null && (r.pts === undefined || w.record)) { r.pts = pts; r.low = low; }
     s.stars = { ...s.stars, [key]: r }; s.coins += w.coins; if (w.xp) this.g.prog.xp(w.xp);
     const m = this.medals(key); if (m > old) {

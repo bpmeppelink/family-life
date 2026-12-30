@@ -57,7 +57,7 @@ Object.assign(MiniGames.prototype, {
       if (play) { P.rect(82, 40, 100, 7, '#1c1020'); P.rect(83, 41, 98, 5, '#50304c'); P.rect(83, 41, 98 * G.on / (beats * beat), 5, '#ff6cac'); P.rect(83, 41, 98 * G.on / (beats * beat), 1, '#ffc0dc'); for (const q of STAR) P.rect(83 + 98 * q, 40, 1, 7, '#ffe858'); }
       G.wordT = Math.max(0, G.wordT - dt); if (G.wordT) text(x, G.word, W / 2, 66 + G.wordT * 8, 22, '#ffe858');
       if (t < lead) text(x, t < 0.8 ? song.name : t < 1.6 ? 'Klaar?' : 'Dansen!', W / 2, 74, 26, '#ffffff');
-      if (t > end && !this.over) { const v = G.part(), n = STAR.filter((q) => v > q).length; this.finish(n, ['Je danst als een tuinhek', 'Je heupen komen los!', 'Iedereen kijkt naar jou!', 'De koning van de dansvloer!'][n], n); }
+      if (t > end && !this.over) { const v = G.part(), n = STAR.filter((q) => v > q).length; G.perfect = v > 0.92; this.finish(n, ['Je danst als een tuinhek', 'Je heupen komen los!', 'Iedereen kijkt naar jou!', 'De koning van de dansvloer!'][n], n); }
     };
     return G;
   },

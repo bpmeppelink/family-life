@@ -67,7 +67,7 @@ Object.assign(MiniGames.prototype, {
       G.goodT = Math.max(0, (G.goodT || 0) - dt); if (G.goodT) text(x, G.good, 132, 76 + G.goodT * 20, 22, G.good === 'Perfect!' ? '#ffe858' : '#c8ff98'); if (G.combo > 3) text(x, `${G.combo} op rij`, 232, 168, 17, '#ffffff');
       if (vrij) return;
       if (t < lead - 0.3) text(x, t < 0.9 ? 'Klaar?' : t < 1.6 ? 'En...' : 'Spelen!', 132, 84, 28, '#ffffff');
-      if (t > last + 0.7 && !this.over) { const k = (G.hit - Math.max(0, G.stray - notes.length * 0.1) * 0.35) / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; this.finish(s, ['De kippen vonden het mooi', 'Dat swingt al een beetje!', 'Wat een optreden!', 'De hele buurt klapt!'][s], s); }
+      if (t > last + 0.7 && !this.over) { const k = (G.hit - Math.max(0, G.stray - notes.length * 0.1) * 0.35) / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; G.perfect = G.hit === notes.length && !G.stray; this.finish(s, ['De kippen vonden het mooi', 'Dat swingt al een beetje!', 'Wat een optreden!', 'De hele buurt klapt!'][s], s); }
     };
     return G;
   },

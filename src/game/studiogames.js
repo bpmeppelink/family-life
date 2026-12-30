@@ -75,7 +75,7 @@ Object.assign(MiniGames.prototype, {
       x.restore();
       G.goodT = Math.max(0, (G.goodT || 0) - dt); if (G.goodT) text(x, G.good, LX + LW * 2, 92 + G.goodT * 20, 22, G.good === 'Perfect!' ? '#ffe858' : '#c8ff98'); if (G.combo > 3) text(x, `${G.combo} op rij`, 44, 66, 17, '#ffffff');
       if (t < lead - 0.3) text(x, t < 0.9 ? 'Klaar?' : t < 1.6 ? 'En...' : 'Spelen!', LX + LW * 2, 92, 26, '#ffffff');
-      if (t > last + 0.7 && !this.over) { const k = (G.hit - Math.max(0, G.stray - notes.length * 0.1) * 0.35) / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; this.finish(s, ['De kippen vonden het mooi', 'Dat swingt al een beetje!', 'Wat een optreden!', 'De hele buurt klapt!'][s], s); }
+      if (t > last + 0.7 && !this.over) { const k = (G.hit - Math.max(0, G.stray - notes.length * 0.1) * 0.35) / notes.length, s = k > 0.85 ? 3 : k > 0.55 ? 2 : k > 0.2 ? 1 : 0; G.perfect = G.hit === notes.length && !G.stray; this.finish(s, ['De kippen vonden het mooi', 'Dat swingt al een beetje!', 'Wat een optreden!', 'De hele buurt klapt!'][s], s); }
     };
     return G;
   },
@@ -87,7 +87,7 @@ Object.assign(MiniGames.prototype, {
     G.draw = (x, dt) => {
       const P = new Pen(x), pour = (this.down || G.kb) && this.time > 0.35 && !this.over; x.drawImage(TAP, 0, 0, W, H);
       if (pour) { G.touched = true; G.v = Math.min(0.5, G.v + dt * 0.45); G.lv += (0.14 + G.v) * dt; G.foam = Math.min(1, G.foam + dt * 1.4); if (this.time - (G.s || 0) > 0.25) { G.s = this.time; this.sfx('water'); } }
-      else { G.v = 0; if (G.touched && !this.over && !G.kb && (G.lv > 0.12 || G.release)) { const d = Math.abs(G.lv - goal), s = d < 0.045 * tol ? 3 : d < 0.1 * tol ? 2 : d < 0.22 ? 1 : 0; this.finish(s, ['Dat is meer schuim dan bier', 'Proost! Nog even oefenen', 'Proost! Mooi getapt', 'Perfect getapt. Proost!'][s], s); } }
+      else { G.v = 0; if (G.touched && !this.over && !G.kb && (G.lv > 0.12 || G.release)) { const d = Math.abs(G.lv - goal), s = d < 0.045 * tol ? 3 : d < 0.1 * tol ? 2 : d < 0.22 ? 1 : 0; G.perfect = d < 0.02 * tol; this.finish(s, ['Dat is meer schuim dan bier', 'Proost! Nog even oefenen', 'Proost! Mooi getapt', G.perfect ? 'Tot op de druppel! Proost!' : 'Wat een kraag. Proost!'][s], s); } }
       if (G.lv > 1.06 && !this.over) { this.puff(132, 76, ['#ffffff', '#f0b838'], 26, 120, 200, 3, 1); this.finish(0, 'Oeps, hij loopt over!', 0); }
       // de hendel kantelt mee als je tapt
       G.kan = (G.kan || 0) + ((pour ? 1 : 0) - (G.kan || 0)) * Math.min(1, dt * 14); x.save(); x.translate(132, 44); x.rotate(G.kan * 0.95); x.drawImage(LOS, 0, 0, 16, 34, -8, -33, 16, 34); x.restore();
@@ -128,7 +128,7 @@ Object.assign(MiniGames.prototype, {
       G.ob = G.ob.filter((o) => o.x - G.x > -40);
       if (!this.over || this.over > 1.2) { const loop = go && G.y === 0, hop = loop ? Math.abs(Math.sin(this.time * 16)) * 2 : 0, f = G.y > 0 ? 3 : loop ? Math.floor(this.time * 13) % 3 : 1, s = Math.max(4, 12 - G.y * 0.12); P.ellipse(cx, gy + 3, s, 2, 'rgba(12,32,16,0.45)'); if (loop && Math.random() < 0.2) this.puff(cx - 10, gy + 2, ['#c8a878', '#a88858'], 1, 14, 20, 2); x.save(); x.translate(cx, Math.round(gy + 4 - G.y - hop)); if (G.dead) x.rotate(0.5); x.drawImage(KIPLOS, f * 34, 0, 34, 34, -17, -33, 34, 34); x.restore(); }
       text(x, `${G.score}`, 24, 54, 28, '#ffffff'); if (best) text(x, `record ${best}`, 42, 53, 13, '#fff0a0', 'left');
-      if (G.dead && !this.over) { G.dead -= dt; if (G.dead <= 0) { const s = G.score >= 20 ? 3 : G.score >= 10 ? 2 : G.score >= 4 ? 1 : 0; this.finish(G.score, G.score > best ? `Nieuw record: ${G.score}!` : `Je sprong ${G.score} keer!`, s, G.score); } }
+      if (G.dead && !this.over) { G.dead -= dt; if (G.dead <= 0) { const s = G.score >= 20 ? 3 : G.score >= 10 ? 2 : G.score >= 4 ? 1 : 0; G.perfect = G.score >= 40; this.finish(G.score, G.score > best ? `Nieuw record: ${G.score}!` : `Je sprong ${G.score} keer!`, s, G.score); } }
     };
     return G;
   },

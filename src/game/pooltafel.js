@@ -5,7 +5,7 @@ import { PoolSpel, HANS, ANDER } from './poolspel.js';
 import { GASTEN, PRAAT } from './poolgasten.js';
 import { PoolGeluid } from './poolgeluid.js';
 import { TW, TH, R, LIJST, GATEN, KOP, kleurVan } from './poolmaten.js';
-import { sterren, ster, VALT, LAND } from './ster.js';
+import { sterren, ster, VALT, LAND, REGEN, perfectTekst } from './ster.js';
 import { hansFace } from './portraits.js';
 import { CROSS } from './ui.js';
 import vloer from '../images/pool/vloer.webp';
@@ -89,10 +89,10 @@ export class Pooltafel {
     const S = this.S, q = this.g.score, s = this.s, win = wie === HANS; this.muziek(''); this.tekst = null;
     if (!this.gast) { this.potjes++; this.laatste = { oefen: true, beurten: S.beurten }; this.geluid('winst', {}); this.uitslag = { t: 0, st: 0, kop: 'Tafel leeg!', regels: [`In ${S.beurten} stoten. Langste serie: ${S.langst}.`], klonk: 9 }; this.el.classList.add('uit'); return; }
     const over = S.rest(ANDER), st = win ? (over >= this.gast.nog ? 3 : 2) : S.groep[HANS] !== null && S.rest(HANS) <= 1 ? 1 : 0, w = q.look('pool', st, S.langst), kampioen = win && this.gast.k === 'anita' && !poolstand(s, 'anita')[0], i = GASTEN.indexOf(this.gast), nieuw = win && i + 1 < GASTEN.length && !this.vrij(i + 1);
-    const b = poolstand(s, this.gast.k), n = [b[0] + (win ? 1 : 0), b[1] + (win ? 0 : 1)]; s.poolbord = { ...s.poolbord, [this.gast.k]: n }; q.award('pool', st, S.langst); this.g.saver.soon(); this.potjes++; this.laatste = { win, naam: this.gast.naam, stand: n, kampioen }; this.zeg(win ? 'verliest' : 'wint');
+    const b = poolstand(s, this.gast.k), n = [b[0] + (win ? 1 : 0), b[1] + (win ? 0 : 1)]; s.poolbord = { ...s.poolbord, [this.gast.k]: n }; const perfect = st === 3 && !S.fouten; q.award('pool', st, S.langst, false, perfect); // perfect: drie sterren zonder een enkele fout this.g.saver.soon(); this.potjes++; this.laatste = { win, naam: this.gast.naam, stand: n, kampioen }; this.zeg(win ? 'verliest' : 'wint');
     const waarom = { wit8: win ? `${this.gast.naam} stootte ook wit erin` : 'De witte bal viel er ook in', vroeg8: win ? `${this.gast.naam} speelde de 8 te vroeg` : 'De 8 viel te vroeg' }[hoe];
     const r = [waarom, kampioen ? 'Poolkampioen van Ezinge! Je krijgt een gouden keu.' : nieuw ? `${GASTEN[i + 1].naam} wil nu ook tegen je spelen` : st === 2 ? `Drie sterren: win als ${this.gast.naam} nog ${this.gast.nog} ${this.gast.nog === 1 ? 'bal' : 'ballen'} heeft` : '', [w.record ? 'Nieuw record!' : '', `Langste serie: ${S.langst}`, w.coins ? `+${w.coins} ${w.coins === 1 ? 'munt' : 'munten'}` : ''].filter(Boolean).join('   ')].filter(Boolean);
-    this.uitslag = { t: 0, st, kop: win ? 'Gewonnen!' : `${this.gast.naam} wint`, regels: r, klonk: 0, win }; this.geluid(win ? 'winst' : 'verlies', {}); if (win) this.confetti(kampioen ? 160 : 70); this.el.classList.add('uit');
+    this.uitslag = { t: 0, st, perfect, kop: win ? 'Gewonnen!' : `${this.gast.naam} wint`, regels: r, klonk: 0, win }; this.geluid(win ? 'winst' : 'verlies', {}); if (win) this.confetti(kampioen ? 160 : 70); this.el.classList.add('uit');
   }
   // ---------- vingers ----------
   get mijn() { const S = this.S; return S && !this.slag && !S.klaar && S.beurt === HANS && (S.fase === 'richt' || S.fase === 'plaats'); }
@@ -227,7 +227,7 @@ export class Pooltafel {
     for (const [n, tx, go] of [['oefen', 'Oefenen', false], ['speel', 'Spelen', true]]) { const [a, b, w, h] = K[n]; x.globalAlpha = go && !open ? 0.4 : 1; x.fillStyle = '#0c0406'; x.fillRect(a - 1, b - 1, w + 2, h + 3); x.fillStyle = go ? '#1c8844' : '#8c4c20'; x.fillRect(a, b, w, h); x.fillStyle = go ? '#2cb05c' : '#c07838'; x.fillRect(a + 1, b + 1, w - 2, h - 5); x.fillStyle = go ? '#98f0a8' : '#ffd090'; x.fillRect(a + 1, b + 1, w - 2, 1); this.T(x, tx, a + w / 2, b + 20, go ? 24 : 19, '#ffffff'); x.globalAlpha = 1; }
   }
   eind(x, dt) {
-    const u = this.uitslag, m = Math.round(this.W / 2), y = this.by; u.t += dt; const wacht = 0.5, t = u.t - wacht; if (t < 0) return; x.fillStyle = `rgba(12,4,12,${Math.min(0.72, t * 3)})`; x.fillRect(this.bx, y - 2, BW, BH + 4); const c = u.kop.startsWith('Tafel') ? 60 : 84; if (this.gast) { sterren(x, t, u.st, { cx: m, cy: y + 52, straal: 90 }); while (u.klonk < u.st && t > VALT(u.klonk)) { this.g.sound.ster(u.klonk, u.klonk === u.st - 1, this.g.sound.ctx.currentTime + (LAND(0) - VALT(0))); u.klonk++; } }
-    if (t > 0.15) { this.T(x, u.kop, m, y + c + 30, 40, u.win === false ? '#ff9080' : '#ffe058'); u.regels.forEach((r, i) => this.T(x, r, m, y + c + 52 + i * 18, i === u.regels.length - 1 ? 18 : 19, i === u.regels.length - 1 ? '#ffffff' : '#ffd8a0')); }
+    const u = this.uitslag, m = Math.round(this.W / 2), y = this.by; u.t += dt; const wacht = 0.5, t = u.t - wacht; if (t < 0) return; x.fillStyle = `rgba(12,4,12,${Math.min(0.72, t * 3)})`; x.fillRect(this.bx, y - 2, BW, BH + 4); const c = u.kop.startsWith('Tafel') ? 60 : 84; if (this.gast) { sterren(x, t, u.st, { cx: m, cy: y + 52, straal: 90, perfect: u.perfect }); if (u.perfect && !u.regen && t >= REGEN) { u.regen = true; this.g.sound.perfect(); } while (u.klonk < u.st && t > VALT(u.klonk)) { this.g.sound.ster(u.klonk, u.klonk === u.st - 1, LAND(0) - VALT(0)); u.klonk++; } }
+    if (t > 0.15) { if (u.perfect && t >= REGEN) perfectTekst(x, t, m, y + c + 30, 40); else this.T(x, u.kop, m, y + c + 30, 40, u.win === false ? '#ff9080' : '#ffe058'); u.regels.forEach((r, i) => this.T(x, r, m, y + c + 52 + i * 18, i === u.regels.length - 1 ? 18 : 19, i === u.regels.length - 1 ? '#ffffff' : '#ffd8a0')); }
   }
 }

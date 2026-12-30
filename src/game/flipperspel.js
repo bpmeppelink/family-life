@@ -5,6 +5,7 @@ import { BANEN } from './flipperbaan.js';
 export const KOEIEN = ['Klaartje', 'Bertha', 'Truus', 'Mina', 'Dora', 'Roza'];
 const LEEG3 = () => [false, false, false];
 export const STERREN = [200000, 750000, 2000000]; // punten voor een, twee en drie sterren; elke medaille legt de lat 15% hoger
+export const PERFECT = 5000000;
 
 export class FlipSpel {
   constructor(uit = () => {}, zaad = 7) {

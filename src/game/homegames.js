@@ -28,7 +28,7 @@ const FOLDS = [{ ax: 'x', at: 56, d: 1 }, { ax: 'x', at: 84, d: -1 }, { ax: 'y',
 Object.assign(MiniGames.prototype, {
   // ---------- kleren opvouwen: veeg met de pijl mee ----------
   vouwen() {
-    const G = { par: [9.5, 14], text: 'Veeg met de pijl mee om te vouwen!', n: 0, i: 0, t: -1, inn: 0, out: 0, stack: [] };
+    const G = { par: [9.5, 14, 6], text: 'Veeg met de pijl mee om te vouwen!', n: 0, i: 0, t: -1, inn: 0, out: 0, stack: [] };
     let cur, part, back, from = null; const folds = () => (CLOTHES[G.n].broek ? FOLDS2 : FOLDS);
     const load = () => { cur = kleed(CLOTHES[G.n].k); G.i = 0; G.inn = 1; }; load();
     const cut = (f) => { // het stuk dat omslaat, van voren en gespiegeld
@@ -73,7 +73,7 @@ Object.assign(MiniGames.prototype, {
       g.save(); g.beginPath(); for (let y = 14; y < 147; y++) { const ny = (y + 0.5 - 80) / 65, w = Math.round(Math.sqrt(Math.max(0, 1 - ny * ny)) * 61); g.rect(132 - w, y, w * 2, 1); } g.clip(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.translate(264, 0); g.scale(-1, 1); if (ih) g.drawImage(im, 132 - iw / 2, 28, iw, ih); g.restore();
     });
     const front = layer((p, g) => { g.globalAlpha = 0.25; p.poly([[92, 52], [112, 30], [120, 30], [84, 72]], '#ffffff'); p.poly([[84, 84], [128, 32], [132, 32], [84, 92]], '#ffffff'); });
-    return this._wipe({ par: [6, 10], clean: () => bg, front, areas: [[70, 14, 124, 132, true]], tool: SPONS(), r: 14, text: 'Poets de spiegel met je vinger!', done: 'Kijk eens aan, wat een knappe vent!', paint: (p, [ax, ay, aw, ah]) => {
+    return this._wipe({ par: [3.6, 6.5, 2.1], clean: () => bg, front, areas: [[70, 14, 124, 132, true]], tool: SPONS(), r: 14, text: 'Poets de spiegel met je vinger!', done: 'Kijk eens aan, wat een knappe vent!', paint: (p, [ax, ay, aw, ah]) => {
       // aangeslagen glas: grote en kleine wolken damp, aan de rand het dikst, met vegen, druppels en tandpasta
       const r = rng(5 + Math.floor(Math.random() * 99)), z = Math.floor(r() * 90), vlek = (x, y, q) => { const i = Math.floor(x / q), j = Math.floor(y / q), u = x / q - i, v = y / q - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hash(i, j, z) * (1 - a) + hash(i + 1, j, z) * a) * (1 - b) + (hash(i, j + 1, z) * (1 - a) + hash(i + 1, j + 1, z) * a) * b; };
       const DAMP = ['rgba(116,144,156,0.93)', 'rgba(136,164,172,0.95)', 'rgba(158,182,188,0.96)', 'rgba(182,202,204,0.97)', 'rgba(208,222,220,0.98)'], DRUP = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
@@ -87,7 +87,7 @@ Object.assign(MiniGames.prototype, {
 
   // ---------- verstopte wc: pompen met de plopper ----------
   plopper() {
-    const G = { par: [5, 8], text: 'Tik zo snel als je kunt om te pompen!', k: 0, push: 0, n: 0, end: 0 };
+    const G = { par: [5, 8, 3.2], text: 'Tik zo snel als je kunt om te pompen!', k: 0, push: 0, n: 0, end: 0 };
     G.tap = () => { if (G.end) return; G.push = 1; G.n++; G.k = Math.min(1, G.k + 0.085); this.sfx(G.n % 2 ? 'scrub' : 'water'); this.puff(132, 96, ['#a8d8e8', '#ffffff', '#78a088'], 7, 110, 170, 3); if (G.k > 0.55 && !G.half) { G.half = true; this.cap.textContent = 'Er zit beweging in! Nog even!'; } if (G.k >= 1) { G.end = 0.01; this.sfx('water'); for (let i = 0; i < 40; i++) this.fx.push({ x: 132, y: 92, vx: (Math.random() - 0.5) * 190, vy: -90 - Math.random() * 130, g: 260, t: 1.3, c: ['#48a8e0', '#a8e0f8', '#ffffff'][i % 3], s: 3 }); } };
     G.auto = () => G.tap();
     G.draw = (x, dt) => {

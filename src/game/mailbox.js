@@ -63,8 +63,8 @@ MiniGames.prototype.mail = function () {
   };
   const slot = () => {
     G.fase = 'eind'; for (const k of ['baas', 'henk', 'ans', 'nep']) bij[k] = ((bij[k] || 0) + 1) % POST[k].length;
-    const f = G.pt / tel, st = f > 0.93 ? 3 : f > 0.68 ? 2 : f >= 0.4 ? 1 : 0; this.finish(st, '', st); this.fx = []; this.over = this.top = 4.5;
-    $('.blad').innerHTML = `<div class="eind"><canvas class="st" width="170" height="100"></canvas><h4 class="groot">Je inbox is leeg!</h4><p>${['Je oude baas belt straks. Neem maar niet op.', 'Dat kan beter, maar iedereen heeft antwoord.', 'Bijna iedereen is tevreden over jou.', 'Op kantoor missen ze je nu nog meer.'][st]}</p>${this.win.coins ? `<small>+${this.win.coins} munten</small>` : ''}<div class="ploeg">${['baas', 'henk', 'ans'].map((k) => { const m = list.find((q) => q.soort === k); return `<img src="${foto(m, m.st)}">`; }).join('')}</div></div>`;
+    const f = G.pt / tel, st = f > 0.93 ? 3 : f > 0.68 ? 2 : f >= 0.4 ? 1 : 0; G.perfect = f >= 1; this.finish(st, '', st); this.fx = []; this.over = this.top = 4.5;
+    $('.blad').innerHTML = `<div class="eind"><canvas class="st" width="170" height="100"></canvas><h4 class="groot">Je inbox is leeg!</h4><p>${this.perfect ? 'Perfect! ' : ''}${['Je oude baas belt straks. Neem maar niet op.', 'Dat kan beter, maar iedereen heeft antwoord.', 'Bijna iedereen is tevreden over jou.', 'Op kantoor missen ze je nu nog meer.'][st]}</p>${this.win.coins ? `<small>+${this.win.coins} munten</small>` : ''}<div class="ploeg">${['baas', 'henk', 'ans'].map((k) => { const m = list.find((q) => q.soort === k); return `<img src="${foto(m, m.st)}">`; }).join('')}</div></div>`;
     $('.lijst').innerHTML = list.map(rij).join(''); $('.bar em').textContent = teller();
   };
   el.addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (b) kies(b.dataset.o); else if (G.fase === 'typ' || G.fase === 'eind') kies(''); });
@@ -72,7 +72,7 @@ MiniGames.prototype.mail = function () {
     const b = [...el.querySelectorAll('[data-o]')].filter((q) => !q.disabled), d = /^Digit([1-4])$/.exec(c); if (G.fase === 'typ' || G.fase === 'eind') { kies(''); return; }
     if (d && b[d[1] - 1]) kies(b[d[1] - 1].dataset.o); else if (c === 'Delete' || c === 'Backspace') kies('weg'); else if (/^(Space|Enter|KeyE)$/.test(c)) { if (b[G.sel]) kies(b[G.sel].dataset.o); } else if (/^(Arrow|Key[WASD])/.test(c) && b.length) { G.sel = (G.sel + (/Down|Right|KeyS|KeyD/.test(c) ? 1 : -1) + b.length) % b.length; b.forEach((q, i) => q.classList.toggle('op', i === G.sel)); }
   };
-  G.draw = () => {}; G.slot = (_, t) => { const c = $('.st'), x = c && c.getContext('2d'); if (!x) return; x.clearRect(0, 0, 170, 100); sterren(x, t, this.stars, { cx: 85, cy: 78, maat: 'midden', tussen: 42, boog: 4, licht: true }); }; G.einde = () => { clearInterval(typ); klok.forEach(clearTimeout); el.remove(); win.classList.remove('mailwin'); };
+  G.draw = () => {}; G.slot = (_, t) => { const c = $('.st'), x = c && c.getContext('2d'); if (!x) return; x.clearRect(0, 0, 170, 100); sterren(x, t, this.stars, { cx: 85, cy: 78, maat: 'midden', tussen: 42, boog: 4, licht: true, perfect: this.perfect }); }; G.einde = () => { clearInterval(typ); klok.forEach(clearTimeout); el.remove(); win.classList.remove('mailwin'); };
   G.quit = () => { if (!list.some((m) => m.klaar)) return false; slot(); return true; }; // wat je laat liggen, telt als fout
   teken(); return G;
 };

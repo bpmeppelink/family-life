@@ -23,7 +23,7 @@ const SLOT = ['Dat ging mis', 'Net gelukt!', 'Dat ruikt heerlijk!', 'Perfect gek
 const TEMPO = [0.42, 0.48, 0.54], GOED = 0.085, PERFECT = 0.028, PUNTEN = ['mis', 'goed', 'perfect'];
 
 // wat Hans zegt als het klaar is
-export const smaak = (k, score, n) => [SOORT(k) === 'kom' ? 'Niet je mooiste salade, maar je kunt hem eten.' : 'Een beetje mislukt, maar nog te eten.', 'Dat ruikt heerlijk!', `Perfect! Je hebt genoeg voor ${n === 3 ? 'drie' : 'twee'} porties.`][score];
+export const smaak = (k, score, n) => [SOORT(k) === 'kom' ? 'Niet je mooiste salade, maar je kunt hem eten.' : 'Een beetje mislukt, maar nog te eten.', 'Dat ruikt heerlijk!', `Heerlijk! Je hebt genoeg voor ${n === 3 ? 'drie' : 'twee'} porties.`][score];
 export const sterren = (punten) => (punten >= 5 ? 3 : punten >= 3 ? 2 : punten >= 1 ? 1 : 0);
 
 const tekst = (x, t, px, py, size, col, align = 'center', rand = '#2a1410') => { x.font = `${size}px "Jersey 15"`; x.textAlign = align; if (rand) { x.fillStyle = rand; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [0, 2]]) x.fillText(t, px + a, py + b); } x.fillStyle = col; x.fillText(t, px, py); };
@@ -80,7 +80,7 @@ Object.assign(MiniGames.prototype, {
     };
     G.quit = () => { if (!G.marks.length) return false; while (G.marks.length < 3) { G.marks.push(0); G.fout.push('Weggelopen!'); } eind(0, 'Weggelopen! Nu is het mislukt'); return true; };
     G.auto = () => { if (G.step < 0) begin(); G.t0 = this.time - G.mid / G.speed; G.tap(); };
-    const eind = (st, zin) => { this.finish(st === 3 ? 2 : st ? 1 : 0, zin || SLOT[st], st); this.over = this.top = 12; };
+    const eind = (st, zin) => { G.perfect = tel() === 6; this.finish(st === 3 ? 2 : st ? 1 : 0, zin || (st === 3 && !G.perfect ? 'Dat smaakt als bij oma!' : SLOT[st]), st); this.over = this.top = 12; };
     G.draw = (x, dt) => {
       const t = this.time, P = new Pen(x);
       if (G.hold > 0 && !this.over) { G.hold -= dt; if (G.hold <= 0) { if (G.step < 2) { G.step++; zone(); } else { G.step = 3; eind(sterren(tel())); } } }
@@ -104,10 +104,10 @@ Object.assign(MiniGames.prototype, {
     // eindscherm: de sterren, en per stap hoe het ging
     G.slot = (x, t) => {
       const P = new Pen(x), w = this.win; x.fillStyle = 'rgba(30,14,24,0.5)'; x.fillRect(0, 0, W, H); bordje(P, 34, 22, 196, 144);
-      toonSterren(x, t, this.stars, { cx: 132, cy: 47, maat: 'midden', tussen: 42, boog: 4, licht: true });
+      toonSterren(x, t, this.stars, { cx: 132, cy: 47, maat: 'midden', tussen: 42, boog: 4, licht: true, perfect: this.perfect });
       STAPPEN.forEach((s, i) => { if (t < 0.9 + i * 0.12) return; const v = G.marks[i], y = 76 + i * 17; bolletje(P, 48, y - 5, v, 5); tekst(x, s.kort, 60, y, 15, '#5a2410', 'left', null); tekst(x, v ? `${PUNTEN[v]}  +${v}` : G.fout[i].toLowerCase().replace('!', ''), 220, y, 15, v === 2 ? '#a86400' : v ? '#2c7828' : '#b83018', 'right', null); });
       if (t < 1.3) return; P.rect(44, 116, 176, 1, '#c88848'); const n = tel(), st = this.stars; tekst(x, `${n} ${n === 1 ? 'punt' : 'punten'}`, 48, 129, 15, '#5a2410', 'left', null);
-      tekst(x, st === 3 ? (w.coins ? `+${w.coins} ${w.coins === 1 ? 'munt' : 'munten'}` : 'Mooier kan niet') : `Bij ${[1, 3, 5][st]} ${st ? 'punten' : 'punt'}: ${st + 1} ${st ? 'sterren' : 'ster'}`, 220, 129, st === 3 ? 15 : 13, st === 3 ? '#a86400' : '#8c4c28', 'right', null);
+      tekst(x, st === 3 ? (w.coins ? `+${w.coins} ${w.coins === 1 ? 'munt' : 'munten'}` : this.perfect ? 'Foutloos!' : 'Bijna foutloos') : `Bij ${[1, 3, 5][st]} ${st ? 'punten' : 'punt'}: ${st + 1} ${st ? 'sterren' : 'ster'}`, 220, 129, st === 3 ? 15 : 13, st === 3 ? '#a86400' : '#8c4c28', 'right', null);
       if (t % 1 < 0.7) tekst(x, 'Tik om verder te gaan', 132, 153, 16, '#b83018', 'center', null);
     };
     return G;

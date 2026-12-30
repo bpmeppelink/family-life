@@ -6,7 +6,7 @@ import { DartGeluid } from './dartgeluid.js';
 import { Keuze } from './dartkeuze.js';
 import { PRAAT } from './dartpraat.js';
 import { portrait, hansFace, PASTOOR, ACTIVIST } from './portraits.js';
-import { sterren, STERTIJD, VALT, LAND } from './ster.js';
+import { sterren, STERTIJD, VALT, LAND, REGEN, perfectTekst } from './ster.js';
 import { CROSS } from './ui.js';
 import P from './dartdelen.js';
 import muur from '../images/darts/muur.webp';
@@ -114,9 +114,9 @@ export class Dartspel {
   // sterren, munten en record gaan door dezelfde molen als bij de andere spelletjes. De eerste speler telt, dat is de baas van de mancave
   einde() {
     const S = this.S, ik = S.sp[0], g = this.g, s = g.state, st = ik.st, gem = gemiddeld(ik), won = S.wint === 0, D = Math.max(-1, ...S.sp.map((q) => DORP.findIndex((d) => d.id === q.wie))), k = 1 + this.lvl * 0.1, telt = !ik.wie && (won || st.d >= 9); this.zd = 1; this.fase = 'eind'; this.balk = null;
-    const n = !telt ? 0 : Math.max([25, 45, 65].filter((v) => gem >= v * k).length, won && D >= 0 ? (D >= 7 ? 3 : D >= 3 ? 2 : 1) : 0), w = telt ? g.score.look('darts', n, st.hoog) : { coins: 0 }; if (telt) g.score.award('darts', n, st.hoog);
+    const n = !telt ? 0 : Math.max([25, 45, 65].filter((v) => gem >= v * k).length, won && D >= 0 ? (D >= 7 ? 3 : D >= 3 ? 2 : 1) : 0), w = telt ? g.score.look('darts', n, st.hoog) : { coins: 0 }; const perfect = n === 3 && st.max > 0; if (telt) g.score.award('darts', n, st.hoog, false, perfect); // perfect: drie sterren met een 180 erin
     if (telt) { const r = s.dartrec || {}; s.dartrec = { hoog: Math.max(r.hoog || 0, st.hoog), uit: Math.max(r.uit || 0, st.uit), max: (r.max || 0) + st.max, gem: Math.max(r.gem || 0, Math.round(gem * 10) / 10) }; if (won) { s.dartwinst = { ...s.dartwinst }; for (const q of S.sp) if (q.wie) s.dartwinst[q.wie] = (s.dartwinst[q.wie] || 0) + 1; } }
-    g.saver.soon(); this.uitslag = { n: st.hoog, st: n, munten: w.coins, record: w.record, won, wint: S.sp[S.wint].n, tegen: S.sp.filter((q) => q.wie).map((q) => q.n), solo: S.sp.length === 1, t: 0, klonk: 0 }; this.muziek('menu');
+    g.saver.soon(); this.uitslag = { n: st.hoog, st: n, perfect, munten: w.coins, record: w.record, won, wint: S.sp[S.wint].n, tegen: S.sp.filter((q) => q.wie).map((q) => q.n), solo: S.sp.length === 1, t: 0, klonk: 0 }; this.muziek('menu');
   }
   spat(x, y, kl, n, v) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, q = v * (0.3 + Math.random() * 0.8); this.fx.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - 20, g: 190, t: 0.3 + Math.random() * 0.4, c: kl[i % kl.length], s: Math.random() < 0.4 ? 2 : 1 }); } }
   confetti(n) { for (let i = 0; i < n; i++) this.fx.push({ x: (Math.random() - 0.5) * 330, y: -150 - Math.random() * 150, vx: 0, vy: 60 + Math.random() * 80, g: 30, t: 3.6, c: ['#ffd040', '#ff5868', '#58b0ff', '#58e080', '#ffffff'][i % 5], s: 2, w: Math.random() * 6 }); }
@@ -194,8 +194,8 @@ export class Dartspel {
     const S = this.S, N = S.sp.length, u = klem((2.6 - this.ft) * 3), weg = klem(this.ft * 5); x.globalAlpha = Math.min(u, weg); x.fillStyle = 'rgba(16,6,20,0.8)'; x.fillRect(0, this.by - 74, this.x0 + PX - 4, 148); x.globalAlpha = weg; const w = N > 2 ? 58 : 76, h = N > 2 ? 68 : 90, g = N > 2 ? 9 : 40, b0 = this.bx - (N * w + (N - 1) * g) / 2; S.sp.forEach((q, i) => { const s = Math.round((1 - klem((2.6 - this.ft) * 3 - i * 0.4) ** 0.5) * (i % 2 ? 200 : -200)); this.gezicht(x, Math.round(b0 + i * (w + g)) + s, this.by - 62, w, h, i); T(x, N > 2 ? q.n.split(' ').pop() : q.n, b0 + i * (w + g) + w / 2 + s, this.by - 62 + h + 15, 15, KL[i]); }); if (N === 2) T(x, 'TEGEN', this.bx, this.by - 14, 15, '#ffe058'); T(x, `${S.opt.start}, ${formaat(S.opt)}`, this.bx, this.by + 64, 15, '#ffffff'); x.globalAlpha = 1;
   }
   slot(x, dt) {
-    const u = this.uitslag, cx = this.bx, by = this.by; u.t += dt; x.fillStyle = `rgba(16,6,20,${Math.min(0.72, u.t * 2)})`; x.fillRect(0, 0, this.x0 + PX - 4, this.H); T(x, u.solo ? 'Klaar!' : `${u.wint} wint!`, cx, by - 92, 30, KL[this.S.wint]);
-    sterren(x, u.t, u.st, { cx, cy: by - 38, straal: 160 }); const s = this.g.sound; while (!this.klok && u.klonk < u.st * 2 && u.t >= (u.klonk % 2 ? LAND : VALT)(u.klonk >> 1)) { const i = u.klonk++; s[i % 2 ? 'ster' : 'val'](i >> 1, i === u.st * 2 - 1); }
+    const u = this.uitslag, cx = this.bx, by = this.by; u.t += dt; x.fillStyle = `rgba(16,6,20,${Math.min(0.72, u.t * 2)})`; x.fillRect(0, 0, this.x0 + PX - 4, this.H); if (!(u.perfect && u.t >= REGEN)) T(x, u.solo ? 'Klaar!' : `${u.wint} wint!`, cx, by - 92, 30, KL[this.S.wint]);
+    sterren(x, u.t, u.st, { cx, cy: by - 38, straal: 160, perfect: u.perfect }); if (u.perfect) perfectTekst(x, u.t, cx, by - 92, 34); if (u.perfect && !this.klok && !u.regen && u.t >= REGEN) { u.regen = true; this.g.sound.perfect(); } const s = this.g.sound; while (!this.klok && u.klonk < u.st * 2 && u.t >= (u.klonk % 2 ? LAND : VALT)(u.klonk >> 1)) { const i = u.klonk++; s[i % 2 ? 'ster' : 'val'](i >> 1, i === u.st * 2 - 1); }
     if (u.t > STERTIJD) { T(x, u.record ? `Nieuw record: ${u.n} in één beurt!` : `Je hoogste beurt was ${u.n}`, cx, by + 12, 15, '#ffe8a8'); if (u.munten) T(x, `+${u.munten} ${u.munten === 1 ? 'munt' : 'munten'}`, cx, by + 28, 15, '#ffd070'); }
     this.knoppen = [{ s: 'Revanche', kl: 'groen', x: cx - 84, y: by + 40, w: 168, h: 32, m: 22, fn: () => this.nogeens() }, { s: 'Andere partij', x: cx - 84, y: by + 78, w: 96, h: 26, m: 15, fn: () => this.kiezen() }, { s: 'Stoppen', kl: 'rood', x: cx + 18, y: by + 78, w: 66, h: 26, m: 15, fn: () => this.dicht() }]; if (u.t > 0.6) this.knoppen.forEach((k) => knop(x, k));
   }
