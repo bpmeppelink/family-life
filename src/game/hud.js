@@ -188,7 +188,7 @@ export class Hud {
   // raakt dit vak (in wereldpixels op het scherm) iets van de knoppen of balken? Dan moet een tekstwolkje opzij
   bezet(x, y, w, h) {
     const k = this.g.S / Math.min(window.devicePixelRatio || 1, 3); x *= k; y *= k; w *= k; h *= k;
-    return ['#l2dr', '#l2top', '#l2clock'].some((q) => { const r = this.$(q).getBoundingClientRect(); return r.width && x < r.right && x + w > r.left && y < r.bottom && y + h > r.top; });
+    return ['#l2dr', '#l2doel', '#l2top', '#l2clock'].some((q) => { const r = this.$(q).getBoundingClientRect(); return r.width && x < r.right && x + w > r.left && y < r.bottom && y + h > r.top; });
   }
   saved() { const el = this.$('#l2saved'); el.classList.add('show'); clearTimeout(this._svT); this._svT = setTimeout(() => el.classList.remove('show'), 1800); }
   mount() { document.body.append(this.el, this.menus.el, this.mini.el); }
