@@ -1,6 +1,7 @@
 # Het app-icoon (startscherm van de telefoon) met de hele titel van het spel erin. Drie ontwerpen: avond, huis en hart.
-# Gebruik: python3 scripts/icoon.py <Lilita One ttf> <ontwerp> (schrijft public/icoon/) of met een map erbij voor een los voorbeeld.
+# Gebruik: python3 scripts/icoon.py <Lilita One ttf> <ontwerp> (schrijft public/icoon-valley/) of met een map erbij voor een los voorbeeld.
 # Android laat van een maskable icoon ongeveer 87% zien, in een afgeronde vorm. De titel blijft daar ruim binnen.
+# Andere tekening? Geef de map een nieuwe naam (ook in index.html en het manifest), anders houdt Chrome het oude icoon in zijn geheugen.
 import sys
 from PIL import ImageFont, ImageFilter
 from scipy.ndimage import distance_transform_edt as afstand, gaussian_filter as vaag
@@ -88,4 +89,4 @@ if __name__ == '__main__': # een ontwerp: alle bestanden voor het spel; met een 
     im = globals()[sys.argv[2]]().img().convert('RGB')
     if len(sys.argv) > 3: im.save(f'{sys.argv[3]}/{sys.argv[2]}.png')
     else:
-        for naam, maat, rond in (('vol-512', 512, 0), ('vol-192', 192, 0), ('rond-512', 512, 1), ('rond-192', 192, 1), ('apple-180', 180, 0), ('tab-48', 48, 1)): vorm(im, maat, rond).save(f'public/icoon/{naam}.png', optimize=True)
+        for naam, maat, rond in (('vol-512', 512, 0), ('vol-192', 192, 0), ('rond-512', 512, 1), ('rond-192', 192, 1), ('apple-180', 180, 0), ('tab-48', 48, 1)): vorm(im, maat, rond).save(f'public/icoon-valley/{naam}.png', optimize=True)
