@@ -1,4 +1,4 @@
-// De tafel van de flipperkast "UFO boven Ezinge": alle wanden, banen en doelen op één plek. Het natuurkundige deel (flipperfysica.js) en de
+// De tafel van de flipperkast "Operatie Ezinge": alle wanden, banen en doelen op één plek. Het natuurkundige deel (flipperfysica.js) en de
 // tekening (scripts/flipperkast.py) lezen allebei deze maten, dus wat je ziet is precies wat de bal raakt. Eenheid = 1 beeldpunt, y naar beneden.
 export const TW = 300, TH = 640, BAL = 6.5, DIK = 2; // DIK = halve dikte van een wand
 const boog = (cx, cy, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const h = ((a + ((b - a) * i) / n) * Math.PI) / 180; return [cx + Math.cos(h) * r, cy + Math.sin(h) * r]; });
@@ -40,13 +40,13 @@ export const opBaan = (b, s) => { s = Math.min(b.len - 0.001, Math.max(0, s)); l
 // lampjes in het speelveld: [naam, x, y, soort, kleur, extra]. soort: o = rond, p = pijl (extra = hoek), b = balkje, l = letter in een rondje (extra)
 const K = { wit: '#fff4d0', geel: '#ffd838', oranje: '#ff9028', rood: '#ff4048', roze: '#ff60c0', cyaan: '#48e8ff', groen: '#58f068', paars: '#b878ff' };
 export const LAMPEN = [
-  ...['B', 'O', 'E'].map((l, i) => [`boe${i}`, 118 + i * 30, i === 1 ? 103 : 106, 'l', K.geel, l]),
-  ...['K', 'O', 'E'].map((l, i) => [`koe${i}`, 129 + i * 19, 314, 'l', K.cyaan, l]),
+  ...['B', 'A', 'M'].map((l, i) => [`boe${i}`, 118 + i * 30, i === 1 ? 103 : 106, 'l', K.geel, l]),
+  ...['T', 'N', 'T'].map((l, i) => [`koe${i}`, 129 + i * 19, 314, 'l', K.cyaan, l]),
   ['straal', 148, 340, 'p', K.groen, 0, 9], ['super', 148, 362, 'p', K.rood, 0, 8],
   ['baan0', 81, 322, 'p', K.oranje, -8, 8], ['baan1', 212, 340, 'p', K.oranje, 8, 8], ['pot0', 84, 344, 'p', K.rood, -8, 8], ['pot1', 209, 362, 'p', K.rood, 8, 8],
   ['om0', 27, 292, 'p', K.wit, 0, 7], ['om1', 263, 292, 'p', K.wit, 0, 7], ['hol', 107, 312, 'o', K.paars, 5], ['hok', 189, 312, 'o', K.geel, 5],
   ...[0, 1, 2].map((i) => [`kab${i}`, 34, 345 + i * 20, 'o', K.rood, 4]), ...[0, 1, 2].map((i) => [`kip${i}`, 252, 345 + i * 20, 'o', K.geel, 4]),
   ...[2, 3, 4, 5].map((n, i) => [`maal${n}`, 113 + i * 20, i === 0 || i === 3 ? 508 : 514, 'l', K.roze, `${n}`]),
-  ...[0, 1, 2, 3, 4, 5].map((i) => { const a = ((-150 + i * 24) * Math.PI) / 180; return [`red${i}`, 143 + Math.cos(a) * 46, 478 + Math.sin(a) * 46, 'o', K.groen, 4.5]; }),
+  ...[0, 1, 2, 3, 4, 5].map((i) => { const a = ((-150 + i * 24) * Math.PI) / 180; return [`red${i}`, 143 + Math.cos(a) * 46, 482 + Math.sin(a) * 46, 'l', K.groen, 'EZINGE'[i]]; }),
   ['nogeens', 143, 566, 'b', K.oranje, 17], ['hulp', 22, 500, 'p', K.groen, 0, 6],
 ];
