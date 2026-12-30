@@ -64,7 +64,7 @@ MiniGames.prototype.mail = function () {
   const slot = () => {
     G.fase = 'eind'; for (const k of ['baas', 'henk', 'ans', 'nep']) bij[k] = ((bij[k] || 0) + 1) % POST[k].length;
     const f = G.pt / tel, st = f > 0.93 ? 3 : f > 0.68 ? 2 : f >= 0.4 ? 1 : 0; this.finish(st, '', st); this.fx = []; this.over = this.top = 4.5;
-    $('.blad').innerHTML = `<div class="eind"><canvas class="st" width="170" height="100"></canvas><h4 class="groot">Je inbox is leeg!</h4><p>${['De baas belt straks. Neem maar niet op.', 'Dat kan beter, maar iedereen heeft antwoord.', 'Bijna iedereen is tevreden over jou.', 'Iedereen op kantoor is blij met jou.'][st]}</p>${this.win.coins ? `<small>+${this.win.coins} munten</small>` : ''}<div class="ploeg">${['baas', 'henk', 'ans'].map((k) => { const m = list.find((q) => q.soort === k); return `<img src="${foto(m, m.st)}">`; }).join('')}</div></div>`;
+    $('.blad').innerHTML = `<div class="eind"><canvas class="st" width="170" height="100"></canvas><h4 class="groot">Je inbox is leeg!</h4><p>${['Je oude baas belt straks. Neem maar niet op.', 'Dat kan beter, maar iedereen heeft antwoord.', 'Bijna iedereen is tevreden over jou.', 'Op kantoor missen ze je nu nog meer.'][st]}</p>${this.win.coins ? `<small>+${this.win.coins} munten</small>` : ''}<div class="ploeg">${['baas', 'henk', 'ans'].map((k) => { const m = list.find((q) => q.soort === k); return `<img src="${foto(m, m.st)}">`; }).join('')}</div></div>`;
     $('.lijst').innerHTML = list.map(rij).join(''); $('.bar em').textContent = teller();
   };
   el.addEventListener('click', (e) => { const b = e.target.closest('[data-o]'); if (b) kies(b.dataset.o); else if (G.fase === 'typ' || G.fase === 'eind') kies(''); });

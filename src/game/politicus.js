@@ -81,7 +81,7 @@ export class Politicus extends Bezoeker {
   update(dt) {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
     if (g.hud._dlgOpen || g.hud.mini.game) return;
-    if (this.due && this.mode === 'weg') this.awake = false; this.loop(dt, this.due, this.s.met ? `${TITLE} sjokt achterom je tuin in.` : 'Er sjokt een man in een grijs pak je tuin in.');
+    const mag = this.mag; if (mag && this.mode === 'weg') this.awake = false; this.loop(dt, mag, this.s.met ? `${TITLE} sjokt achterom je tuin in.` : 'Er sjokt een man in een grijs pak je tuin in.');
     if (!this.here || !garden || !g.regina._calm()) return;
     this.snore -= dt; if (this.snore > 0 || g.henk.wordT > 0) return; this.snore = 5 + Math.random() * 3;
     if (g.henk.here && !this.teased) { this.teased = true; g.henk.say('Wakker worden, slapjanus!', 3); } else this.say(pick(SNORE));

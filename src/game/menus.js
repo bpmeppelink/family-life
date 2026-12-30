@@ -73,17 +73,23 @@ export class Menus {
   book(tab = 'bag') { this.sel = null; this.open({ id: 'book', tab }); }
   v_book({ tab }) { return this.frame(`<div class="body">${this['t_' + tab]()}</div>`, { tabs: TABS, on: tab, cls: 'boek' }); }
   t_bag() {
-    const list = this.bagList(), cur = list.find((q) => q[0] + q[1] === this.sel) || list[0];
+    const s = this.s, list = this.bagList(), cur = list.find((q) => q[0] + q[1] === this.sel) || list[0];
     let side = '<h3>Je rugzak is leeg</h3><p>Oogst groente, raap eieren of pluk peren. Alles wat je vindt, komt hier terecht.</p>';
-    if (cur) {
+    const eerst = this.view.kruis; if (eerst && s.bag[eerst] && cur) side = this.kruisKaart(eerst, cur);
+    else if (cur) {
       const [t, k, im, n] = cur, it = ITEMS[k], food = RECIPES[k] || TAKEOUT[k] || VERS[k]; this.sel = t + k;
       const name = t === 'z' ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : t === 'w' ? 'Brandhout' : t === 'm' ? (k === 'muts' ? 'Gouden puntmuts' : 'Schatkaart') : it.name;
       const desc = t === 'z' ? `Oogst na ${CROPS[k].days} dagen water. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : t === 'm' ? (k === 'muts' ? 'Draag je hem, dan versta je Bertus ook als je nuchter bent.' : 'Van Bertus. Elke keer dat je stoned bent, vertelt hij je er een stukje bij.') : it.desc;
       side = `<div class="sl pic ${t === 'i' && GROOT[k] ? 'eten' : ''}" ${food ? 'style="height:calc(var(--u)*36);margin-top:calc(var(--u)*-6)"' : ''}><img src="${(t === 'i' && GROOT[k]) || im}"></div><h3>${name}</h3><small>${n === 1 ? '1 stuk' : `${n} stuks`}</small><p class="grow">${desc}</p>`
         + (food ? `<div class="row good">+${food.energy} energie <img class="ic" src="${this.ic.heart}">+${food.happy}</div>` : '') + (t === 'i' && it.price ? `<div class="row">Waarde ${this.coin(it.price)}</div>` : '')
-        + (food ? this.btn(k === 'melk' ? 'Opdrinken' : 'Opeten', `eat:${k}`, { go: true }) : t === 'z' ? this.btn('Zaaien', `seed:${k}`, { go: true }) : t === 'm' ? this.btn(k === 'kaart' ? 'Bekijken' : s.gnome.op ? 'Afzetten' : 'Opzetten', `gnome:${k}`, { go: true }) : k === 'wiet' ? this.btn('Joint roken', 'joint', { go: true }) : '');
+        + (food ? this.btn(k === 'melk' ? 'Opdrinken' : 'Opeten', `eat:${k}`, { go: true }) : t === 'z' ? this.btn('Zaaien', `seed:${k}`, { go: true }) : t === 'm' ? this.btn(k === 'kaart' ? 'Bekijken' : s.gnome.op ? 'Afzetten' : 'Opzetten', `gnome:${k}`, { go: true }) : k === 'wiet' ? this.btn('Joint roken', 'joint', { go: true }) : '') + (t === 'i' && this.g.reus.kruisbaar(k) ? this.btn('Kruisen', `kruis:${k}`, { go: true }) : '');
     }
-    return `<div class="grid" style="--n:9">${list.map(([t, k, im, n]) => this.slot(`pick:${t + k}`, im, n, t + k === this.sel ? 'on' : '')).join('')}${this.empty(45 - list.length)}</div><div class="side">${side}</div>`;
+    return `<div class="grid" style="--n:9">${list.map(([t, k, im, n]) => this.slot(`pick:${t + k}`, im, n, t + k === this.sel ? 'on' : eerst && !(t === 'i' && k !== eerst && this.g.reus.kruisbaar(k)) ? 'poor' : '')).join('')}${this.empty(45 - list.length)}</div><div class="side">${side}</div>`;
+  }
+  // kruisen: de eerste groente ligt vast, tik links op de tweede
+  kruisKaart(a, [t, b, im]) {
+    const ok = t === 'i' && a !== b && this.g.reus.kruisbaar(b), A = ITEMS[a].name.toLowerCase();
+    return `<h3>Kruisen</h3><div class="row" style="justify-content:center"><div class="sl pic"><img src="${GROOT[a]}"></div><h3>+</h3><div class="sl pic">${ok ? `<img src="${GROOT[b]}">` : '<h3>?</h3>'}</div></div><p class="grow">${ok ? `Vorm: ${A}. Kleur: ${ITEMS[b].name.toLowerCase()}. Mislukt het, dan ben je ze kwijt.` : 'Tik op een tweede groente in je rugzak. Die geeft de kleur.'}</p>${this.btn('Kruisen!', `kruisen:${a}+${b}`, { go: true, off: !ok })}${this.btn('Terug', 'kruis:')}`;
   }
   portrait() { return hansFace(this.g.sheet === this.g.messy); }
   // links de vaardigheden en de medailles, rechts in gewone taal: wat kan ik, wat komt er en wat moet ik doen
@@ -226,7 +232,7 @@ export class Menus {
   act(a, v) {
     const g = this.g, s = this.s, view = this.view;
     if (a === 'close') return this.close();
-    if (a === 'tab') { this.sel = null; if ('tab' in view) view.tab = v; return this.draw(); }
+    if (a === 'tab') { this.sel = null; view.kruis = ''; if ('tab' in view) view.tab = v; return this.draw(); }
     if (a === 'pick') { this.sel = v; return this.draw(); }
     if (a === 'med') { this.sel = null; view.med = true; return this.draw(); }
     if (a === 'skill') { this.sel = v; view.med = false; return this.draw(); }
@@ -236,6 +242,8 @@ export class Menus {
     if (a === 'dak') { this.close(); return g.dak.give(); }
     if (a === 'eat') { g._eat(v); return this.draw(); }
     if (a === 'joint') { this.close(); return g.joint.start(); }
+    if (a === 'kruis') { view.kruis = v; if (v) this.sel = `i${v}`; return this.draw(); }
+    if (a === 'kruisen') { this.close(); return g.reus.kruis(...v.split('+')); }
     if (a === 'gnome') { if (v === 'kaart') return g.gnome.showMap(); s.gnome.op = !s.gnome.op; return this.draw(); }
     if (a === 'seed') { g.seedKind = v; g.tool = 'seeds'; return this.close(); }
     if (a === 'buy') { if (view.tab === 'plans' || view.tab === 'cave') g.projects.buy(v); else if (view.tab === 'outfits') g.kast.buy(v); else if (view.tab === 'seeds') g.buySeed(v); else g.buyDecor(v); return this.view && this.draw(); }

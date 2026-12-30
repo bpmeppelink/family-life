@@ -1,7 +1,7 @@
 // De nacht. Om 22.00 uur luidt de kerkklok: bedtijd. De maan staat boven de tuin, en wie nog wakker is, maakt rare dingen mee.
 // Elke nacht is er hooguit één grote gebeurtenis. Je kunt erop afgaan of gaan slapen, en wat je doet merk je dagen later nog.
 // 's Ochtends kraait altijd de haan zodra de zon opkomt.
-import { moon, halo, sceneLayers, rooster, wolf, lady, postman, bat, ring, silhouette, dith } from './nachtart.js';
+import { moon, halo, droom, rooster, wolf, lady, postman, bat, ring, silhouette, dith } from './nachtart.js';
 import { canvas, PPM, vnoise, rng } from './pix.js';
 import { RUN, COOP } from './chickens.js';
 import { DOOR } from './doorbell.js';
@@ -27,8 +27,8 @@ export class Nacht {
   get live() { const l = this.d.live; return l && l.nacht ? l : null; }
   get laat() { const t = this.g.state.time; return t >= BED || t < 5 * 60; }
   // na tienen is het buiten stil: geen vrolijke muziek
-  get stil() { return !!this.kijk || !!this.live || (this.laat && this.g.floorIdx === TUIN); }
-  get bevroren() { return !!this.kijk || !!(this.live && this.live.klok); } // de klok staat stil
+  get stil() { return !!this.live || (this.laat && this.g.floorIdx === TUIN); }
+  get bevroren() { return !!(this.live && this.live.klok); } // de klok staat stil
   // gebeten door de wolf: 's nachts ben je sneller
   get speed() { return this.laat && this.d.knows('wolf') === 'ja' ? 1.25 : 1; }
   get losseSchaduw() { return (this.s.los || 0) >= this.g.state.day || !!(this.live && this.live.id === 'schaduw'); }
@@ -36,14 +36,13 @@ export class Nacht {
   // ---------- elke tel ----------
   update(dt) {
     const g = this.g, s = g.state, n = this.s, w = g.weather, h = s.time / 60; this.t += dt; this.h = h;
-    if (this._st !== s) { this._st = s; this.kijk = null; this.lok = null; this.haan = null; }
+    if (this._st !== s) { this._st = s; this.wolk = 0; this.lok = null; this.haan = null; }
     const dark = h > 12 ? g.sky.dark : 0; this.k += Math.max(-dt * 0.5, Math.min(dt * 0.5, clamp((dark - 0.5) * 3) * (1 - 0.9 * Math.max(w.over, w.k)) - this.k));
     if (g.sound) g.sound.donker = this.laat; this.sign();
-    if (this.kijk) { this.kijk.t += dt; if (this.kijk.t > this.kijk.len) this.look(false); return; }
     if (g._sleeping) return; this.cock(dt); if (g.phase !== 'play') return;
     const out = g.floorIdx === TUIN; if (this.laat) this.ambient(dt, out); if (g._switching || h < 22) return;
     const calm = this.d.calm;
-    if (n.teken !== s.day && calm) { n.teken = s.day; if (h < 23.6) { this.look(true); return; } }
+    if (n.teken !== s.day && calm) { n.teken = s.day; if (h < 23.6) { this.bedtijd(); return; } }
     if (!calm || n.dag === s.day || s.quest.i < 1 || (this.d.s.brief && !this.d.s.brief.klaar)) return;
     const id = this.today(), E = NIGHTS[id]; if (!id || s.time < E.at(s.day)) return;
     if (!this.lok) { this.lok = id; g.saver.now(); if (E.binnen || out) { this.go(id); return; } g.sound.nacht(E.geluid); g.hud.msg(E.lok, 2); return; }
@@ -63,11 +62,10 @@ export class Nacht {
   begin(id, live) { this.d.live = Object.assign(live, { id, nacht: true }); this.g.regina.offer = null; this.g.pat.offer = null; }
   end() { const n = this.s, id = n.nu; if (id) n.gezien = [...n.gezien.filter((q) => q !== id), id]; n.nu = null; n.dag = this.g.state.day; this.d.live = null; this.d.wait = 8; this.g.saver.soon(); }
 
-  // ---------- het teken: de klok slaat tien en de maan komt op ----------
-  look(on) {
-    const g = this.g; if (on) { this.kijk = { t: 0, len: this.s.keer ? 5 : 8 }; this.s.keer = (this.s.keer || 0) + 1; g._switching = true; g.hud.hideMsg(); g.hud.setPlaying(false); g.sound.slag(10); addEventListener('pointerdown', this.tap ||= () => { if (this.kijk && this.kijk.t > 0.7) this.look(false); }); return; }
-    if (!this.kijk) return; this.kijk = null; removeEventListener('pointerdown', this.tap); g._switching = false; g.hud.setPlaying(true); this.wijs = 40; this.gaap = 3; g.sound.nacht('gaap'); this.d.wait = Math.max(this.d.wait, 5);
-    g.hud.msg(g.state.chores.bed ? 'Hans gaapt. Bedtijd! Je bed is nog niet opgemaakt.' : 'Hans gaapt. Bedtijd!', 2);
+  // ---------- het teken: de klok slaat tien, Hans gaapt en denkt aan zijn bed; het spel loopt gewoon door ----------
+  bedtijd() {
+    const g = this.g; this.wijs = 40; this.wolk = 9; g.sound.slag(10, 1.1, 0.45); g.sound.nacht('gaap'); this.d.wait = Math.max(this.d.wait, 10);
+    if (g.state.chores.bed) g.hud.msg('Je bed is nog niet opgemaakt.', 2);
   }
   sign() {
     const g = this.g; if (!this.el) { const st = document.createElement('style'); st.textContent = css; document.head.append(st); this.el = document.createElement('div'); this.el.id = 'l2bed'; this.el.textContent = 'Bedtijd'; g.hud.$('#l2clock').append(this.el); }
@@ -79,7 +77,7 @@ export class Nacht {
 
   // ---------- de haan ----------
   cock(dt) {
-    const g = this.g, s = g.state, n = this.s, zon = sunHour(this.h); this.gaap = Math.max(0, (this.gaap || 0) - dt); this.wijs = Math.max(0, (this.wijs || 0) - dt);
+    const g = this.g, s = g.state, n = this.s, zon = sunHour(this.h); this.wolk = Math.max(0, (this.wolk || 0) - dt); this.wijs = Math.max(0, (this.wijs || 0) - dt);
     if (n.haan !== s.day && zon >= 6.5 && this.h < 9 && g.phase === 'play') { n.haan = s.day; this.haan = { t: 0, n: 0 }; }
     const q = this.haan; if (!q) return; q.t += dt; q.kraai = Math.max(0, (q.kraai || 0) - dt);
     if (q.n < 3 && q.t > 0.4 + q.n * 4.5) { q.n++; q.kraai = 1.7; g.sound.haan(g.floorIdx === TUIN ? 1 : 0.55); const p = g.player, out = g.floorIdx === TUIN; if (q.n < 3) g.particles.push({ x: out ? COOP.x * PPM : p.x, y: out ? (COOP.y - 3.4) * PPM : p.y - 46, vx: 0, vy: -7, t: 1.9, text: 'Kukelekuuu!', c: '#ffd868' }); }
@@ -148,7 +146,7 @@ export class Nacht {
   }
   // over het licht heen: ogen, de bundel, vleermuizen en de maan zelf
   draw(ctx, cx, cy, W, H) {
-    const g = this.g, t = this.t, l = this.live; if (this.kijk) return;
+    const g = this.g, t = this.t, l = this.live;
     if (g.floorIdx === TUIN) {
       for (const e of this.eyes) { if (t % 3.1 < 0.12) continue; const x = Math.round(e.x) - cx, y = Math.round(e.y) - cy; ctx.fillStyle = e.c; ctx.fillRect(x - 3, y, 2, 2); ctx.fillRect(x + 2, y, 2, 2); ctx.fillStyle = '#181018'; ctx.fillRect(x - 2, y, 1, 2); ctx.fillRect(x + 2, y, 1, 2); }
       if (l && l.id === 'licht' && l.k > 0) this.beam(ctx, l, cx, cy);
@@ -156,7 +154,10 @@ export class Nacht {
       for (const b of this.bats) { const B = this.batImg ||= [bat(0), bat(1)]; ctx.drawImage(B[Math.floor(t * 12 + b.o) % 2], Math.round(b.x), Math.round(b.y + Math.sin(t * 4 + b.o) * 8)); }
       if (this.k > 0.02) this.moonSky(ctx, W, H);
     }
-    if (this.gaap > 0) { const p = g.player; ctx.font = '10px "Jersey 15", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; for (let i = 0; i < 3; i++) { const q = 3 - this.gaap - i * 0.5; if (q < 0 || q > 1.6) continue; const x = Math.round(p.x - cx + 9 + i * 4 + Math.sin(q * 4) * 2), y = Math.round(p.y - cy - 24 - q * 14); ctx.fillStyle = '#100c18'; ctx.fillText(i ? 'z' : 'Z', x + 1, y + 1); ctx.fillStyle = '#d8e4ff'; ctx.fillText(i ? 'z' : 'Z', x, y); } }
+    if (this.wolk > 0 && !l) { // eerst twee belletjes, dan het wolkje met het bed
+      const p = g.player, q = 9 - this.wolk, x = Math.round(p.x - cx), y = Math.round(p.y - cy) - 36 + (Math.floor(t * 1.6) % 2), im = this.bedje ||= [droom(0), droom(1)], dot = (a, b, w) => { ctx.fillStyle = '#3a4478'; ctx.fillRect(a - 1, b, w + 2, w); ctx.fillRect(a, b - 1, w, w + 2); ctx.fillStyle = '#f4f6ff'; ctx.fillRect(a, b, w, w); };
+      if (q > 0.2 && this.wolk > 0.2) dot(x + 8, y + 7, 2); if (q > 0.45 && this.wolk > 0.4) dot(x + 12, y + 2, 3); if (q > 0.7 && this.wolk > 0.6) ctx.drawImage(im[Math.floor(t * 1.2) % 2], x + 6, y - 27);
+    }
   }
   // een strook nachtlucht langs de bovenrand, met sterren en de maan, die in de loop van de nacht verschuift
   moonSky(ctx, W) {
@@ -170,19 +171,6 @@ export class Nacht {
     for (let b = Math.max(0, top); b < y; b++) { const u = (b - top) / (y - top), w = Math.round((5 + 21 * u) * l.k), s = Math.floor(b / 7 - t * 9) % 3 === 0; ctx.fillStyle = `rgba(${s ? '110,220,190' : '60,150,140'},${0.42 * l.k})`; ctx.fillRect(x - w, b, w * 2, 1); if (b % 2) { ctx.fillStyle = 'rgba(70,170,150,0.25)'; ctx.fillRect(x - w - 3, b, w * 2 + 6, 1); } }
     ctx.fillStyle = `rgba(120,240,200,${0.45 * l.k})`; for (let j = -7; j <= 7; j++) { const w = Math.round(26 * Math.sqrt(1 - (j * j) / 50)) || 0; ctx.fillRect(x - w, y + j, w * 2, 1); }
     ctx.globalCompositeOperation = 'source-over'; for (let i = 0; i < 9; i++) { const q = (t * 0.5 + i / 9) % 1; ctx.fillStyle = '#e8fff4'; ctx.fillRect(Math.round(x + Math.sin(i * 2.4 + t) * 14), Math.round(y - q * 120), 1, 2); }
-  }
-  // de maan boven Ezinge, om tien uur
-  panorama(ctx, W, H) {
-    const q = this.kijk; if (!q) return false; if (this.scene?.w !== W || this.scene.h !== H) this.scene = { w: W, h: H, ...sceneLayers(W, H) };
-    const L = this.scene, day = this.g.state.day, [vol, was] = PHASE[weekDay(day)] || PHASE[7], R = Math.round(H * 0.13), u = 1 - (1 - clamp(q.t / (q.len * 0.7))) ** 2, mx = Math.round(W * 0.6), my = Math.round(L.hor - (L.hor - H * 0.27) * u);
-    ctx.drawImage(L.sky, 0, 0); for (const [x, y, o, big] of L.stars) { const v = Math.sin(this.t * 2 + o); ctx.fillStyle = v > 0.3 ? '#ffffff' : '#8494d0'; ctx.fillRect(x, y, 1, 1); if (big && v > 0.6) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); } }
-    const ha = halo(R * 4), im = moon(R, vol, was); ctx.globalCompositeOperation = 'screen'; ctx.drawImage(ha, mx - ha.width / 2, my - ha.height / 2); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(im, mx - R, my - R);
-    for (const [a, b, v] of [[0.1, 0.3, 5], [0.55, 0.42, -4], [0.75, 0.2, 3]]) { ctx.globalAlpha = 0.85; ctx.drawImage(L.cloud, Math.round(((a * W + q.t * v + W + 120) % (W + 120)) - 60), Math.round(b * H)); } ctx.globalAlpha = 1;
-    ctx.drawImage(L.land, 0, 0); for (const [i, [x, y]] of [L.win, L.win2].entries()) { const on = q.t < q.len * (i ? 0.55 : 2); ctx.fillStyle = on ? '#ffc868' : '#182048'; ctx.fillRect(x, y, 9, 8); ctx.fillStyle = on ? '#fff0b0' : '#24305c'; ctx.fillRect(x, y, 4, 4); ctx.fillStyle = '#0a1024'; ctx.fillRect(x + 4, y, 1, 8); ctx.fillRect(x, y + 4, 9, 1); }
-    for (let y = L.hor + 11; y < H; y += 2) { const w = Math.round(R * (0.5 + 0.5 * Math.abs(Math.sin(y * 0.9 + this.t * 2))) * u * vol); ctx.fillStyle = y % 4 ? '#c8d0f0' : '#7c8cc8'; ctx.fillRect(mx - w + Math.round(Math.sin(y + this.t * 3) * 2), y, w * 2, 1); }
-    const X = Math.round(W * 0.3); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; const txt = (s, y, px, c) => { ctx.font = `${px}px "Jersey 15", monospace`; ctx.fillStyle = '#060a1a'; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) ctx.fillText(s, X + a, y + b); ctx.fillStyle = c; ctx.fillText(s, X, y); };
-    if (q.t > 0.8) txt('22.00 uur', H - 25, 20, '#fff0b8'); if (q.t > 1.5) txt(full(day) ? 'Bedtijd, Hans. Het is volle maan.' : 'Bedtijd, Hans.', H - 9, 15, '#d8e4ff');
-    const dim = Math.max(1 - q.t * 2.5, 1 - (q.len - q.t) * 2.5); if (dim > 0) { ctx.fillStyle = `rgba(4,6,20,${dim})`; ctx.fillRect(0, 0, W, H); } return true;
   }
 }
 
@@ -218,10 +206,10 @@ const NIGHTS = {
         if (L.left <= 0) (L.vast ? held : inn)();
       };
       L.actions = (add) => { if (!L.on || L.klaar) return; if (L.vast) add(HUIS, DOOR, 1.6, 'Deur dichthouden', () => g._work(0.22, 'hoe', null, () => { L.kracht = Math.min(6, L.kracht + 1); }), 'hand', true); else add(HUIS, DOOR, 1.6, 'Naar de voordeur', door, 'hand', true); };
-      const door = () => { g.sound.sfx('app'); d.ask(null, 'Je hebt je hand op de klink. Dan trilt je telefoon.<br>"Welterusten schat! Ik lig al een uur in bed. Kusje, Sabine."<br>Aan de andere kant van de deur zegt iemand zacht: "Hans?"', [
+      const door = () => { g.sound.sfx('app'); d.ask(null, 'Je hebt je hand op de klink. Dan trilt je telefoon.<br>"Welterusten schat! Ik heb nachtdienst, dus wacht niet op mij. Kusje, Sabine."<br>Aan de andere kant van de deur zegt iemand zacht: "Hans?"', [
         { label: 'De deur dichthouden', fn: () => { L.vast = 1; L.left = L.max = 12; g.hud.msg('Druk snel op A!', 2); } }, { label: 'Toch opendoen', fn: inn }]); };
       const held = () => { L.klaar = 1; g.sound.sfx('quest'); d.happy(10); g._gain(15); d.later(1, 'handen'); d.ask(null, 'Het bonken stopt. Je hoort natte voeten over het grind lopen. Eerst twee. Dan vier.', [{ label: 'Alle sloten dicht', fn: () => n.end() }]); };
-      const inn = () => { L.klaar = 1; g.sound.nacht('kraak'); n.s.gast = g.state.day + 2; d.happy(-10); g.state.energy = Math.max(5, g.state.energy - 25); d.later(3, 'gastWeg'); d.weet('Sabine', 'Iemand belde jou met haar stem. Zij sliep al.'); d.ask(null, 'De deur zwaait open. Er staat niemand. Maar op de mat verschijnen natte voetstappen. Ze lopen langs je heen. Naar de slaapkamer.', [{ label: 'O nee', fn: () => { d.say('Boven je kleren hangt nu een geur van slootwater. Je slaapt de komende nachten niet alleen.'); n.end(); } }]); };
+      const inn = () => { L.klaar = 1; g.sound.nacht('kraak'); n.s.gast = g.state.day + 2; d.happy(-10); g.state.energy = Math.max(5, g.state.energy - 25); d.later(3, 'gastWeg'); d.weet('Sabine', 'Iemand belde jou met haar stem. Zij had nachtdienst.'); d.ask(null, 'De deur zwaait open. Er staat niemand. Maar op de mat verschijnen natte voetstappen. Ze lopen langs je heen. Naar de slaapkamer.', [{ label: 'O nee', fn: () => { d.say('Boven je kleren hangt nu een geur van slootwater. Je slaapt de komende nachten niet alleen.'); n.end(); } }]); };
       g.hud.menus.phone('Hans, ik sta voor de deur. Het is zo koud. Doe je open?', [
         { label: 'Sabine?! Ik kom eraan!', reply: 'Ja. Kom maar. Doe maar open. Doe maar open. Doe maar open.', fn: go }, { label: 'Jij bent hier toch niet?', reply: 'Ik ben er nu wel.', fn: go }, { label: 'Hoe heet onze kat?', reply: 'Hans.', fn: go }], 'Sabine');
     } },

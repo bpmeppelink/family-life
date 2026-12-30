@@ -1,39 +1,39 @@
-// De mailtjes van Hans: wat de baas en de collega's schrijven, wat hij kan antwoorden en hoe ze reageren.
+// De mailtjes van Hans. Hij is huisman en heeft geen baan, maar zijn oude kantoor in Zwolle kan niet zonder hem: de baas vergeet steeds dat hij weg is.
 // opts: l = antwoord van Hans, r = reactie terug, m = gezicht erbij (gewoon, blij, boos), p = punten (2 = raak, 1 = kan ermee door, 0 = au)
 // Elke lijst loopt op volgorde door, dag na dag: zo zijn de mailtjes van Henk en Ans kleine vervolgverhalen.
 const o = (l, m, p, r) => ({ l, m, p, r });
 export const WIE = {
-  baas: { van: 'De baas', adres: 'debaas@kantoor.nl', weg: 'Ik zie dat je mijn mail hebt weggegooid, Hans. Ik zie alles.' },
-  henk: { van: 'Collega Henk', adres: 'henk@kantoor.nl', weg: 'Eerst mijn boterham weg, en nu ook nog mijn mail!' },
-  ans: { van: 'Collega Ans', adres: 'ans@kantoor.nl', weg: 'Je hebt mijn mail weggegooid, Hans! Ik had er nog wel hartjes bij gezet.' },
+  baas: { van: 'Je oude baas', adres: 'debaas@kantoor.nl', weg: 'Mijn mail weggegooid? Dat deed je hier ook altijd al, Hans.' },
+  henk: { van: 'Henk van kantoor', adres: 'henk@kantoor.nl', weg: 'Eerst mijn boterham weg, en nu ook nog mijn mail!' },
+  ans: { van: 'Ans van kantoor', adres: 'ans@kantoor.nl', weg: 'Je hebt mijn mail weggegooid, Hans! Ik had er nog wel hartjes bij gezet.' },
 };
 export const POST = {
   baas: [
-    { sub: 'Waar blijft je verslag?', t: 'Hans, waar blijft je verslag? Ik wacht er al sinds dinsdag op en ik heb de printer er speciaal voor aangezet.', opts: [
-      o('Je hebt het vanavond, beloofd.', 'blij', 2, 'Mooi zo. Dan zet ik de printer nog even niet uit.'),
-      o('Welk verslag bedoel je precies?', 'boos', 0, 'Het verslag waar jij zelf om hebt gevraagd, Hans!'),
-      o('Een kip heeft het opgegeten.', 'gewoon', 1, 'Dat zei je de vorige keer ook al. Morgen op mijn bureau.')] },
-    { sub: 'Vergadering', t: 'Morgen om negen uur vergaderen we over de vraag hoe we minder kunnen vergaderen. Het duurt tot vijf uur.', opts: [
+    { sub: 'Waar blijft je verslag?', t: 'Hans, waar blijft je verslag? Ik wacht er al sinds dinsdag op. Of werk jij hier soms niet meer? Niemand vertelt mij iets.', opts: [
+      o('Klopt, ik ben nu huisman. Probeer Ans eens.', 'blij', 2, 'Huisman! Dat verklaart die lege stoel. Dank je, Hans.'),
+      o('Je was op mijn afscheid, baas.', 'boos', 0, 'Was dat een afscheid? Ik dacht dat er gewoon taart was!'),
+      o('Een kip heeft het opgegeten.', 'gewoon', 1, 'Dat zei je vroeger ook altijd. Toen had je nog niet eens kippen.')] },
+    { sub: 'Vergadering', t: 'Morgen vergaderen we van negen tot vijf over minder vergaderen. Jij werkt hier niet meer, maar je stoel staat er nog. Kom je?', opts: [
       o('Kan dit ook in een mailtje?', 'gewoon', 1, 'Dat bespreken we morgen, bij punt veertien.'),
-      o('Ik ben erbij. Zal ik koffie regelen?', 'blij', 2, 'Kijk, dat is pas inzet. Neem maar twee kannen mee.'),
-      o('Ik moet morgen naar de tandarts.', 'boos', 0, 'Van negen tot vijf? Hoeveel tanden heb jij, Hans?')] },
-    { sub: 'Rare geluiden', t: 'Tijdens ons gesprek van gisteren hoorde ik de hele tijd getok. Zitten er soms kippen bij jou op kantoor, Hans?', opts: [
+      o('Nee, maar mijn tip is: haal de stoelen weg.', 'blij', 2, 'Staand vergaderen! We waren om tien over negen klaar.'),
+      o('Ik heb het druk met de was.', 'boos', 0, 'Van negen tot vijf? Hoeveel sokken heb jij, Hans?')] },
+    { sub: 'Rare geluiden', t: 'Ik belde je gisteren even over de printer en hoorde de hele tijd getok. Heb jij een nieuwe baan bij de kippen, Hans?', opts: [
       o('Nee hoor, dat was de verbinding.', 'boos', 0, 'De verbinding legde volgens mij een ei, Hans.'),
-      o('Dat was Henny, mijn assistente.', 'gewoon', 1, 'Zeg maar tegen Henny dat ze te hard typt.'),
+      o('Dat was Henny, mijn nieuwe baas.', 'gewoon', 1, 'Is ze streng? Ik zoek nog tips.'),
       o('Klopt! Wil je een doosje verse eieren?', 'blij', 2, 'Doe maar tien. Dan heb ik verder niets gehoord.')] },
-    { sub: 'Stropdas verplicht', t: 'Vanaf maandag draagt iedereen weer een stropdas. Ook de mensen die thuis werken. Ik kijk mee via de camera.', opts: [
-      o('Prima, ik zoek mijn mooiste stropdas op.', 'blij', 2, 'Daar kan de rest van het kantoor iets van leren.'),
-      o('Mijn camera is helaas kapot.', 'boos', 0, 'Vreemd. Ik zie je nu in je ruitjeshemd zitten.'),
-      o('Mag hij ook over mijn ruitjeshemd?', 'gewoon', 1, 'Mooi is het niet, maar het mag.')] },
-    { sub: 'Een compliment', t: 'Hans, je hebt deze week goed werk geleverd. Ik zeg dit omdat ik op een cursus zit en dit mijn huiswerk is.', opts: [
-      o('Krijg ik dan ook meer salaris?', 'boos', 0, 'Daar ging de cursus niet over.'),
+    { sub: 'Je oude stropdas', t: 'Je stropdas hangt hier nog aan de kapstok. Kom je hem halen, of kom je gewoon terug?', opts: [
+      o('Geef hem aan Henk. Ik draag nu een schort.', 'blij', 2, 'Henk is er blij mee. Een schort... staat dat mij ook?'),
+      o('Gooi dat ding maar weg.', 'boos', 0, 'Weggooien? Die kreeg je van mij, Hans!'),
+      o('Stuur maar op, voor de vogelverschrikker.', 'gewoon', 1, 'Dan is er in Ezinge tenminste iemand netjes gekleed.')] },
+    { sub: 'Een compliment', t: 'Hans, je hebt hier altijd goed gewerkt. Ik zeg dat nu pas, omdat ik op een cursus zit en dit mijn huiswerk is.', opts: [
+      o('Krijg ik dan nog wat salaris na?', 'boos', 0, 'Daar ging de cursus niet over.'),
       o('Dank je wel, daar word ik blij van.', 'blij', 2, 'Ik ook, merk ik. Dat stond niet in het lesboek.'),
       o('Jij doet het ook heel goed, baas.', 'gewoon', 1, 'Dat weet ik. Maar ik schrijf het toch even op.')] },
   ],
   henk: [
     { sub: 'Mijn boterham is weg', t: 'Wie heeft mijn boterham uit de koelkast gepakt? Hij was met kaas en mijn naam stond erop. Weet jij hier iets van?', opts: [
       o('Het is maar een boterham, Henk.', 'boos', 0, 'Voor jou misschien. Ik had hem in driehoekjes gesneden!'),
-      o('Ik werk thuis, maar ik leef met je mee.', 'blij', 2, 'Dank je. Jij bent de eerste die dit serieus neemt.'),
+      o('Ik ben er niet meer bij, maar ik leef mee.', 'blij', 2, 'Dank je. Jij bent de eerste die dit serieus neemt.'),
       o('Was het oude of jonge kaas?', 'gewoon', 1, 'Oude. En waarom wil je dat zo graag weten, Hans?')] },
     { sub: 'Het onderzoek', t: 'Er is weer een boterham weg. Ik heb nu meel op de vloer gestrooid, zodat ik de voetstappen van de dader kan zien.', opts: [
       o('Slim! Loop er zelf wel omheen.', 'blij', 2, 'Goed dat je het zegt. Dit waren dus mijn eigen schoenen.'),
@@ -53,7 +53,7 @@ export const POST = {
       o('Krijg ik ook een beloning?', 'gewoon', 1, 'Een halve boterham. Hij zit al in de post.')] },
   ],
   ans: [
-    { sub: 'Er is taart!', t: 'Er is taart op kantoor, want de plant bij de ingang bestaat vandaag vijf jaar. Kom je ook een stukje eten?', opts: [
+    { sub: 'Er is taart!', t: 'Er is taart op kantoor, want de plant bij de ingang bestaat vijf jaar. Jij gaf hem altijd water. Kom je ook een stukje eten?', opts: [
       o('Leuk! Bewaar je een punt voor mij?', 'blij', 2, 'Natuurlijk, de grootste. Ik verstop hem achter de plant.'),
       o('Geef mijn stuk maar aan Henk.', 'gewoon', 1, 'Wat lief. Dat kan hij wel gebruiken, met die boterham.'),
       o('Alweer taart? Dat is de derde keer.', 'boos', 0, 'De vierde, Hans. En jij hebt nog nooit afgewassen.')] },
@@ -61,7 +61,7 @@ export const POST = {
       o('Zet er maar "groeten van Hans" op.', 'gewoon', 1, 'Kort, maar goed. Ik teken er een bloemetje bij.'),
       o('Een kaart voor een boterham?', 'boos', 0, 'Het gaat om het gebaar, Hans!'),
       o('"Sterkte. Er komt weer een boterham."', 'blij', 2, 'Wat mooi. Ik moest zelf ook even slikken.')] },
-    { sub: 'Jouw foto', t: 'Ik maak een muur met foto\'s van iedereen. Van jou heb ik er maar een, en daarop zit een kip voor je gezicht.', opts: [
+    { sub: 'Jouw foto', t: 'Ik maak een muur met foto\'s van iedereen die hier ooit werkte. Van jou heb ik er maar een, met een kip voor je gezicht.', opts: [
       o('Neem die maar, dat is mijn beste kant.', 'blij', 2, 'Geregeld! De kip krijgt ook een naambordje.'),
       o('Ik stuur je vandaag een betere.', 'gewoon', 1, 'Graag. Zonder stro in je haar, als dat lukt.'),
       o('Ik hoef niet op die muur.', 'boos', 0, 'Dan hang ik een leeg lijstje op. Dat staat pas zielig.')] },

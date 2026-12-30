@@ -26,7 +26,7 @@ const BOOK = [
 const CASE = [14.0, 21.6];
 const CHAIR = [12.3, 23.8]; // de luie stoel in de woonkamer
 
-const POST = ['Een folder: twee broden halen, één betalen. Bakker Joost pakt uit!', 'Een kaartje van Sabine: "Ik mis je. En vergeet de vuilnis niet. Kus!"', 'Een brief van de gemeente. Zeven bladzijden, en je snapt er niks van.', 'De buurtkrant. Op de voorpagina: "Kip steekt over in Ezinge".', 'Een rekening voor de buren. Die gooi je straks daar in de bus.', 'Een briefje zonder naam, met een kus van lippenstift. Van wie zou dat nou zijn?', 'Een kaart uit Spanje. Je hebt geen idee wie Gerda is.', 'Een folder over trapliften. Zo oud ben je toch nog niet?'];
+const POST = ['Een folder: twee broden halen, één betalen. Bakker Joost pakt uit!', 'Een briefje van Sabine: "Ik moest al vroeg weg en jij snurkte nog. Vergeet de vuilnis niet. Kus!"', 'Een brief van de gemeente. Zeven bladzijden, en je snapt er niks van.', 'De buurtkrant. Op de voorpagina: "Kip steekt over in Ezinge".', 'Een rekening voor de buren. Die gooi je straks daar in de bus.', 'Een briefje zonder naam, met een kus van lippenstift. Van wie zou dat nou zijn?', 'Een kaart uit Spanje. Je hebt geen idee wie Gerda is.', 'Een folder over trapliften. Zo oud ben je toch nog niet?'];
 const SNACK = ['Een kroket uit de muur. Je brandt je tong, maar het is het waard.', 'Een frikandel! Sabine hoeft dit niet te weten.', 'Een kaassoufflé. De kaas is heter dan de zon.'];
 
 // ---------- speelgoed ----------
@@ -76,7 +76,7 @@ export class RoomWork {
   list() {
     const h = this.s; if (!h) return []; const b = Object.values(h.bed).filter(Boolean).length;
     return [
-      { label: `Andere bedden opmaken${b ? ` (nog ${b})` : ''}`, done: !b }, { label: 'Kleren opvouwen (logeerkamer)', done: !h.vouw }, { label: 'Mailtjes van de baas (werkkamer)', done: !h.mail },
+      { label: `Andere bedden opmaken${b ? ` (nog ${b})` : ''}`, done: !b }, { label: 'Kleren opvouwen (logeerkamer)', done: !h.vouw }, { label: 'Mailtjes van kantoor (werkkamer)', done: !h.mail },
       { label: 'Spiegel poetsen (badkamer)', done: !h.spiegel }, { label: 'Wc ontstoppen', done: !h.wc }, { label: `Speelgoed opruimen${h.speel.length ? ` (nog ${h.speel.length}, zolder)` : ''}`, done: !h.speel.length }, { label: 'Boek van Sabine zoeken', done: h.boek.st === 'terug' },
     ];
   }
@@ -86,7 +86,7 @@ export class RoomWork {
     const ok = (text, ev) => { this.visuals(); g._choreDone(text, ev); };
     for (const [k, b] of Object.entries(BEDS)) if (h.bed[k]) add(b.floor, b.at, b.r, b.label, () => g._work(0.9, 'scrub', 'hand', () => { h.bed[k] = false; ok(b.text, 'bed2'); })); else add(b.floor, b.at, b.r, 'Slapen', () => g._askSleep());
     if (h.vouw) add(HUIS, [13.1, 13.9], 1.1, 'Kleren opvouwen', () => hud.mini.play('vouwen', () => { h.vouw = false; ok('De kleren liggen netjes op een stapel.', 'fold'); }));
-    if (h.mail) add(HUIS, [14.9, 5.5], 1.2, 'Mailtjes lezen', () => hud.mini.play('mail', (st) => { h.mail = false; s.coins += st * 2; g.sound.sfx('coin'); ok(st ? `Je inbox is leeg! Je verdient ${st * 2} munten.` : 'Je inbox is leeg, maar de baas betaalt niks.', 'mail'); }));
+    if (h.mail) add(HUIS, [14.9, 5.5], 1.2, 'Mailtjes lezen', () => hud.mini.play('mail', (st) => { h.mail = false; s.coins += st * 2; g.sound.sfx('coin'); ok(st ? `Je inbox is leeg! Je oude baas maakt ${st * 2} munten over, voor de moeite.` : 'Je inbox is leeg, maar je oude baas betaalt niks.', 'mail'); }));
     if (h.spiegel) add(HUIS, [3.7, 19.8], 0.9, 'Spiegel poetsen', () => hud.mini.play('spiegel', () => { h.spiegel = false; ok('De spiegel glimt weer.', 'mirror'); }));
     if (h.douche !== false || s.today.slip) add(HUIS, [1.8, 21.1], 1.0, 'Douchen', () => g._work(1.8, 'water', 'sponge', () => { h.douche = false; s.energy = Math.min(100, s.energy + 12); s.happy = Math.min(100, s.happy + 3); g.sound.sfx('done'); hud.msg(g.bell.washed() ? 'Alle sporen zijn weg. Sabine heeft niks gemerkt.' : 'Lekker fris! Je zong het hele liedje, en best goed ook.', 2.5); g._gain(3); g.prog.ev('shower'); }));
     if (h.wc) add(HUIS, [6.6, 17.6], 1.0, 'Wc ontstoppen', () => hud.mini.play('plopper', () => { h.wc = false; ok('De wc spoelt weer door. Het badeendje mag weg.', 'plunge'); }));

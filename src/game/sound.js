@@ -100,6 +100,8 @@ Sound.prototype.sfx = function (kind) {
   };
   // het grottenstelsel
   if (kind === 'zwiep') noise(0.13, 2600, 0.9, 0.55);
+  if (kind === 'zwoesj') { noise(0.24, 1500, 0.9, 0.7); noise(0.13, 3000, 0.9, 0.5); }
+  if (kind === 'raakhard') { noise(0.14, 480, 0.8, 1.7); noise(0.05, 2400, 1, 0.6); tone(200, 48, 0.17, 'square', 0.09); }
   if (kind === 'raak') { noise(0.09, 700, 0.8, 1.3); tone(240, 90, 0.1, 'square', 0.07); }
   if (kind === 'klonk') { tone(1320, 1240, 0.16, 'square', 0.035); tone(2090, 2010, 0.22, 'triangle', 0.05); noise(0.04, 3200, 1, 0.5); }
   if (kind === 'plop') { tone(520, 120, 0.16, 'triangle', 0.14); noise(0.12, 500, 0.8, 0.6); }
@@ -205,6 +207,12 @@ const FILES = import.meta.glob('../sounds/*.{m4a,mp3,ogg,wav}', { eager: true, q
 Sound.prototype.loadSamples = function () {
   this.samples = {}; this.starts = {}; this.turn = {};
   for (const [p, url] of Object.entries(FILES)) fetch(url).then((q) => q.arrayBuffer()).then((b) => this.ctx.decodeAudioData(b)).then((b) => { const name = p.split('/').pop().replace(/\.\w+$/, ''); this.starts[name] = startOf(b); this.samples[name] = b; }).catch(() => {});
+};
+// het zwaard in de grotten: elke vijand en elk voorwerp heeft een eigen klap (gemaakt met scripts/klapgeluid.py), steeds een tikje anders van toon
+const KLAP = { zwaai: 'zwiep', 'zwaai-rond': 'zwoesj', 'klap-schild': 'klonk', 'klap-poort': 'klonk', 'klap-hendel': 'klonk', 'klap-licht': 'klonk', 'klap-kruik': 'breek', 'klap-muur': 'klonk', 'klap-wortels': 'hoe', 'klap-spore': 'plop' };
+Sound.prototype.klap = function (naam, vol = 1, rate = 1) {
+  const t = this.ctx.currentTime; if (t - (this._last[naam] ?? -9) < 0.03) return; this._last[naam] = t;
+  if (!this.sample(naam, vol * 0.72, rate * (0.95 + Math.random() * 0.1))) this.sfx(KLAP[naam] || (naam.startsWith('einde') ? 'raakhard' : 'raak'));
 };
 Sound.prototype.sample = function (name, vol = 1, rate = 1) {
   if (!this.samples || !this.samples[name]) return false;
