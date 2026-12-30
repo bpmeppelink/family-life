@@ -205,7 +205,8 @@ export class Farm {
   }
   // aim = het vak waar Hans naar kijkt: dat gewas krijgt een rand en komt voor de planten onder hem, zodat je ziet voor welke je staat.
   // Staat Hans er zelf onder (onder = true), dan blijft hij voor de plant staan en loopt alleen de rand over hem heen. Zaadjes zijn te klein voor een rand, die houden het vierkante kader.
-  actors(cx, cy, vw, vh, aim = null, rand = '#ffffff', onder = false) {
+  // dorst(t) = heeft deze plant water nodig? Dan licht hij zachtjes blauw op (gloed = hoe fel, 0 tot 1). De druppel erboven tekent index.js.
+  actors(cx, cy, vw, vh, aim = null, rand = '#ffffff', onder = false, dorst = null, gloed = 0) {
     const out = [];
     for (const t of this.tiles.values()) {
       if (!t.crop) continue;
@@ -218,10 +219,13 @@ export class Farm {
         out.push({ base: t.ty * PPM + (onder ? 14 : this.eronder(t, 2) ? 47 : this.eronder(t, 1) ? 31 : 14), sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => { ctx.drawImage(o, X - 1, Y - 1); ctx.drawImage(img, X, Y); } });
         if (onder) out.push({ base: t.ty * PPM + 60, drawFn: (ctx) => ctx.drawImage(o, X - 1, Y - 1) }); continue;
       }
-      out.push({ base: t.ty * PPM + 14, sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => ctx.drawImage(img, x - cx - ((img.width - 16) >> 1), y - cy) });
+      const blauw = dorst && st > 0 && dorst(t) ? omtrek(img, '#58c8ff') : null;
+      out.push({ base: t.ty * PPM + 14, sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => { const X = x - cx - ((img.width - 16) >> 1), Y = y - cy; if (blauw) { ctx.globalAlpha = gloed; ctx.drawImage(blauw, X - 1, Y - 1); ctx.globalAlpha = 1; } ctx.drawImage(img, X, Y); } });
     }
     return out;
   }
+  // hoe hoog steekt de plant boven zijn vak uit? Daar komt de druppel
+  top(t) { const st = this.stage(t), h = this.sprites[t.crop][t.big && st > 2 ? st + 2 : st].height; return t.ty * PPM + 17 - (st === 0 ? 7 : Math.min(h, [0, 9, 13, 18, 22][st])); }
   eronder(t, n) { const o = this.get(t.tx, t.ty + n); return !!(o && o.crop); } // staat er n vakken lager ook iets?
   save() { return [...this.tiles.values()]; }
   load(arr) { this.tiles.clear(); for (const t of arr || []) this.tiles.set(this.key(t.tx, t.ty), t); }
