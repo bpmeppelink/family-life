@@ -8,8 +8,8 @@ export const WAPEN = { // n = hoeveel schoten je krijgt, r = schoten per seconde
   K: { naam: 'Geweer', n: Infinity, r: 6 }, M: { naam: 'Mitrailleur', n: 200, r: 14 }, H: { naam: 'Hagelgeweer', n: 24, r: 1.9 }, V: { naam: 'Raketwerper', n: 30, r: 3.2 }, P: { naam: 'Vlammenwerper', n: 160, r: 20 },
 };
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)), RICHT = { v: 0, s: -Math.PI / 4, o: -Math.PI / 2, n: Math.PI / 2 };
-const HP = { sol: 1, gren: 1, baz: 2, schild: 1, rat: 1, kraai: 1, para: 1, nest: 8, tank: 55, vat: 3, mijn: 1, snip: 1, motor: 3 }, PUNT = { sol: 100, gren: 150, baz: 200, schild: 250, rat: 80, kraai: 120, para: 150, nest: 500, tank: 3000, vat: 50, mijn: 100, snip: 300, motor: 250 };
-const VAK = { sol: [8, 34], gren: [8, 34], baz: [9, 28], schild: [9, 34], rat: [12, 14], kraai: [10, 10], para: [8, 34], nest: [18, 30], tank: [32, 34], vat: [9, 24], mijn: [6, 6], snip: [10, 27], motor: [23, 34] }; // halve breedte en hoogte
+const HP = { sol: 1, gren: 1, baz: 2, schild: 1, rat: 1, kraai: 1, para: 1, nest: 8, tank: 55, vat: 3, mijn: 1, snip: 1, motor: 3, vlam: 3, jeep: 11 }, PUNT = { sol: 100, gren: 150, baz: 200, schild: 250, rat: 80, kraai: 120, para: 150, nest: 500, tank: 3000, vat: 50, mijn: 100, snip: 300, motor: 250, vlam: 300, jeep: 1500 };
+const VAK = { sol: [8, 34], gren: [8, 34], baz: [9, 28], schild: [9, 34], rat: [12, 14], kraai: [10, 10], para: [8, 34], nest: [18, 30], tank: [32, 34], vat: [9, 24], mijn: [6, 6], snip: [10, 27], motor: [23, 34], vlam: [9, 35], jeep: [42, 40] }; // halve breedte en hoogte
 export const LEUK = ['mais', 'peer', 'munt', 'bier'];
 
 export const NIVEAU = [{ naam: 'Makkelijk', levens: 5, zwaar: 0.72, kogel: 0.78, punten: 0.5 }, { naam: 'Normaal', levens: 3, zwaar: 1, kogel: 1, punten: 1 }, { naam: 'Moeilijk', levens: 3, zwaar: 1.3, kogel: 1.18, punten: 1.5, extra: 1 }]; // zwaar: hoe snel vijanden richten en hoeveel een eindbaas kan hebben; extra: meer man per golf
@@ -17,7 +17,7 @@ export const NIVEAU = [{ naam: 'Makkelijk', levens: 5, zwaar: 0.72, kogel: 0.78,
 export class Spel {
   constructor(uit, nr = 0, { W = 440, zaad = 1, lvl = 0, niveau = 1 } = {}) {
     this.meld = uit; this.nr = nr; this.M = MISSIES[nr]; this.W = W; this.z = zaad >>> 0; this.lvl = lvl; this.t = 0; this.cx = 0; this.score = 0; this.N = NIVEAU[niveau]; this.levens = this.N.levens; this.vrij = []; this.totaal = this.M.komt.filter((k) => k[1] === 'gev').length; this.reeks = 0; this.reekst = 0; this.dood = 0; this.klok = this.M.tijd;
-    this.V = []; this.kg = []; this.gr = []; this.items = []; this.gev = []; this.knal = []; this.wag = []; this.lijst = [...this.M.komt].sort((a, b) => a[0] - b[0]); this.li = 0; this.sl = 0; this.lock = null; this.baas = null; this.einde = null; this.traag = 0; this.zwaar = (1 + lvl * 0.12) * this.N.zwaar; this.beste = 1; this.schoten = 0; this.raak = 0;
+    this.V = []; this.kg = []; this.gr = []; this.items = []; this.gev = []; this.knal = []; this.wag = []; this.jets = []; this.lijst = [...this.M.komt].sort((a, b) => a[0] - b[0]); this.li = 0; this.sl = 0; this.lock = null; this.baas = null; this.einde = null; this.traag = 0; this.zwaar = (1 + lvl * 0.12) * this.N.zwaar; this.beste = 1; this.schoten = 0; this.raak = 0;
     this.p = { x: 70, y: -20, vx: 0, vy: 0, kijk: 1, mik: 'v', wapen: 'K', ammo: Infinity, ei: 10, wacht: 0, val: 1, veilig: 3, t: 0, loop: 0, schoot: 9, gooit: 9, pikt: 9, grond: false }; this.in = { x: 0, y: 0, vuur: false, spring: false, gooi: false };
     this.meld('start', {});
   }
@@ -51,9 +51,11 @@ export class Spel {
   maak(s, x, o = {}, y) {
     if (s === 'gev') { this.gev.push({ wie: o[0], geeft: o[1], x, y: y ?? this.grond(x), st: 'vast', t: 0 }); return; }
     if (s === 'trekker') { this.wag.push({ x, y: this.grond(x), vx: 0, vy: 0, hp: 6, kan: 0, ammo: 10, rol: 0, terug: 0, wacht: 0, t: 0 }); return; }
+    if (s === 'jet') { const d = this.r() < 0.5 ? -1 : 1; this.jets.push({ x: this.cx + (d > 0 ? -190 : this.W + 190), y: 46, dir: d, wacht: 0.55 }); this.tapijt(klem(this.p.x + (this.r() - 0.5) * 190, this.cx + 50, this.cx + this.W - 50), 44, (x) => 0.95 + (d > 0 ? x - this.cx : this.cx + this.W - x) / 560); this.meld('jet', {}); return; }
     const yy = s === 'kraai' ? 56 + this.r() * 30 : s === 'para' ? -30 - this.r() * 30 : o.y ?? this.vloer(x, -99, 999, true);
     const v = { s, x, y: yy, vx: 0, vy: 0, hp: HP[s], dir: o.dir || -1, st: s === 'para' ? 'val' : 'loop', t: 0, f: this.r() * 8, ver: 110 + this.r() * 100, golf: o.golf, wacht: o.wacht, blijf: !!o.y, k: this.r() }; if (s === 'schild') v.schild = 9; if (s === 'motor') { v.st = 'rit'; v.dir = o.dir || -1; this.meld('brom', { x }); } if (s === 'snip') { v.st = 'sta'; v.hoek = 0; v.wt = 0.7 + v.k; } if (s === 'nest') { v.st = 'sta'; v.hoek = 0; } if (s === 'tank') v.hp = Math.round(v.hp * this.zwaar); this.V.push(v); return v;
   }
+  tapijt(gat, stap, wacht) { for (let x = this.cx + 18; x < this.cx + this.W - 8; x += stap) if (Math.abs(x - gat) > 40) this.gr.push({ s: 'valbom', x, y: 74, vx: 0, vy: 60, g: 380, wacht: wacht(x), van: 1, t: 0, kruis: 1 }); } // bommen op kruisjes, met een gat erin
   // ---------- de speler ----------
   speler(dt) {
     const p = this.p, i = this.in; p.t += dt; p.schoot += dt; p.gooit += dt; p.pikt += dt; p.wacht -= dt; p.veilig = Math.max(0, p.veilig - dt);
@@ -76,7 +78,7 @@ export class Spel {
   vuur(p, i) {
     if (i.gooi && p.gooit > 0.32) { if (p.ei > 0) { p.ei--; p.gooit = 0; this.gr.push({ s: 'ei', x: p.x + p.kijk * 8, y: p.y - 30, vx: p.kijk * 128 + p.vx * 0.55, vy: -205, van: 0, t: 0 }); this.meld('gooi', {}); } else if (i.gooi) this.meld('leeg', {}); }
     if (!i.vuur || p.wacht > 0) return;
-    const dicht = this.V.find((v) => !v.dood && ['sol', 'gren', 'baz', 'schild', 'rat', 'para', 'snip'].includes(v.s) && Math.abs(v.y - p.y) < 22 && (v.x - p.x) * p.kijk > -6 && (v.x - p.x) * p.kijk < 27); if (dicht && p.mik === 'v') { p.pikt = 0; p.wacht = 0.24; this.meld('pik', { x: dicht.x, y: dicht.y - 20 }); this.tref(dicht, 4, 'pik', p.kijk); return; }
+    const dicht = this.V.find((v) => !v.dood && ['sol', 'gren', 'baz', 'schild', 'rat', 'para', 'snip', 'vlam'].includes(v.s) && Math.abs(v.y - p.y) < 22 && (v.x - p.x) * p.kijk > -6 && (v.x - p.x) * p.kijk < 27); if (dicht && p.mik === 'v') { p.pikt = 0; p.wacht = 0.24; this.meld('pik', { x: dicht.x, y: dicht.y - 20 }); this.tref(dicht, 4, 'pik', p.kijk); return; }
     const w = WAPEN[p.wapen], [x, y, a0] = this.loopmond(p), a = p.mik === 'v' ? this.bij(x, y, p.kijk) : a0; p.wacht = 1 / w.r; p.schoot = 0; this.schoten++; const D = (h, v, q) => this.kg.push({ x, y, vx: Math.cos(h) * v * p.kijk, vy: Math.sin(h) * v, van: 0, t: 0, a: h, k: p.kijk, ...q });
     if (p.wapen === 'K') D(a, 460, { s: 'kogel', d: 1 }); if (p.wapen === 'M') D(a + (this.r() - 0.5) * 0.09, 500, { s: 'korrel', d: 1 }); if (p.wapen === 'V') D(a + (this.r() - 0.5) * 0.3, 250, { s: 'pijl', d: 4 });
     if (p.wapen === 'P') D(a + (this.r() - 0.5) * 0.24, 230 + p.vx * p.kijk * 0.5, { s: 'peper', d: 0.6, duur: 0.5, door: 1, geraakt: new Set() });
@@ -100,7 +102,7 @@ export class Spel {
     const h = -w.kan * Math.PI / 180, mx = w.x - 9 + Math.cos(h) * 24, my = w.y - 37 + Math.sin(h) * 24;
     if (i.vuur && w.wacht <= 0) { w.wacht = 1 / 13; const q = h + (this.r() - 0.5) * 0.08; this.kg.push({ s: 'korrel', x: mx, y: my, vx: Math.cos(q) * 520, vy: Math.sin(q) * 520, a: q, k: 1, d: 1, van: 0, t: 0 }); w.terug = 1.5; p.schoot = 0; this.meld('schot', { w: 'T', x: mx, y: my, a: h, k: 1 }); }
     if (i.gooi && p.gooit > 0.7 && w.ammo > 0) { p.gooit = 0; w.ammo--; w.terug = 7; this.gr.push({ s: 'bom', x: mx, y: my, vx: Math.cos(h) * 270, vy: Math.sin(h) * 270 - 70, van: 0, t: 0, d: 14, r: 48 }); this.meld('kanon', { x: mx, y: my }); }
-    if (Math.abs(w.vx) > 30 || w.op === false) for (const v of this.V) if (!v.dood && ['sol', 'gren', 'baz', 'schild', 'rat', 'para', 'snip', 'motor'].includes(v.s) && Math.abs(v.x - w.x) < 32 && Math.abs(v.y - w.y) < 30) this.tref(v, 9, 'plet', Math.sign(w.vx) || 1);
+    if (Math.abs(w.vx) > 30 || w.op === false) for (const v of this.V) if (!v.dood && ['sol', 'gren', 'baz', 'schild', 'rat', 'para', 'snip', 'motor', 'vlam'].includes(v.s) && Math.abs(v.x - w.x) < 32 && Math.abs(v.y - w.y) < 30) this.tref(v, 9, 'plet', Math.sign(w.vx) || 1);
   }
   uitstap(stuk) { const p = this.p, w = p.wagen; p.wagen = null; p.y = w.y - 26; p.vy = -230; p.grond = false; p.lucht = 9; p.hoog = false; p.veilig = Math.max(p.veilig, stuk ? 1.8 : 0.4); w.uit = 0.8; w.vx = 0; if (stuk) { w.stuk = true; this.boem('reus', w.x, w.y - 18); this.meld('wagenstuk', { x: w.x, y: w.y }); } else this.meld('spring', {}); }
   // ---------- de vijanden ----------
@@ -115,6 +117,7 @@ export class Spel {
     v.dood = 0.001; v.hoe = hoe; this.reeks++; this.reekst = 3.2; this.punten(PUNT[v.s] + (hoe === 'pik' ? 400 : 0), v.x, v.y - 34); this.meld('weg', { s: v.s, hoe, x: v.x, y: v.y - 18, dir });
     if (v.s === 'vat') { v.weg = true; this.ontplof(v.x, v.y - 14, 46, 8, 'groot', 2); this.pak(v.x, v.y - 10); return; } if (v.s === 'mijn') { v.weg = true; this.ontplof(v.x, v.y - 6, 34, 6, 'groot', 2); return; }
     if (v.s === 'nest') { v.weg = true; this.boem('groot', v.x, v.y - 16); this.pak(v.x, v.y - 16); return; } if (v.s === 'tank') { v.weg = true; this.ontplof(v.x, v.y - 20, 54, 9, 'reus', 0); this.items.push({ s: 'kist', w: this.r() < 0.5 ? 'V' : 'M', x: v.x, y: v.y - 30, vy: -160, vx: 0, t: 0 }); for (let i = 0; i < 4; i++) this.pak(v.x + (i - 1.5) * 16, v.y - 30); return; }
+    if (v.s === 'jeep') { v.weg = true; this.ontplof(v.x, v.y - 18, 52, 9, 'reus', 0); for (let i = 0; i < 3; i++) this.pak(v.x + (i - 1) * 18, v.y - 26); this.V.push({ s: 'sol', x: v.x, y: v.y - 40, vx: v.dir * 60, vy: -300, hp: 0, dir: v.dir, st: 'loop', t: 0, f: 0, k: 0, dood: 0.001, hoe: 'knal' }); return; } if (v.s === 'vlam') this.ontplof(v.x - v.dir * 9, v.y - 24, 34, 4, 'groot', 0);
     if (v.s === 'motor') { v.weg = true; this.ontplof(v.x, v.y - 14, 34, 6, 'groot', 0); this.V.push({ s: 'sol', x: v.x, y: v.y - 22, vx: v.dir * 90, vy: -270, hp: 0, dir: v.dir, st: 'loop', t: 0, f: 0, k: 0, dood: 0.001, hoe: 'knal' }); return; } if (v.s === 'kraai') { v.vx = dir * 60; v.vy = -60; return; } v.vy = hoe === 'knal' || hoe === 'plet' ? -250 - this.r() * 60 : -110; v.vx = dir * (hoe === 'knal' || hoe === 'plet' ? 90 + this.r() * 60 : 55); if (this.r() < 0.14) this.pak(v.x, v.y - 20);
     if (hoe === 'knal') for (const b of this.V) if (!b.dood && b !== v && ['sol', 'gren'].includes(b.s) && Math.abs(b.x - v.x) < 90 && this.r() < 0.4 && b.st !== 'vlucht') { b.st = 'vlucht'; b.t = 0; b.dir = Math.sign(b.x - this.p.x) || 1; this.meld('gil', { x: b.x, y: b.y }); }
   }
@@ -142,11 +145,21 @@ export class Spel {
       if (v.st === 'sta') { v.wt -= dt; if (v.wt <= 0) { v.st = 'mik'; v.t = 0; v.vast = 0; } return; } const q = this.doel, T = 1.45 / this.zwaar; if (v.t < T - 0.5) { v.mik = [q.x, q.y]; v.hoek = klem(Math.atan2(q.y - sy, Math.max(12, Math.abs(q.x - sx))), -1, 1); } else if (!v.vast) { v.vast = 1; this.meld('laad', { x: v.x, y: sy }); }
       if (v.t >= T) { const h = Math.atan2(v.mik[1] - sy, v.mik[0] - sx); this.schiet(sx + Math.cos(h) * 27, sy + Math.sin(h) * 27, h, 380, 'snipk'); this.meld('snip', { x: sx + Math.cos(h) * 28, y: sy + Math.sin(h) * 28, a: h }); v.st = 'sta'; v.mik = null; v.wt = 2.3 / this.zwaar; v.knal = 0.08; } return;
     }
+    if (v.s === 'jeep') { // komt aanrijden, vuurt twee salvo's en ramt dan
+      v.y = this.grond(v.x); v.knal = Math.max(0, (v.knal || 0) - dt); const rijd = (s) => { v.vx = s; v.x += s * dt; v.f += Math.abs(s) * dt / 60; }; if (botst(40, 34)) this.raakSpeler('jeep'); else if (leeft && p.wagen && ad < 66 && v.st === 'ram' && !v.botste) { v.botste = 1; this.raakSpeler('jeep'); this.tref(v, 6, 'knal', -v.dir); if (v.dood) return; }
+      if (v.st === 'loop') { v.dir = Math.sign(dx) || v.dir; if (ad > 185 || v.x > this.cx + this.W - 30) rijd(v.dir * 105); else { v.st = 'vuur'; v.t = 0; v.n = 0; v.wt = 0.55; } }
+      else if (v.st === 'vuur') { v.wt -= dt; if (v.wt <= 0 && leeft) { const q = { x: p.x, y: p.y - 5 }, x = v.x + v.dir * 26, y = v.y - 51, h = Math.atan2(q.y - y, q.x - x), kan = v.dir > 0 ? klem(h, -0.35, 0.6) : Math.PI - klem(Math.atan2(q.y - y, x - q.x), -0.35, 0.6); if (v.n % 3 === 0) v.lijn = kan; this.schiet(x, y, v.lijn, 128); this.meld('vschot', { x, y }); v.knal = 0.06; v.n++; v.wt = v.n % 3 ? 0.12 : 1.4 / this.zwaar; if (v.n >= 6) { v.st = 'gas'; v.t = 0; v.dir = Math.sign(dx) || v.dir; this.meld('claxon', { x: v.x, y: v.y }); } } }
+      else if (v.st === 'gas') { if (v.t > 0.75 / this.zwaar) { v.st = 'ram'; v.t = 0; v.botste = 0; } } else { rijd(v.dir * Math.min(190, 70 + v.t * 240)); const uit = v.dir > 0 ? v.x > this.cx + this.W - 34 : v.x < this.cx + 34; if (uit) { v.st = 'vuur'; v.n = 0; v.wt = 0.8; v.dir *= -1; v.t = 0; } } return;
+    }
     // alles wat loopt: valt van randen af en volgt de grond
     const loop = (s) => { v.x += v.dir * s * dt; v.f += Math.abs(s) * dt / (v.s === 'rat' ? 38 : v.st === 'vlucht' ? 56 : v.s === 'schild' ? 31 : 44); if (v.golf) v.x = Math.min(v.x, this.cx + this.W + 90); }; const y1 = v.y + (v.vy += 760 * dt) * dt, g = this.vloer(v.x, v.y - 8, Math.max(y1, v.y + 6)); if (v.vy >= 0 && y1 + 6 >= g) { v.y = g; v.vy = 0; v.op = true; } else { v.y = y1; v.op = false; }
     if (v.s === 'rat') { if (v.st === 'loop') { if (v.t > 0.25 && Math.sign(dx) !== v.dir && ad > 46) v.dir = Math.sign(dx) || v.dir; loop(158); if (ad < 64 && Math.sign(dx) === v.dir && v.op && v.t > 0.7 && leeft) { v.st = 'sprong'; v.vy = -205; v.t = 0; this.meld('piepje', { x: v.x, y: v.y }); } } else { loop(178); if (v.op && v.t > 0.15) { v.st = 'loop'; v.t = 0; } } if (botst(13, 15)) this.raakSpeler('rat'); return; }
     if (v.st === 'vlucht') { loop(125); if (v.t > 1.5 || this.mis(v.x)) { if (this.mis(v.x) && !v.golf) v.weg = true; v.st = 'loop'; v.t = 0; v.dir = Math.sign(dx) || 1; } return; } if (v.st === 'schrik') { if (v.t > 0.5) { v.st = 'vlucht'; v.dir = -Math.sign(dx) || 1; v.t = 0; this.meld('gil', { x: v.x, y: v.y }); } return; }
     if (!leeft) { if (v.s !== 'schild') { v.st = 'lach'; if (v.op) v.vx = 0; } return; } if (v.st === 'lach') { v.st = 'loop'; v.t = 0; }
+    if (v.s === 'vlam') { // sjokt op je af en spuit een vlam van ruim zeventig punten; erover springen of afstand houden
+      if (v.st === 'loop') { v.dir = Math.sign(dx) || v.dir; if (ad > 72 || v.x > this.cx + this.W - 8) { v.x += v.dir * 46 * dt; v.f += 46 * dt / 31; } else { v.st = 'richt'; v.t = 0; this.meld('laad', { x: v.x, y: v.y - 20 }); } }
+      else if (v.st === 'richt') { if (v.t > 0.55 / this.zwaar) { v.st = 'spuit'; v.t = 0; this.meld('vlammen', { x: v.x, y: v.y }); } } else if (v.st === 'spuit') { const l = Math.min(80, v.t * 260), a = (p.x - v.x) * v.dir; if (v.t < 1.05 && a > 6 && a < 20 + l + (p.wagen ? 22 : 0) && p.y > v.y - 13 && p.y - (p.wagen ? 40 : p.buk ? 19 : 32) < v.y - 8) this.raakSpeler('vlam'); if (v.t > 1.05) { v.st = 'rust'; v.t = 0; } } else if (v.t > 0.9 / this.zwaar) { v.st = 'loop'; v.t = 0; } return;
+    }
     const zicht = v.x > this.cx - 4 && v.x < this.cx + this.W + 4;
     if (v.s === 'schild') { v.dir = Math.sign(dx) || v.dir; if (v.st === 'stoot') { if (v.t > 0.42 && !v.sloeg) { v.sloeg = 1; if (ad < 36 && Math.abs(p.y - v.y) < 22) this.raakSpeler('schild'); this.meld('stoot', { x: v.x, y: v.y }); } if (v.t > 0.85) { v.st = 'loop'; v.t = 0; } } else { if (ad > 24) loop(44); if (ad < 30 && Math.abs(p.y - v.y) < 24 && v.t > 0.4) { v.st = 'stoot'; v.t = 0; v.sloeg = 0; } } return; }
     if (v.st === 'loop') { v.dir = Math.sign(dx) || v.dir; if (v.blijf ? v.t > 0.4 : ad < v.ver && zicht) { v.st = 'sta'; v.t = 0; v.vx = 0; return; } if (!v.blijf) loop(66); return; }
@@ -178,6 +191,7 @@ export class Spel {
     } this.kg = this.kg.filter((q) => !q.weg);
   }
   gegooid(dt) {
+    for (const j of this.jets) { j.wacht -= dt; if (j.wacht < 0) j.x += j.dir * 560 * dt; if ((j.x - this.cx - this.W / 2) * j.dir > this.W / 2 + 200) j.weg = true; } this.jets = this.jets.filter((j) => !j.weg);
     const p = this.p; for (const q of this.gr) {
       q.t += dt; if (q.wacht > 0) { q.wacht -= dt; continue; } if (q.s === 'baal') { q.vy += 620 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.f = (q.f || 0) + q.vx * dt / 13; const g = this.grond(q.x) - 13; if (q.y >= g) { q.y = g; q.vy = q.vy > 90 ? -q.vy * 0.42 : 0; } if (q.x < this.cx - 30 || q.x > this.cx + this.W + 60) q.weg = true; if (!p.dood && !p.val && Math.abs(q.x - p.x) < (p.wagen ? 34 : 15) && q.y + 11 > p.y - (p.buk ? 18 : 30) && q.y - 11 < p.y) { if (this.raakSpeler('baal') && p.wagen) { q.weg = true; this.boem('klein', q.x, q.y); this.meld('hooi', { x: q.x, y: q.y }); } } continue; }
       q.vy += (q.g || 560) * dt; q.x += q.vx * dt; q.y += q.vy * dt; const r = q.r || (q.van ? 26 : 36), d = q.d || 6; let klap = false;

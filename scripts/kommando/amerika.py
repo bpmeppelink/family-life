@@ -46,6 +46,7 @@ def amerikanen():
     for i in range(NG):
         f = i / NG; g = GANG['stap']; w = veer(f - .06, 'stap'); maak(f'vlamloop{i}', lambda k: LG.soldaat(k, gang(f + .5, 'stap'), gang(f, 'stap'), (C(f) * .4, g['heup'] + veer(f, 'stap')), 7, (5.6, -18 + w), (13, -19.4 + w), 0, 'vlam', helm='bril', uniform=ZWP, extra=tanks_))
     for i, (a, t) in enumerate(((6, 0), (0, 0), (-2, 1.4))): maak(f'vlam{i}', lambda k: LG.soldaat(k, (-7, 0, 0), (7, 0, 0), (-.6, -13.6), 9, (5 - t, -17), (12.4 - t, -18.4), a, 'vlam', helm='bril', uniform=ZWP, extra=tanks_))
+    for i, a in enumerate((-50, -25, 0, 25, 50)): r = math.radians(a); maak(f'snip{i}', lambda k: LG.soldaat(k, (-9, 0, 0), (6, 0, 0), (-2, -9.4), 6 + a * .12, (4 + math.sin(-r) * 2, -18 + math.sin(r) * 2.6), (4 + math.cos(r) * 8, -18 + math.sin(r) * 10), a, 'snp', kopd=a * .5))
     return D
 # ---------- voertuigen ----------
 def wiel(k, x, z, r, f, st=None): k.buis((x, -r, z - 3.4), (x, -r, z + 3.4), r, RUBBER, rond=1.6); k.buis((x, -r, z + 3), (x, -r, z + 3.9), r * .56, st or ZANDV); [k.bol(x + math.cos(a + f * math.tau) * r * .36, -r + math.sin(a + f * math.tau) * r * .36, z + 4, .9, .9, .6, STAALD) for a in np.linspace(0, math.tau, 6)[:-1]]; k.buis((x, -r, z + 3.6), (x, -r, z + 4.8), r * .16, STAALD)
