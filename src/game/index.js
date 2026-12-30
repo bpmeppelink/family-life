@@ -830,7 +830,6 @@ export class Game {
     // hele wereldpixels in de tekening, de rest van de camerastand als verschuiving in schermpixels
     const offX = -Math.round((this.cam.x - cx) * S), offY = -Math.round((this.cam.y - cy) * S);
     if (this.party.show) { ctx.setTransform(S, 0, 0, S, 0, 0); this.party.inside(ctx, this.vw, this.vh); return; }
-    if (this.nacht.kijk) { ctx.setTransform(S, 0, 0, S, 0, 0); this.nacht.panorama(ctx, this.vw, this.vh); return; }
     ctx.setTransform(S, 0, 0, S, offX, offY);
     // het poppetje staat op een vaste schermpixel zolang de camera meebeweegt (0,01 vangt afrondingsruis op)
     const sx = (v) => (Math.round((v - this.cam.x) * S + 0.01) - offX) / S, sy = (v) => (Math.round((v - this.cam.y) * S + 0.01) - offY) / S;
