@@ -86,7 +86,7 @@ export class Spel {
   terug() { const p = this.p; Object.assign(p, { x: klem(p.x, this.cx + 30, this.cx + this.W * 0.6), y: -24, vx: 0, vy: 0, dood: 0, ligt: false, val: 1, veilig: 3.4, wapen: 'K', ammo: Infinity, ei: Math.max(10, p.ei), buk: false, mik: 'v', wagen: null, grond: false }); this.meld('terug', {}); }
   raakSpeler(door) {
     const p = this.p; if (p.dood || p.veilig > 0 || this.einde) return false;
-    if (p.wagen && door !== 'tijd') { const w = p.wagen; if (w.pijn > 0) return true; w.hp--; w.pijn = 0.7; this.meld('wagenraak', { x: w.x, y: w.y - 24 }); if (w.hp <= 0) this.uitstap(true); return true; }
+    if (p.wagen && door !== 'tijd') { const w = p.wagen; if (w.pijn > 0) return true; w.hp -= this.baas ? 2 : 1; w.pijn = 0.7; this.meld('wagenraak', { x: w.x, y: w.y - 24 }); if (w.hp <= 0) this.uitstap(true); return true; }
     if (p.wagen) this.uitstap(false); p.dood = 0.001; p.vy = -190; p.vx = -p.kijk * 60; this.levens--; this.dood++; this.reeks = 0; this.meld('dood', { door }); return true;
   }
   // ---------- de trekker met kanon ----------

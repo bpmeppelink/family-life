@@ -6,7 +6,8 @@ const M = (n, lus) => ({ url: n, kop: 0.5, lus }), MUZIEK = {
 const STAAL = Object.fromEntries(Object.entries(import.meta.glob('../sounds/staal/*.m4a', { eager: true, query: '?url', import: 'default' })).map(([k, url]) => ['s_' + k.split('/').pop().slice(0, -4), { url }]));
 const kies = (l) => l[Math.floor(Math.random() * l.length)];
 export class KomGeluid extends FlipGeluid {
-  constructor(c, uit, muziek) { super(c, uit, muziek, { ...MUZIEK, ...STAAL }); this.mv.gain.value = 0.5; this.pers.threshold.value = -12; }
+  constructor(c, uit, muziek) { super(c, uit, muziek, { ...MUZIEK, ...STAAL }); this.mv.gain.value = 0.5; this.pers.threshold.value = -12;
+    const v = c.createGain(), k = c.createWaveShaper(), n = 1025; v.gain.value = 0.36; k.curve = Float32Array.from({ length: n }, (_, i) => { const x = (i / (n - 1)) * 4 - 2, a = Math.abs(x); return Math.sign(x) * (a < 0.6 ? a : 0.6 + 0.35 * Math.tanh((a - 0.6) / 0.35)); }); this.pers.disconnect(); this.pers.connect(v).connect(k).connect(uit); } // zachte begrenzer: grote klappen kraken niet
   sp(t, n, vol = 0.5, toon = 1, op = 0) { const b = this.buf['s_' + n]; if (!b) return; const s = this.c.createBufferSource(), g = this.c.createGain(); s.buffer = b; s.playbackRate.value = toon; g.gain.value = vol; s.connect(g).connect(this.pers); s.start(t + op); }
   zeg(t, n, vol = 0.75, op = 0) { this.sp(t, 'o_' + n, vol, 1, op); this.mv.gain.setTargetAtTime(0.26, t + op, 0.05); this.mv.gain.setTargetAtTime(0.5, t + op + 1, 0.3); } // de muziek duikt even weg voor de omroep
   rijd(v, t = this.c.currentTime) { // doorlopend: v = [motor 0..1, toerental, rupsen 0..1, drones 0..1]
