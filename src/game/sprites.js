@@ -194,6 +194,7 @@ export function charSheet(messy = false, kit = 'blauw') {
       sheet[d + 'Hold' + h] = Array.from({ length: WALK_FRAMES }, (_, f) => makeSprite(16, 32, (p) => { walkLegs(p, d, f); drawChar(p, d, { swing: ARM_SWING[f], dip: walkDip(f) }, { hold: h }); }));
       sheet[d + 'HoldIdle' + h] = makeSprite(16, 30, (p) => drawChar(p, d, null, { hold: h }));
     }
+    sheet[d + 'HoldBlink1'] = makeSprite(16, 30, (p) => drawChar(p, d, null, { hold: 1, eyesClosed: true }));
     sheet[d + 'Use'] = makeSprite(16, 30, (p) => drawChar(p, d, null, { armUp: 4 }));
   }
   const lie = (closed) => {
@@ -290,6 +291,30 @@ export function vacuumLayers() {
     left: side, right: { back: flip(side.back), front: flip(side.front) },
     down: { back: vacLayer((p) => { hose(p, [[20, 14], [16, 11], [10, 13], [4, 17]]); sled(p, 16, 12); }), front: vacLayer((p) => { hose(p, [[-1, 16], [2, 18]]); tube(p, 2, 20, 3, 33); p.rect(-2, 33, 11, 3, '#404858'); p.rect(-2, 33, 11, 1, '#8890a8'); p.rect(2, 19, 2, 2, '#f0b088'); }) },
     up: { back: vacLayer((p) => { tube(p, 13, 19, 17, 11); p.rect(12, 8, 11, 3, '#404858'); p.rect(12, 8, 11, 1, '#8890a8'); }), front: vacLayer((p) => { hose(p, [[13, 20], [17, 24], [15, 29], [10, 31]]); sled(p, 0, 30); }) },
+  };
+}
+
+// De gieter in Hans zijn hand, per kijkrichting: loop = hangend aan zijn arm, giet = schuin naar voren met twee handen.
+// tuit is de plek van de broes bij het gieten (in de maat van het poppetje), daar komt het water uit.
+const GI = '#2f78b4', GIL = '#5ca4d8', GIH = '#a4d4f0', GID = '#1f5484';
+export function canLayers() {
+  const hand = (p, x, y) => { p.rect(x, y, 2, 2, '#f4c09a'); p.rect(x + 1, y + 1, 1, 1, '#d4906e'); };
+  const bol = (p, x, y, w, h) => { p.rect(x, y, w, h, GI); p.rect(x, y, 2, h, GIL); p.rect(x + w - 2, y, 2, h, GID); p.rect(x, y, w, 1, GIH); p.rect(x, y + h - 2, w, 1, GID); };
+  const side = {
+    loop: vacLayer((p) => { p.line(4, 27, 0, 22, GI); p.line(4, 28, 0, 23, GID); p.rect(-2, 20, 2, 3, GIL); p.rect(-2, 20, 1, 3, GIH); p.rect(5, 20, 6, 1, GID); p.rect(4, 21, 1, 2, GID); p.rect(11, 21, 1, 2, GID); bol(p, 4, 22, 8, 7); hand(p, 7, 19); }),
+    giet: vacLayer((p) => { p.line(-5, 21, -10, 21, GI); p.line(-5, 22, -10, 22, GID); p.rect(-12, 20, 2, 4, GIL); p.rect(-12, 20, 1, 4, GIH);
+      for (let i = 0; i < 8; i++) { const y = 17 + Math.round(i * 0.5); p.rect(2 - i, y, 1, 6, i < 2 ? GID : i > 5 ? GIL : GI); p.rect(2 - i, y, 1, 1, GIH); p.rect(2 - i, y + 5, 1, 1, GID); }
+      p.line(2, 15, -3, 17, GID); p.rect(-4, 17, 1, 2, GID); hand(p, -1, 15); }),
+  };
+  const spiegel = (c) => { const q = canvas(c.width, c.height), x = q.getContext('2d'); x.scale(-1, 1); x.drawImage(c, -(VAC * 2 + 16), 0); return q; };
+  return {
+    left: { ...side, tuit: [-10, 24] }, right: { loop: spiegel(side.loop), giet: spiegel(side.giet), tuit: [27, 24] },
+    down: { tuit: [8, 27],
+      loop: vacLayer((p) => { p.rect(-1, 20, 1, 2, GID); p.rect(4, 20, 1, 2, GID); p.rect(0, 19, 4, 1, GID); bol(p, -2, 22, 8, 7); p.rect(0, 22, 4, 5, GID); p.rect(1, 25, 2, 3, GIL); p.rect(0, 21, 4, 4, GIH); p.rect(0, 24, 4, 1, GIL); p.rect(1, 22, 2, 1, GI); p.rect(1, 23, 2, 1, GIL); hand(p, 1, 18); }),
+      giet: vacLayer((p) => { p.rect(3, 16, 10, 1, GID); bol(p, 3, 17, 10, 6); p.rect(6, 20, 4, 3, GI); p.rect(5, 22, 6, 4, GIH); p.rect(5, 25, 6, 1, GIL); p.rect(6, 23, 4, 1, GI); p.rect(6, 24, 4, 1, GIL); hand(p, 2, 17); hand(p, 12, 17); }) },
+    up: { tuit: [19, 7],
+      loop: vacLayer((p) => { p.rect(11, 20, 6, 1, GID); p.rect(11, 20, 1, 2, GID); p.rect(16, 20, 1, 2, GID); bol(p, 10, 22, 8, 7); p.rect(13, 21, 2, 6, GID); p.rect(13, 21, 1, 6, GIL); hand(p, 13, 19); }),
+      giet: vacLayer((p) => { p.line(17, 13, 19, 9, GI); p.line(18, 13, 20, 9, GID); p.rect(17, 6, 5, 2, GIL); p.rect(17, 6, 5, 1, GIH); bol(p, 11, 11, 8, 7); p.rect(13, 14, 5, 1, GID); hand(p, 14, 15); }) },
   };
 }
 
