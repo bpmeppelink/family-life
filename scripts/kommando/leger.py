@@ -11,8 +11,27 @@ RUS = Stof('#0e0d08', '#1f1d12', '#36331f', '#504c2e', '#706a44', '#9c946a', rui
 # ---------- de held ----------
 KM = .70 # het hoofd is klein ten opzichte van het lijf
 PET = Stof('#070b1c', '#0c1636', '#122456', '#1a3880', '#2c56b0', '#5a86d8', ruis=.06); ZWLEER = Stof('#060505', '#100e0d', '#1e1a18', '#322c28', '#504842', '#7c7268', glans=.25); ZOOL = Stof('#060505', '#0e0b0a', '#1a1512', '#2a221c', '#40342a')
+# De gang: een voet staat vast op de grond terwijl het lichaam eroverheen gaat, rolt af over de tenen, zwaait gebogen naar voren en landt op de hak.
+# lang = afstand van een hele cyclus (twee stappen), sta = deel van de cyclus dat de voet staat, voor = waar hij landt; zwaai = (deel, x, hoogte enkel, draaiing); heup = hoogte, veer = op en neer
+GANG = {
+    'ren': dict(lang=54, sta=.36, voor=8.2, op=44, zwaai=((.16, -12.6, 9.4, 66), (.34, -9.4, 12.2, 72), (.52, -1, 11, 44), (.7, 7.4, 9.2, 14), (.87, 11.4, 6.4, -8)), heup=-16.2, veer=1.1),
+    'draf': dict(lang=42, sta=.42, voor=7.6, op=38, zwaai=((.18, -10.6, 8, 56), (.38, -6.6, 9.6, 54), (.58, 1.4, 8.4, 28), (.8, 8.6, 5.8, 0)), heup=-15.3, veer=.8),
+    'stap': dict(lang=30, sta=.6, voor=7.4, op=30, zwaai=((.25, -7.6, 6.6, 38), (.5, 0, 5.6, 16), (.78, 7, 4.8, -8)), heup=-14.9, veer=.45),
+    'sluip': dict(lang=28, sta=.6, voor=8.6, op=34, zwaai=((.25, -6.4, 6.4, 36), (.5, 1.4, 5.8, 14), (.78, 8.4, 4.8, -6)), heup=-11.4, veer=.4)}
+def gang(f, soort='ren'): # voet (x, y, draaiing) op moment f van de cyclus
+    g = GANG[soort]; f %= 1; R = math.radians
+    def rol(d, x): # enkel als de voet op hak of tenen staat; x = enkel bij een platte voet
+        c, q = math.cos(R(d)), math.sin(R(d)); return (x + 4.4 - (4.4 * c - 3.2 * q), 4.4 * q + 3.2 * c) if d > 0 else (x - 2.4 + (2.4 * c + 3.2 * q), -2.4 * q + 3.2 * c)
+    def staan(u): d = -12 * (1 - u / .16) if u < .16 else 0 if u < .52 else g['op'] * ((u - .52) / .48) ** 1.5; return (*rol(d, g['voor'] - u * g['lang'] * g['sta']), d)
+    if f < g['sta']: x, h, d = staan(f / g['sta'])
+    else:
+        u = (f - g['sta']) / (1 - g['sta']); K = [(0, *staan(1)), *g['zwaai'], (1, *staan(0))]; K = [np.array(q, float) for q in K]; T = [(K[min(i + 1, len(K) - 1)] - K[max(i - 1, 0)]) for i in range(len(K))]; T = [t[1:] / t[0] for t in T]
+        i = max(j for j in range(len(K) - 1) if K[j][0] <= u); w = K[i + 1][0] - K[i][0]; t = (u - K[i][0]) / w; x, h, d = (2 * t**3 - 3 * t * t + 1) * K[i][1:] + (t**3 - 2 * t * t + t) * w * T[i] + (3 * t * t - 2 * t**3) * K[i + 1][1:] + (t**3 - t * t) * w * T[i + 1]
+    return float(x) + .8, 3.2 - float(h), float(d)
+def veer(f, soort='ren'): g = GANG[soort]; return g['veer'] * math.cos(4 * math.pi * (f - g['sta'] * .45)) # laagst als het standbeen inveert
+NG = 12 # beeldjes per cyclus
 def cbeen(k, heup, voet, d, z, st, sch, kap=True, pocket=True, l=7.6): # been met wijde broek, zak, kniestuk en veterschoen
-    e0 = (voet[0] - .8, voet[1] - 3.2); kn, e = knie(heup, e0, l, l, -1); hk, ek = np.array(heup), np.array(e); kn = np.array(kn); u = (ek - kn) / max(.1, np.linalg.norm(ek - kn)); v = (kn - hk) / max(.1, np.linalg.norm(kn - hk)); vz = -np.array([u[1], -u[0]]); vz = vz if vz[0] > 0 else -vz
+    e0 = (voet[0] - .8, voet[1] - 3.2); kn, e = knie(heup, e0, l, l, 1); hk, ek = np.array(heup), np.array(e); kn = np.array(kn); u = (ek - kn) / max(.1, np.linalg.norm(ek - kn)); v = (kn - hk) / max(.1, np.linalg.norm(kn - hk)); vz = -np.array([u[1], -u[0]]); vz = vz if vz[0] > 0 else -vz
     k.samen(1.4).pil((*hk, z), (*kn, z), 3.5, 2.7, st).pil((*kn, z), (*(kn + u * 3.6), z), 2.7, 2.7, st).pil((*(kn + u * 3.6), z), (*(ek - u * 1.4), z), 2.7, 2.3, st).apart(); k.ring(*(ek - u * 1.8), z, 2.0, .7, st, math.degrees(math.atan2(u[1], u[0])) - 90, rx=80)
     if pocket: q = hk + v * 4.6; k.doos(q[0] - .6, q[1], z + 2.7, 1.9, 2.2, .9, st, math.degrees(math.atan2(v[1], v[0])) - 90, rond=.4); k.doos(q[0] - .6, q[1] - 1.7, z + 3.2, 2, .6, .7, st, math.degrees(math.atan2(v[1], v[0])) - 90, rond=.2)
     if kap: q = kn + vz * 1.5 + u * .4; k.samen(.8).bol(q[0], q[1], z + .4, 1.7, 2.3, 2.3, GEWEER, math.degrees(math.atan2(u[1], u[0])) - 90).apart(); k.pil((*(kn - vz * 2 + u * 1.2), z + 2), (*(kn + vz * 1.6 + u * 1.2), z + 2.4), .5, .5, ZOOL)
@@ -21,7 +40,9 @@ def cbenen(k, soort, f=0):
     b = lambda heup, v, d, z: cbeen(k, heup, v, d, z, BROEK, SCHOEN)
     if soort == 'sta': b((-1.2, -17.6), (-5, 0), 0, -3); b((1.2, -17.6), (4.8, 0), 0, 3)
     if soort == 'ren':
-        for z, o in ((-3, .5), (3, 0)): x, y, d = loop(f + o, 11, 8); b((0 if z > 0 else -.6, -17.2 + abs(S(f)) * 1), (x, y), d, z)
+        for z, o in ((-3, .5), (3, 0)): x, y, d = gang(f + o, 'ren'); b((C(f + o) * 1.1, GANG['ren']['heup'] + veer(f, 'ren')), (x, y), d, z)
+    if soort == 'sluip':
+        for z, o in ((-3, .5), (3, 0)): x, y, d = gang(f + o, 'sluip'); b((C(f + o) * .8 - .4, GANG['sluip']['heup'] + veer(f, 'sluip')), (x, y), d, z)
     if soort == 'spring': b((-1.2, -17), (-8, -4), 40, -3); b((1.2, -17), (7, -8), -6, 3)
     if soort == 'val': b((-1.2, -17), (-6, -3), 16, -3); b((1.2, -17), (5, -2), 10, 3)
     if soort == 'buk': b((-2, -11.8), (-9, 0), 0, -3); b((1.2, -11.8), (6, 0), 0, 3)
@@ -67,7 +88,7 @@ HM = 1.04
 def commando():
     D = {}
     def maak(n, fn, w=100, h=96, ox=50, oy=74): k = Klei(); k.duw(m=HM); fn(k); D[n] = (k.beeld(w, h, ox, oy, ss=3), ox, oy)
-    maak('b_sta', lambda k: cbenen(k, 'sta')); [maak(f'b_ren{i}', lambda k: cbenen(k, 'ren', i / 8)) for i in range(8)]; [maak(f'b_{s}', lambda k: cbenen(k, s)) for s in ('spring', 'val', 'buk')]
+    maak('b_sta', lambda k: cbenen(k, 'sta')); [maak(f'b_{s}{i}', lambda k: cbenen(k, s, i / NG)) for s in ('ren', 'sluip') for i in range(NG)]; [maak(f'b_{s}', lambda k: cbenen(k, s)) for s in ('spring', 'val', 'buk')]
     for w in 'pm':
         for m in 'vson': maak(f'r_{w}{m}0', lambda k: cromp(k, m, w)); maak(f'r_{w}{m}1', lambda k: cromp(k, m, w, 2, .4)); maak(f'r_{w}{m}2', lambda k: cromp(k, m, w, 1))
     for i, a in enumerate(((-7, -5, 1), (-1, -10, 1), (9, -3, 0))): maak(f'r_gooi{i}', lambda k: cromp(k, 'v', 'p', 3, arm=a))
@@ -103,7 +124,7 @@ UI_ = [i for i, q in enumerate(F.vos.__defaults__) if q is F.GROEN][0]
 _vos, _schild, _nest = F.vos, F.schild, M.nest
 def soldaat(k, vA=(-4, 0, 0), vB=(4, 0, 0), heup=(0, -15), leun=0, hand=(9, -20), hand2=(13, -21), gun=0, wapen='geweer', kopd=0, bek=0, oog='boos', helm='pan', uniform=None, zw=0, extra=None):
     st = {None: RUS}.get(uniform, uniform); x, y = heup; r = math.radians(leun); sx, sy = x + math.sin(r) * 11.6, y - math.cos(r) * 11.6; cbeen(k, (x - .8, y), vA[:2], vA[2], -2.8, st, ZWLEER, False, False, 7)
-    if hand2: armpje(k, (sx + 1, sy + 1), hand2, -3.6, 6.4, st, SCHOEN, z2=5 if gun is not None else -3.6, dik=1.9)
+    if hand2: armpje(k, (sx + 1, sy + 1), hand2, -3.6, 6.4, st, SCHOEN, z2=5 if gun is not None else -3.6, dik=1.9, kant=-1)
     k.duw(x, y, 0, leun); k.samen(1.6).pil((0, .6, 0), (0, -5, 0), 4.6, 4.5, st).bol(0, -10.4, 0, 5.3, 4, 5.7, st).apart(); k.samen(1).buis((-.4, 0, 0), (-.2, 2.6, 0), 4.6, st, 5.4, rond=.6).apart() # jas met pand
     if uniform is WITK: k.samen(1).doos(.4, -8.2, 0, 4.7, 4.6, 5, RUSV, rond=2).apart()
     k.buis((0, -.9, 0), (0, .7, 0), 4.9, SCHOEN); k.doos(4.4, 0, 2.4, .7, 1.1, 1.2, MESGEEL, rond=.2); k.pil((2.6, -13, 4), (-2.6, -.4, 4.9), .8, .8, SCHOEN) # koppel, gesp, schouderriem
@@ -112,7 +133,7 @@ def soldaat(k, vA=(-4, 0, 0), vB=(4, 0, 0), heup=(0, -15), leun=0, hand=(9, -20)
     cbeen(k, (x + .8, y), vB[:2], vB[2], 2.8, st, ZWLEER, False, uniform is WITK, 7); ruskop(k, sx + 1 + math.sin(r) * 5, sy - 6.4, leun * .5 + kopd, helm, bek, oog, uniform)
     if wapen and gun is not None and hand: rusgeweer(k, hand[0] + .8, hand[1] + (0 if wapen == 'geweer' else -2), 6.2, gun, wapen)
     if hand:
-        e = armpje(k, (sx - .4, sy + 2), hand, 4.6, 6.4, st, ZWLEER, z2=7.4, dik=1.9); q = np.array(knie((sx - .4, sy + 2), hand, 6.4, 6.4, 1)[0]); a = np.array([sx - .4, sy + 2]); u = (q - a) / max(.1, np.linalg.norm(q - a)); k.buis((*(a + u * 2.2), 5), (*(a + u * 4), 5.3), 2.55, DROOD)
+        e = armpje(k, (sx - .4, sy + 2), hand, 4.6, 6.4, st, ZWLEER, z2=7.4, dik=1.9, kant=-1); q = np.array(knie((sx - .4, sy + 2), hand, 6.4, 6.4, -1)[0]); a = np.array([sx - .4, sy + 2]); u = (q - a) / max(.1, np.linalg.norm(q - a)); k.buis((*(a + u * 2.2), 5), (*(a + u * 4), 5.3), 2.55, DROOD)
     if extra: extra(k, hand)
 def granaat(k, h): k.bol(h[0], h[1] - 2, 8, 1.8, 2.3, 1.8, KEVLAR); k.doos(h[0], h[1] - 4.6, 8, .7, .8, .7, IJZER)
 def russchild(k, h): k.samen(.8).doos(h[0] + 4, h[1] + 1, 9, 1.4, 16, 9, GEWEER, ry=-24, rond=1).apart(); k.doos(h[0] + 5.4, h[1] - 9, 12.6, .8, 2, 5.4, GLAS, ry=-24, rond=.4); [k.bol(h[0] + 6, h[1] + q, 13, .7, .7, .7, IJZER) for q in (-13, -4, 6, 14)]; k.doos(h[0] + 5.6, h[1] + 3, 12.6, .6, 2.2, 4.4, IJZER, ry=-24, rond=.3)
@@ -126,7 +147,16 @@ def russen():
     class K(Klei):
         def __init__(s): super().__init__(); s.duw(m=HM)
         def beeld(s, w, h, ox, oy, **q): return super().beeld(w, h, ox, oy, **{**q, 'ss': 3})
-    F.Klei = K; D = F.vossen(); F.Klei = Klei; return D
+    F.Klei = K; D = F.vossen(); F.Klei = Klei
+    for n in [n for n in D if n[:-1] in ('ren', 'vlucht', 'schild')]: del D[n]
+    def maak(n, fn, w=96, h=84, ox=48, oy=66): k = K(); fn(k); D[n] = (k.beeld(w, h, ox, oy), ox, oy)
+    def gaat(f, soort, leun, **q): g = GANG[soort]; return lambda k: soldaat(k, gang(f + .5, soort), gang(f, soort), (C(f) * .4, g['heup'] + veer(f, soort)), leun, **q)
+    for i in range(NG):
+        f = i / NG; w = veer(f - .06, 'draf') * .9; maak(f'ren{i}', gaat(f, 'draf', 11, hand=(7.4 + S(f) * .7, -17.4 + w), hand2=(13.6 + S(f) * .7, -20 + w), gun=-10 + S(f * 2) * 2)); w = veer(f, 'ren')
+        maak(f'vlucht{i}', gaat(f, 'ren', 16, hand=(4.4 - C(f) * 8, -21 - abs(C(f)) * 3 + w), hand2=(5.4 + C(f) * 8, -21 - abs(C(f)) * 3 + w), gun=None, wapen=None, oog='bang', bek=2.6)); w = veer(f - .06, 'stap')
+        maak(f'schild{i}', gaat(f, 'stap', 7, hand=(8, -18.6 + w), hand2=(-2, -18), gun=None, wapen=None, uniform=WITK, extra=russchild)); w = veer(f - .06, 'draf')
+        maak(f'buisloop{i}', gaat(f, 'draf', 8, hand=(4.6, -23 + w), hand2=(10.6, -23.4 + w), gun=-3, wapen='raket', helm='baret', uniform=WITK))
+    return D
 def loopwerk(k, x0, x1, z, f, r=11, n=7, dik=6): # rupsband met grote loopwielen, aandrijfwiel achter
     h = r + 3; L = x1 - x0 - 2 * h; om = 2 * L + 2 * math.pi * h; st = int(om / 5.6); k.doos((x0 + x1) / 2, -h, z, (x1 - x0) / 2 - 2, h - 2, dik - 2, RUBBER, rond=h - 3)
     for i in range(st):
@@ -203,7 +233,7 @@ def kameraden():
     for q in GEV:
         for i in range(2): maak(f'{q}_vast{i}', lambda k: kameraad(k, q, (3, 0, 0), (9, 0, 0), (-1, -5), 4 + i * 5, (-5, -9), (-5, -9), kd=i * 12, touw=True))
         maak(f'{q}_vrij0', lambda k: kameraad(k, q, h1=(8, -31), h2=(-6, -14), kd=-6)); maak(f'{q}_vrij1', lambda k: kameraad(k, q, h1=(6, -34), h2=(-6, -14), kd=-8)); maak(f'{q}_groet', lambda k: kameraad(k, q, h1=(5, -30), h2=(-3, -14)))
-        for i in range(6): f = i / 6; maak(f'{q}_ren{i}', lambda k: kameraad(k, q, loop(f + .5, 9, 7), loop(f, 9, 7), (1, -15 + abs(S(f)) * 1.3), 14, (6 - S(f) * 8, -20), (6 + S(f) * 8, -20)))
+        for i in range(NG): f = i / NG; w = veer(f); maak(f'{q}_ren{i}', lambda k: kameraad(k, q, gang(f + .5), gang(f), (C(f) * .4, GANG['ren']['heup'] + w), 13, (4 - C(f) * 7.6, -20.6 - abs(C(f)) * 2.4 + w), (4.6 + C(f) * 7.6, -20.6 - abs(C(f)) * 2.4 + w)))
     return D
 
 # ---------- voor de decors ----------
