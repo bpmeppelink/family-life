@@ -11,7 +11,7 @@ class Baas {
 // Kanon: hij richt met een rode straal op de plek waar je staat en schiet daar een granaat in. Mitrailleur: een waaier kogels van boven naar beneden.
 // Mortieren vallen op rode kruisjes. En hij komt op je af gereden. Op de helft vliegt het reactieve pantser eraf en wordt hij sneller.
 class Tank extends Baas {
-  constructor(S) { super(S, 330); this.thuis = S.M.lang - 78; this.x = S.M.lang + 200; this.y = S.grond(this.thuis); this.rol = 0; this.terug = 0; this.rijen = [['kanon', 'mortier', 'kanon', 'rit'], ['vuur', 'rit', 'kanon', 'mortier', 'rit']]; }
+  constructor(S) { super(S, 270); this.thuis = S.M.lang - 78; this.x = S.M.lang + 200; this.y = S.grond(this.thuis); this.rol = 0; this.terug = 0; this.rijen = [['kanon', 'mortier', 'kanon', 'rit'], ['vuur', 'rit', 'kanon', 'mortier', 'rit']]; }
   vakken() { const x = this.x, y = this.y; return [[x - 124, y - 58, 244, 56], [x - 66, y - 92, 122, 36]]; }
   get loop() { return [this.x - 181 + this.terug * 9, this.y - 76]; }
   stap(dt) {

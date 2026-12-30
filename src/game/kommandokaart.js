@@ -13,6 +13,6 @@ export const MISSIES = [
       [1420, 'nest'], [1540, 'baz', { y: 124 }], [1600, 'sol'], [1650, 'gev', ['g3', 'H']], [1740, 'rat'], [1780, 'rat'], [1820, 'rat'],
       [1960, 'sol', { y: 140, wacht: 1 }], [2030, 'gren', { y: 140 }], [2060, 'vat'], [2080, 'vat'], [2140, 'schild'], [2220, 'baz', { y: 126 }], [2260, 'gev', ['g4', 'E'], 126], [2330, 'trekker'],
       [2500, 'sol'], [2530, 'sol'], [2560, 'kraai'], [2600, 'nest', { y: 136 }], [2680, 'sol'], [2760, 'schild'], [2790, 'sol'], [2830, 'gev', ['g5', 'V']], [2920, 'kraai'], [2960, 'kraai']],
-    slot: [{ x: 620, golven: [[['sol', 1], ['gren', 1], ['para', .6]], [['schild', 1], ['sol', 1], ['sol', 0]]] }, { x: 1440, golven: [[['para', .35], ['para', .75]], [['baz', 1], ['sol', 1], ['sol', 0], ['rat', 0]]] }, { x: 2560, golven: [[['tank', 1], ['sol', 1]], [['para', .4], ['para', .7], ['baz', 1]]] }] },
+    slot: [{ x: 620, golven: [[['sol', 1], ['gren', 1], ['para', .6]], [['schild', 1], ['sol', 1], ['sol', 0]]] }, { x: 1440, golven: [[['para', .7], ['sol', 1]], [['baz', 1], ['sol', 1], ['rat', 0]]] }, { x: 2560, golven: [[['tank', 1], ['sol', 1]], [['para', .4], ['para', .7], ['baz', 1]]] }] },
 ];
 export function hoogte(M, x) { const g = M.grond; for (let i = 1; i < g.length; i++) if (x <= g[i][0]) { const [a, b] = g[i - 1], [c, d] = g[i]; return b + ((d - b) * Math.max(0, x - a)) / (c - a); } return g[g.length - 1][1]; }
