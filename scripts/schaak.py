@@ -4,7 +4,7 @@ import json, math, os, subprocess, sys
 from kunst import *
 UIT = 'src/images/schaak'; os.makedirs(UIT, exist_ok=True)
 G = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import * as b from './src/game/schaakmaten.js'; console.log(JSON.stringify({...b}))"], capture_output=True, text=True, check=True).stdout)
-VB, VH, RB, DIK, SB, SV, AX, AY, SW = (G[k] for k in ('VB', 'VH', 'RAND', 'DIK', 'SB', 'SV', 'AX', 'AY', 'SW')); S = 4
+VB, VH, RB, DIK, SB, SV, AX, AY, SW, F = (G[k] for k in ('VB', 'VH', 'RAND', 'DIK', 'SB', 'SV', 'AX', 'AY', 'SW', 'FIJN')); S = 3; Z = S * F # F = zo fijn is de tekening, S = proefpunten per beeldpunt
 sinE = VH / VB; cosE = math.sqrt(1 - sinE ** 2); VOOR = np.array([0, cosE, -sinE]); OP = np.array([0, sinE, cosE]) # x = rechts, y = van je af, z = omhoog
 norm = lambda v: v / np.linalg.norm(v); LICHT = norm(np.array([-.62, -.12, .78])); LAAG = norm(np.array([-.62, .3, 1.05])); VUL = norm(np.array([.35, -.8, .35]))
 LIJF, MUTS, HUID, BAARD, GOUD, DONKER = range(6)
@@ -60,70 +60,90 @@ def loop(f, P, D, n, ver, eps=.03): # langs elke lijn tot aan het oppervlak
         d = veld(f, P[act] + D * t[act][:, None])[0]; dichtst[act] = np.minimum(dichtst[act], d / np.maximum(t[act], 1) * 9); hit = d < eps; raak[act[hit]] = True; t[act] += np.maximum(d, .02) * .85; act = act[~hit & (t[act] < ver)]
     return t, raak, dichtst
 def maak(f):
-    b, h = SB * S, SV * S; yy, xx = np.mgrid[0:h, 0:b]; sx = (xx.ravel() + .5) / S - AX; sy = AY - (yy.ravel() + .5) / S; O = sx[:, None] * np.array([1., 0, 0]) + sy[:, None] * OP - 70 * VOOR
+    b, h = SB * Z, SV * Z; yy, xx = np.mgrid[0:h, 0:b]; sx = (xx.ravel() + .5) / Z - AX; sy = AY - (yy.ravel() + .5) / Z; O = sx[:, None] * np.array([1., 0, 0]) + sy[:, None] * OP - 70 * VOOR
     t, raak, _ = loop(f, O, VOOR, 110, 150); P = O + VOOR * t[:, None]; P = P[raak]; e = .12; N = np.stack([veld(f, P + np.eye(3)[k] * e)[0] - veld(f, P - np.eye(3)[k] * e)[0] for k in range(3)], -1); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9
     m = veld(f, P)[1]; _, sch, zacht_ = loop(f, P + N * .5, LICHT, 40, 60); vol = np.where(sch, 0, np.clip(zacht_ / 1.4, 0, 1)); ao = np.ones(len(P))
     for k in (1.5, 3.5, 6): ao -= np.clip(k - veld(f, P + N * k)[0], 0, k) / k * .2
     ao *= .72 + .28 * np.clip(P[:, 2] / 14, 0, 1); H = norm(LICHT - VOOR); gl = np.clip(N @ H, 0, 1) ** 26 * vol; rand = (1 - np.clip(-(N @ VOOR), 0, 1)) ** 2.4
     L = (.2 + .62 * np.clip(N @ LICHT, 0, 1) * (.35 + .65 * vol) + .24 * np.clip(N @ VUL, 0, 1)) * (.45 + .55 * ao)
-    uit = {k: np.zeros(b * h) for k in ('L', 'gl', 'rand')}; mat = np.full(b * h, -1); uit['L'][raak] = L; uit['gl'][raak] = gl; uit['rand'][raak] = rand * np.clip(N[:, 0] * .8 + .5, 0, 1); mat[raak] = m
+    R = VOOR - 2 * (N @ VOOR)[:, None] * N; ruit = np.exp(-((R @ norm(np.array([-.5, -.55, .67])) - 1) / .05) ** 2) * vol; nerf = np.sin(P[:, 2] * 1.1 + np.sin(P[:, 0] * .5 + P[:, 2] * .13) * 2.2 + P[:, 0] * .9) # weerspiegeling van het haardvuur, en de draad in het hout
+    uit = {k: np.zeros(b * h) for k in ('L', 'gl', 'rand', 'ruit', 'nerf')}; uit['ruit'][raak] = ruit; uit['nerf'][raak] = nerf; mat = np.full(b * h, -1); uit['L'][raak] = L; uit['gl'][raak] = gl; uit['rand'][raak] = rand * np.clip(N[:, 0] * .8 + .5, 0, 1); mat[raak] = m
     # schaduw op het bord: van elk punt op de grond naar het licht kijken
-    gx = (np.mgrid[0:h, 0:SW * S][1].ravel() + .5) / S - AX; gy = np.repeat(AY - (np.arange(h) + .5) / S, SW * S) / sinE; Q = np.stack([gx, gy, np.zeros(len(gx))], -1); _, s2, z2 = loop(f, Q + LAAG * .6, LAAG, 40, 90); schaduw = np.where(s2, 1, np.clip(1 - z2 / 1.6, 0, 1) * .8)
-    blok = lambda v: v.reshape(SV, S, SB, S).transpose(0, 2, 1, 3).reshape(SV, SB, S * S); M = blok(mat); tel = np.stack([(M == k).sum(-1) for k in range(6)], -1); beste = tel.argmax(-1); al = (M >= 0).mean(-1) > .45
-    w = (M == beste[..., None]); gem = lambda v: (blok(v) * w).sum(-1) / np.maximum(1, w.sum(-1)); return dict(m=beste, al=al, L=gem(uit['L']), gl=gem(uit['gl']), rand=gem(uit['rand']), sch=schaduw.reshape(SV, S, SW, S).mean((1, 3)))
+    b2, h2 = SW * F * 2, SV * F * 2; gx = (np.mgrid[0:h2, 0:b2][1].ravel() + .5) / (2 * F) - AX; gy = np.repeat(AY - (np.arange(h2) + .5) / (2 * F), b2) / sinE; Q = np.stack([gx, gy, np.zeros(len(gx))], -1); _, s2, z2 = loop(f, Q + LAAG * .6, LAAG, 40, 90); schaduw = np.where(s2, 1, np.clip(1 - z2 / 1.3, 0, 1) * .8); schaduw = schaduw * np.clip((SW - AX - gx) / 12, 0, 1) * np.clip((gx + AX) / 5, 0, 1); voet = np.clip(1 - (np.hypot(gx, gy) - 11) / 5, 0, 1) * .75; schaduw = np.maximum(schaduw, voet)
+    blok = lambda v: v.reshape(SV * F, S, SB * F, S).transpose(0, 2, 1, 3).reshape(SV * F, SB * F, S * S); M = blok(mat); tel = np.stack([(M == k).sum(-1) for k in range(6)], -1); beste = tel.argmax(-1); al = (M >= 0).mean(-1) > .45
+    w = (M == beste[..., None]); gem = lambda v: (blok(v) * w).sum(-1) / np.maximum(1, w.sum(-1)); return dict(m=beste, al=al, L=gem(uit['L']), gl=gem(uit['gl']), rand=gem(uit['rand']), ruit=gem(uit['ruit']), nerf=gem(uit['nerf']), sch=schaduw.reshape(SV * F, 2, SW * F, 2).mean((1, 3)))
 KL = {
     'wit': {LIJF: ['#5c3a28', '#94683f', '#c89a60', '#e8c88c', '#f8e8bc', '#fffbe8'], MUTS: ['#7c1c1c', '#a82c24', '#d04c30', '#ec7848', '#ffb078', '#ffe0b8'], HUID: ['#7c4c34', '#b87c54', '#e0ac7c', '#f8d0a0', '#ffe8c8', '#fff8e8'], BAARD: ['#8c7868', '#b8a690', '#dccdb4', '#f4ead4', '#fffaf0', '#ffffff'], GOUD: ['#6c3c10', '#a86c1c', '#dca030', '#f8cc50', '#fff098', '#fffce0'], DONKER: ['#2c1410', '#3c1c14', '#4c2818', '#5c3420', '#6c4028', '#7c4c30']},
     'zwart': {LIJF: ['#0c0814', '#181024', '#281c38', '#403054', '#6c5c84', '#c0b4d8'], MUTS: ['#101c38', '#1c3058', '#2c4c84', '#4474b4', '#78a8dc', '#d0e8ff'], HUID: ['#1c1428', '#30223c', '#4c3858', '#6c5478', '#9484a0', '#d0c4dc'], BAARD: ['#28202f', '#443a50', '#685c78', '#8c80a0', '#b8b0c8', '#f0ecf8'], GOUD: ['#30343c', '#545c68', '#848c9c', '#b4bccc', '#dce4f0', '#ffffff'], DONKER: ['#040208', '#08040c', '#0c0810', '#100c18', '#181020', '#201828']}}
 for k in ('wit', 'zwart'): KL[k + 'goud'] = KL[k] | {MUTS: ['#6c3c08', '#a86c14', '#e0a020', '#fccc38', '#fff08c', '#fffce0']} # gouden mutsen voor de kampioen
-def kleurop(q, naam, kl, w=SB, h=SV):
-    d = Doek(w, h); C = KL[kl]; v = q['L'] * (1.12 if kl[0] == 'w' else 1.0) + q['gl'] * (.5 if kl[0] == 'w' else .95) + (q['rand'] * .42 if kl[0] == 'z' else 0)
-    for k in range(6): m = q['al'] & (q['m'] == k); d.zet(m, d.trap(v if k != DONKER else v * .6, C[k], .22))
-    for ex, ez, r in OGEN.get(naam, []): p = AX + ex * .98, AY - (-r * sinE * .9 + ez * REK * cosE); x, y = round(p[0] - .5), round(p[1] - .5); d.rect(x, y, 1, 2, '#1c0c14' if kl[0] == 'w' else '#f0ecff')
+def verloop(v, C, b): # vloeiende tinten tussen de trapkleuren, met een heel licht raster
+    c = np.array([hx(k) for k in C]); n = (len(C) - 1) * 3; q = np.clip(np.floor(np.clip(v, 0, 1) * n + b * .5 + .25), 0, n) / 3; i = np.clip(q.astype(int), 0, len(C) - 2); f = (q - i)[..., None]; return c[i] * (1 - f) + c[i + 1] * f
+def kleurop(q, naam, kl):
+    d = Doek(SB * F, SV * F); C = KL[kl]; wit = kl[0] == 'w'; v = q['L'] * (1.1 if wit else .98) + q['gl'] * (.34 if wit else .5) + q['ruit'] * (.12 if wit else .85) + (0 if wit else q['rand'] * .5)
+    for k in range(6):
+        m = q['al'] & (q['m'] == k); w = v * .6 if k == DONKER else v + (q['nerf'] * .022 if wit and k == LIJF else 0); w = w + (q['ruit'] * .25 + q['gl'] * .2 if k == GOUD else 0) - (np.abs(np.sin(d.xx * 1.15)) < .3) * .1 * (k == BAARD); d.zet(m, verloop(w, C[k], d.b))
+    d.rand('#2c140c' if wit else '#0a0610'); punt = lambda x, z, r: (AX + x, AY - (-r * sinE * .92 + z * REK * cosE)); inkt = '#2c1410' if wit else '#f4f0ff'
+    def px(x, y, b, h, c, k=1.): d.rect(round(x * F), round(y * F), b, h, c, k)
+    if naam in OGEN:
+        (x0, ez, r), _ = OGEN[naam]; e = abs(x0)
+        for t in (-1, 1): x, y = punt(t * e, ez, r); px(x - .5, y - 1, 2, 3, inkt); px(x - .5, y - 1, 1, 1, '#ffffff' if wit else '#8c78b8'); px(x - 1 + t * .5, y - 2, 3, 1, C[BAARD][2 if wit else 4]); px(x + t * 1.4 - .5, y + 1.2, 2, 1, '#f09878' if wit else '#a880b0', .75)
+        x, y = punt(0, ez - 1.9, r + 1.4); c = C[HUID]; px(x - 1, y - 1, 4, 3, c[3]); px(x - 1, y - 1, 2, 1, c[5]); px(x - .5, y + .5, 3, 1, c[2])
+        if naam != 'dame': px(x - 2.5, y + 1.2, 4, 1, C[BAARD][5]); px(x + 1, y + 1.2, 4, 1, C[BAARD][4]); px(x - 1, y + 2.2, 4, 1, C[BAARD][1])
+        else: px(x - .5, y + 1.6, 3, 1, '#c84848' if wit else '#d088c0')
     if naam == 'paard':
-        def plek(a, z): h = -.42; x3, y3 = a * math.cos(h) + 5 * math.sin(h), a * math.sin(h) - 5 * math.cos(h); return round(AX + x3 - .5), round(AY - (y3 * sinE + z * REK * cosE) - .5)
-        x, y = plek(-2.6, 29); d.rect(x, y, 2, 2, '#1c0c14' if kl[0] == 'w' else '#f0ecff'); d.rect(x, y, 1, 1, '#ffffff' if kl[0] == 'w' else '#8878b0'); x, y = plek(-10.6, 23.4); d.rect(x, y, 1, 1, '#1c0c14' if kl[0] == 'w' else '#c0b4d8')
-    return d.rand('#24100c' if kl[0] == 'w' else '#08040c')
+        def plek(a, z): h = -.42; x3, y3 = a * math.cos(h) + 5 * math.sin(h), a * math.sin(h) - 5 * math.cos(h); return AX + x3, AY - (y3 * sinE + z * REK * cosE)
+        x, y = plek(-2.8, 29); px(x - 1, y - 1, 3, 3, inkt); px(x - 1, y - 1, 1, 1, '#ffffff' if wit else '#8c78b8'); px(x - 1.5, y - 1.5, 4, 1, C[LIJF][1 if wit else 5]); x, y = plek(-10.6, 23.6); px(x, y, 2, 1, C[LIJF][0]); x, y = plek(-9.4, 20.8); px(x, y, 5, 1, C[LIJF][1 if wit else 0])
+    return d
 # ---------- bord en tafel ----------
 EIK = ['#24100c', '#442014', '#6c3820', '#985830', '#c48448', '#ecb870', '#ffe0a0']; RV = 10
+NOOT = ['#24100a', '#3a1c10', '#542c18', '#6e3e22', '#8a5430', '#a46c40']; AHORN = ['#a8743c', '#c8965a', '#dcb27a', '#ecca98', '#f8e0b8', '#fff2d8']; BIES = ['#5c3410', '#9c6820', '#d8a040', '#f8d070', '#fff0b0']
+def hout(d, zaad, ligt, sch=1.): # echte houtnerf: jaarringen in lange vlammen, met fijne poriën erin. 0..1, om 0.5 heen
+    x, y = (d.xx, d.yy) if ligt else (d.yy, d.xx); r = np.random.default_rng(zaad); o = r.random(4) * 200; e = Doek(d.w + 8, d.h + 8); n = lambda a, b, z, l=2: (e.ruis(a, b, z, l) if ligt else e.ruis(b, a, z, l))[:d.h, :d.w]
+    hart = (y - d.h * (r.random() * 1.6 - .3)) / sch; ring = np.hypot(hart, (x - o[0] * 3) * .05 / sch) * .34 + n(120, 22, zaad + 5) * 5; vlam = .5 + .5 * np.sin(ring * 2 * math.pi * .35); return np.clip(.5 + (vlam ** 2 - .4) * .34 + (n(60, 1.6, zaad + 9) - .5) * .5 + (n(9, 1.1, zaad + 13, 1) - .5) * .2, 0, 1)
 def bord():
-    b, h = 8 * VB + 2 * RB, 8 * VH + 2 * RV + DIK; d = Doek(b, h); x, y = d.xx, d.yy; top = y < h - DIK; nl = d.ruis(26, 2.2, 5, 2); ns = d.ruis(2.2, 26, 9, 2)
-    schuin = np.minimum(x, b - 1 - x) / RB < np.minimum(y, h - DIK - 1 - y) / RV # verstek in de hoeken
-    d.zet(top, np.where(schuin[..., None], d.trap(.28 + ns * .55 - (x > b / 2) * .1, EIK[1:6], .5), d.trap(.34 + nl * .55 - (y > h / 2) * .06, EIK[1:6], .5)))
-    for q, c in ((0, EIK[6]), (1, EIK[5]), (RV - 4, EIK[1]), (RV - 3, MESSING[4]), (RV - 2, MESSING[2]), (RV - 1, EIK[0])):
-        p = q * RB / RV if q > 1 else q; m = top & (np.abs(np.minimum(np.minimum(x, b - 1 - x) - round(p), 0)) == 0) & (np.minimum(np.minimum(x, b - 1 - x) - round(p) , np.minimum(y, h - DIK - 1 - y) - q) == 0); d.zet(m, c)
-    d.zet(top & (x == b - 1), EIK[2]); d.zet(top & (y == h - DIK - 1), EIK[5])
-    r = np.random.default_rng(12)
+    v, vh, rb, rv, dk = VB * F, VH * F, RB * F, RV * F, DIK * F; b, h = 8 * v + 2 * rb, 8 * vh + 2 * rv + dk; d = Doek(b, h); x, y = d.xx, d.yy; top = y < h - dk; H = h - dk; dx, dy = np.minimum(x, b - 1 - x), np.minimum(y, H - 1 - y); schuin = dx / rb < dy / rv; diep = np.minimum(dx / rb, dy / rv) # 0 = buitenrand, 1 = tegen de vakken
+    glans = np.exp(-((x * .55 + y - b * .3) / (b * .26)) ** 2) * .16; l = np.where(schuin, hout(d, 41, False, 2.4), hout(d, 42, True, 2.4)) * .62 + .16 + glans; d.zet(top, verloop(l, NOOT, d.b)); d.zet(top & (np.abs(dx / rb - dy / rv) < .035) & (diep < .8), NOOT[0], .6)
+    lijn = lambda p, c, k=1.: d.zet(top & (np.minimum(dx - round(p * rb), dy - round(p * rv)) == 0), c, k) # een lijn rondom, p = hoe ver naar binnen
+    lijn(0, '#c08850'); lijn(1 / rv, '#a46c40', .8); lijn(2 / rv, NOOT[1], .5); m = top & (diep >= .78) & (diep < .9); blok = ((np.where(schuin, y, x) // 4) % 2) < 1; d.zet(m, np.where(blok[..., None], verloop(l + .25, AHORN, d.b), verloop(l - .1, NOOT[:4], d.b))); lijn(.72, BIES[2]); lijn(.77, NOOT[0]); lijn(.9, NOOT[0]); lijn(.95, BIES[3]) # ingelegde bies
+    d.zet(top & (x > b - 3), NOOT[1], .7); r = np.random.default_rng(12)
     for j in range(8):
         for i in range(8):
-            X, Y = RB + i * VB, RV + j * VH; m = (x >= X) & (x < X + VB) & (y >= Y) & (y < Y + VH); k = (i + j) % 2; C = ['#a87c48', '#c89c60', '#e0bc80', '#f0d49c', '#fae8bc'] if not k else ['#24402c', '#34583a', '#46704a', '#5a865a', '#74a070']; z = int(r.integers(0, 90)); n = np.roll(d.ruis(30, 2.6, 20 + z % 7, 2), z, 1) if (i * 3 + j) % 2 else np.roll(d.ruis(3.4, 22, 30 + z % 7, 2), z, 0)
-            licht = -(x - RB) / (8 * VB) * .16 - (y - RV) / (8 * VH) * .06; d.zet(m, d.trap(.34 + n * .42 + float(r.random() - .5) * .12 + licht, C, .5)); d.zet(m & ((x == X) | (y == Y)), C[4] if not k else C[4], .35); d.zet(m & ((x == X + VB - 1) | (y == Y + VH - 1)), C[0], .75)
-    v = ~top; d.zet(v, d.trap(.3 + nl * .4 - (y - h + DIK) / DIK * .25, EIK[:5], .4)); d.zet(y == h - DIK, EIK[1]); d.zet(y == h - 1, EIK[0]) # voorkant met uitgesneden paddenstoeltjes en puntmutsen
-    for i in range(19):
-        cx = 16 + i * (b - 32) / 18; X, Y = round(cx), h - DIK + 2
-        if i % 2: d.rect(X - 2, Y, 5, 1, MESSING[4]); d.rect(X - 3, Y + 1, 7, 2, MESSING[3]); d.rect(X - 1, Y + 3, 3, 2, MESSING[5]); d.rect(X - 1, Y + 1, 1, 1, MESSING[6])
-        else: d.poly([(X, Y), (X + 3, Y + 4), (X - 3, Y + 4)], MESSING[3]); d.lijn(X, Y, X - 2, Y + 3, MESSING[5])
-    for X in (3, b - 9): # koperen hoekjes
-        for Y in (2, h - DIK - 7): d.rect(X, Y, 6, 5, MESSING[2]); d.rect(X, Y, 5, 4, MESSING[4]); d.rect(X, Y, 5, 1, MESSING[6]); d.rect(X + 2, Y + 2, 1, 1, MESSING[1])
+            X, Y = rb + i * v, rv + j * vh; q = Doek(v, vh); k = (i + j) % 2; n = hout(q, 100 + j * 8 + i, bool(k), 1.5); C = NOOT if k else AHORN; g = glans[Y:Y + vh, X:X + v]; w = n * (.5 if k else .46) + (.34 if k else .3) + float(r.random() - .5) * .12 + g; c = verloop(w, C, q.b)
+            for m, kl, a in ((q.yy < 1, '#ffffff', .16), (q.xx < 1, '#ffffff', .1), (q.yy >= vh - 1, '#1c0806', .5), (q.xx >= v - 1, '#1c0806', .5)): c = np.where(m[..., None], c * (1 - a) + hx(kl) * a, c)
+            d.a[Y:Y + vh, X:X + v] = c
+    m = (x >= rb) & (x < b - rb) & (y >= rv) & (y < H - rv); d.zet(m & (y < rv + 3), '#140604', .35); d.zet(m & (x < rb + 2), '#140604', .25) # de vakken liggen iets dieper dan de rand
+    d.zet(~top, verloop(hout(d, 77, True, 2) * .5 + .3 - (y - H) / dk * .32, NOOT, d.b)); d.zet(y == H, '#c08850', .8); d.zet((y == H + 1), NOOT[4], .6); d.zet(y >= h - 2, '#120604')
+    for i in range(19): # uitgesneden puntmutsen en paddenstoelen, ingelegd met messing
+        cx = round(32 + i * (b - 64) / 18); Y = H + 5
+        if i % 2: d.ovaal(cx, Y + 3.5, 6.4, 4.2, BIES[1]); d.zet(d.el(cx, Y + 3, 5.6, 3.6) & (y < Y + 5), BIES[3]); d.rect(cx - 7, Y + 5, 15, 4, NOOT[2]); d.rect(cx - 2, Y + 5, 4, 5, BIES[2]); d.rect(cx - 2, Y + 5, 1, 5, BIES[4]); d.rect(cx - 3, Y + 1, 2, 1, BIES[4])
+        else: d.poly([(cx, Y - 1), (cx + 7, Y + 9), (cx - 7, Y + 9)], BIES[2]); d.poly([(cx, Y - 1), (cx, Y + 9), (cx - 7, Y + 9)], BIES[3]); d.lijn(cx, Y - 1, cx - 6, Y + 8, BIES[4]); d.rect(cx - 7, Y + 9, 15, 1, NOOT[0])
+    for sx in (0, 1): # koperen hoeken met een schroefje
+        for sy in (0, 1):
+            u, w = (b - 1 - x if sx else x), (H - 1 - y if sy else y); m = top & (u + w < 19) & (u >= 1) & (w >= 1); d.zet(m, verloop(.62 - (x * .5 + y - (b * .5 * sx + H * sy)) / 60, BIES, d.b)); d.zet(m & (u + w == 18), BIES[0]); d.zet(m & ((u == 1) | (w == 1)), BIES[4]); d.zet(np.hypot(u - 6, w - 6) < 2.4, BIES[1]); d.zet(np.hypot(u - 5.6, w - 5.6) < 1.2, BIES[4])
     return d
-def blad(): # de kroegtafel: zware planken, kringen van glazen en gekerfde namen
-    w, h = 1040, 440; d = Doek(w, h); N = ['#140808', '#241008', '#3c1c10', '#58301a', '#784626', '#9c6238']; d.planken(0, h, 44, N, 4, 420, .06); j = (d.yy // 44).astype(int); g = np.abs(np.sin((d.ruis(90, 7, 3, 3) * 9 + j) * 3.1)) < .16; d.zet(g, N[1], .5)
-    for x, y in ((180, 150), (860, 128), (212, 330), (905, 300), (90, 250)): e = np.hypot(d.xx - x, (d.yy - y) * 1.35); d.zet((np.abs(e - 19) < 1.4) & (d.ruis(5, 5, int(x)) > .4), N[1], .55)
-    for x, y in ((130, 60), (700, 25), (935, 210), (330, 408), (560, 420)): d.lijn(x, y, x + 5, y - 9, N[0]); d.lijn(x + 5, y - 9, x + 10, y, N[0]); d.lijn(x, y, x + 10, y, N[0]); d.lijn(x + 1, y + 1, x + 11, y + 1, N[5])
-    e = np.hypot((d.xx - w * .42) / 470, (d.yy - h * .4) / 260); d.a *= np.clip(1.36 - e * .82, .24, 1.3)[..., None] * np.array([1.1, .96, .86]); return d
+def blad(): # de kroegtafel: donkere, rustige planken met wat kringen en gekerfde mutsen
+    w, h = 1040 * F, 440 * F; d = Doek(w, h); N = ['#0e0606', '#1a0b08', '#2a130c', '#3c1e12', '#52301c', '#6c4428']; dik = 58 * F; j = (d.yy // dik).astype(int); u = d.yy % dik
+    l = np.zeros((h, w))
+    for k in range(j.max() + 1): m = j == k; e = Doek(w, dik); q = hout(e, 300 + k * 7, True, 5); q = np.vstack([q, q])[:dik]; a = k * dik; n = min(dik, h - a); l[a:a + n] = q[:n] * .42 + .3 + ((k * 37) % 10 - 5) * .011
+    d.zet(l > -1, verloop(l, N, d.b)); d.zet(u < 2, N[0]); d.zet((u >= 2) & (u < 3), N[4], .5); d.zet(u >= dik - 2, N[0], .6)
+    for k in range(j.max() + 1): X = int((k * 733 + 260) % w); m = (j == k) & (np.abs(d.xx - X) < 1); d.zet(m, N[0]); [d.zet(np.hypot(d.xx - X - s_, u - y_) * (j == k) + (j != k) * 99 < 4, N[0], .8) for s_ in (-14, 14) for y_ in (20, dik - 20)]
+    X, Y = d.xx / F, d.yy / F
+    for x, y in ((180, 150), (860, 128), (212, 330), (905, 300), (90, 250)): e = np.hypot(X - x, (Y - y) * 1.35); d.zet((np.abs(e - 19) < .9) & (d.ruis(9, 9, int(x)) > .42), N[0], .45)
+    e = np.hypot((X - 1040 * .42) / 470, (Y - 440 * .4) / 260); d.a *= np.clip(1.5 - e * .9, .3, 1.45)[..., None] * np.array([1.12, .98, .88]); return d
 def spul(): # wat er naast het bord staat: bierpul, kaars in een fles, schaaltje drop en een sok van Kees
-    p = Doek(38, 44); GL = ['#7c3c08', '#b86410', '#e89420', '#fcc040', '#ffe488']; p.buis(5, 12, 22, 27, GL, ([0, .12, .3, .5, .75, 1], [.4, .95, .7, .55, .35, .1])); p.zet(p.el(16, 39, 11, 4), GL[1]); [p.buis(x, 14, 2, 24, GL[2:], MAT, None, -.1) for x in (9, 15, 21)]; p.ovaal(16, 12, 12, 5, RAND); p.bol(16, 11, 11, 4.4, ['#d8c4a0', '#f0e4cc', '#fffaf0', '#ffffff'], None, 1.1); [p.bol(x, y, r, r * .8, ['#d8c4a0', '#f0e4cc', '#fffaf0', '#ffffff'], None, 1.1) for x, y, r in ((9, 9, 4), (15, 7, 5), (22, 9, 4), (7, 15, 2.4), (24, 14, 2))]
-    p.zet((np.abs(np.hypot((p.xx - 27) / 8, (p.yy - 24) / 9) - .82) < .19) & (p.xx > 26), '#fcd070'); [p.rect(8 + k * 5, 24 + k * 4, 1, 1, '#ffffff') for k in range(3)]; p.rand()
-    k = Doek(30, 62); FL = ['#0c2014', '#184028', '#2c6840', '#509860', '#98d898']; k.bol(14, 50, 12, 8, FL, RAND, .95); k.buis(4, 30, 21, 20, FL, METAAL); k.bol(14, 31, 10.4, 7, FL, None, 1); k.buis(10, 16, 9, 14, FL, METAAL); k.buis(11, 5, 7, 13, ['#b8a07c', '#e0cca4', '#f8ecd0', '#ffffff'], MAT); [k.rect(x, y, 2, l, c) for x, y, l, c in ((9, 15, 12, '#f8ecd0'), (13, 15, 18, '#fff8e8'), (18, 14, 9, '#e0cca4'), (16, 16, 6, '#f8ecd0'))]; k.rect(9, 40, 11, 8, '#e8d8b0'); k.rect(9, 40, 11, 1, '#fff8e0'); k.poly([(14, 41), (17, 46), (11, 46)], '#c03828'); k.rect(14, 3, 1, 3, '#241410'); k.rand()
-    c = Doek(50, 30); BL = ['#1c2c50', '#345088', '#5c80b8', '#94b8dc', '#dcf0ff']; c.bol(24, 17, 22, 10.5, BL, RAND, .95); c.ovaal(24, 13, 21, 8, BL[4]); c.ovaal(24, 13.6, 19, 6.8, '#14101c'); r = np.random.default_rng(3)
+    p = Maat(38, 44, F); GL = ['#7c3c08', '#b86410', '#e89420', '#fcc040', '#ffe488']; p.buis(5, 12, 22, 27, GL, ([0, .12, .3, .5, .75, 1], [.4, .95, .7, .55, .35, .1])); p.zet(p.el(16, 39, 11, 4), GL[1]); [p.buis(x, 14, 2, 24, GL[2:], MAT, None, -.1) for x in (9, 15, 21)]; p.ovaal(16, 12, 12, 5, RAND); p.bol(16, 11, 11, 4.4, ['#d8c4a0', '#f0e4cc', '#fffaf0', '#ffffff'], None, 1.1); [p.bol(x, y, r, r * .8, ['#d8c4a0', '#f0e4cc', '#fffaf0', '#ffffff'], None, 1.1) for x, y, r in ((9, 9, 4), (15, 7, 5), (22, 9, 4), (7, 15, 2.4), (24, 14, 2))]
+    p.zet((np.abs(np.hypot((p.X - 27) / 8, (p.Y - 24) / 9) - .82) < .19) & (p.X > 26), '#fcd070'); [p.rect(8 + k * 5, 24 + k * 4, 1, 1, '#ffffff') for k in range(3)]; p.rand()
+    k = Maat(30, 62, F); FL = ['#0c2014', '#184028', '#2c6840', '#509860', '#98d898']; k.bol(14, 50, 12, 8, FL, RAND, .95); k.buis(4, 30, 21, 20, FL, METAAL); k.bol(14, 31, 10.4, 7, FL, None, 1); k.buis(10, 16, 9, 14, FL, METAAL); k.buis(11, 5, 7, 13, ['#b8a07c', '#e0cca4', '#f8ecd0', '#ffffff'], MAT); [k.rect(x, y, 2, l, c) for x, y, l, c in ((9, 15, 12, '#f8ecd0'), (13, 15, 18, '#fff8e8'), (18, 14, 9, '#e0cca4'), (16, 16, 6, '#f8ecd0'))]; k.rect(9, 40, 11, 8, '#e8d8b0'); k.rect(9, 40, 11, 1, '#fff8e0'); k.poly([(14, 41), (17, 46), (11, 46)], '#c03828'); k.rect(14, 3, 1, 3, '#241410'); k.rand()
+    c = Maat(50, 30, F); BL = ['#1c2c50', '#345088', '#5c80b8', '#94b8dc', '#dcf0ff']; c.bol(24, 17, 22, 10.5, BL, RAND, .95); c.ovaal(24, 13, 21, 8, BL[4]); c.ovaal(24, 13.6, 19, 6.8, '#14101c'); r = np.random.default_rng(3)
     for i in range(30): a, q = r.random() * 6.28, r.random() ** .5; x, y = 24 + math.cos(a) * q * 15, 11 + math.sin(a) * q * 4.6 - (1 - q) * 3; c.bol(x, y, 2.6, 2, ['#0c0814', '#281c38', '#54446c', '#c0b4d8'] if i % 7 else ['#5c1420', '#a02c38', '#e06060', '#ffc0b0'], '#08040c', 1.02)
     [c.rect(6 + 5 * i, 22 + (0, 1, 2, 3, 3, 2, 1, 0)[i], 2, 1, BL[4]) for i in range(8)]; c.rand()
-    s = Doek(44, 34); RO = ['#5c1420', '#8c2430', '#c04440', '#e87864']; WI = ['#a89888', '#d0c4b0', '#f0e8d8', '#ffffff']; m = s.vlak([(3, 3), (15, 2), (17, 15), (34, 18), (41, 23), (39, 30), (30, 32), (12, 29), (5, 22)]); u = np.where(s.yy < 18, s.yy, s.xx * .8 + 4); st = (u // 5) % 2 < 1; L = .8 - (s.xx - 3) / 70 - (s.yy) / 90 + s.ruis(3, 2, 6) * .2; s.zet(m, np.where(st[..., None], s.trap(L, RO), s.trap(L, WI))); s.zet(m & (s.xx > 34), s.trap(L + .1, RO)); s.zet(m & (np.hypot(s.xx - 8, s.yy - 25) < 6), s.trap(L, RO)); s.rect(2, 2, 14, 3, '#c04440'); s.rect(2, 2, 14, 1, '#e87864'); s.rand(); return dict(pul=p, kaars=k, drop=c, sok=s)
+    s = Maat(44, 34, F); RO = ['#5c1420', '#8c2430', '#c04440', '#e87864']; WI = ['#a89888', '#d0c4b0', '#f0e8d8', '#ffffff']; m = s.vlak([(3, 3), (15, 2), (17, 15), (34, 18), (41, 23), (39, 30), (30, 32), (12, 29), (5, 22)]); u = np.where(s.Y < 18, s.Y, s.X * .8 + 4); st = (u // 5) % 2 < 1; L = .8 - (s.X - 3) / 70 - (s.Y) / 90 + s.ruis(3, 2, 6) * .2; s.zet(m, np.where(st[..., None], s.trap(L, RO), s.trap(L, WI))); s.zet(m & (s.X > 34), s.trap(L + .1, RO)); s.zet(m & (np.hypot(s.X - 8, s.Y - 25) < 6), s.trap(L, RO)); s.rect(2, 2, 14, 3, '#c04440'); s.rect(2, 2, 14, 1, '#e87864'); s.rand(); return dict(pul=p, kaars=k, drop=c, sok=s)
 if __name__ == '__main__':
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor() as ex: Q = dict(zip(STUK, ex.map(maak, STUK.values())))
-    v = Doek(SB * 6, SV * 4); w = Doek(SW * 6, SV)
+    sb, sv, sw = SB * F, SV * F, SW * F; v = Doek(sb * 6, sv * 4); w = Doek(sw * 6, sv)
     for i, n in enumerate(STUK):
-        for j, kl in enumerate(KL): d = kleurop(Q[n], n, kl); v.a[j * SV:(j + 1) * SV, i * SB:(i + 1) * SB] = d.a; v.al[j * SV:(j + 1) * SV, i * SB:(i + 1) * SB] = d.al
-        w.a[:, i * SW:(i + 1) * SW] = hx('#0c0410'); w.al[:, i * SW:(i + 1) * SW] = np.floor(Q[n]['sch'] * 4 + .5) / 4 * 120
+        for j, kl in enumerate(KL): d = kleurop(Q[n], n, kl); v.a[j * sv:(j + 1) * sv, i * sb:(i + 1) * sb] = d.a; v.al[j * sv:(j + 1) * sv, i * sb:(i + 1) * sb] = d.al
+        w.a[:, i * sw:(i + 1) * sw] = hx('#0c0410'); w.al[:, i * sw:(i + 1) * sw] = np.floor(Q[n]['sch'] * 10 + w.b[:, :sw] * .6) / 10 * 128
     v.img().save(f'{UIT}/stukken.webp', lossless=True); w.img().save(f'{UIT}/schaduw.webp', lossless=True); bord().img().save(f'{UIT}/bord.webp', lossless=True); blad().img().convert('RGB').save(f'{UIT}/tafel.webp', quality=88, method=6)
-    print(vel('../schaak/spul', spul(), 190))
+    print(vel('../schaak/spul', spul(), 190 * F))
