@@ -164,7 +164,7 @@ export class Hud {
     on(this.$('#l2reg'), () => { const t = this.g.regina.cur; if (t) this.g.klik('tik'); if (t) this.menus.ask(`Sabina vroeg je of je ${t.q}. ${t.tip}${this.g.state.regina.late ? ' Je bent al te laat, dus schiet op!' : this.g.state.regina.by ? ` Het moet voor ${clock(this.g.state.regina.by)} uur klaar zijn.` : ''}`, [{ label: 'Ik ga al!' }, { label: 'Toch niet (-1 ♥)', fn: () => this.g.regina.drop() }], portrait('Sabina')); });
     const P = () => this.g.pat; on(this.$('#l2pat'), () => { this.g.klik('tik', 1); P().read(); });
     on(this.$('#l2patl'), () => { const t = P().cur; if (t) this.g.klik('tik'); if (t) this.menus.ask(`Patricia: ${t.q}`, [{ label: 'Ik ga al!' }, { label: 'Toch maar niet', fn: () => P().drop() }], portrait('Patricia')); });
-    this.$('#l2quest').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('quests'); });
+    this.$('#l2quest').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('quests', 'verhaal'); });
     this.g.secret.mount(ui); this.g.drama.mount(ui); this.setPlaying(false);
   }
   ouch() { const el = this.$('#l2hearts'); el.classList.remove('ouch'); void el.offsetWidth; el.classList.add('ouch'); }
