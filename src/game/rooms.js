@@ -3,7 +3,7 @@
 import { PPM, hash, makeSprite, rng } from './pix.js';
 import { leaves, RAMP } from './art.js';
 import { hangingPlant } from './flora.js';
-import { bol, buis, deurtje, hout, kussen, plaat, ramp, step, tone, vlak } from './teken.js';
+import { bol, buis, deurtje, hout, kussen, lade, plaat, ramp, step, tone, vaas, vlak } from './teken.js';
 
 export const TALL = 38;
 const M = (m) => Math.round(m * PPM);
@@ -95,6 +95,26 @@ function bookcase(p, x0, x1, h, seed) { // witte vakkenkast tot het plafond, met
   p.rect(x0, h - 3, x1 - x0, 2, tone(c, -0.6)); p.rect(x0, h - 1, x1 - x0, 1, '#4c3c40');
 }
 
+// gangkast: groen geschilderd met een eiken blad, laden, paneeldeurtjes en in het midden een open vak met manden en schoenen
+function gangkast(p, x, y, w) {
+  const g = '#5c8a78', E = '#b4783c', mid = 16, zij = (w - mid) >> 1, X = x + zij, bodem = y + 20;
+  p.rect(x + 1, y + 2, w, 20, 'rgba(50,36,48,0.35)');                                     // slagschaduw op de muur
+  p.rect(x + 1, bodem, w - 2, 4, '#3a2a30'); for (const q of [x + 1, X - 2, X + mid, x + w - 4]) plaat(p, q, bodem, 3, 4, E, { k: -0.6 }); // pootjes met donker eronder
+  plaat(p, x, y + 3, w, 17, g, { d: 1 }); p.rect(x, y + 3, w, 1, tone(g, -3)); p.rect(x, bodem - 1, w, 1, tone(g, -2.4));
+  for (const q of [x + 1, X + mid]) { // laden met een messing greep en daaronder twee deurtjes
+    const b = zij - 1, h = b >> 1; lade(p, q, y + 4, b, 5, g, { k: 0.7 });
+    p.rect(q, y + 9, b, 1, tone(g, -3)); deurtje(p, q, y + 10, h, 9, g, { knop: 'r', k: 0.5 }); deurtje(p, q + h, y + 10, b - h, 9, g, { knop: 'l', k: 0.5 });
+  }
+  p.rect(X, y + 4, mid, 15, '#38303c'); p.rect(X, y + 4, 1, 15, '#241c28'); p.rect(X, y + 4, mid, 1, '#241c28'); hout(p, X, y + 11, mid, 1, E, { plank: 60 });
+  for (const q of [X + 1, X + 9]) { vlak(p, q, y + 6, 6, 5, (i, j) => tone('#c8965c', j === 0 ? 2 : (i + j) % 2 ? 0.6 : -1.2)); p.rect(q + 2, y + 7, 2, 1, '#5c3c28'); } // manden
+  for (const [q, c] of [[X + 1, '#8c4c2c'], [X + 5, '#8c4c2c'], [X + 10, '#4c78a8'], [X + 13, '#4c78a8']]) { const l = q < X + 9 ? 3 : 2; p.rect(q, y + 14, 2, 2, tone(c, 1)); p.rect(q, y + 16, l, 2, tone(c, 0.4)); p.rect(q, y + 18, l, 1, '#f0e4cc'); } // laarsjes en gympen
+  hout(p, x - 1, y, w + 2, 2, E, { plank: 60, k: 0.8 }); p.rect(x - 1, y, w + 2, 1, tone(E, 2.6)); p.rect(x - 1, y + 2, w + 2, 1, tone(E, -2.2)); // eiken blad
+  // op het blad: bakje met sleutels, post en een vaas met bloemen
+  p.rect(x + 11, y - 2, 6, 1, tone('#4c78a8', 1.6)); p.rect(x + 12, y - 1, 4, 1, tone('#4c78a8', -0.6)); p.px(x + 13, y - 3, tone(MESSING, 2)); p.px(x + 15, y - 3, tone(MESSING, 0));
+  p.rect(X + 5, y - 1, 7, 1, '#f8f2e4'); p.rect(X + 6, y - 2, 6, 1, '#e0c8a0'); p.px(X + 10, y - 2, '#c8503c');
+  const v = x + w - 17; leaves(p, [[v + 2, y - 7, 3, 2]], RAMP.fern, v); for (const [a, b, c] of [[0, -8, '#e8788c'], [3, -10, '#f4c850'], [5, -7, '#e8788c'], [2, -7, '#fff4e0']]) { p.rect(v + a, y + b, 2, 2, c); p.px(v + a, y + b, tone(c, 2)); } vaas(p, v, y - 5, 5, 5, '#e8e0d0');
+}
+
 // ================= begane grond (breedtes horen bij de kamers in house.js) =================
 export const WALLS = {
   // boekenwand; links de opening naar de gang met de mintgroene deur
@@ -137,7 +157,10 @@ export const WALLS = {
     hout(p, 1, 9, 12, 2, '#9c6844', { plank: 60 }); for (const x of [2, 6, 10]) { p.px(x + 1, 11, tone(MESSING, 2)); } kussen(p, 1, 12, 6, 17, '#405c84', { r: 2 }); p.rect(4, 13, 1, 15, '#2a3c60'); p.px(5, 17, MESSING); p.px(5, 21, MESSING); kussen(p, 7, 12, 6, 14, '#c88438', { r: 2 }); p.rect(9, 12, 2, 10, '#a83c48'); p.rect(9, 12, 1, 10, '#d87078'); // jassen aan de kapstok
     lijst(p, 36, 8, 10, 11, 'heuvels', { col: '#26262e' });
   }),
-  gang: (w) => backdrop(w, { lower: 'wains', wall: '#dcd2bc', pat: 'streep' }, (p) => { for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const c = ['#d8a860', '#a87438', '#c08c48', '#8c5c2c', '#e4c08c'][(i * 3 + j * 2) % 5], x = 18 + i * 4, y = 7 + j * 4 + (i % 2); p.rect(x + 1, y + 1, 4, 4, 'rgba(50,30,40,0.35)'); plaat(p, x, y, 4, 4, c); } wandlamp(p, 7, 9); wandlamp(p, 46, 9); }), // houten blokjes aan de muur
+  gang: (w) => backdrop(w, { lower: 'wains', wall: '#dcd2bc', pat: 'streep' }, (p, W) => { // houten blokjes aan de muur, met de gangkast eronder
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) { const c = ['#d8a860', '#a87438', '#c08c48', '#8c5c2c', '#e4c08c'][(i * 3 + j * 2) % 5], x = 14 + i * 4, y = 7 + j * 4 + (i % 2); p.rect(x + 1, y + 1, 4, 4, 'rgba(50,30,40,0.35)'); plaat(p, x, y, 4, 4, c); }
+    wandlamp(p, 5, 7); wandlamp(p, 48, 7); gangkast(p, 2, 18, W - 4);
+  }),
   hal: (w, holes) => backdrop(w, { lower: 'wains', holes, wall: '#dcd2bc', pat: 'streep' }, (p) => { lijst(p, 31, 7, 12, 12, 'zee', { col: '#26262e' }); }),
   kamer: (w) => backdrop(w, { wall: '#b8c4c4', pat: 'blad' }, (p, W) => { p.ellipse(16, 15, 7, 7, tone('#a8703c', -0.6)); p.ellipse(16, 15, 6, 6, tone('#a8703c', 1.6)); vlak(p, 11, 10, 11, 11, (i, j) => (Math.hypot(i - 5, j - 5) > 5.3 ? null : (i + j) % 9 < 2 ? '#e8f6f8' : tone('#a4c0c8', 0.8 - j * 0.12))); lijst(p, 31, 8, 15, 14, 'heuvels'); lijst(p, 49, 9, 10, 11, 'zon', { col: '#26262e' }); hangingPlant(10, 18, 6)(p, W - 13, 5); }),
   werkkamer: (w) => backdrop(w, { wall: '#90a064', pat: 'ruit' }, (p) => { sashWindow(p, 27, 9, 13, 19, { gordijn: '#e8dcb8', plant: false }); lijst(p, 50, 8, 17, 13, 'zee', { col: '#d8b878' }); }),
