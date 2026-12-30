@@ -103,29 +103,52 @@ export class Gnome {
 
   // ---------- praten ----------
   talk() {
-    const g = this.g, s = g.state, m = this.s, h = s.high; if (h) m.met = s.day; g.sound.giggle();
+    const g = this.g, s = g.state, m = this.s, h = s.high; this._al = {}; if (h) m.met = s.day; g.sound.giggle();
     if (h && !h.gnome) { h.gnome = true; h.t = Math.min(90, h.t + 20); } // van een goed gesprek blijf je wat langer weg
     if (!m.hello) { m.hello = true; this.reply(HELLO); return; }
-    this.menu(pick(['Daar ben je weer. Of ben ik daar weer?', 'Zeg het eens, grote vriend.', 'Kom erbij staan. Zitten kan ik niet.', 'Ik dacht net aan je. Toen was je er.']));
+    this.vraag(pick(['Daar ben je weer. Of ben ik daar weer?', 'Ha, grote vriend.', 'Kom erbij staan. Zitten kan ik niet.', 'Ik dacht net aan je. Toen was je er.']), 'Waar heb je zin in?');
   }
-  menu(text) {
-    const g = this.g, s = g.state, o = [{ label: 'Even kletsen', fn: () => this.chat() }, { label: 'Een raadsel', fn: () => this.riddle() }];
-    if (this.canTell) o.unshift({ label: 'Het geheim', fn: () => this.secret() });
-    if (this.s.place) o.push({ label: 'Naar de tuin jij', fn: () => { this.home(); g.hud.msg('Bertus: Ik loop zelf wel. Niet kijken!', 3); } }); else o.push({ label: 'Verstoppertje', fn: () => this.start() });
-    o.push(s.bag.spacecake ? { label: 'Spacecake geven', fn: () => this.cake() } : { label: 'Heb je trek?', fn: () => this.hungry() }, { label: 'Dag, Bertus' }); this.ask(text, o);
+  // Bertus vraagt, Hans antwoordt. Heeft Bertus zelf iets op zijn hart (het geheim, een rare plek, spacecake), dan begint hij daar eerst over, hooguit een keer per gesprek.
+  // Daarna vraagt hij wat Hans wil. Nooit meer dan drie antwoorden tegelijk, en elk antwoord is een zin van Hans
+  vraag(voor, wat) {
+    const g = this.g, s = g.state, m = this.s, al = this.al, zeg = (t) => (voor ? `${voor}\n${t}` : t), later = (t) => () => this.vraag(t, 'Waar heb je dan zin in?');
+    if (this.canTell && !al.geheim) { al.geheim = true; this.ask(zeg(m.map ? 'Ik weet weer een stukje van het geheim. Wil je het horen?' : 'Zeg Hans, kun jij een geheim bewaren?'), [{ label: m.map ? 'Ja, vertel verder!' : 'Ja, vertel!', fn: () => this.secret() }, { label: 'Straks misschien', fn: later('Goed. Ik loop niet weg. Meestal niet.') }]); return; }
+    if (m.place && !al.plek) { al.plek = true; this.ask(zeg('Ik sta hier trouwens op een rare plek. Zal ik teruggaan naar de tuin?'), [{ label: 'Ja, ga maar naar de tuin', fn: () => { this.home(); g.hud.msg('Bertus: Ik loop zelf wel. Niet kijken!', 3); } }, { label: 'Nee, blijf maar hier', fn: later('Fijn. Ik begon er net aan te wennen.') }]); return; }
+    if (s.bag.spacecake && !s.today.cake && !al.cake) { al.cake = true; this.ask(zeg('Wacht eens. Ruik ik nou spacecake in je rugzak?'), [{ label: 'Ja, een stuk voor jou', fn: () => this.cake() }, { label: 'Nee, dat zijn mijn sokken', fn: later('Dan heb jij heerlijke sokken.') }]); return; }
+    const o = [{ label: al.klets ? 'Vertel nog eens iets' : 'Vertel eens iets, Bertus', fn: () => this.chat() }]; if (this.kanRaden || this.kanZoeken) o.push({ label: 'Zullen we een spelletje doen?', fn: () => this.spel() });
+    this.ask(zeg(wat), [...o, this.dag]);
   }
-  more(text) { this.ask(text, [{ label: 'Nog iets', fn: () => this.menu('Ik heb de hele nacht.') }, { label: 'Dag, Bertus' }]); }
+  get al() { return (this._al ||= {}); } // wat er in dit gesprek al langskwam
+  get kanRaden() { return (this.g.state.today.raadsel || 0) < RIDDLES; }
+  get kanZoeken() { return !this.s.place && this.g.floorIdx === TUIN; }
+  get dag() { return { label: 'Ik ga weer verder', fn: () => this.weg() }; }
+  weg() { // wie nog geen spacecake gaf, hoort een keer per dag dat Bertus daar trek in heeft
+    const t = this.g.state.today; if (t.cake || t.trek || this.g.state.bag.spacecake) { this.ask('Dag, Hans. Ik blijf hier nog even staan.', [{ label: 'Verder' }]); return; }
+    t.trek = 1; this.ask('Dag, Hans! En heb je ooit een stuk spacecake over, denk dan aan mij. Dan geef ik je plantjes water als jij slaapt.', [{ label: 'Verder' }]);
+  }
+  spel() {
+    const nee = { label: 'Toch maar niet', fn: () => this.vraag('Ook goed. Van spelletjes krijg ik altijd trek.', 'Waar heb je dan zin in?') }, raad = { label: 'Geef me maar een raadsel', fn: () => this.riddle() }, zoek = { label: 'Verstop je maar, ik zoek je', fn: () => this.start() };
+    if (this.kanRaden && this.kanZoeken) this.ask('Leuk! Wil je een raadsel oplossen, of zal ik me verstoppen in de tuin?', [raad, zoek, nee]);
+    else if (this.kanRaden) this.ask('Leuk! Verstoppen kan ik me alleen in de tuin, maar ik weet wel een raadsel. Wil je het horen?', [raad, nee]);
+    else this.ask('Leuk! Mijn raadsels zijn op voor vandaag, maar verstoppen kan altijd. Zal ik me verstoppen in de tuin?', [zoek, nee]);
+  }
+  // Bertus is uitgepraat: eerst doortikken, dan pas de volgende vraag
+  more(text, daarna = () => this.vraag('', 'Zo, nu jij weer. Wat zullen we doen?')) { this.ask(text, [{ label: 'Verder', fn: daarna }]); }
+  nogEen() { // na een raadsel
+    if (!this.kanRaden) { this.vraag('Mijn raadsels zijn nu op. Ze moeten eerst weer groeien.', 'Waar heb je nog zin in?'); return; }
+    this.ask('Ik heb nog een raadsel. Wil je het proberen?', [{ label: 'Ja, kom maar op', fn: () => this.riddle() }, { label: 'Nee, vertel liever iets', fn: () => this.chat() }, this.dag]);
+  }
   reply([text, a]) { this.ask(text, a.map(([label, back]) => ({ label, fn: () => { this.g.sound.giggle(); this.more(back); } }))); }
   chat() { // steeds het volgende gesprek, zodat je alles een keer hoort
-    const g = this.g, s = g.state, m = this.s, n = m.n || 0; m.n = (n + 1) % TALKS.length; s.today.kletsen = (s.today.kletsen || 0) + 1;
+    const g = this.g, s = g.state, m = this.s, n = m.n || 0; m.n = (n + 1) % TALKS.length; this.al.klets = true; s.today.kletsen = (s.today.kletsen || 0) + 1;
     if (s.today.kletsen <= 3) { s.happy = Math.min(100, s.happy + 2); g._gain(2); } this.reply(TALKS[n]);
   }
   riddle() {
-    const g = this.g, s = g.state, m = this.s, n = s.today.raadsel || 0; if (n >= RIDDLES) { this.more('Mijn raadsels zijn op voor vandaag. Ze moeten eerst weer groeien.'); return; }
+    const g = this.g, s = g.state, m = this.s, n = s.today.raadsel || 0; if (n >= RIDDLES) { this.nogEen(); return; }
     const i = m.r || 0, [q, a, extra] = RIDDLE[i % RIDDLE.length]; m.r = (i + 1) % RIDDLE.length; s.today.raadsel = n + 1;
     const opts = a.map((label, k) => ({ label, fn: () => {
-      if (k) { g.sound.giggle(); this.more(`${pick(WRONG)}\nHet was: ${a[0][0].toLowerCase()}${a[0].slice(1)}.`); return; }
-      s.coins += COINS; g.sound.sfx('coin'); g._gain(4); this.more(`${extra || pick(RIGHT)}\nJe krijgt ${COINS} munten.`);
+      if (k) { g.sound.giggle(); this.more(`${pick(WRONG)}\nHet was: ${a[0][0].toLowerCase()}${a[0].slice(1)}.`, () => this.nogEen()); return; }
+      s.coins += COINS; g.sound.sfx('coin'); g._gain(4); this.more(`${extra || pick(RIGHT)}\nJe krijgt ${COINS} munten.`, () => this.nogEen());
     } })); for (let k = opts.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [opts[k], opts[j]] = [opts[j], opts[k]]; }
     this.ask(q, opts);
   }
@@ -133,12 +156,12 @@ export class Gnome {
   get canTell() { const h = this.g.state.high; return !!h && !h.map && (this.s.map || 0) < MAP.length && !this.s.open && !this.s.luik; }
   secret() {
     const g = this.g, m = this.s; m.map = (m.map || 0) + 1; g.state.high.map = true; g.sound.sfx('quest'); g._gain(5); g.saver.soon(); const all = m.map >= MAP.length;
-    g.hud.menus.ask(`${MAP[m.map - 1]}\n${all ? 'De schatkaart is compleet!' : `Je hebt ${m.map} van de ${MAP.length} stukken van de schatkaart.`}`, [{ label: all ? 'Naar de studio!' : 'Bijzonder...', fn: () => this.more(all ? 'Klop drie keer. En zeg dat je van mij komt.' : 'De rest weet ik even niet meer. Vraag het de volgende keer dat je zo wazig kijkt.') }], treasureMap(m.map));
+    // eerst vertelt Bertus, daarna zie je het nieuwe stuk op zijn plek liggen
+    this.more(MAP[m.map - 1], () => g.hud.menus.ask(`Bertus geeft je ${all ? 'het laatste stuk van de' : 'een stuk van een oude'} schatkaart.\n${all ? 'Je kaart is compleet!' : `Je hebt nu ${m.map} van de ${MAP.length} stukken.`}`, [{ label: 'In je rugzak stoppen', fn: () => this.more(all ? 'Klop drie keer op het luik. En zeg dat je van mij komt.' : 'De rest weet ik even niet meer. Vraag het de volgende keer dat je zo wazig kijkt.') }], treasureMap(m.map)));
   }
   showMap() { const n = this.s.map || 0; this.g.hud.menus.ask(MAP.slice(0, n).map((q) => q.split('. ')[0].replace(/\.$/, '')).slice(-3).join('.\n') + '.', [{ label: 'Oprollen' }], treasureMap(n)); }
-  hungry() { this.more(this.g.state.today.cake ? 'Nee joh, ik zit nog vol. Mijn muts staat strak.' : 'Altijd! Maar alleen in spacecake. Neem een stuk voor me mee, dan doe ik vannacht iets terug.'); }
   cake() {
-    const g = this.g, s = g.state; if (s.today.cake) { this.hungry(); return; }
+    const g = this.g, s = g.state; if (s.today.cake || !s.bag.spacecake) return;
     s.bag.spacecake--; if (!s.bag.spacecake) delete s.bag.spacecake; s.today.cake = 1; this.s.cake = s.day; s.happy = Math.min(100, s.happy + 4); g.sound.sfx('eat'); g._hearts(this.spot.at[0] * PPM, this.spot.at[1] * PPM - 18); g._gain(6); g.saver.soon();
     this.more('O. Ooooh. Mijn buik gloeit ervan. Jij bent een goed mens, Hans. Vannacht zorg ik voor je plantjes.');
   }
