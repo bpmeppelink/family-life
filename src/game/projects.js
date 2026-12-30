@@ -3,17 +3,26 @@ import { canvas, PPM } from './pix.js';
 import { ding } from './winkelart.js';
 import { PLOT, BEDS, inPlot } from './garden.js';
 import { CAVE, Mancave } from './mancave.js';
+import { STORY } from './quests.js';
 
 const TUIN = 0, HUIS = 2, STUDIO = 3;
 export const PLANS = {
   sproeier: { name: 'Tuinsproeier', price: 150, text: 'Geeft het moestuintje in het gras elke ochtend vanzelf water.', done: 'De sproeier staat bij het moestuintje in het gras. Daar hoef je geen water meer te geven!' },
-  truus: { name: 'Kip Truus', price: 300, text: 'Een derde kip. Zo krijg je elke dag een ei extra.', done: 'Tok! Truus is ingetrokken bij Henny en Kakel. Ze is nog wat verlegen.' },
-  maaier: { name: 'Robotmaaier', price: 450, text: 'Rijdt overdag door de tuin en haalt zelf het onkruid weg.', done: 'De robotmaaier rijdt! De kippen vertrouwen het nog niet helemaal.' },
-  disco: { name: 'Lichtshow', price: 600, text: 'Een discobol in de studio. Van muziek maken word je twee keer zo blij.', done: 'Er hangt een discobol in je studio. Zet de buren maar vast oordoppen klaar!' },
+  truus: { name: 'Kip Truus', price: 200, text: 'Een derde kip. Zo krijg je elke dag een ei extra.', done: 'Tok! Truus is ingetrokken bij Henny en Kakel. Ze is nog wat verlegen.' },
+  maaier: { name: 'Robotmaaier', price: 400, text: 'Rijdt overdag door de tuin en haalt zelf het onkruid weg.', done: 'De robotmaaier rijdt! De kippen vertrouwen het nog niet helemaal.' },
+  disco: { name: 'Lichtshow', price: 500, text: 'Een discobol in de studio. Van muziek maken word je twee keer zo blij.', done: 'Er hangt een discobol in je studio. Zet de buren maar vast oordoppen klaar!' },
   oven: { name: 'Pizzaoven', price: 700, text: 'Voor op het terras achterin. Pizza geeft heel veel energie en geluk.', done: 'De pizzaoven staat op het terras achterin, tussen de studio en de loungebank. Je kunt er acht soorten pizza in bakken.' },
-  kas: { name: 'Kas', price: 1000, text: 'Komt over de tomatenbak. Alles groeit daar twee keer zo snel.', done: 'De kas staat over de tomatenbak. Alles groeit daar nu twee keer zo snel!' },
-  keuken: { name: 'Nieuwe keuken', price: 1800, text: 'Een perfect gerecht is genoeg voor drie porties in plaats van twee.', done: 'Wat een keuken! Kook je perfect, dan heb je nu genoeg voor drie porties.' },
-  hottub: { name: 'Hottub', price: 3500, text: 'Voor in de studio. Eén keer per dag word je er helemaal fit en gelukkig van.', done: 'De hottub staat in de studio en het water is al warm. Zwembroek aan!' },
+  kas: { name: 'Kas', price: 900, text: 'Komt over de tomatenbak. Alles groeit daar twee keer zo snel.', done: 'De kas staat over de tomatenbak. Alles groeit daar nu twee keer zo snel!' },
+  keuken: { name: 'Nieuwe keuken', price: 1500, text: 'Een perfect gerecht is genoeg voor drie porties in plaats van twee.', done: 'Wat een keuken! Kook je perfect, dan heb je nu genoeg voor drie porties.' },
+  hottub: { name: 'Hottub', price: 2800, text: 'Voor in de studio. Eén keer per dag word je er helemaal fit en gelukkig van.', done: 'De hottub staat in de studio en het water is al warm. Zwembroek aan!' },
+};
+// wat je eerst gedaan moet hebben voordat iets te koop is: nu = hoe ver je bent, n = zo ver moet je zijn
+const ster = (id, naam, n) => ({ nu: (g) => g.prog.skill(id), n, wat: `Te koop als je ${n} sterren hebt voor ${naam}.` }), niveau = (n) => ({ nu: (g) => g.state.level, n, wat: `Te koop vanaf niveau ${n}.` });
+export const EIS = {
+  kas: ster('tuin', 'tuinieren', 6), keuken: ster('koken', 'koken', 7), hottub: niveau(15), flipperkast: niveau(10), aquarium: ster('dieren', 'dieren', 5), motor: ster('buurt', 'burenhulp', 7),
+  jukebox: { nu: (g) => (g.state.band && g.state.band.done ? 1 : 0), n: 1, wat: 'Te koop als je met je band hebt opgetreden op het feest van Patricia.' },
+  massagestoel: { nu: (g) => g.state.helped, n: 40, wat: 'Te koop als je veertig klusjes voor Sabine hebt gedaan. Dan heb je hem echt nodig.' },
+  pooltafel: { nu: (g) => g.state.quest.i, n: STORY.length, wat: 'Te koop als je alle opdrachten uit het verhaal hebt gedaan.' },
 };
 export const PLAN_KEYS = Object.keys(PLANS);
 Object.assign(PLANS, CAVE); // de spullen voor de mancave sta je ook voor te sparen, in hun eigen tabblad
@@ -21,6 +30,8 @@ export const CAVE_KEYS = Object.keys(CAVE), ALL_KEYS = Object.keys(PLANS);
 export const OVEN = [14.35, 40.25], TUB = [11.7, 9.7];
 const GLASS = BEDS[1], inGlass = (x, y) => x >= GLASS[0] && x < GLASS[0] + 2 && y >= GLASS[1] && y < GLASS[1] + 2;
 const TUB_SAY = ['Aaah. Bubbels op precies de goede plek.', 'Hans sluit zijn ogen. Heel even bestaat er geen afwas.', 'Dit is het leven. Alleen een biertje ontbreekt nog.', 'Je vingers worden rimpelig. Dat hoort erbij.'];
+
+const NAAM = { sproeier: 'een tuinsproeier', truus: 'een derde kip', maaier: 'een robotmaaier', disco: 'een lichtshow in de studio', oven: 'een pizzaoven', kas: 'een kas', keuken: 'een nieuwe keuken', hottub: 'een hottub' };
 
 export class Projects {
   constructor(game) {
@@ -38,6 +49,7 @@ export class Projects {
   }
   get s() { return this.g.state; }
   has(k) { return !!(this.s.plan && this.s.plan[k]); }
+  opSlot(k) { const e = EIS[k]; return !this.has(k) && !!e && e.nu(this.g) < e.n; } // nog niet te koop; wat je al hebt, blijft gewoon van jou
   glass(t) { return this.has('kas') && inGlass(t.tx, t.ty); } // in de kas is het altijd het goede seizoen
   visuals() {
     for (const [k, l] of Object.entries(this.e)) for (const e of l) e.alpha = this.has(k) ? 1 : 0;
@@ -47,7 +59,7 @@ export class Projects {
     if (this.has('hottub') && !this.solidTub) { this.solidTub = true; f3.block([TUB[0] - 1.55, TUB[1] - 1.5, TUB[0] + 1.55, TUB[1]]); }
   }
   buy(k) {
-    const g = this.g, s = this.s, q = PLANS[k], price = g.score.price(q.price); if (this.has(k) || s.coins < price) return;
+    const g = this.g, s = this.s, q = PLANS[k], price = g.score.price(q.price); if (this.has(k) || this.opSlot(k) || s.coins < price) return;
     s.coins -= price; s.plan = { ...s.plan, [k]: s.day }; if (k === 'truus') { s.chickens = [s.chickens[0], s.chickens[1], true]; }
     g.sound.sfx('quest'); g._applyVisuals(); g.hud.menus.close(); g._confetti(); g.hud.say(q.done); g._gain(40); g.saver.soon();
   }
@@ -92,8 +104,10 @@ export class Projects {
     this._w = (this._w || 0) + dt; if (this._w > 2) { this._w = 0; this._tell(); }
   }
   _tell() {
-    const g = this.g, s = this.s, can = ALL_KEYS.filter((k) => !this.has(k) && !(s.told || {})[k] && s.coins >= g.score.price(PLANS[k].price)); if (!can.length || s.quest.i < 6 || !g.regina._calm()) return;
-    const k = can.sort((a, b) => PLANS[a].price - PLANS[b].price).at(-1); s.told = { ...s.told, ...Object.fromEntries(can.map((q) => [q, 1])) }; g.sound.sfx('coin'); g.hud.say(`Je hebt genoeg gespaard voor ${{ sproeier: 'een tuinsproeier', truus: 'een derde kip', maaier: 'een robotmaaier', disco: 'een lichtshow in de studio', oven: 'een pizzaoven', kas: 'een kas', keuken: 'een nieuwe keuken', hottub: 'een hottub' }[k] || CAVE[k].een}!\nKijk in de winkel bij ${CAVE[k] ? 'Mancave' : 'Grote plannen'}. Of spaar nog even door.`);
+    const g = this.g, s = this.s, open = Object.keys(EIS).filter((k) => !this.opSlot(k)); s.vrij ||= open;
+    const nieuw = open.filter((k) => !s.vrij.includes(k)); if (nieuw.length && g.regina._calm()) { s.vrij = open; const l = nieuw.filter((k) => !this.has(k)); if (l.length) { g.sound.sfx('quest'); g.hud.say(`Nieuw in de winkel: ${l.map((k) => NAAM[k] || CAVE[k].een).join(' en ')}!\nHet slotje is eraf.`); return; } }
+    const can = ALL_KEYS.filter((k) => !this.has(k) && !this.opSlot(k) && !(s.told || {})[k] && s.coins >= g.score.price(PLANS[k].price)); if (!can.length || s.quest.i < 6 || !g.regina._calm()) return;
+    const k = can.sort((a, b) => PLANS[a].price - PLANS[b].price).at(-1); s.told = { ...s.told, ...Object.fromEntries(can.map((q) => [q, 1])) }; g.sound.sfx('coin'); g.hud.say(`Je hebt genoeg gespaard voor ${NAAM[k] || CAVE[k].een}!\nKijk in de winkel bij ${CAVE[k] ? 'Mancave' : 'Grote plannen'}. Of spaar nog even door.`);
   }
   _mow(dt) {
     const g = this.g, s = this.s, e = this.e.maaier[0], h = s.time / 60, m = this.m ||= { x: 17 * PPM, y: 29.4 * PPM, wait: 0, tx: 0, ty: 0, go: 0 };
