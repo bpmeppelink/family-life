@@ -86,12 +86,12 @@ const egg = (i) => makeSprite(8, 9, (p) => { const [a, b] = EGGS[i % 5]; p.ellip
 
 // ---------- teksten ----------
 const OPEN = {
-  koningsdag: 'Sabine appt: Fijne Koningsdag, schat! Ik heb je oude troep op een kleedje gelegd, op de oprit bij je studio. Verkopen jij! En die lamp van je moeder ook.',
+  koningsdag: 'Sabina appt: Fijne Koningsdag, schat! Ik heb je oude troep op een kleedje gelegd, op de oprit bij je studio. Verkopen jij! En die lamp van je moeder ook.',
   pasen: 'Buurvrouw Anita: Vrolijk Pasen, buurman! Ik heb vannacht acht eieren in je tuin verstopt. Op mijn knieën, met een zaklamp. Zoek je ze allemaal?',
   midzomer: 'Buurman Manny: Vanavond is het midzomerfeest, man. Steek na zessen de vuurkorf bij je loungebank aan. Wij nemen de marshmallows mee.',
   maarten: 'Buurvrouw Anita: Het is Sint-Maarten! Vanaf vijf uur komen de kinderen zingen op je oprit. Zorg dat je iets lekkers hebt, anders zingen ze door.',
-  sinterklaas: 'Sabine appt: Vanavond je schoen zetten, Hans! Bij de kachel. En stop er een wortel in voor het paard, geen biertje.',
-  kerst: 'Sabine belt: Vrolijk kerstfeest, lieverd! Er staat een boom in het gras. Versier jij hem? De piek hoort bovenop. Bovenóp, Hans.',
+  sinterklaas: 'Sabina appt: Vanavond je schoen zetten, Hans! Bij de kachel. En stop er een wortel in voor het paard, geen biertje.',
+  kerst: 'Sabina belt: Vrolijk kerstfeest, lieverd! Er staat een boom in het gras. Versier jij hem? De piek hoort bovenop. Bovenóp, Hans.',
   oudjaar: 'Buurman Manny: Laatste dag van het jaar, buurman! Er staan vijf vuurpijlen voor je klaar in het gras. Afsteken vanaf acht uur. Ver weg van mijn planten graag.',
 };
 const JUNK = ['je broodrooster met maar één gleuf', 'de schemerlamp van je moeder', 'drie boeken over vissen', 'een mok met "Beste oom" erop', 'een pluchen aap met één oor', 'een houten kistje zonder sleutel', 'een paarse trui die nooit gepast heeft'];
@@ -178,7 +178,7 @@ export class Season {
       s.bag.wortel--; if (!s.bag.wortel) delete s.bag.wortel; s.schoen = s.day; g.sound.sfx('done'); this._joy(5, 5); g.hud.msg('Je schoen staat klaar, met een wortel erin. Nu gauw slapen!', 3);
     });
     if (id === 'kerst' && !this.lit) add(TUIN, TREE, 1.4, 'Kerstboom versieren', () => g._work(2.2, 'pop', 'hand', () => { s.tree = year(); g._confetti(); this._joy(12, 10); g.sound.sfx('quest'); g.hud.say('De lampjes branden! De piek staat een beetje scheef, maar dat hoort. Hé, er ligt een cadeautje onder de boom.'); }));
-    if (id === 'kerst' && this.lit && !t.cadeau) add(TUIN, TREE, 1.4, 'Cadeautje openen', () => { t.cadeau = 1; s.energy = 100; s.bag.stamppot = (s.bag.stamppot || 0) + 2; g._confetti(); g.sound.sfx('quest'); this._joy(20, 10); g.hud.say('Twee borden stamppot van Anita en een gebreide trui van Sabine! Hij kriebelt, maar je bent meteen weer fit.\nSabine belt: En? Past hij?\nHans: Als gegoten. Vooral de derde mouw.'); });
+    if (id === 'kerst' && this.lit && !t.cadeau) add(TUIN, TREE, 1.4, 'Cadeautje openen', () => { t.cadeau = 1; s.energy = 100; s.bag.stamppot = (s.bag.stamppot || 0) + 2; g._confetti(); g.sound.sfx('quest'); this._joy(20, 10); g.hud.say('Twee borden stamppot van Anita en een gebreide trui van Sabina! Hij kriebelt, maar je bent meteen weer fit.\nSabina belt: En? Past hij?\nHans: Als gegoten. Vooral de derde mouw.'); });
     if (id === 'oudjaar' && (t.pijl || 0) < 5) add(TUIN, BOTTLE, 1.3, `Vuurpijl afsteken (${5 - (t.pijl || 0)})`, () => {
       if (h < 20) { this._later(20); return; } t.pijl = (t.pijl || 0) + 1; this.rocket(BOTTLE[0] * PPM, (BOTTLE[1] - 1.2) * PPM); this._joy(3, 3); if (t.pijl === 5) g.hud.say('Dat was de laatste vuurpijl. Al je vingers zitten er nog aan. Om middernacht barst het hele dorp los!');
     });
@@ -218,7 +218,7 @@ export class Season {
     if (p.licht.alpha) p.licht.img = this.art.string[Math.floor(t * 1.5) % 4]; if (p.boom.alpha) p.boom.img = this.lit ? this.art.boom[Math.floor(t * 1.5) % 4] : this.art.kaal; if (p.vuur.alpha) p.vuur.img = this.art.flame[Math.floor(t * 9) % 4];
     if (id === 'maarten' && this.kids()) p.kids.forEach((e, i) => { e.img = this.art.kids[i][Math.floor(t * 2.4 + i * 0.6) % 2]; });
     if (id === 'oudjaar') {
-      const h = this.hour, out = g.floorIdx === TUIN; if (h >= 24 && !s.today.nieuw) { s.today.nieuw = 1; s.happy = Math.min(100, s.happy + 10); g._confetti(); g.hud.say('Gelukkig nieuwjaar, Hans! ♥\nSabine belt: Gelukkig nieuwjaar, lieverd! Ik hoor het knallen tot hier. Dit jaar hang jij dat plankje op, hè?'); }
+      const h = this.hour, out = g.floorIdx === TUIN; if (h >= 24 && !s.today.nieuw) { s.today.nieuw = 1; s.happy = Math.min(100, s.happy + 10); g._confetti(); g.hud.say('Gelukkig nieuwjaar, Hans! ♥\nSabina belt: Gelukkig nieuwjaar, lieverd! Ik hoor het knallen tot hier. Dit jaar hang jij dat plankje op, hè?'); }
       this.auto -= dt; if (h >= 20 && out && this.auto <= 0) { const wild = h >= 24 && h < 25; this.auto = wild ? 0.5 + Math.random() * 0.7 : 7 + Math.random() * 8; this.rocket(g.cam.x + Math.random() * g.vw, g.cam.y + g.vh * 0.62, g.vh * (0.3 + Math.random() * 0.2)); }
     }
     for (const q of [...this.sparks]) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; if (!q.up) { q.vy += 26 * dt; q.vx *= 1 - dt; } else if (q.t <= 0) this._burst(q); } this.sparks = this.sparks.filter((q) => q.t > 0);

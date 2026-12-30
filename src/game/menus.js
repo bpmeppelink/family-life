@@ -20,7 +20,7 @@ import { MIJL, kaarten } from './vaardig.js';
 import { folkTab } from './dorpsboek.js';
 import { Gesprek } from './gesprek.js';
 
-const TABS = [['bag', 'Rugzak'], ['quests', 'Opdrachten'], ['skills', 'Vaardigheden'], ['folk', 'Dorpsboek'], ['secrets', 'Sabine', portrait('Sabine')], ['recipes', 'Kookboek'], ['options', 'Opties']];
+const TABS = [['bag', 'Rugzak'], ['quests', 'Opdrachten'], ['skills', 'Vaardigheden'], ['folk', 'Dorpsboek'], ['secrets', 'Sabina', portrait('Sabina')], ['recipes', 'Kookboek'], ['options', 'Opties']];
 const url = (c) => c.toDataURL();
 
 export class Menus {

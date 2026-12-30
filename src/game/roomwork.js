@@ -13,7 +13,7 @@ const BEDS = {
   zolder: { floor: ZOLDER, at: [10.2, 24.9], r: 1.3, label: 'Zolderbed opmaken', text: 'Het zolderbed is opgemaakt.' },
 };
 
-// ---------- het boek van Sabine: elke dag ergens anders ----------
+// ---------- het boek van Sabina: elke dag ergens anders ----------
 const BOOK = [
   { floor: HUIS, at: [16.4, 24.4], hint: 'Ik las het languit, met mijn voeten op een kussen.', found: 'Het zat tussen de kussens van de bank.', miss: 'Tussen de kussens van de bank liggen alleen kruimels. En een sok.' },
   { floor: HUIS, at: [12.3, 23.8], hint: 'Ik zat heerlijk in de luie stoel in de woonkamer.', found: 'Het lag op de luie stoel. Je hebt er zelf gisteren nog op gezeten.', miss: 'Op de luie stoel ligt alleen de afstandsbediening.' },
@@ -26,8 +26,8 @@ const BOOK = [
 const CASE = [14.0, 21.6];
 const CHAIR = [12.3, 23.8]; // de luie stoel in de woonkamer
 
-const POST = ['Een folder: twee broden halen, één betalen. Bakker Joost pakt uit!', 'Een briefje van Sabine: "Ik moest al vroeg weg en jij snurkte nog. Vergeet de vuilnis niet. Kus!"', 'Een brief van de gemeente. Zeven bladzijden, en je snapt er niks van.', 'De buurtkrant. Op de voorpagina: "Kip steekt over in Ezinge".', 'Een rekening voor de buren. Die gooi je straks daar in de bus.', 'Een briefje zonder naam, met een kus van lippenstift. Van wie zou dat nou zijn?', 'Een kaart uit Spanje. Je hebt geen idee wie Gerda is.', 'Een folder over trapliften. Zo oud ben je toch nog niet?'];
-const SNACK = ['Een kroket uit de muur. Je brandt je tong, maar het is het waard.', 'Een frikandel! Sabine hoeft dit niet te weten.', 'Een kaassoufflé. De kaas is heter dan de zon.'];
+const POST = ['Een folder: twee broden halen, één betalen. Bakker Joost pakt uit!', 'Een briefje van Sabina: "Ik moest al vroeg weg en jij snurkte nog. Vergeet de vuilnis niet. Kus!"', 'Een brief van de gemeente. Zeven bladzijden, en je snapt er niks van.', 'De buurtkrant. Op de voorpagina: "Kip steekt over in Ezinge".', 'Een rekening voor de buren. Die gooi je straks daar in de bus.', 'Een briefje zonder naam, met een kus van lippenstift. Van wie zou dat nou zijn?', 'Een kaart uit Spanje. Je hebt geen idee wie Gerda is.', 'Een folder over trapliften. Zo oud ben je toch nog niet?'];
+const SNACK = ['Een kroket uit de muur. Je brandt je tong, maar het is het waard.', 'Een frikandel! Sabina hoeft dit niet te weten.', 'Een kaassoufflé. De kaas is heter dan de zon.'];
 
 // ---------- speelgoed ----------
 const TOYS = [
@@ -77,7 +77,7 @@ export class RoomWork {
     const h = this.s; if (!h) return []; const b = Object.values(h.bed).filter(Boolean).length;
     return [
       { label: `Andere bedden opmaken${b ? ` (nog ${b})` : ''}`, done: !b }, { label: 'Kleren opvouwen (logeerkamer)', done: !h.vouw }, { label: 'Mailtjes van kantoor (werkkamer)', done: !h.mail },
-      { label: 'Spiegel poetsen (badkamer)', done: !h.spiegel }, { label: 'Wc ontstoppen', done: !h.wc }, { label: `Speelgoed opruimen${h.speel.length ? ` (nog ${h.speel.length}, zolder)` : ''}`, done: !h.speel.length }, { label: 'Boek van Sabine zoeken', done: h.boek.st === 'terug' },
+      { label: 'Spiegel poetsen (badkamer)', done: !h.spiegel }, { label: 'Wc ontstoppen', done: !h.wc }, { label: `Speelgoed opruimen${h.speel.length ? ` (nog ${h.speel.length}, zolder)` : ''}`, done: !h.speel.length }, { label: 'Boek van Sabina zoeken', done: h.boek.st === 'terug' },
     ];
   }
   // dezelfde lijst acties als in index.js: add(verdieping, plek, straal, tekst op de knop, wat er gebeurt)
@@ -88,7 +88,7 @@ export class RoomWork {
     if (h.vouw) add(HUIS, [13.1, 13.9], 1.1, 'Kleren opvouwen', () => hud.mini.play('vouwen', () => { h.vouw = false; ok('De kleren liggen netjes op een stapel.', 'fold'); }));
     if (h.mail) add(HUIS, [14.9, 5.5], 1.2, 'Mailtjes lezen', () => hud.mini.play('mail', (st) => { h.mail = false; s.coins += st * 2; g.sound.sfx('coin'); ok(st ? `Je inbox is leeg! Je oude baas maakt ${st * 2} munten over, voor de moeite.` : 'Je inbox is leeg, maar je oude baas betaalt niks.', 'mail'); }));
     if (h.spiegel) add(HUIS, [3.7, 19.8], 0.9, 'Spiegel poetsen', () => hud.mini.play('spiegel', () => { h.spiegel = false; ok('De spiegel glimt weer.', 'mirror'); }));
-    if (h.douche !== false || s.today.slip) add(HUIS, [1.8, 21.1], 1.0, 'Douchen', () => g._work(1.8, 'water', 'sponge', () => { h.douche = false; s.energy = Math.min(100, s.energy + 12); s.happy = Math.min(100, s.happy + 3); g.sound.sfx('done'); hud.msg(g.bell.washed() ? 'Alle sporen zijn weg. Sabine heeft niks gemerkt.' : 'Lekker fris! Je zong het hele liedje, en best goed ook.', 2.5); g._gain(3); g.prog.ev('shower'); }));
+    if (h.douche !== false || s.today.slip) add(HUIS, [1.8, 21.1], 1.0, 'Douchen', () => g._work(1.8, 'water', 'sponge', () => { h.douche = false; s.energy = Math.min(100, s.energy + 12); s.happy = Math.min(100, s.happy + 3); g.sound.sfx('done'); hud.msg(g.bell.washed() ? 'Alle sporen zijn weg. Sabina heeft niks gemerkt.' : 'Lekker fris! Je zong het hele liedje, en best goed ook.', 2.5); g._gain(3); g.prog.ev('shower'); }));
     if (h.wc) add(HUIS, [6.6, 17.6], 1.0, 'Wc ontstoppen', () => hud.mini.play('plopper', () => { h.wc = false; ok('De wc spoelt weer door. Het badeendje mag weg.', 'plunge'); }));
     for (const i of h.speel) add(ZOLDER, [TOYS[i][0], TOYS[i][1] - 0.2], 0.75, 'Speelgoed opruimen', () => g._work(0.3, 'pop', 'hand', () => { h.speel = h.speel.filter((q) => q !== i); this.visuals(); if (h.speel.length) { g._gain(2); g.prog.ev('toy'); } else ok('Al het speelgoed is opgeruimd.', 'toy'); }));
     if (h.post >= 0 && !g.bell.waiting) add(HUIS, [9.5, 4.1], 0.9, 'Post oprapen', () => { const t = POST[h.post]; h.post = -1; this.visuals(); g.sound.sfx('pop'); s.happy = Math.min(100, s.happy + 2); if (g.dak.vraagt('post')) g.dak.post(); else hud.msg(t, 4); g._gain(2); g.prog.ev('post'); });
@@ -114,9 +114,9 @@ export class RoomWork {
     setTimeout(() => { s.time += 60; s.energy = Math.min(100, s.energy + 25); g._switching = false; hud.fade(false); hud.msg('Dat was een heerlijk dutje. Je hebt weer energie.', 2.5); g.prog.ev('nap'); g.saver.soon(); }, 2200);
   }
   _book(add, h, ok) {
-    const g = this.g, b = h.boek, spot = BOOK[b.at], hint = `Sabine appt: Mijn boek is kwijt! ${spot.hint}`;
-    if (b.st === 'weg' || b.st === 'zoek') add(HUIS, CASE, 1.2, b.st === 'weg' ? 'Boek van Sabine zoeken' : 'Tip van Sabine lezen', () => { b.st = 'zoek'; g.sound.sfx('app'); g.hud.msg(hint, 6); g.saver.soon(); });
-    if (b.st === 'mee') add(HUIS, CASE, 1.2, 'Boek terugzetten', () => { b.st = 'terug'; ok('Sabine appt: Mijn boek! Je bent een schat. Nu weet ik eindelijk hoe het afloopt.', 'book'); });
+    const g = this.g, b = h.boek, spot = BOOK[b.at], hint = `Sabina appt: Mijn boek is kwijt! ${spot.hint}`;
+    if (b.st === 'weg' || b.st === 'zoek') add(HUIS, CASE, 1.2, b.st === 'weg' ? 'Boek van Sabina zoeken' : 'Tip van Sabina lezen', () => { b.st = 'zoek'; g.sound.sfx('app'); g.hud.msg(hint, 6); g.saver.soon(); });
+    if (b.st === 'mee') add(HUIS, CASE, 1.2, 'Boek terugzetten', () => { b.st = 'terug'; ok('Sabina appt: Mijn boek! Je bent een schat. Nu weet ik eindelijk hoe het afloopt.', 'book'); });
     if (b.st === 'zoek') BOOK.forEach((q, i) => { if (!b.seen.includes(i)) add(q.floor, q.at, 1.0, 'Hier zoeken', () => g._work(0.6, 'dust', 'hand', () => {
       b.seen.push(i); if (i === b.at) { b.st = 'mee'; g.sound.sfx('done'); g._gain(4); g.hud.msg(`Gevonden! ${q.found} Zet het terug in de boekenkast in de woonkamer.`, 5); } else { g.sound.sfx('bad'); g.hud.msg(q.miss, 3); } g.saver.soon();
     })); });

@@ -1,4 +1,4 @@
-# Hans en Sabine voor het startscherm, hele figuren op schaal met de deuren. deur() = arm in arm op het pad, bank() = op een bankje, van achteren, kijkend naar de zon.
+# Hans en Sabina voor het startscherm, hele figuren op schaal met de deuren. deur() = arm in arm op het pad, bank() = op een bankje, van achteren, kijkend naar de zon.
 import hoofden
 from spel_figuren import lid, ruit, schoen, HUID
 from hoofden import el
@@ -9,7 +9,7 @@ def trui(v, m, l): # grof gebreid
     b = (np.abs((v.xx % 3.4) - 1.7) < .9) & ((v.yy + np.abs((v.xx % 3.4) - 1.7)) % 2.6 < 1.1); v.leg(m, '#2c8c88', l); v.leg(m & b, '#4cb4a8', l)
 def deur():
     v = Verf(100, 98); hx_, sx = 36, 60; X, Y = v.xx, v.yy
-    # Sabine
+    # Sabina
     hoofden.sabine(v, sx, 25)
     for a, b, l in ((sx + 4, sx + 5.5, -.2), (sx - 4, sx - 4.5, 0)): lid(v, [(a, 62), (a + .6, 76), (b, 90)], (9, 7, 5.4), '#34406c', 1.8, l); schoen(v, b, 94, 1 if a > sx else -1, '#8c5030')
     m = v.m([(sx - 10, 40), (sx - 4, 37), (sx + 4, 37), (sx + 10, 40), (sx + 9.4, 52), (sx + 10, 65), (sx - 10, 65), (sx - 9, 52)]); trui(v, m, v.bolling(m, 3)); v.leg(m & (Y > 62), '#1f6c6c', v.bolling(m, 2)); k = v.m([(sx - 4.4, 33.5), (sx + 4.4, 33.5), (sx + 5, 39), (sx - 5, 39)]); v.leg(k, '#3c9c94', v.bolling(k, 1.4))

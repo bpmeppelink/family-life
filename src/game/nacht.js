@@ -194,9 +194,9 @@ const NIGHTS = {
         { label: 'Een klomp ernaar gooien', fn: () => { d.fact('licht', 'boos'); d.later(1, 'knop'); d.say('TINK! Hoog in de lucht gaat iets kapot. Het licht slingert weg over de kerk. Er valt iets in de sloot.'); n.end(); } }]); };
       const lost = () => { L.klaar = 1; delete L.up; s.chickens[i] = false; (n.s.weg ||= []).push(i); g._applyVisuals(); d.happy(-12); d.later(2, 'kipTerug'); g.sound.sfx('bad'); d.ask(null, `${hen.name} wordt een stipje, en dan een ster. Het licht gaat uit. Er dwarrelt één veer naar beneden.`, [{ label: `${hen.name}!`, fn: () => n.end() }]); };
     } },
-  // ---------- iemand belt met de telefoon van Sabine ----------
+  // ---------- iemand belt met de telefoon van Sabina ----------
   telefoon: {
-    at: at(22.5, 30), can: () => true, binnen: true, gemist: () => 'Je telefoon heeft 14 gemiste oproepen. Allemaal van Sabine, allemaal om 3:00 uur. Zij weet van niks.',
+    at: at(22.5, 30), can: () => true, binnen: true, gemist: () => 'Je telefoon heeft 14 gemiste oproepen. Allemaal van Sabina, allemaal om 3:00 uur. Zij weet van niks.',
     start(n, g, d) {
       const L = { left: 25, max: 25, kracht: 6 }; n.begin('telefoon', L); L.finds = () => (L.on ? [/^(Deur dichthouden|Naar de voordeur)/] : []); g.sound.sfx('app');
       const go = () => { L.on = 1; g.hud.msg('BONK. BONK. Er staat iemand bij de voordeur.', 2); };
@@ -206,12 +206,12 @@ const NIGHTS = {
         if (L.left <= 0) (L.vast ? held : inn)();
       };
       L.actions = (add) => { if (!L.on || L.klaar) return; if (L.vast) add(HUIS, DOOR, 1.6, 'Deur dichthouden', () => g._work(0.22, 'hoe', null, () => { L.kracht = Math.min(6, L.kracht + 1); }), 'hand', true); else add(HUIS, DOOR, 1.6, 'Naar de voordeur', door, 'hand', true); };
-      const door = () => { g.sound.sfx('app'); d.ask(null, 'Je hebt je hand op de klink. Dan trilt je telefoon.<br>"Welterusten schat! Ik heb nachtdienst, dus wacht niet op mij. Kusje, Sabine."<br>Aan de andere kant van de deur zegt iemand zacht: "Hans?"', [
+      const door = () => { g.sound.sfx('app'); d.ask(null, 'Je hebt je hand op de klink. Dan trilt je telefoon.<br>"Welterusten schat! Ik heb nachtdienst, dus wacht niet op mij. Kusje, Sabina."<br>Aan de andere kant van de deur zegt iemand zacht: "Hans?"', [
         { label: 'De deur dichthouden', fn: () => { L.vast = 1; L.left = L.max = 12; g.hud.msg('Druk snel op A!', 2); } }, { label: 'Toch opendoen', fn: inn }]); };
       const held = () => { L.klaar = 1; g.sound.sfx('quest'); d.happy(10); g._gain(15); d.later(1, 'handen'); d.ask(null, 'Het bonken stopt. Je hoort natte voeten over het grind lopen. Eerst twee. Dan vier.', [{ label: 'Alle sloten dicht', fn: () => n.end() }]); };
-      const inn = () => { L.klaar = 1; g.sound.nacht('kraak'); n.s.gast = g.state.day + 2; d.happy(-10); g.state.energy = Math.max(5, g.state.energy - 25); d.later(3, 'gastWeg'); d.weet('Sabine', 'Iemand belde jou met haar stem. Zij had nachtdienst.'); d.ask(null, 'De deur zwaait open. Er staat niemand. Maar op de mat verschijnen natte voetstappen. Ze lopen langs je heen. Naar de slaapkamer.', [{ label: 'O nee', fn: () => { d.say('Boven je kleren hangt nu een geur van slootwater. Je slaapt de komende nachten niet alleen.'); n.end(); } }]); };
+      const inn = () => { L.klaar = 1; g.sound.nacht('kraak'); n.s.gast = g.state.day + 2; d.happy(-10); g.state.energy = Math.max(5, g.state.energy - 25); d.later(3, 'gastWeg'); d.weet('Sabina', 'Iemand belde jou met haar stem. Zij had nachtdienst.'); d.ask(null, 'De deur zwaait open. Er staat niemand. Maar op de mat verschijnen natte voetstappen. Ze lopen langs je heen. Naar de slaapkamer.', [{ label: 'O nee', fn: () => { d.say('Boven je kleren hangt nu een geur van slootwater. Je slaapt de komende nachten niet alleen.'); n.end(); } }]); };
       g.hud.menus.phone('Hans, ik sta voor de deur. Het is zo koud. Doe je open?', [
-        { label: 'Sabine?! Ik kom eraan!', reply: 'Ja. Kom maar. Doe maar open. Doe maar open. Doe maar open.', fn: go }, { label: 'Jij bent hier toch niet?', reply: 'Ik ben er nu wel.', fn: go }, { label: 'Hoe heet onze kat?', reply: 'Hans.', fn: go }], 'Sabine');
+        { label: 'Sabina?! Ik kom eraan!', reply: 'Ja. Kom maar. Doe maar open. Doe maar open. Doe maar open.', fn: go }, { label: 'Jij bent hier toch niet?', reply: 'Ik ben er nu wel.', fn: go }, { label: 'Hoe heet onze kat?', reply: 'Hans.', fn: go }], 'Sabina');
     } },
   // ---------- je schaduw gaat ervandoor ----------
   schaduw: {
@@ -299,7 +299,7 @@ export const NACHT_LATER = {
   trijntje: (d) => { const s = d.g.state; s.bag.peer = (s.bag.peer || 0) + 5; d.happy(6); d.say('Op de tuintafel liggen vijf peren in een kring, glanzend gepoetst. Trijntje past nu op je tuin. Ook als het volle maan is.'); },
   trijntjeKerk: (d) => { const s = d.g.state; s.dakpot = (s.dakpot || 0) + 40; d.happy(8); d.fact('trijntje', 'rust'); d.weet(PASTOOR, 'Jij bracht hem de ring van Trijntje.'); d.say(`${PASTOOR}: Trijntje was mijn oudtante, Hans. Ze heeft haar leven lang bij die boom gewacht. Vannacht luidde de klok vanzelf. Twee keer, zoals bij een bruiloft.`); },
   rente: (d) => { const s = d.g.state; s.energy = Math.max(10, s.energy - 25); d.say('Er zit een rekening in de bus: "Rente over uw verkochte uren." Je knippert één keer en je bent opeens doodmoe.'); },
-  brieflater: (d) => { d.pay(30); d.say('Er ligt een brief op de mat, in je eigen handschrift: "Beste Hans, ik ben jij, over veertig jaar. Bel Sabine vaker. En die knie: laat er nu naar kijken. Hier is 30 munten."'); },
+  brieflater: (d) => { d.pay(30); d.say('Er ligt een brief op de mat, in je eigen handschrift: "Beste Hans, ik ben jij, over veertig jaar. Bel Sabina vaker. En die knie: laat er nu naar kijken. Hier is 30 munten."'); },
   wolfSok: (d) => { d.pay(30); d.say('Aan de voordeur hangt een stuk van een geruite pyjamabroek, met 30 munten in de zak. Sinds wanneer dragen wolven een pyjama?'); },
   wolfHenk: (d) => d.ask('Henk', 'Morgen. Ik heb beroerd geslapen. Ik werd wakker in de sloot en er zaten veren in mijn baard. Heb jij vannacht iets gezien, import?', [
     { label: 'Nee hoor, Henk. Niks', fn: () => { d.pay(50); d.g.state.wood = 3; d.weet('Henk', 'Jij zag niks, die nacht met volle maan. Dat waardeert hij.'); d.say('Boer Henk: Mooi. Hier is 50 munten en wat hout. Voor de schrik die jij niet had.'); } },

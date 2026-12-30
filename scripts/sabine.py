@@ -1,5 +1,5 @@
-# Portret van Sabine, zelf verzonnen gezicht. Eerst groot en glad geschilderd, daarna verkleind naar getrapte pixels zoals de andere portretten.
-# Gebruik: python3 scripts/sabine.py [uitvoer]. Het startscherm haalt hier met figuur() Sabine zonder kamer erachter op.
+# Portret van Sabina, zelf verzonnen gezicht. Eerst groot en glad geschilderd, daarna verkleind naar getrapte pixels zoals de andere portretten.
+# Gebruik: python3 scripts/sabine.py [uitvoer]. Het startscherm haalt hier met figuur() Sabina zonder kamer erachter op.
 import math, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter

@@ -18,7 +18,7 @@ export const WAKE_UP = `${SHORT} wakker maken`;
 const HELLO = [`Maar laat ik me even voorstellen. Ik ben ${FULL}, raadslid voor de ${PARTY}. Wij willen dat alles in het dorp blijft zoals het is.`, [
   ['Wat verandert er dan?', 'Alleen de naam van de partij. Vroeger heetten we Partij voor Zo Laten, maar daar kregen we te weinig stemmen mee.'],
   ['Dus afgekort is dat PVV?', 'Ja, daar kwam ik later ook achter. Maar toen hadden we al vierhonderd pennen laten drukken.']],
-`Sabine appt: Was dat ${SHORT}? Die viel ooit in slaap tijdens zijn eigen toespraak. Hij werd wakker van het applaus.`];
+`Sabina appt: Was dat ${SHORT}? Die viel ooit in slaap tijdens zijn eigen toespraak. Hij werd wakker van het applaus.`];
 const TALKS = [
   [`Als raadslid neem ik mijn eigen beslissingen, Hans. Maar ik vraag altijd wel eerst even wat ${PASTOOR} ervan vindt.`, [
     ['En als jullie het oneens zijn?', 'Dan denk ik er thuis nog eens rustig over na, net zo lang tot ik het toch met hem eens ben.'],

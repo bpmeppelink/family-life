@@ -1,5 +1,5 @@
 // Naam invullen en het highscorebord van de flipperkast. Het bord hoort bij het opgeslagen spel; de dorpsgenoten hebben er al op gespeeld.
-export const DORP = [['BAREND', 1500000], ['PATRICIA', 1000000], ['KWAME', 750000], ['MANNY', 500000], ['SABINE', 350000], ['ROBIN', 200000], ['ANITA', 100000], ['HENK', 25000]];
+export const DORP = [['BAREND', 1500000], ['PATRICIA', 1000000], ['KWAME', 750000], ['MANNY', 500000], ['SABINA', 350000], ['ROBIN', 200000], ['ANITA', 100000], ['HENK', 25000]];
 export const MAX = 9, PLEKKEN = 8, NW = 300;
 const RIJEN = ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ '], TW = 29, TH = 27, X0 = 8, Y0 = 104;
 export const KNOPPEN = [...RIJEN.flatMap((r, j) => [...r].map((t, i) => ({ k: t, t: t === ' ' ? '_' : t, x: X0 + i * (TW + 2), y: Y0 + j * (TH + 3), w: TW, h: TH }))), { k: 'wis', t: 'Wissen', x: X0, y: Y0 + 94, w: 84, h: 34 }, { k: 'speel', t: 'Spelen', x: X0 + 90, y: Y0 + 94, w: 187, h: 34 }];
