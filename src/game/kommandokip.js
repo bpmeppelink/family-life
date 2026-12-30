@@ -150,7 +150,7 @@ export class KommandoKip {
     for (const j of S.jets) if (j.wacht < 0.1) { this.schim = false; this.b(x, 'j_jet' + (Math.floor(t * 24) % 2), j.x, j.y, j.dir < 0); this.schim = true; this.gloed(x, j.x - j.dir * 80, j.y, 60, 0.8); this.rook(j.x - j.dir * 92, j.y, 0); }
     const B = S.baas; if (B && !B.uit) this.baas(x, B);
     for (const v of S.V) this.vijand(x, v, t);
-    for (const i of S.items) if (i.t < 11 || Math.floor(i.t * 10) % 2) { const y = i.y - (i.vy === 0 ? Math.abs(Math.sin(i.t * 4)) * 3 : 0); this.b(x, i.s === 'kist' ? 'e_kist' + i.w : 'e_' + i.s, i.x, y, false, i.s === 'kist' && Math.floor(i.t * 6) % 4 === 0); }
+    for (const i of S.items) if (i.t < 11 || Math.floor(i.t * 10) % 2) { const y = i.y - (i.vy === 0 ? Math.abs(Math.sin(i.t * 4)) * 3 : 0); this.b(x, i.s === 'kist' ? 'e_kist' + i.w : i.s === 'munt' && S.M.leger[0] === 'u' ? 'j_munt' : 'e_' + i.s, i.x, y, false, i.s === 'kist' && Math.floor(i.t * 6) % 4 === 0); }
     if (!p.wagen) this.henny(x, p);
     this.schim = false; for (const k of S.knal) { const r = { klein: 60, groot: 120, reus: 200 }[k.s] || 60, u = Math.max(0, 1 - k.t / 0.42); if (u) this.gloed(x, k.x, k.y, r, u * 1.1); } this.schoten(x); this.weer(x); for (const k of S.knal) { let n = Math.floor(k.t * (k.s === 'reus' ? 19 : 22)); this.b(x, `e_${k.s}${n}`, k.x, k.y); }
     this.deel = this.deel.filter((q) => (q.t += dt) < q.d); for (const q of this.deel) this.korrel(x, q, dt);
