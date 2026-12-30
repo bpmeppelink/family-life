@@ -231,14 +231,33 @@ export class Game {
     }
     return dust;
   }
-  _makeWeeds(n, day) { // onkruid op vrije plekken van het gazon en het pad
-    const r = rng(day * 577 + 9), f = this.floors[TUIN], out = [];
-    for (let tries = 0; out.length < n && tries < 200; tries++) {
+  _makeWeeds(n, day, near = []) { // onkruid op vrije plekken van het gazon en het pad, waar je het ook ziet staan
+    const r = rng(day * 577 + 9), out = [];
+    for (let tries = 0; out.length < n && tries < 400; tries++) {
       const x = Math.round((11.6 + r() * 6.4) * PPM), y = Math.round((27.4 + r() * 7) * PPM);
-      if (!this._fits(f, x, y) || inPlot(Math.floor(x / PPM), Math.floor((y - 2) / PPM)) || this.farm.get(Math.floor(x / PPM), Math.floor((y - 2) / PPM)) || out.some((q) => Math.hypot(q[0] - x, q[1] - y) < 26)) continue;
+      if (!this._weedSpot(x, y) || [...near, ...out].some((q) => Math.hypot(q[0] - x, q[1] - y) < 26)) continue;
       out.push([x, y]);
     }
     return out;
+  }
+  // kan hier onkruid staan? Niet in of vlak achter een moestuin (daar groeien planten overheen), en niet achter de pergola, een struik of iets wat je kocht
+  _weedSpot(x, y) {
+    const f = this.floors[TUIN], tile = (v) => Math.floor(v / PPM); if (!this._fits(f, x, y)) return false;
+    for (const a of [x - 7, x, x + 7]) for (const b of [y - 2, y + 11]) if (inPlot(tile(a), tile(b)) || this.farm.get(tile(a), tile(b))) return false;
+    const w = this.weedImg.width, h = this.weedImg.height, x0 = x - 6, y0 = y - 10, mower = this.projects.e.maaier;
+    const c = this._weedCv ||= canvas(w, h), g = this._weedCtx ||= c.getContext('2d', { willReadFrequently: true });
+    const seen = () => { const d = g.getImageData(0, 0, w, h).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 100) n++; return n; };
+    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.drawImage(this.weedImg, 0, 0); const all = seen();
+    g.globalCompositeOperation = 'destination-out'; // alles wat ervoor staat gaat eraf: wat overblijft, zie je
+    for (const e of [...f.entities.filter((q) => q.base > y), ...f.overhead]) if (e.alpha > 0 && !mower.includes(e) && e.x < x0 + w && e.y < y0 + h && e.x + e.img.width > x0 && e.y + e.img.height > y0) g.drawImage(e.img, e.x - x0, e.y - y0);
+    return seen() >= all * 0.85;
+  }
+  // onkruid dat achter iets verstopt zit komt ergens anders te staan, en voor een klusje staat er altijd genoeg
+  _fixWeeds() {
+    const s = this.state, c = s.chores; if (!c.weeds) return;
+    const ok = c.weeds.filter(([x, y]) => this._weedSpot(x, y)), left = (t, r) => (t && t.ev === 'weed' ? (t.n || 1) - r.have : 0);
+    const n = Math.max(c.weeds.length, left(this.regina.cur, s.regina), left(this.pat.cur, s.pat)) - ok.length;
+    if (n > 0) c.weeds = ok.concat(this._makeWeeds(n, s.day * 17 + ok.length, ok));
   }
   _newDayChores(first = false) {
     const s = this.state, d = s.day, r = rng(d * 7919 + 3);
@@ -621,6 +640,7 @@ export class Game {
     this.chickens.list.forEach((h, i) => { h.alive = s.chickens[i]; });
     for (const k of Object.keys(DECOR)) this.decor[k].alpha = s.decor[k] && k !== 'kabouter' ? 1 : 0; // de kabouter kan lopen en wordt apart getekend (gnome.js)
     p.stove.e.img = s.stove ? p.stove.lit[0] : p.stove.cold; p.stove.glow.alpha = s.stove ? 1 : 0;
+    this._fixWeeds();
     this.player.carry = c.trash === 'carry' ? 'trash' : c.laundry === 'carry' ? 'laundry' : null;
   }
 

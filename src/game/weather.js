@@ -54,7 +54,7 @@ export class Weather {
     this.h = h;
     if (!on && s.rained === s.day && s.grown !== s.day && this.k < 0.1) { // de bui is over: alles schiet omhoog
       s.grown = s.day; if (b && b.snow) g.hud.say('Het is opgehouden met sneeuwen. Wat is de tuin mooi wit!');
-      else { s.chores.weeds = s.chores.weeds.concat(g._makeWeeds(9, s.day * 13 + 5)); g.regina.weedy(); g.hud.say('De bui is over. Kijk nou, het onkruid schiet de grond uit! De wiet is ook flink gegroeid. Nu nog wat zon.'); }
+      else { s.chores.weeds = s.chores.weeds.concat(g._makeWeeds(9, s.day * 13 + 5, s.chores.weeds)); g.regina.weedy(); g.hud.say('De bui is over. Kijk nou, het onkruid schiet de grond uit! De wiet is ook flink gegroeid. Nu nog wat zon.'); }
     }
     this.flash = Math.max(0, this.flash - dt * 2.6);
     if (this.k > 0.7 && b && b.storm && !g.caves.in) { this.next -= dt; if (this.next <= 0) { this.next = 7 + Math.random() * 9; this.flash = 1; this.bolt = null; const far = 0.4 + Math.random() * 1.6; g.sound.thunder(far); } }

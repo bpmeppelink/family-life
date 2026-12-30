@@ -6,7 +6,7 @@ export const TASKS = [
   { id: 'vuilnis', q: 'de vuilnis wil legen', tip: 'Pak de vuilniszak in de keuken en gooi hem in de grijze container bij de schuur.', short: 'Vuilnis legen', ev: 'trash', find: /Vuilniszak pakken|grijze container/, can: () => true,
     make: (g, c) => { if (c.trash !== 'none') return false; c.trash = 'full'; return true; }, undo: (g, c) => { if (c.trash === 'full') c.trash = 'none'; } },
   { id: 'onkruid', q: 'onkruid wil wieden', tip: 'Vier plukjes is genoeg.', short: 'Onkruid wieden', ev: 'weed', n: 4, find: /Onkruid wieden/, can: () => true,
-    make: (g, c) => { if (c.weeds.length >= 4) return false; c.weeds = c.weeds.concat(g._makeWeeds(4, g.state.day * 31 + Math.floor(g.state.time))); return true; } },
+    make: (g, c) => { if (c.weeds.length >= 4) return false; c.weeds = c.weeds.concat(g._makeWeeds(4, g.state.day * 31 + Math.floor(g.state.time), c.weeds)); return true; } },
   { id: 'kippen', q: 'de kippen wil voeren', tip: 'Ze staan al te tokken bij de voerbak.', short: 'Kippen voeren', ev: 'feed', find: /Kippen voeren/, can: (g) => g.state.chickens.some(Boolean) && !g.state.fed },
   { id: 'afwas', q: 'de afwas wil doen', tip: 'De borden van gisteren staan nog in de keuken.', short: 'Afwassen', ev: 'dishes', find: /Afwassen/, can: () => true,
     make: (g, c) => { if (c.dishes) return false; c.dishes = true; return true; }, undo: (g, c) => { c.dishes = false; } },
