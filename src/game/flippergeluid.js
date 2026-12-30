@@ -3,7 +3,7 @@ export const MUZIEK = { nacht: { url: new URL('../music/flipper-1.m4a', import.m
 const HZ = (n) => 440 * 2 ** ((n - 69) / 12);
 
 export class FlipGeluid {
-  constructor(ctx, uit, muziek = true) {
+  constructor(ctx, uit, muziek = true, lijst = MUZIEK) { this.lijst = lijst;
     const c = this.c = ctx; this.muz = muziek; this.pers = c.createDynamicsCompressor(); this.pers.threshold.value = -16; this.pers.ratio.value = 5; this.pers.attack.value = 0.002; this.pers.release.value = 0.12; this.pers.connect(uit);
     this.hoofd = c.createGain(); this.hoofd.gain.value = 0.85; this.hoofd.connect(this.pers);
     const n = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0); let z = 7; for (let i = 0; i < d.length; i++) { z = (Math.imul(z, 1664525) + 1013904223) >>> 0; d[i] = z / 2147483648 - 1; } this.ruis = n;
@@ -13,10 +13,10 @@ export class FlipGeluid {
     this.rol = ['lowpass', 'bandpass'].map((type, i) => { const b = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); b.buffer = n; b.loop = true; b.playbackRate.value = i ? 0.8 : 0.35; f.type = type; f.frequency.value = i ? 2600 : 420; f.Q.value = i ? 5 : 0.8; v.gain.value = 0; b.connect(f).connect(v).connect(this.hoofd); b.start(); return { b, f, v }; });
     this.mv = c.createGain(); this.mv.gain.value = 0.42; this.mv.connect(this.pers); this.buf = {}; this.laatst = {};
   }
-  async laad() { await Promise.all(Object.entries(MUZIEK).map(async ([k, m]) => { try { this.buf[k] = await this.c.decodeAudioData(await (await fetch(m.url)).arrayBuffer()); } catch { /* zonder muziek kan het ook */ } })); if (this.wil) this.muziek(this.wil, this.c.currentTime + 0.05); }
+  async laad() { await Promise.all(Object.entries(this.lijst).map(async ([k, m]) => { try { this.buf[k] = await this.c.decodeAudioData(await (await fetch(m.url)).arrayBuffer()); } catch { /* zonder muziek kan het ook */ } })); if (this.wil) this.muziek(this.wil, this.c.currentTime + 0.05); }
   muziek(k, t = this.c.currentTime) { // wisselt van stuk; '' = stil
     this.wil = k; const o = this.nu; if (o && o.k === k) return; if (o) { o.v.gain.setValueAtTime(1, t); o.v.gain.linearRampToValueAtTime(0, t + 0.35); o.b.stop(t + 0.4); this.nu = null; } if (!k || !this.muz || !this.buf[k]) return;
-    const b = this.c.createBufferSource(), v = this.c.createGain(), m = MUZIEK[k]; b.buffer = this.buf[k]; b.loop = true; b.loopStart = m.kop; b.loopEnd = m.kop + m.lus; b.connect(v).connect(this.mv); b.start(t, m.kop); this.nu = { k, b, v };
+    const b = this.c.createBufferSource(), v = this.c.createGain(), m = this.lijst[k]; b.buffer = this.buf[k]; b.loop = true; b.loopStart = m.kop; b.loopEnd = m.kop + m.lus; b.connect(v).connect(this.mv); b.start(t, m.kop); this.nu = { k, b, v };
   }
   rollen(v, rail, t = this.c.currentTime) { this.rol[0].v.gain.setTargetAtTime(rail ? 0 : Math.min(0.5, v / 1500), t, 0.03); this.rol[1].v.gain.setTargetAtTime(rail ? Math.min(0.2, 0.05 + v / 2200) : 0, t, 0.03); this.rol[0].f.frequency.setTargetAtTime(180 + v * 0.7, t, 0.04); this.rol[1].f.frequency.setTargetAtTime(1900 + v * 3, t, 0.04); }
   stop() { this.muziek(''); this.rol.forEach((r) => r.b.stop(this.c.currentTime + 0.1)); setTimeout(() => this.pers.disconnect(), 600); }
