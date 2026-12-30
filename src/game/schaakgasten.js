@@ -1,10 +1,10 @@
 // Wie er in De Gouden Puntmuts aan het schaakbord aanschuift, van makkelijk naar moeilijk, met hun speelstijl en wat ze zeggen.
 // diep = zoveel halve zetten kijken ze vooruit, tijd = hooguit zoveel milliseconden denken, slord = hoe slordig ze een stand schatten, grens = zoveel geven ze hooguit weg (100 = een pion), mist = kans dat ze iets over het hoofd zien
 export const GASTEN = [
-  { k: 'kees', naam: 'Kees', stijl: 'Speelt meestal tegen zichzelf', diep: 1, tijd: 300, slord: 120, grens: 260, mist: 0.3 },
-  { k: 'bertus', naam: 'Bertus', stijl: 'Beweegt liever niet', diep: 1, tijd: 300, slord: 75, grens: 170, mist: 0.2 },
-  { k: 'sjaan', naam: 'Sjaan', stijl: 'Kent één opening, heel goed', diep: 2, tijd: 400, slord: 80, grens: 170, mist: 0.15 },
-  { k: 'toon', naam: 'Toon', stijl: 'Schenkt bij tijdens jouw beurt', diep: 2, tijd: 500, slord: 45, grens: 110, mist: 0.1 },
+  { k: 'kees', naam: 'Kees', stijl: 'Speelt meestal tegen zichzelf', diep: 1, tijd: 300, slord: 200, grens: 430, mist: 0.3 },
+  { k: 'bertus', naam: 'Bertus', stijl: 'Beweegt liever niet', diep: 1, tijd: 300, slord: 135, grens: 300, mist: 0.25 },
+  { k: 'sjaan', naam: 'Sjaan', stijl: 'Kent één opening, heel goed', diep: 2, tijd: 400, slord: 115, grens: 250, mist: 0.2 },
+  { k: 'toon', naam: 'Toon', stijl: 'Schenkt bij tijdens jouw beurt', diep: 2, tijd: 500, slord: 62, grens: 145, mist: 0.12 },
   { k: 'fenna', naam: 'Fenna', stijl: 'Graaft zich een weg vooruit', diep: 3, tijd: 600, slord: 60, grens: 120, mist: 0.08 },
   { k: 'noor', naam: 'Noor', stijl: 'Bluft, ook zonder kaarten', diep: 4, tijd: 700, slord: 26, grens: 60, mist: 0.05 },
   { k: 'knor', naam: 'Knor', stijl: 'Denkt al sinds 1954 na', diep: 6, tijd: 900, slord: 12, grens: 30, mist: 0 },
