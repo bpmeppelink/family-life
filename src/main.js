@@ -76,6 +76,18 @@ async function begin(fresh, old = null, drop = null) {
   startEl.classList.add('hidden');
 }
 
+// Een browser bewaart de pagina een tijdje. Staat er intussen een nieuwe versie online, dan zijn de plaatjes van de oude versie weg.
+// Daarom kijkt het startscherm even of dit nog de nieuwste is, en ververst het zichzelf als dat niet zo is. Eén keer per versie.
+async function nieuwste() {
+  const naam = (t) => (/assets\/index-[\w-]+\.js/.exec(t) || [''])[0], hier = naam([...document.scripts].map((q) => q.src).join(' ')); if (!hier) return;
+  try {
+    const r = await fetch(location.pathname + location.search, { cache: 'reload' }), daar = r.ok ? naam(await r.text()) : '';
+    if (!daar || daar === hier || starting || running || sessionStorage.getItem('family-life-ververst') === daar) return;
+    sessionStorage.setItem('family-life-ververst', daar); location.reload();
+  } catch { /* geen verbinding: speel gewoon verder met deze versie */ }
+}
+nieuwste();
+
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
