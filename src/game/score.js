@@ -1,5 +1,5 @@
 // Sterren en hartjes tellen echt mee: per minigame een beloning, een record en medailles, en geluk met voor- en nadelen.
-export const GAMES = { koken: 'Koken', afwas: 'Afwassen', ramen: 'Ramen lappen', spiegel: 'Spiegel poetsen', vouwen: 'Kleren vouwen', plopper: 'Wc ontstoppen', mail: 'Mailtjes', peren: 'Peren vangen', piano: 'Piano', drums: 'Drums', dans: 'Dansen', band: 'Het bandje', bier: 'Bier tappen', kip: 'Kippensprong', darts: 'Darten', flipper: 'Flipperen', pool: 'Poolen' };
+export const GAMES = { koken: 'Koken', afwas: 'Afwassen', ramen: 'Ramen lappen', spiegel: 'Spiegel poetsen', vouwen: 'Kleren vouwen', plopper: 'Wc ontstoppen', mail: 'Mailtjes', peren: 'Peren vangen', piano: 'Piano', drums: 'Drums', dans: 'Dansen', band: 'Het bandje', bier: 'Bier tappen', kip: 'Kippensprong', darts: 'Darten', flipper: 'Flipperen', pool: 'Poolen', brouwen: 'Bier brouwen' };
 export const keyOf = (kind, data) => (kind === 'jam' ? data.kind : kind === 'vingerdrum' ? 'drums' : kind);
 // at = zo vaak drie sterren. Met elke medaille wordt het spel ook iets moeilijker.
 export const MEDALS = [{ name: 'brons', at: 2, coins: 25 }, { name: 'zilver', at: 6, coins: 50 }, { name: 'goud', at: 12, coins: 100 }];
