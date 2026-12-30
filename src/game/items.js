@@ -41,7 +41,7 @@ export const RECIPES = {
   maiskolf: { desc: 'De boter loopt langs je kin.', name: 'Geroosterde mais', plural: 'geroosterde maiskolven', price: 34, need: { mais: 1 }, energy: 40, happy: 8, level: 2 },
   bietensalade: { desc: 'Pas op voor je overhemd!', name: 'Bietensalade', plural: 'bietensalades', price: 26, need: { biet: 1, ei: 1 }, energy: 45, happy: 7, level: 2 },
   stamppot: { desc: 'Met een kuiltje jus, zoals het hoort.', name: 'Stamppot', plural: 'stamppotten', price: 28, need: { boerenkool: 1, wortel: 1 }, energy: 75, happy: 9, level: 2 },
-  // pizza's (oven): alleen in de pizzaoven op het terras
+  // pizza's (oven): alleen in de pizzaoven op de oprit
   pizza: { desc: 'Krokante bodem, eigen tomaten, eitje erop.', name: 'Pizza met ei', plural: 'pizza\'s met ei', price: 32, need: { tomaat: 2, ei: 1 }, energy: 90, happy: 20, level: 0, oven: true },
   pizzamargherita: { desc: 'Tomaat, kaas en basilicum. Meer hoeft niet.', name: 'Pizza margherita', plural: 'pizza\'s margherita', price: 26, need: { tomaat: 2 }, energy: 80, happy: 16, level: 0, oven: true },
   pizzamais: { desc: 'Zoete mais, recht van de kolf.', name: 'Pizza mais', plural: 'pizza\'s mais', price: 42, need: { mais: 1, tomaat: 1 }, energy: 90, happy: 18, level: 0, oven: true },
