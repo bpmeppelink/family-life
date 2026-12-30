@@ -74,7 +74,7 @@ def usawagens():
     LG.rusruil(); F.vos = LG.soldaat; D = {}
     def maak(n, fn, w=120, h=90, ox=60, oy=74): k = Klei(); fn(k); D[n] = (k.beeld(w, h, ox, oy, diep=90), ox, oy)
     for i in range(4): maak(f'tank{i}', lambda k: achtwiel(k, i / 20, (i % 2) * -.8)); maak(f'jeep{i}', lambda k: (k.duw(m=.94), jeep(k, i / 20, (i % 2) * -.8), k.pop()), 124, 90, 58, 74)
-    maak('munt', lambda k: ([k.doos(x, -10, 0, .9, 3, .8, st, rond=.1) for x, st in ((-1.7, NAVY), (0, WITV), (1.7, ROODV))], k.buis((0, -4.4, 0), (0, -4.4, 1), 4.4, STAAL), k.buis((0, -4.4, 1), (0, -4.4, 1.4), 3.6, NAVY), uster(k, 0, -4.4, 1.8, 3.1)), 24, 24, 12, 18) # zilveren medaille met witte ster
+    maak('munt', lambda k: (vlagje(k, 0, -11.6, 0, 4.6, 3.6), k.buis((0, -4.4, 0), (0, -4.4, 1), 4.4, STAAL), k.buis((0, -4.4, 1), (0, -4.4, 1.4), 3.6, NAVY), uster(k, 0, -4.4, 1.8, 3.1)), 28, 30, 14, 24) # zilveren medaille met witte ster
     for i in range(8): maak(f'rat{i}', lambda k: rupsrobot(k, i / 8)); maak(f'kraai{i}', lambda k: usdrone(k, i / 8))
     maak('ratsprong', lambda k: rupsrobot(k, .1, True)); maak('ratdood', lambda k: (k.duw(0, -4, 0, 170).duw(0, 10, 0), rupsrobot(k, .3), k.pop().pop())); maak('kraaidood', lambda k: (k.duw(0, 0, 0, 40), usdrone(k, .3), k.pop()))
     for i, h in enumerate((0, -25, -50)): maak(f'nest{i}', lambda k: LG.rusnest(k, 0, h)); maak(f'nests{i}', lambda k: LG.rusnest(k, -1, h))
