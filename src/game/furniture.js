@@ -71,7 +71,7 @@ export function stove(lit = true, k = 0) { // houtkachel op een stenen plaat, te
     buis(p, 7, 0, 5, 29, '#3a3c46'); p.rect(6, 6, 7, 1, '#6c707e'); p.rect(6, 7, 7, 1, '#1c1c24'); p.rect(6, 20, 7, 1, '#6c707e');
     plaat(p, 1, 27, 17, 3, '#4a4c58', { k: 0.6 }); plaat(p, 2, 30, 15, 20, IJZER, { d: 1.6 });
     p.rect(3, 30, 13, 15, '#101016'); p.rect(3, 30, 13, 1, '#5a5e6c'); p.rect(3, 30, 1, 15, '#444854');
-    if (lit) fire(p, 4, 31, k); else { p.rect(4, 31, 11, 13, '#16121a'); vlak(p, 4, 31, 11, 13, (i, j) => ((i + j) % 9 < 2 ? '#262630' : null)); hout(p, 5, 41, 9, 3, '#7c5238', { plank: 3 }); hout(p, 6, 39, 7, 2, '#8e6244', { plank: 2 }); }
+    if (lit) fire(p, 4, 31, k); else { p.rect(4, 31, 11, 13, '#16121a'); vlak(p, 4, 31, 11, 13, (i, j) => ((i + j) % 9 < 2 ? '#262630' : null)); p.rect(5, 42, 9, 2, '#5a565c'); p.rect(6, 41, 6, 1, '#6e6a70'); p.px(7, 42, '#8a868a'); p.px(11, 43, '#3a363c'); } // koud: alleen as, want hout moet je zelf halen
     p.rect(3, 45, 13, 1, '#6c707e'); p.rect(5, 47, 9, 1, '#14141a'); p.rect(15, 36, 1, 4, tone(MESSING, 1)); p.px(15, 40, tone(MESSING, -2));
     p.rect(3, 50, 2, 2, '#14141a'); p.rect(14, 50, 2, 2, '#14141a');
     p.rect(3, 24, 4, 3, '#a43c34'); p.rect(3, 24, 4, 1, '#e07860'); p.px(2, 25, '#a43c34'); p.px(5, 23, '#e8c890');   // keteltje

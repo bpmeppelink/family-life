@@ -5,6 +5,7 @@ import { Music } from './game/music.js';
 import { setCalendar } from './game/kalender.js';
 import { lastSave, oldGames, dropOld, keepGame, swapGame, MAX_OLD } from './game/save.js';
 import hart from './images/start/hart.webp';
+import { envelop } from './game/feedback.js';
 import { homeHeart, seedIcon, bookIcon } from './game/icons.js';
 
 const sprout = () => seedIcon('wortel').toDataURL();
@@ -45,6 +46,8 @@ function pickOld() {
 const music = game.music = new Music(), cover = document.createElement('div'); cover.className = 'cover'; cover.innerHTML = `<img src="${hart}" alt=""><p>Even laden...</p>`; startEl.append(cover);
 const note = document.createElement('button'); note.className = 'wbtn musicbtn'; const label = () => { note.textContent = `Muziek ${music.on ? 'aan' : 'uit'}`; }; label();
 note.addEventListener('click', (e) => { e.stopPropagation(); music.on = !music.on; label(); game.klik(music.on ? 'aan' : 'uit'); }); startEl.append(note);
+const fb = document.createElement('button'), fbi = new Image(); fbi.src = envelop().toDataURL(); fb.className = 'wbtn musicbtn fbstart'; fb.append(fbi, 'Feedback geven'); // feedback.js
+fb.addEventListener('click', (e) => { e.stopPropagation(); if (starting) return; game.klik('tik'); menus.fb.open(true); }); startEl.append(fb);
 const open = () => { if (!startEl.classList.contains('wait')) { music.sync(); return; } startEl.classList.remove('wait'); title.t = 0; title.wacht = false; };
 startEl.classList.add('wait'); title.wacht = true; // zolang je nog moet tikken, blijft het logo weg
 music.ready.then(() => music.sync()).then((ok) => {

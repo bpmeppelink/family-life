@@ -163,7 +163,7 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
     this.ask(n, 'Zeg het eens, Hans.', [{ label: 'Even kletsen', fn: () => this.chat(n) }, { label: 'Over mijn wiet', fn: () => this.deal.keus() }, { label: 'Dag, Toon' }]);
   }
   praat(n) { return this.deal.klaar && NA[n] ? [...TALK[n], ...NA[n]] : TALK[n]; }
-  volgende(n) { this.turn[n] = TALK[n].length; } // na de wietdeal begint hij daar het eerst over
+  volgende(n) { this.turn[n] = TALK[n].length; } // hebben ze genoeg wiet, dan begint hij daar het eerst over
   chat(n) { const l = this.praat(n), i = this.turn[n] ?? Math.floor(Math.random() * l.length), [text, a] = l[i]; this.turn[n] = (i + 1) % l.length; this.ask(n, text, a.map(([label, back, dan]) => ({ label, fn: () => { this.g.sound.giggle(0.7); this.ask(n, back, dan === 'schaak' ? [{ label: 'Zet maar neer!', fn: () => this.schaak() }, { label: 'Straks' }] : [{ label: 'Proost!' }]); } }))); }
   // aan het bord van Kees, tegen iedereen uit de kroeg (schaakspel.js). Net als alles hier: verliezen kost niets.
   schaak() {
