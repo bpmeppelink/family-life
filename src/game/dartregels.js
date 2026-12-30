@@ -21,7 +21,7 @@ const ENKEL = VAK.map((n) => V(n, 1)).sort((a, b) => b.n - a.n), TRIPEL = VAK.ma
 export function uitgooien(rest, pijlen, dubbel = true) {
   if (rest < 1 || rest > 60 * pijlen || pijlen < 1) return null; const k = `${rest}:${pijlen}:${dubbel}`; if (kent.has(k)) return kent.get(k);
   let uit = null; const laatste = dubbel ? DUBBEL : [...ENKEL, V(25, 1), ...DUBBEL, ...TRIPEL], een = laatste.find((h) => waarde(h) === rest); if (een) uit = [een];
-  for (let p = 2; !uit && p <= pijlen; p++) { let best = 1e9; for (const h of WORP) { const r = uitgooien(rest - waarde(h), p - 1, dubbel); if (!r || r.length !== p - 1) continue; const q = [h, ...r], e = q[q.length - 1], s = q.slice(0, -1).reduce((a, b) => a + (b.m === 1 ? (b.n === 25 ? 3 : 0) : b.m === 3 ? 2 + (20 - b.n) * 0.12 : 9), 0) + (dubbel ? DUBBEL.indexOf(e) * 0.35 : e.m * 2); if (s < best) { best = s; uit = q; } } }
+  for (let p = 2; !uit && p <= pijlen; p++) { let best = 1e9; for (const h of WORP) { const r = uitgooien(rest - waarde(h), p - 1, dubbel); if (!r || r.length !== p - 1) continue; const q = [h, ...r], e = q[q.length - 1], s = q.slice(0, -1).reduce((a, b, i) => a + (b.m === 1 ? (b.n === 25 ? 6 : b.n < 6 ? 0.5 : 0) + (q[i + 1].m === 3 ? 1 : 0) : b.m === 3 ? 2 + (20 - b.n) * 0.12 : 9), 0) + (dubbel ? DUBBEL.indexOf(e) * 0.35 : e.m * 2 + (e.n === 25 ? 6 : 0)); if (s < best) { best = s; uit = q; } } }
   kent.set(k, uit); return uit;
 }
 
@@ -50,15 +50,24 @@ export function volgende(S) {
 
 // ---------- de dorpsgenoten: van klungel naar kampioen. s = spreiding in beeldpunten, mik = waar hij punten mee maakt, per beurt een ander vak ----------
 export const DORP = [
-  { id: 'pastoor', n: 'Vader Wijwater', s: 21.5, mik: [V(20, 1), V(19, 1), V(20, 1), V(16, 1)] }, { id: 'raadslid', n: 'Dommelstra', s: 17.8, mik: [V(20, 1), V(20, 1), V(19, 1), V(20, 1), V(18, 1)] }, { id: 'activist', n: 'Robin', s: 15.8, mik: [V(16, 1), V(20, 1), V(19, 1)] }, { id: 'henk', n: 'Boer Henk', s: 14, mik: V(20, 1) }, { id: 'anita', n: 'Anita', s: 12, mik: V(19, 3) },
+  { id: 'pastoor', n: 'Vader Wijwater', s: 17.5, mik: [V(20, 1), V(19, 1), V(20, 1), V(16, 1)] }, { id: 'raadslid', n: 'Dommelstra', s: 15.4, mik: [V(20, 1), V(20, 1), V(19, 1), V(20, 1), V(18, 1)] }, { id: 'activist', n: 'Robin', s: 13.8, mik: [V(16, 1), V(20, 1), V(19, 1)] }, { id: 'henk', n: 'Boer Henk', s: 12.6, mik: V(20, 1) }, { id: 'anita', n: 'Anita', s: 11.4, mik: V(19, 3) },
   { id: 'manny', n: 'Manny', s: 10.2, mik: V(20, 3) }, { id: 'patricia', n: 'Patricia', s: 8.6, mik: V(20, 3) }, { id: 'wong', n: 'Meneer Wong', s: 7.3, mik: V(20, 3) }, { id: 'kwame', n: 'Kwame', s: 6.2, mik: V(20, 3) }, { id: 'barend', n: 'Barend', s: 4.9, mik: V(20, 3) },
 ];
-// waar mikt hij? Eerst kijken of hij uit kan, anders iets moois overhouden, en anders gewoon punten maken
+// waar mikt hij? Net als aan een echt bord: eerst punten maken, dan een mooie dubbel overhouden, en dan uitgooien.
+// Zwakke gooiers (s > 12) mikken op grote vakken en alleen aan het eind op een dubbel, de rest gaat voor tripels en kent de uitgooien
+const FIJN = [32, 40, 16, 24, 8, 20, 36, 4, 12, 2]; // wat je graag overhoudt
 export function doel(S, D) {
-  const rest = S.sp[S.aan].rest, over = 3 - S.worp.length, dub = S.opt.uit === 'dubbel', weg = uitgooien(rest, over, dub), st = S.sp[S.aan].st;
-  if (weg && (D.s < 9 || !weg.some((h) => h.n === 25) || (rest === 50 && over === 1))) return weg[0]; // wie niet zo goed gooit, begint niet aan een uitgooi over de roos
-  if (rest > 1 && rest <= 60) { for (const g of [32, 40, 16, 24, 8, 20, 36, 4, 12, 2]) { const n = rest - g; if (n > 0 && n <= 20) return V(n, 1); } }
-  if (rest <= 180 && rest > 60) { const v = ENKEL.find((h) => { const w = uitgooien(rest - h.n * 3, Math.max(1, over - 1), dub); return w && D.s < 9; }); if (v) return V(v.n, 3); }
-  return Array.isArray(D.mik) ? D.mik[Math.floor((st.d - S.worp.length) / 3) % D.mik.length] : D.mik;
+  const q = S.sp[S.aan], rest = q.rest, over = 3 - S.worp.length, dub = S.opt.uit === 'dubbel', zwak = D.s > 12, mik = Array.isArray(D.mik) ? D.mik[Math.floor((q.st.d - S.worp.length) / 3) % D.mik.length] : D.mik;
+  if (!dub && rest <= 20) return V(rest, 1);
+  if (!dub && rest <= 40 && (zwak || over > 1)) return over === 1 && rest % 2 === 0 ? V(rest / 2, 2) : V(Math.min(20, rest - 10), 1); if (!dub && zwak) return mik;
+  if (dub && rest <= 40 && rest % 2 === 0) return V(rest / 2, 2);
+  const weg = uitgooien(rest, over, dub); if (weg && (zwak ? rest <= 40 : D.s < 9 || !weg.some((h) => h.n === 25))) return weg[0];
+  if (dub && rest > 1 && rest <= 60) for (const g of FIJN) { const n = rest - g; if (n > 0 && n <= 20) return V(n, 1); }
+  if (zwak) return mik;
+  if (rest <= 60) return V(Math.min(20, rest - 1), 1);
+  // niet uit te gooien in deze beurt: een tripel die een mooie dubbel overlaat, en anders gewoon punten
+  if (over === 1 && rest < 100) { const n = [20, 19, 18, 17].find((n) => FIJN.includes(rest - n * 3) && rest - n * 3 >= 8); return n ? V(n, 3) : rest < 71 ? V(20, 1) : mik; }
+  if (D.s < 9 && over === 2 && rest <= 180) { const n = [20, 19, 18, 17].find((n) => uitgooien(rest - n * 3, 1, dub)); if (n) return V(n, 3); }
+  return mik;
 }
 export function normaal(r = Math.random) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.2832 * r()); }
