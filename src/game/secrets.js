@@ -46,7 +46,7 @@ const FIRST_TIME = 40, ALL = 100; // munten: per nieuw einde, en als je ze alle 
 export const newSecret = () => ({ arg: 0, slips: 0, no: 0, ask: 0, q: null, told: null, seen: {}, next: null, sorry: 0, quiet: 0, ends: {}, nr: 0 });
 
 const css = `
-#l2rq { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 44); width: calc(var(--u) * 152); box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
+#l2rq { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 34); width: calc(var(--u) * 152); box-sizing: border-box; display: flex; align-items: center; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
 #l2rq.show { transform: none; visibility: visible; pointer-events: auto; }
 #fmenu .sec { flex: 1; display: flex; gap: calc(var(--u) * 8); min-width: 0; } #fmenu .sec > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 3); }
 #fmenu .sec .en { display: flex; align-items: baseline; gap: calc(var(--u) * 4); line-height: 1.05; } #fmenu .sec .en.no { opacity: 0.6; } #fmenu .sec .en b { font-weight: normal; flex: none; width: calc(var(--u) * 8); }

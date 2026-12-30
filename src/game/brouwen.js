@@ -27,7 +27,7 @@ export class Brouwen {
     const b = this.b, g = this.g, s = g.state; if (!b) return;
     add(STUDIO, STAND, 1.0, b.n ? 'Brouwketel (gist)' : b.fles ? `Flesjes pakken (${b.fles})` : 'Bier brouwen', () => {
       if (b.n) { g.hud.msg(`Blub. Blub. Het bier gist ${nachten(b.n)}.`, 3); return; }
-      if (b.fles) { const n = b.fles; b.fles = 0; s.bag.schuurbier = (s.bag.schuurbier || 0) + n; g.sound.sfx('pop'); g._gain(4); this.visuals(); g.saver.soon(); g.hud.msg(`${n} flesjes Ezinger Goud in je rugzak. Verkopen, weggeven of toch zelf opdrinken?`, 4); return; }
+      if (b.fles) { const n = b.fles; b.fles = 0; s.bag.schuurbier = (s.bag.schuurbier || 0) + n; g.sound.sfx('pop'); g._gain(4); this.visuals(); g.saver.soon(); g.hud.menus.ask(`${n} flesjes Ezinger Goud, met je eigen etiket erop!\nZe zitten in je rugzak. Daar kun je ze verkopen aan vaste klanten.`, [{ label: 'Proost!' }], GROOT.etiket); return; }
       const mist = Object.entries(NODIG).some(([k, n]) => (s.bag[k] || 0) < n);
       if (mist) { g.hud.msg(`Voor bier heb je ${amount(2, 'gerst')} en ${amount(1, 'hop')} nodig. Je hebt ${s.bag.gerst || 0} gerst en ${s.bag.hop || 0} hop.`, 4); return; }
       g.hud.menus.ask(`Wil je bier brouwen met ${amount(2, 'gerst')} en ${amount(1, 'hop')}?\nDaarna moet het twee nachten gisten.`, [{ label: 'Brouwen!', fn: () => this.brouw() }, { label: 'Nu niet' }], GROOT.schuurbier);
