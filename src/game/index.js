@@ -371,9 +371,9 @@ export class Game {
       s.happy = Math.min(100, s.happy + 2 * Object.keys(s.decor).length);
       this.drama.night(); this.dak.night(); const reus = this.reus.night(); this.farm.newDay(); this.projects.night(); this.land.night(); this.brouw.night(); const slip = s.today.slip, secret = this.secret.night(slip);
       s.day += 1; s.time = 7 * 60; setCalendar(s.lente, s.day);
-      this.handel.night(); this.pat.night(); this.high.night(); const prank = this.gnome.night(s.day - 1); this.henk.night(); this.politicus.night(); this.pastoor.night(); this.activist.night(); this.kwame.night(); this.buur.night(); prank.push(...this.wong.night()); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100, low ? 70 : 100); const late = s.late; s.late = false;
+      const geur = this.handel.night(); this.pat.night(); this.high.night(); const prank = this.gnome.night(s.day - 1); this.henk.night(); this.politicus.night(); this.pastoor.night(); this.activist.night(); this.kwame.night(); this.buur.night(); prank.push(...this.wong.night()); const couch = this.regina.night(); s.energy = Math.min(passedOut ? 60 : 100, couch ? 80 : 100, s.late ? 60 : 100, low ? 70 : 100); const late = s.late; s.late = false;
       s.water = this.maxWater;
-      this._newDayChores(); prank.push(...this.nacht.night()); if (!couch && !slip) prank.push(...this.regina.dienst()); prank.unshift(...reus, ...this.reus.morning()); prank.unshift(...this.pub.night()); this.bell.morning(slip); this.season.morning();
+      this._newDayChores(); prank.push(...this.nacht.night()); if (!couch && !slip) prank.push(...this.regina.dienst()); prank.unshift(...reus, ...this.reus.morning()); prank.unshift(...geur, ...this.pub.night()); this.bell.morning(slip); this.season.morning();
       if (away) { this.player.dir = 'down'; this._enterFloor(); } else this._placeInBed();
       this._applyVisuals();
       this._save();
