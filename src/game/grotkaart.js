@@ -38,7 +38,7 @@ export const LAGEN = [
     holen: [[12, 9.4, 5, 3.4], [28, 10.4, 5.4, 3.8], [28.4, 25.4, 5.6, 4.2], [12.6, 25, 5, 4], [43, 25, 4.2, 3.6], [12, 42.4, 5.6, 4.2], [36, 45, 10.4, 6.4]],
     gangen: [[2.6, 16, 9.6, 23.6, 10.2], [2.6, 28, 13.4, 28.4, 22.2], [2.6, 23.6, 25.2, 17, 25], [2.5, 33.2, 25.2, 39.6, 25], [2.8, 13, 28, 13, 39], [2.8, 17, 42.6, 27, 44]],
     poorten: [{ id: 'hek', at: [13, 35.4], b: 3.2, soort: 'zwammen' }], zwammen: [{ id: 'z1', at: [30, 9.6] }, { id: 'z2', at: [30.2, 24.4] }, { id: 'z3', at: [10.4, 24.2] }],
-    baas: [36, 44.6], arena: [28, 38.6, 46.2, 51.4], versper: [26.6, 44.2], deur: [36, 40.4], terug: [12.6, 43], // hier word je wakker als Barend wint
+    baas: [36, 44.6], arena: [28, 38.6, 46.2, 51.4], versper: [26.6, 44.2], deur: [36, 40.4],
     kisten: [{ id: 'hart', at: [44, 24.4] }],
     borden: [{ at: [14.4, 8.4], t: 'Onderweg slapen drie lichtzwammen. Tik ze wakker met je zwaard, dan gaat de poort naar beneden open.' }, { at: [15.4, 41.4], t: 'Hierachter woont Barend. Hij is de baas van alle mollen en hij heeft een slecht humeur. Niet op zijn dak kloppen.' }, { at: [31.6, 24.2], t: 'Naar links: verder.\nNaar rechts: iets lekkers tegen de pijn.' }],
     fakkels: [[8, 9], [12, 9], [26, 9.8], [26.6, 24.6], [13.6, 24.4], [42, 24.4], [10, 42], [29.4, 44], [33, 43], [39, 43], [42.8, 44]],
