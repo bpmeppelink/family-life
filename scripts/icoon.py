@@ -1,7 +1,7 @@
 # Het app-icoon (startscherm van de telefoon) met de hele titel van het spel erin. Drie ontwerpen: avond, huis en hart.
 # Gebruik: python3 scripts/icoon.py <Lilita One ttf> <ontwerp> (schrijft public/icoon-valley/) of met een map erbij voor een los voorbeeld.
 # Android laat van een maskable icoon ongeveer 87% zien, in een afgeronde vorm. De titel blijft daar ruim binnen.
-# Andere tekening? Geef de map een nieuwe naam (ook in index.html en het manifest), anders houdt Chrome het oude icoon in zijn geheugen.
+# Andere tekening? Geef de map én het manifest een nieuwe naam (ook in index.html), anders houdt Chrome het oude icoon in zijn geheugen.
 import sys
 from PIL import ImageFont, ImageFilter
 from scipy.ndimage import distance_transform_edt as afstand, gaussian_filter as vaag
