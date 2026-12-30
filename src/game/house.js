@@ -186,7 +186,7 @@ export function buildGround(f) {
 // ---------------- zolder ----------------
 export function buildAttic(f) {
   const { room, build, pass, add, put, decal, label, onder } = setup(f);
-  const rKind = room('Kinderkamer', [1, 3.5, 7.5, 9], 'pine', 'kind', ATTIC.kind(6.5));
+  const rKind = room('Kleine kamer', [1, 3.5, 7.5, 9], 'pine', 'kind', ATTIC.kind(6.5));
   const rSport = room('Sportkamer', [8, 3.5, 14.5, 9], 'pine', 'sport', ATTIC.sport(6.5));
   const rOver = room('Overloop', [4, 12.125, 11.5, 17], 'pine', 'over', ATTIC.overloop(7.5, [[1.5, 2.7], [5.0, 6.2]]));
   const rSlaap = room('Zolderkamer', [4, 20.125, 11.5, 26], 'pine', 'zolder', ATTIC.slaap(7.5, [[5.2, 6.4]]));
@@ -212,7 +212,7 @@ export function buildAttic(f) {
   put(U.lowShelf(1.7), 5.1, 25.9, 1.75, 0.7);
   decal(U.persian(2.4, 1.6, '#7c98a0', '#3c5468', '#d8dcd0', 11), 6.3, 23.0);
 
-  // kinderkamer: steigerhouten bed, vakkenkast, bureau met turquoise stoel
+  // kleine kamer: steigerhouten bed, vakkenkast, bureau met turquoise stoel
   props.kind = twoBeds(put, 1.7, 6.4, 1.2, 2.85, 1.05, 2.0, { style: 'feather', frame: '#b89c78' });
   put(U.cubes('kid'), 3.6, 4.2, 1.95, 0.75);
   put(U.kidDesk(), 6.4, 4.45, 1.75, 0.95); add(U.velvetChair('#1f9484'), 6.4, 5.4, [5.95, 4.95, 6.85, 5.35]);
