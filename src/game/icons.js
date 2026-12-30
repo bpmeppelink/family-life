@@ -17,6 +17,7 @@ const bowl = (soup, bits) => (p) => {
   p.ellipse(8, 12, 6, 3, '#38589c'); p.rect(2, 8, 13, 4, '#4c78c8'); p.rect(2, 8, 4, 4, '#80a8ec'); p.rect(3, 12, 3, 1, '#80a8ec'); p.rect(5, 15, 7, 1, '#28407c'); for (let x = 3; x < 14; x += 3) p.px(x, 10, '#f0f4ff');
   p.ellipse(8, 7, 7, 2, '#e8ecf8'); p.ellipse(8, 7, 6, 1, soup[1]); p.rect(4, 7, 5, 1, soup[2]); p.px(5, 7, soup[3]); p.px(10, 7, bits); p.px(7, 8, bits); p.px(12, 7, bits);
 };
+const schaal = (rand, vul) => (p) => { p.ellipse(8, 11, 7, 4, '#3a2420'); p.ellipse(8, 10, 7, 4, rand); p.rect(0, 8, 16, 2, rand); p.ellipse(8, 9, 6, 3, vul[1]); for (let i = 0; i < 12; i++) p.rect(3 + (i % 6) * 2 - (i > 5 ? 1 : 0), i > 5 ? 9 : 7, 2, 2, vul[i % 3]); };
 const pie = (ramp, spot) => (p) => {
   p.ellipse(8, 11, 7, 4, CRUST[0]); p.ellipse(8, 10, 7, 4, CRUST[1]); p.ellipse(8, 8, 7, 4, CRUST[2]); p.ellipse(8, 8, 5, 3, ramp[1]);
   for (let x = 2; x < 15; x += 2) p.px(x, 11 - Math.abs(8 - x) / 4, CRUST[3]);
@@ -78,6 +79,9 @@ const DRAW = {
   perentaart: pie(['#a8a020', '#dcd44c', '#f4f080', '#ffffff'], '#ffffff'), aardbeientaart: pie(RED, '#ffd8d0'),
   brood: (p) => { orb(p, 8, 9, 7.4, 5, ['#8c4414', '#c87828', '#f0ac50', '#ffe0a0']); for (const x of [4, 7, 10]) { p.line(x, 8, x + 2, 5, '#ffeac0'); p.line(x + 1, 8, x + 3, 5, '#a85c1c'); } },
   schuurbier: (p) => { p.rect(2, 6, 5, 10, '#5c2410'); p.rect(3, 2, 3, 5, '#5c2410'); p.rect(3, 7, 1, 8, '#c87030'); p.rect(3, 1, 3, 2, '#f0c030'); p.rect(2, 9, 5, 4, '#fff4d0'); p.rect(4, 10, 2, 2, '#6cac30'); p.rect(9, 8, 5, 8, '#f0a828'); p.rect(10, 9, 1, 6, '#ffe080'); p.rect(8, 6, 7, 3, '#fffdf4'); p.rect(14, 10, 2, 1, '#d8e8f0'); p.rect(15, 10, 1, 4, '#d8e8f0'); p.rect(14, 13, 2, 1, '#d8e8f0'); },
+  erwtensoep: bowl(GREEN, '#e0f8a0'), preisoep: bowl(['#a8a070', '#dcd8a8', '#f4f0cc', '#ffffff'], '#6cac40'), spinazietaart: pie(['#b87818', '#e8b040', '#f8d870', '#fff4b0'], '#3c8c30'),
+  bonensalade: (p) => { DRAW.salade(p); for (const [x, y] of [[4, 4], [7, 6], [10, 3], [9, 7]]) p.line(x, y + 1, x + 3, y, '#3c8c30'); },
+  ratatouille: schaal('#4878c0', ['#d83820', '#f8c030', '#6cac40']), bloemkoolschotel: schaal('#3868a0', ['#fff4d8', '#e0a850', '#ffffff']), spruitjesschotel: schaal('#c83828', ['#6cac40', '#f8e080', '#3c8c30']),
   stoofpot: (p) => { steam(p, 5); steam(p, 9); p.rect(2, 6, 12, 8, RED[1]); p.rect(2, 6, 3, 8, RED[2]); p.rect(12, 6, 2, 8, RED[0]); p.rect(3, 14, 10, 1, RED[0]); p.rect(0, 8, 2, 3, RED[0]); p.rect(14, 8, 2, 3, RED[0]); p.ellipse(8, 5, 6, 1, '#6a3818'); p.rect(4, 5, 2, 1, ORANGE[2]); p.rect(9, 5, 2, 1, ORANGE[2]); p.px(7, 5, GREEN[2]); p.rect(2, 7, 12, 1, RED[3]); },
 };
 export function drawIcon(k) { return makeSprite(16, 16, DRAW[k]); }

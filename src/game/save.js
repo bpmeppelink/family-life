@@ -71,6 +71,7 @@ export class Saver {
   // zet terug wat er tijdens het spelen liep; geeft false als er geen plek bekend is (oud spel)
   restore() {
     const g = this.g, s = g.state, l = s.live, q = g.caves.plek(s.pos), p = g.player;
+    if (s.regina && !g.regina.cur) { s.regina = null; s.happy = Math.min(100, s.happy + (s.sulk || 0)); s.sulk = 0; } // een klusje dat niet meer bestaat (speelgoed): weg ermee, zonder straf
     if (l) {
       Object.assign(g.regina, { offer: find(REGINA, l.regina.offer), again: find(REGINA, l.regina.again), last: l.regina.last, wait: Math.max(5, l.regina.wait), show: 14 });
       const o = l.pat.offer; Object.assign(g.pat, { offer: o ? (o.kind ? o : find(PATRICIA, o.id)) : null, done: l.pat.done || [], wait: Math.max(5, l.pat.wait), show: 22 });

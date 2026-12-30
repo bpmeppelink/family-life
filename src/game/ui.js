@@ -9,6 +9,7 @@ import { karakterCss } from './karakter.js';
 import { phoneCss, winkelCss } from './telefoon.js';
 import { gesprekCss } from './gesprek.js';
 import { mailCss } from './mailcss.js';
+import { feedbackCss } from './feedback.js';
 
 const K = 4; // elk pixeltje vier keer vergroot, zodat de browser scherp schaalt
 function nine(n, draw) { const c = canvas(n * K, n * K), g = c.getContext('2d'); draw((x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x * K, y * K, w * K, h * K); }, n); return c.toDataURL(); }
@@ -53,6 +54,9 @@ export const uiCss = () => {
 #fmenu .body { flex: 1; min-height: 0; display: flex; gap: calc(var(--u) * 7); padding: calc(var(--u) * 5) calc(var(--u) * 7); box-sizing: border-box; }
 #fmenu .grid { display: grid; grid-template-columns: repeat(var(--n, 9), calc(var(--u) * 26)); gap: calc(var(--u) * 1.5); align-content: start; }
 .sl .ic { width: auto !important; }
+/* koken: past ook op een smal scherm, en is de uitleg rechts te lang, dan wordt die een slagje kleiner (passend() in menus.js) */
+#fmenu.kook .body { --uk: min(clamp(1.3px, 0.485vh, 3.2px), 0.218vw); --u: var(--uk); } #fmenu.kook .side { --u: calc(var(--uk) * var(--k, 1)); font-size: calc(var(--u) * 11.5); } #fmenu.kook .side > * { flex-shrink: 0; max-width: 100%; } #fmenu.kook .side .grow { flex: 1 0 auto; }
+#fmenu .voorraad { grid-template-columns: repeat(12, calc(var(--u) * 19)); } #fmenu .voorraad .sl { width: calc(var(--u) * 19); height: calc(var(--u) * 19); } #fmenu .voorraad .sl img { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
 #fmenu .side { flex: 1; padding-top: calc(var(--u) * 6); min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: calc(var(--u) * 3); }
 #fmenu .side .pic { width: calc(var(--u) * 36); height: calc(var(--u) * 36); } #fmenu .side .pic img { width: calc(var(--u) * 27); height: calc(var(--u) * 27); } #fmenu .side .pic img[src$="#fijn"] { width: calc(var(--u) * 32); height: calc(var(--u) * 32); } #fmenu .side .pic.eten { width: calc(var(--u) * 58); height: calc(var(--u) * 48); flex: none; overflow: hidden; } #fmenu .side .pic.eten img { width: calc(var(--u) * 54); height: calc(var(--u) * 54); }
 #fmenu h3 { margin: 0; font-weight: 400; font-size: calc(var(--u) * 15); line-height: 1; } #fmenu p { margin: 0; } #fmenu small { font-size: calc(var(--u) * 10); color: #8a4c24; display: block; }
@@ -76,6 +80,7 @@ ${phoneCss}
 ${winkelCss}
 ${gesprekCss()}
 ${mailCss}
+${feedbackCss}
 #fmenu .qs .vk { height: calc(var(--u) * 25); } #fmenu .qs .vk span { line-height: 1; } #fmenu .qs .vk small { display: block; font-size: calc(var(--u) * 9); } #fmenu .qr { flex: 1; min-width: 0; padding-right: calc(var(--u) * 7); } #fmenu .qr .doe { color: #b01830; margin-top: calc(var(--u) * 2); } #fmenu .qr .vt { margin-top: calc(var(--u) * 4); } #fmenu .qr > .bar { margin-top: calc(var(--u) * 3); } #fmenu .qr .qb { margin: calc(var(--u) * 3) 0; }
 #fmenu .br { display: flex; align-items: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 2) calc(var(--u) * 4); margin-top: calc(var(--u) * 3); background: #ffe4ac; border: var(--u) solid #c48450; } #fmenu .br.klaar { border-color: #58b030; background: #f0f4b8; } #fmenu .br > img { width: calc(var(--u) * 18); height: calc(var(--u) * 18); object-fit: contain; } #fmenu .br > span:not(.row) { flex: 1; min-width: 0; line-height: 1; } #fmenu .br small { display: block; } #fmenu .br b { font-weight: 400; }
 #fmenu .quest { flex: 1.25; min-width: 0; } #fmenu .list { flex: 1; min-width: 0; }
