@@ -48,16 +48,6 @@ export const rooster = (f) => makeSprite(19, 21, (p) => {
   p.rect(7, 17, 1, 3, '#f0b030'); p.rect(10, 17, 1, 3, '#f0b030'); p.rect(7, 20, 2, 1, '#f0b030'); p.rect(10, 20, 2, 1, '#f0b030');
 });
 
-// de wolf, naar rechts kijkend; f = 0..3 galop
-export const wolf = (f) => makeSprite(40, 25, (p) => {
-  const A = '#2a2c44', B = '#464a6c', C = '#7480a8', L = [[[6, 9], [12, 6], [25, 9], [30, 6]], [[3, 6], [9, 5], [28, 6], [34, 5]], [[7, 9], [13, 9], [23, 9], [27, 9]], [[10, 6], [15, 8], [20, 8], [25, 5]]][f], b = [0, -1, 0, 1][f];
-  for (const [i, [x, h]] of L.entries()) { p.rect(x, 15 + b, 3, h - b, i % 2 ? A : B); p.rect(x, 14 + h, 4, 1, A); }
-  p.rect(6, 8 + b, 24, 8, B); p.rect(5, 10 + b, 3, 5, B); p.rect(8, 7 + b, 20, 2, C); for (let x = 9; x < 28; x += 3) p.rect(x, 6 + b, 1, 2, C); p.rect(9, 14 + b, 16, 2, A); p.rect(22, 6 + b, 9, 10, B); p.rect(23, 5 + b, 6, 3, C);
-  p.rect(0, 7 + b, 7, 3, B); p.rect(-1, 5 + b, 4, 3, C); // staart
-  p.rect(28, 3 + b, 8, 8, B); p.rect(28, 3 + b, 7, 2, C); p.rect(28, b, 2, 4, B); p.rect(32, b, 2, 4, B); p.px(28, b, C); p.px(32, b, C); p.rect(35, 6 + b, 5, 3, B); p.rect(35, 6 + b, 4, 1, C); p.rect(38, 6 + b, 2, 1, '#0c0c18'); p.rect(34, 9 + b, 5, 2, '#58182c'); for (const x of [35, 37]) p.px(x, 9 + b, '#ffffff');
-  p.rect(33, 5 + b, 2, 1, '#fff060');
-});
-
 // de vrouw in het wit: je kunt door haar heen kijken
 export const lady = (f) => makeSprite(22, 38, (p) => {
   const H = '#5c70b4', h = '#8ca0dc', a = '#f4f8ff', b = '#c4d4f8', c = '#8ea2dc', w = Math.round(Math.sin(f * 1.57)), D = 11;

@@ -722,7 +722,7 @@ export class Game {
         if (Math.abs(a - axis) < 0.26) a = axis;
         if (this.tipsy > 0) a += Math.sin(this.t * 2.3) * 0.5; // een biertje te veel: Hans slingert
         mx = Math.cos(a); my = Math.sin(a); if (Math.abs(mx) < 0.01) mx = 0; if (Math.abs(my) < 0.01) my = 0;
-        const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (this.caves.in ? this.caves.speed : s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1) * this.score.speed * this.high.speed * this.nacht.speed;
+        const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (this.caves.in ? this.caves.speed : s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1) * this.score.speed * this.high.speed;
         const x0 = p.x, y0 = p.y;
         if (this.caves.in && mx && my) { // schuin langs grillige rots: zit Hans klem, dan even maar één kant op tot hij los is
           this._wil = [mx, my]; const zij = (k) => { this._wil = null; if (k) this._move(0, Math.sign(my) * sp * dt); else this._move(Math.sign(mx) * sp * dt, 0); };
