@@ -1,4 +1,4 @@
-// Dingen om te doen in de overige kamers: bedden, mailtjes, was opvouwen, speelgoed, spiegel, wc, een zoek boek, de post en nog wat pleziertjes.
+// Dingen om te doen in de overige kamers: bedden, mailtjes, was opvouwen, spiegel, wc, een zoek boek, de post en nog wat pleziertjes.
 import { makeSprite, PPM, rng } from './pix.js';
 import './homegames.js';
 import './mailbox.js';
@@ -9,7 +9,7 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 // ---------- bedden ----------
 const BEDS = {
   gast: { floor: HUIS, at: [16.3, 15.3], r: 1.2, label: 'Logeerbed opmaken', text: 'Het logeerbed ligt er weer netjes bij.' },
-  kind: { floor: ZOLDER, at: [2.0, 5.7], r: 1.2, label: 'Kinderbed opmaken', text: 'Het kinderbed is opgemaakt.' },
+  kind: { floor: ZOLDER, at: [2.0, 5.7], r: 1.2, label: 'Kleine bed opmaken', text: 'Het kleine bed is opgemaakt.' },
   zolder: { floor: ZOLDER, at: [10.2, 24.9], r: 1.3, label: 'Zolderbed opmaken', text: 'Het zolderbed is opgemaakt.' },
 };
 
@@ -21,7 +21,7 @@ const BOOK = [
   { floor: HUIS, at: [15.6, 9.2], hint: 'Ik zat onder een zachte vacht, in de kamer met de computer.', found: 'Het lag onder de schapenvacht in de werkkamer.', miss: 'Onder de schapenvacht ligt niks. Wel lekker zacht.' },
   { floor: HUIS, at: [1.95, 24.2], hint: 'Ik las een stukje tijdens het tandenpoetsen.', found: 'Het lag naast de wastafel. Er zit tandpasta op de kaft.', miss: 'Bij de wastafel liggen drie lege tubes tandpasta.' },
   { floor: HUIS, at: [7.4, 17.0], hint: 'Ik zat ergens waar niemand me kwam storen, met de deur op slot.', found: 'Het lag op het plankje in de wc. Natuurlijk.', miss: 'Op het plankje in de wc ligt alleen een extra rol papier.' },
-  { floor: ZOLDER, at: [6.4, 4.9], hint: 'Ik zat aan een heel klein bureautje, met mijn knieën tegen mijn kin.', found: 'Het lag op het kleine bureau in de kinderkamer.', miss: 'Op het kleine bureau ligt een tekening van een kip. Best goed.' },
+  { floor: ZOLDER, at: [6.4, 4.9], hint: 'Ik zat aan een heel klein bureautje, met mijn knieën tegen mijn kin.', found: 'Het lag op het bureautje in de kleine kamer.', miss: 'Op het kleine bureau ligt een tekening van een kip. Best goed.' },
 ];
 const CASE = [14.0, 21.6];
 const CHAIR = [12.3, 23.8]; // de luie stoel in de woonkamer
@@ -29,22 +29,13 @@ const CHAIR = [12.3, 23.8]; // de luie stoel in de woonkamer
 const POST = ['Een folder: twee broden halen, één betalen. Bakker Joost pakt uit!', 'Een briefje van Sabina: "Ik moest al vroeg weg en jij snurkte nog. Vergeet de vuilnis niet. Kus!"', 'Een brief van de gemeente. Zeven bladzijden, en je snapt er niks van.', 'De buurtkrant. Op de voorpagina: "Kip steekt over in Ezinge".', 'Een rekening voor de buren. Die gooi je straks daar in de bus.', 'Een briefje zonder naam, met een kus van lippenstift. Van wie zou dat nou zijn?', 'Een kaart uit Spanje. Je hebt geen idee wie Gerda is.', 'Een folder over trapliften. Zo oud ben je toch nog niet?'];
 const SNACK = ['Een kroket uit de muur. Je brandt je tong, maar het is het waard.', 'Een frikandel! Sabina hoeft dit niet te weten.', 'Een kaassoufflé. De kaas is heter dan de zon.'];
 
-// ---------- speelgoed ----------
-const TOYS = [
-  [2.9, 5.6, (p) => { p.ellipse(3, 2, 2, 2, '#a86830'); p.ellipse(9, 2, 2, 2, '#a86830'); p.ellipse(6, 4, 4, 3, '#c88848'); p.ellipse(6, 9, 5, 4, '#c88848'); p.ellipse(6, 9, 3, 3, '#ecc890'); p.ellipse(6, 5, 2, 1, '#ecc890'); p.px(4, 3, '#201820'); p.px(8, 3, '#201820'); p.px(6, 5, '#201820'); }],
-  [4.6, 7.3, (p) => { p.rect(1, 3, 11, 5, '#d83830'); p.rect(3, 0, 6, 4, '#f07058'); p.rect(4, 1, 4, 2, '#b8e4f4'); p.rect(1, 3, 11, 1, '#ff9880'); p.ellipse(3, 8, 2, 2, '#26262e'); p.ellipse(9, 8, 2, 2, '#26262e'); }],
-  [2.5, 7.9, (p) => { p.rect(0, 5, 6, 6, '#4888e0'); p.rect(0, 5, 6, 1, '#a0c8ff'); p.rect(7, 5, 6, 6, '#48a848'); p.rect(7, 5, 6, 1, '#a0e890'); p.rect(3, 0, 6, 5, '#f0c030'); p.rect(3, 0, 6, 1, '#fff0a0'); }],
-  [3.8, 6.4, (p) => { p.ellipse(5, 5, 5, 5, '#f4f0e8'); p.rect(0, 4, 11, 3, '#e84870'); p.rect(3, 1, 3, 2, '#ffffff'); }],
-  [5.1, 6.1, (p) => { p.poly([[0, 9], [3, 5], [8, 4], [10, 0], [14, 0], [14, 4], [11, 5], [10, 10], [3, 10]], '#48a868'); p.rect(3, 9, 2, 3, '#2c7848'); p.rect(8, 9, 2, 3, '#2c7848'); p.px(12, 1, '#201820'); p.rect(4, 6, 5, 1, '#90e098'); }],
-];
-
 const NOTE = ['#ffe058', '#78d8f8', '#ff90b8'].map((c) => makeSprite(6, 8, (p) => { p.rect(3, 0, 1, 6, c); p.rect(3, 0, 3, 2, c); p.rect(1, 5, 3, 2, c); }));
 const LOOP = [261.6, 329.6, 392, 440, 392, 329.6, 293.7, 349.2, 440, 523.3, 440, 349.2, 392, 493.9, 392, 293.7], LOW = [130.8, 146.8, 174.6, 98]; // eigen loopje
 
 export class RoomWork {
   constructor(game) {
     this.g = game; this.radio = false; this.t = 0; this.beat = 0;
-    const H = game.floors[HUIS], Z = game.floors[ZOLDER], add = (f, img, x, y, base) => f.add(img, x, y, { group: 'in', base });
+    const H = game.floors[HUIS], add = (f, img, x, y, base) => f.add(img, x, y, { group: 'in', base });
     const cloth = (p, l) => l.forEach(([x, y, rx, ry, a, b]) => { p.ellipse(x, y, rx, ry, a); p.ellipse(x - 1, y - 1, rx - 1, ry - 1, b); });
     this.e = {
       vouwHoop: add(H, makeSprite(18, 13, (p) => { cloth(p, [[5, 9, 5, 3, '#2c4478', '#5878b8'], [12, 9, 5, 3, '#a02828', '#d84840'], [9, 5, 5, 4, '#2868a8', '#58a0e0'], [6, 4, 3, 2, '#c8b898', '#f4ecd8']]); p.rect(12, 10, 5, 2, '#d84840'); }), 13.1, 12.95, 13.77),
@@ -58,12 +49,11 @@ export class RoomWork {
       gat: add(H, makeSprite(4, 6, (p) => p.rect(0, 0, 4, 6, '#1c1420'), { outline: false }), 14.3, 20.42, 21.3),
       boek: add(H, makeSprite(4, 6, (p) => { p.rect(0, 0, 4, 6, '#e83870'); p.rect(0, 0, 1, 6, '#ff98b8'); p.rect(1, 1, 3, 1, '#ffe070'); p.rect(1, 4, 3, 1, '#ffe070'); }, { outline: false }), 14.3, 20.42, 21.3),
     };
-    this.toys = TOYS.map(([x, y, d]) => add(Z, makeSprite(15, 13, d), x, y, y));
   }
   // elke dag alle bedden, en van de rest een wisselend deel (de eerste keer alles)
   fresh(day, first = false) {
     const r = rng(day * 4057 + 11), on = () => first || r() < 0.65;
-    return { bed: { gast: true, kind: true, zolder: true }, vouw: on(), mail: on(), spiegel: on(), wc: on(), speel: on() ? [0, 1, 2, 3, 4] : [], post: Math.floor(r() * POST.length), boek: { at: Math.floor(r() * BOOK.length), st: on() ? 'weg' : 'terug', seen: [] }, snack: 0, dutje: true, douche: true };
+    return { bed: { gast: true, kind: true, zolder: true }, vouw: on(), mail: on(), spiegel: on(), wc: on(), post: Math.floor(r() * POST.length), boek: { at: Math.floor(r() * BOOK.length), st: on() ? 'weg' : 'terug', seen: [] }, snack: 0, dutje: true, douche: true };
   }
   get s() { const c = this.g.state.chores; if (!c) return null; return (c.home ||= this.fresh(this.g.state.day, true)); }
   visuals() {
@@ -71,13 +61,12 @@ export class RoomWork {
     const p = { gast: this.g.floors[HUIS].props.gast, kind: this.g.floors[ZOLDER].props.kind, zolder: this.g.floors[ZOLDER].props.zolder };
     for (const k of Object.keys(BEDS)) p[k].e.img = h.bed[k] ? p[k].messy : p[k].made;
     on(e.vouwHoop, h.vouw); on(e.vouwStapel, !h.vouw); on(e.mail, h.mail); on(e.spiegel, h.spiegel); on(e.plas, h.wc); on(e.water, h.wc); on(e.post, h.post >= 0); on(e.gat, h.boek.st !== 'terug'); on(e.boek, h.boek.st === 'terug');
-    this.toys.forEach((t, i) => on(t, h.speel.includes(i)));
   }
   list() {
     const h = this.s; if (!h) return []; const b = Object.values(h.bed).filter(Boolean).length;
     return [
       { label: `Andere bedden opmaken${b ? ` (nog ${b})` : ''}`, done: !b }, { label: 'Kleren opvouwen (logeerkamer)', done: !h.vouw }, { label: 'Mailtjes van kantoor (werkkamer)', done: !h.mail },
-      { label: 'Spiegel poetsen (badkamer)', done: !h.spiegel }, { label: 'Wc ontstoppen', done: !h.wc }, { label: `Speelgoed opruimen${h.speel.length ? ` (nog ${h.speel.length}, zolder)` : ''}`, done: !h.speel.length }, { label: 'Boek van Sabina zoeken', done: h.boek.st === 'terug' },
+      { label: 'Spiegel poetsen (badkamer)', done: !h.spiegel }, { label: 'Wc ontstoppen', done: !h.wc }, { label: 'Boek van Sabina zoeken', done: h.boek.st === 'terug' },
     ];
   }
   // dezelfde lijst acties als in index.js: add(verdieping, plek, straal, tekst op de knop, wat er gebeurt)
@@ -90,7 +79,6 @@ export class RoomWork {
     if (h.spiegel) add(HUIS, [3.7, 19.8], 0.9, 'Spiegel poetsen', () => hud.mini.play('spiegel', () => { h.spiegel = false; ok('De spiegel glimt weer.', 'mirror'); }));
     if (h.douche !== false || s.today.slip) add(HUIS, [1.8, 21.1], 1.0, 'Douchen', () => g._work(1.8, 'water', 'sponge', () => { h.douche = false; s.energy = Math.min(100, s.energy + 12); s.happy = Math.min(100, s.happy + 3); g.sound.sfx('done'); hud.msg(g.bell.washed() ? 'Alle sporen zijn weg. Sabina heeft niks gemerkt.' : 'Lekker fris! Je zong het hele liedje, en best goed ook.', 2.5); g._gain(3); g.prog.ev('shower'); }));
     if (h.wc) add(HUIS, [6.6, 17.6], 1.0, 'Wc ontstoppen', () => hud.mini.play('plopper', () => { h.wc = false; ok('De wc spoelt weer door. Het badeendje mag weg.', 'plunge'); }));
-    for (const i of h.speel) add(ZOLDER, [TOYS[i][0], TOYS[i][1] - 0.2], 0.75, 'Speelgoed opruimen', () => g._work(0.3, 'pop', 'hand', () => { h.speel = h.speel.filter((q) => q !== i); this.visuals(); if (h.speel.length) { g._gain(2); g.prog.ev('toy'); } else ok('Al het speelgoed is opgeruimd.', 'toy'); }));
     if (h.post >= 0 && !g.bell.waiting) add(HUIS, [9.5, 4.1], 0.9, 'Post oprapen', () => { const t = POST[h.post]; h.post = -1; this.visuals(); g.sound.sfx('pop'); s.happy = Math.min(100, s.happy + 2); if (g.dak.vraagt('post')) g.dak.post(); else hud.msg(t, 4); g._gain(2); g.prog.ev('post'); });
     this._book(add, h, ok);
     // even iets voor jezelf

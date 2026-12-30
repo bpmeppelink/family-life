@@ -71,6 +71,7 @@ const STEP_MAT = { grass: 'grass', gravel: 'gravel', oak: 'wood', oakPale: 'wood
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 const vak = (t) => (TOOLS.some((q) => q.id === t) ? t : 'hand'); // een spons of doek heeft geen vakje bij het gereedschap: dan staat de hand voor
+const VAAT = 5; // zoveel borden voordat er weer een afwas staat
 function newState() {
   return {
     day: 1, time: 9 * 60, coins: 50, energy: 100, happy: 60, water: 20,
@@ -274,6 +275,12 @@ export class Game {
     const n = Math.max(c.weeds.length, left(this.regina.cur, s.regina), left(this.pat.cur, s.pat)) - ok.length;
     if (n > 0) c.weeds = ok.concat(this._makeWeeds(n, s.day * 17 + ok.length, ok));
   }
+  // de afwas staat er alleen 's ochtends, en pas als er genoeg borden zijn: elke dag telt voor één en elk gekookt gerecht ook.
+  // Nooit twee ochtenden achter elkaar. Wat je laat staan, blijft staan.
+  _dirtyDishes(first) {
+    const s = this.state, q = this.prog.quest; if (first || (s.chores && s.chores.dishes) || (q && q.ev === 'dishes')) return true;
+    s.vaat = (s.vaat || 0) + 1; return s.vaat >= VAAT && s.day - (s.vaatDag || 0) >= 2;
+  }
   _newDayChores(first = false) {
     const s = this.state, d = s.day, r = rng(d * 7919 + 3);
     const dust = this._makeDust(7, d);
@@ -282,7 +289,7 @@ export class Game {
     s.chores = {
       dust, dust0: dust.length,
       windows: { kitchen: wins.includes('kitchen'), kdoor: wins.includes('kdoor'), ldoor: wins.includes('ldoor'), living: wins.includes('living') },
-      dishes: true, bed: true, weeds: this._makeWeeds(4, d), pears: true, bath: true, row: true,
+      dishes: this._dirtyDishes(first), bed: true, weeds: this._makeWeeds(4, d), pears: true, bath: true, row: true,
       laundry: (d % 2 === 1) ? 'full' : 'none', washT: 0, rack: false,
       trash: (d % 2 === 1) ? 'full' : 'none',
       plants: (d % 2 === 1) ? [...Array(this.floors[HUIS].props.plants.length + this.floors[ZOLDER].props.plants.length).keys()] : [],
@@ -309,7 +316,7 @@ export class Game {
     out.push({ label: `Stofzuigen (${c.dust0 - c.dust.length}/${c.dust0})`, done: c.dust.length === 0 });
     const nw = Object.values(c.windows).filter(Boolean).length;
     out.push({ label: nw ? `Ramen lappen (nog ${nw}, buiten)` : 'Ramen lappen', done: nw === 0 });
-    out.push({ label: 'Afwassen', done: !c.dishes });
+    if (c.dishes || c.dishesDone) out.push({ label: 'Afwassen', done: !c.dishes });
     out.push({ label: 'Bed opmaken', done: !c.bed });
     if (c.laundry !== 'none' || c.rack) out.push({ label: c.laundry === 'washing' ? 'De was draait' : c.laundry === 'wet' ? 'Was uit de machine halen' : c.laundry === 'carry' ? 'Was ophangen (droogrek op het terras)' : 'Was in de machine doen (bijkeuken)', done: c.rack && c.laundry === 'none' });
     if (c.trash !== 'none' || c.trashDone) out.push({ label: c.trash === 'carry' ? 'Vuilniszak in de grijze container gooien' : 'Vuilnis buiten zetten', done: c.trash === 'none' });
@@ -425,7 +432,7 @@ export class Game {
     const add = (floor, [x, y], r, label, fn, tool = 'sponge', first = false) => out.push({ floor, x, y, r, label, fn, tool, first }); // first = gaat voor als er meer kan
     if (!c) return out;
     const p0 = this.floors[HUIS].props, p1 = this.floors[ZOLDER].props;
-    if (c.dishes) add(HUIS, [p0.sink.x, p0.sink.y], 0.9, 'Afwassen', () => this.hud.mini.play('afwas', () => { c.dishes = false; this._applyVisuals(); this._choreDone('De afwas is gedaan.', 'dishes'); }));
+    if (c.dishes) add(HUIS, [p0.sink.x, p0.sink.y], 0.9, 'Afwassen', () => this.hud.mini.play('afwas', () => { c.dishes = false; c.dishesDone = true; this.state.vaat = 0; this.state.vaatDag = this.state.day; this._applyVisuals(); this._choreDone('De afwas is gedaan.', 'dishes'); }));
     if (c.trash === 'full') add(HUIS, [p0.trash.x, p0.trash.y], 0.8, 'Vuilniszak pakken', () => { c.trash = 'carry'; this._applyVisuals(); this.hud.msg('Breng de vuilniszak naar de grijze container bij de schuur.', 2.5); });
     if (c.trash === 'carry') add(0, SPOTS.bins, 1.1, 'Zak in de grijze container', () => { c.trash = 'none'; c.trashDone = true; this._applyVisuals(); this.sound.sfx('hoe'); this._choreDone('Opgeruimd staat netjes!', 'trash'); });
     if (c.bed) add(HUIS, [p0.bed.x, p0.bed.y], 1.1, 'Bed opmaken', () => this._work(0.9, 'scrub', 'hand', () => { c.bed = false; this._applyVisuals(); this._choreDone('Het bed is opgemaakt.', 'bed'); }));
@@ -473,7 +480,9 @@ export class Game {
     play('tv', ST.tv, 1.6, 'Tv kijken', () => this._watch(() => { s.energy = Math.min(100, s.energy + 8); fun('tv', 4, 2); this.prog.ev('tv'); }));
     play('game', ST.arcade, 1.2, 'Gamen', () => this.startKommando((u) => { if (!u) return; s.record = Math.max(s.record || 0, u.score); fun('game', 3 + u.st, 2 + u.st * 2); this.prog.ev('game'); this.hud.msg(u.win ? `Missie volbracht! ${u.score.toLocaleString('nl-NL')} punten in Staalstorm.` : `${u.score.toLocaleString('nl-NL')} punten in Staalstorm. Volgende keer haal je de missie.`, 3); }));
     for (const [k, at, rad, l] of [['piano', ST.piano, 1.2, 'Piano spelen'], ['drums', ST.drums, 1.6, 'Drummen']]) if (!this.band.here) play(k, at, rad, l, () => { const mini = this.hud.mini, nr = (s.songs || {})[k] || 0, klaar = (st) => { s.songs = { ...s.songs, [k]: ((s.songs || {})[k] || 0) + 1 }; fun(k, (1 + st) * (this.projects.has('disco') ? 2 : 1), 1 + st * 2); this.prog.ev('jam', 1, k); };
-      if (k !== 'drums') { mini.play('jam', klaar, { kind: k, nr }); return; }
+      if (k !== 'drums') { // geen ster: hetzelfde liedje nog eens, en het telt niet voor opdrachten, geluk of de volgende in de rij
+        const speel = () => mini.play('jam', (st) => (st ? klaar(st) : this.hud.menus.ask('Dat was nog geen liedje. Zonder ster telt het niet mee.\nTik op de gekleurde knop als de noot er precies op ligt.', [{ label: 'Opnieuw proberen', fn: speel }, { label: 'Stoppen' }])), { kind: k, nr }); speel(); return;
+      }
       this.hud.menus.ask('Je kruipt achter het drumstel. Je mag met meerdere vingers tegelijk slaan.', [{ label: 'Nummer spelen', fn: () => mini.play('vingerdrum', klaar, { nr }) }, { label: 'Vrij drummen', fn: () => mini.play('vingerdrum', () => {}, { vrij: true }) }]); });
     if (this.drama.gone('gitaar')) play('gitaar', ST.guitar, 1.5); // solo spelen kan niet meer; wel laten maken na brand, of zien dat hij gestolen is
     // voeren kan overal in de tuin (zie _action); dit wijst alleen de weg voor de gele pijl
@@ -504,7 +513,7 @@ export class Game {
     const s = this.state, q = RECIPES[k];
     this.hud.mini.play('koken', (score) => {
       for (const [i, n] of Object.entries(q.need)) { s.bag[i] -= n; if (!s.bag[i]) delete s.bag[i]; }
-      const n = score === 2 ? (this.projects.has('keuken') ? 3 : 2) : 1; s.bag[k] = (s.bag[k] || 0) + n; if (q.high) s.baked = true; s.chores.dishes = true; this._applyVisuals();
+      const n = score === 2 ? (this.projects.has('keuken') ? 3 : 2) : 1; s.bag[k] = (s.bag[k] || 0) + n; if (q.high) s.baked = true; s.vaat = (s.vaat || 0) + 1;
       const done = () => { this._gain(score === 2 ? 14 : 8); this.prog.ev('cook', 1, k); };
       const txt = smaak(k, score, n);
       this.hud.menus.ask(`${txt}\nWil je ${n > 1 ? 'er nu een ' : 'het nu '}opeten of ${n > 1 ? 'alles ' : 'het '}bewaren?`, [{ label: 'Opeten', fn: () => { this._eat(k); done(); } }, { label: 'Bewaren', fn: done }], GROOT[k]);

@@ -20,7 +20,7 @@ const L = {
   Bijkeuken: ['De wasmachine draait een film over sokken.', 'Bij de keuken. Dus niet ín. Diep.', 'Waar gaat die ene sok toch heen?', 'De dweil heeft het mooiste kapsel van ons.'],
   Toilet: ['Dit is het kleinste koninkrijk ter wereld.', 'Waar gaat het heen als je doortrekt?', 'Een wc-rol is een heel lange brief.'],
   Badkamer: ['Die man in de spiegel doet mij na.', 'Zeep wordt schoon van zichzelf. Toch?', 'Een bad is een meer met een stop.', 'Mijn tandenborstel kent mij het best.'],
-  Kinderkamer: ['Vroeger was alles hoger.', 'Die knuffel kijkt alsof hij het weet.', 'Ik ben gewoon een jongen met een baard.'],
+  'Kleine kamer': ['Vroeger was alles hoger.', 'Voor een kleine kamer is het hier best groot.', 'Ik ben gewoon een jongen met een baard.'],
   Sportkamer: ['Ik word al moe van het kijken. Lekker.', 'Een gewicht wil gewoon blijven liggen.', 'Zweten is huilen met je rug.'],
   Overloop: ['Overloop. Maar wat loopt er dan over?', 'Hier is het niet boven en niet beneden.', 'Een balk is een boom met een baan.'],
   Zolderkamer: ['Ik sta nu op het hoofd van het huis.', 'Dit dak is een hoed voor ons allemaal.', 'De vogels lopen boven mijn gedachten.'],
