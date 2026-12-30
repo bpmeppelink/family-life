@@ -14,13 +14,13 @@ export const raakt = (x, y, blad) => knoppen(blad).find((q) => x >= q.x - 1 && x
 const T = (x, s, a, b, m, kl, kant = 'center') => { x.font = `${m}px "Jersey 15"`; x.textAlign = kant; x.fillStyle = '#141008'; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(s, a + i, b + j); x.fillStyle = kl; x.fillText(s, a, b); };
 // het naamscherm over de tafel heen
 export function tekenNaam(x, naam, t, in_, blad) {
-  T(x, 'Wie speelt er?', 146, 38, 30, '#ffe058'); x.fillStyle = '#0c0c06'; x.fillRect(38, 52, 216, 38); x.fillStyle = '#ffa830'; x.fillRect(38, 52, 216, 1); x.fillRect(38, 89, 216, 1); x.fillRect(38, 52, 1, 38); x.fillRect(253, 52, 1, 38);
+  T(x, 'Wie speelt er?', 146, 32, 30, '#ffe058'); T(x, 'Naam en score ziet iedereen online', 146, 47, 15, '#c0c8a0'); x.fillStyle = '#0c0c06'; x.fillRect(38, 52, 216, 38); x.fillStyle = '#ffa830'; x.fillRect(38, 52, 216, 1); x.fillRect(38, 89, 216, 1); x.fillRect(38, 52, 1, 38); x.fillRect(253, 52, 1, 38);
   T(x, naam, 146, 81, 30, '#ffffff'); if (Math.floor(t * 2.5) % 2 && naam.length < MAX) { x.font = '30px "Jersey 15"'; x.fillStyle = '#ffa830'; x.fillRect(Math.round(146 + x.measureText(naam).width / 2 + 3), 60, 3, 22); }
   for (const q of knoppen(blad)) { const go = q.k === 'speel', uit = go && !naam, op = in_ === q.k; x.globalAlpha = uit ? 0.4 : 1; x.fillStyle = '#14160c'; x.fillRect(q.x, q.y, q.w, q.h); x.fillStyle = op ? '#ff9030' : go ? '#c43c18' : klein(q) ? '#54483c' : '#505c30'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, q.h - 4 + (op ? 2 : 0)); x.fillStyle = op ? '#fff0b0' : go ? '#ff9458' : klein(q) ? '#a09080' : '#98a860'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, 1); T(x, q.t || q.k, q.x + q.w / 2, q.y + q.h / 2 + (klein(q) ? 5 : 7), go ? 30 : klein(q) ? 15 : 22, '#ffffff'); x.globalAlpha = 1; }
 }
 // het bord op de achterwand, 200 x 146; plek = de rij van dit potje
-export function tekenBord(x, a, y, s, plek, t) {
-  x.fillStyle = 'rgba(16,18,10,0.9)'; x.fillRect(a, y, 200, 146); T(x, 'HIGHSCORES', a + 100, y + 20, 22, '#ffe058'); x.fillStyle = '#e86820'; x.fillRect(a + 14, y + 25, 172, 1);
-  const l = bord(s); if (!l.length) { T(x, 'Nog geen scores', a + 100, y + 76, 22, '#c0c8a0'); T(x, 'Zet jij de eerste neer?', a + 100, y + 96, 15, '#ffa830'); }
+export function tekenBord(x, a, y, l, plek, t, samen) {
+  x.fillStyle = 'rgba(16,18,10,0.9)'; x.fillRect(a, y, 200, 146); T(x, samen ? 'ALLE SPELERS' : 'HIGHSCORES', a + 100, y + 20, 22, '#ffe058'); x.fillStyle = '#e86820'; x.fillRect(a + 14, y + 25, 172, 1);
+  if (!l.length) { T(x, 'Nog geen scores', a + 100, y + 76, 22, '#c0c8a0'); T(x, 'Zet jij de eerste neer?', a + 100, y + 96, 15, '#ffa830'); }
   l.forEach((r, i) => { const b = y + 39 + i * 14, ik = i === plek; if (ik) { x.fillStyle = Math.floor(t * 2.5) % 2 ? '#c04818' : '#7c2c10'; x.fillRect(a + 8, b - 11, 184, 14); } const kl = ik ? '#ffffff' : i === 0 ? '#ffe058' : '#c0c8a0'; T(x, `${i + 1}`, a + 22, b, 15, kl, 'right'); T(x, r.n, a + 32, b, 15, kl, 'left'); T(x, r.p.toLocaleString('nl-NL'), a + 184, b, 15, kl, 'right'); });
 }
