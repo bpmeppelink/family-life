@@ -2,6 +2,7 @@
 // De ingang is een luik onder een kleedje in de studio. In oude spellen is er ook nog het luik onder de perenboom; dat blijft gewoon werken.
 // Hier staat de klok stil en is er geen bereik. Bier en wiet zijn gratis, onbeperkt en zonder gevolgen.
 import { PPM, makeSprite, mix, hex, hash, canvas } from './pix.js';
+import { denk } from './gedachten.js';
 import { setup } from './house.js';
 import { STUDIO_SIZE, ST, lampjes } from './studio.js';
 import { portrait } from './portraits.js';
@@ -45,7 +46,6 @@ const TALK = {
 };
 const BEER = ['Een schuimkraag als een wolkje. Hans zucht van geluk.', 'En nog eentje. Niemand telt mee. Nou ja, de lei telt mee.', 'Hans legt Toon uit hoe het leven zit. Toon knikt en tapt.', 'Proost! De hele kroeg heft het glas.', 'Dit biertje smaakt nog beter dan het vorige. Hoe doen ze dat?', 'Hans zijn riem gaat een gaatje losser. Niemand kijkt ervan op.', 'Hans heeft een schuimsnor. Hij staat hem goed.'];
 const SMOKE = ['Knor geeft door. Hans blaast een kringetje. Knor blaast er een kabouter doorheen.', 'De lampen zingen zacht. Of is dat Sjaan?', 'Hans zakt achterover en is het met alles eens.', 'Lekker hoor. Sabina kan het hier niet ruiken. Alleen de mollen.', 'Hans kijkt heel lang naar het tafelkleed. Er staat een heel dorp op.'];
-const DEEP = ['Ik ben gewoon... Hans.', 'Een tafel is een vloer voor bier.', 'Wat zijn mijn handen groot hier.', 'Boven bestaat even niet.', 'Kabouters snappen het.'];
 const SING = ['Hans zingt uit volle borst. Hij kent de woorden niet, maar dat geldt voor iedereen.', 'De hele kroeg haakt in. Hans moet wel bukken.', 'Daar in dat kleine café onder de boom! Er wordt gestampt en geklapt.', 'Hans zingt zo hard dat boven een peer uit de boom valt.'];
 const SNACK = ['Bitterballen! Ze zijn zo groot als een knikker, dus Hans neemt er twintig.', 'Nog een handje bitterballen. Er komen er vanzelf nieuwe bij.'];
 const IDLE = ['Proost!', 'Hé, Hans!', 'Haha!', 'Nog een rondje!', 'Gezellig hè?', 'Lalala...', 'Bukken, Hans!', 'Hik!'];
@@ -194,7 +194,7 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
     if (this.dance > 0 && Math.random() < dt * 5) { const q = pick(Object.values(GUESTS)).at, me = g.busy > 0 && Math.random() < 0.5; g.particles.push({ x: me ? g.player.x : q[0] * PPM, y: me ? g.player.y - 32 : q[1] * PPM - 22, vx: (Math.random() - 0.5) * 16, vy: -16, t: 1.3, text: Math.random() < 0.5 ? 'la' : 'laaa', c: pick(['#ffe060', '#ff90b8', '#90e8ff']) }); }
     const f = g.floors[KROEG], p = f.props; p.hearth.e.img = p.hearth.frames[Math.floor(g.t * 11) % 8]; p.egel.e.img = p.egel.frames[Math.floor(g.t * 0.8) % 2]; p.lampjes.e.img = p.lampjes.frames[Math.floor(g.t * 1.6) % 7]; this.dames.update(dt); if (p.lei.n !== (this.s.bier || 0)) { p.lei.n = this.s.bier || 0; p.lei.e.img = slate(p.lei.n % 20 || (p.lei.n ? 20 : 0)); }
     if (g._switching || g.hud._dlgOpen || g.busy > 0) return; if (!this.s.pub || !this.s.muts) { this.welcome(); return; } if (g.state.grot && g.state.grot.vertel) { g.state.grot.vertel = false; g.saver.soon(); this.ask('Toon', 'Helemaal door de grotten gekomen, en langs Barend! Dat is voor het laatst gelukt in 1891. Ik zet de korte weg voor je open. Bij het luik kun je voortaan kiezen.', [{ label: 'Proost, Toon!' }]); return; }
-    if (this.haze > 0 && (this.deep -= dt) <= 0 && !g.hud.msgOpen()) { this.deep = 9; g.high.say(this.one(DEEP)); }
+    if (this.haze > 0 && (this.deep -= dt) <= 0 && !g.hud.msgOpen()) { this.deep = 9; g.high.say(denk(g.state, ['kroeg'])); }
     this.next -= dt; if (this.next <= 0) { this.next = 5 + Math.random() * 4; if (this.henk.here && Math.random() < 0.45) this.henk.call(); else if (Math.random() < 0.4) this.dames.call(); else this.say(pick(Object.keys(GUESTS)), pick(IDLE)); }
   }
 
