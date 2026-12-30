@@ -9,7 +9,7 @@ import { canvas } from './pix.js';
 import { sterren, VALT, LAND, REGEN, perfectTekst } from './ster.js';
 import { CROSS } from './ui.js';
 import { toets, raakt, tekenNaam, NW } from './flippernaam.js';
-import { RANG } from './ranglijst.js';
+import { RANG, wisselDeel, vraagWeg } from './ranglijst.js';
 const BRON = import.meta.glob('../images/kommando/*.webp', { eager: true, import: 'default' }), BOVEN = 40; // zoveel lucht staat er op de decors nog boven het beeld
 export const KLAAR = 3; // zoveel missies zijn er af
 const NAMEN = ['Sergeant De Wit', 'Korporaal Visser', 'Soldaat Bakker', 'Kapitein Smit', 'Soldaat Jansen'], Z = 2; // Z = beeldpunten per spelpunt
@@ -51,15 +51,16 @@ export class KommandoKip {
     const s = this.g.sound; s.resume(); this.G = new KomGeluid(s.ctx, s.master, !this.g.music || this.g.music.on); this.G.laad(); this.el.classList.add('show'); this.maat(); this.menu();
     let l = performance.now(); const run = (nu) => { if (!this.open) return; this.raf = requestAnimationFrame(run); if (this.hand) return; const dt = Math.min(0.05, (nu - l) / 1000); l = nu; this.beeld(dt); }; this.raf = requestAnimationFrame(run);
   }
-  dicht() { if (!this.open) return; this.open = false; cancelAnimationFrame(this.raf); this.los = ''; this.el.classList.remove('show', 'uit', 'menu', 'los'); if (this.G) this.G.stop(); this.G = null; this.S = null; this.vingers.clear(); this.stok = null; this.toets.clear(); this.g.hud._dlgOpen = false; this.g.input.enabled = true; this.cb(this.laatste); }
+  dicht() { if (!this.open) return; this.open = false; cancelAnimationFrame(this.raf); vraagWeg(this.el); this.los = ''; this.el.classList.remove('show', 'uit', 'menu', 'los'); if (this.G) this.G.stop(); this.G = null; this.S = null; this.vingers.clear(); this.stok = null; this.toets.clear(); this.g.hud._dlgOpen = false; this.g.input.enabled = true; this.cb(this.laatste); }
   maat() { // 224 hoog; op een hoog scherm zie je meer lucht
     const w = innerWidth, h = innerHeight, z = Math.min(h / HB, w / 392); this.W = Math.min(520, Math.round(w / z)); this.H = Math.round(h / z * (this.W / (w / z))); this.cv.width = this.W * Z; this.cv.height = this.H * Z; this.oy = this.H > HB ? Math.min(this.H - HB, Math.max(0, Math.round((this.H - HB) / 2))) : this.H - HB; if (this.S) this.S.W = this.W;
     const k = this.k = this.H / h, m = (css) => css * k, W = this.W, H = this.H; this.rand = { l: 0 }; this.knop = { vuur: { x: W - m(142), y: H - m(62), r: m(41) }, spring: { x: W - m(54), y: H - m(92), r: m(37) }, ei: { x: W - m(118), y: H - m(150), r: m(27) } };
   }
   menu() { this.S = null; this.uitslag = null; this.t = 0; this.schok = 0; this.over(''); this.el.classList.remove('uit'); this.el.classList.add('menu'); this.muziek('menu'); RANG.haal('kip'); }
   // over het beeld heen: je naam invullen ('naam') of de ranglijst van alle spelers ('rang')
-  over(k) { this.los = k; this.lost = this.t; this.el.classList.toggle('los', !!k); if (k === 'rang') RANG.haal('kip'); if (k === 'naam') { this.tekstnaam = ''; this.blad = 0; } }
+  over(k) { vraagWeg(this.el); this.los = k; this.lost = this.t; this.el.classList.toggle('los', !!k); if (k === 'rang') RANG.haal('kip'); if (k === 'naam') { this.tekstnaam = ''; this.blad = 0; } }
   tiknaam(k) {
+    if (this.el.querySelector('.deelvraag')) return; if (k === 'deel') { wisselDeel(this.el, () => { this.g.klik('tik'); setTimeout(() => this.open && RANG.haal('kip')); }); return; }
     if (k === 'speel') { const n = this.tekstnaam.trim(); if (!n) return; this.naam = n; this.over(''); this.geluid('begin', {}); this.naar(this.kiesnr); return; }
     if (k === 'blad') { this.blad = 1 - this.blad; this.g.klik('tik'); } else { const n = toets(this.tekstnaam, k); if (n !== this.tekstnaam) { this.tekstnaam = n; this.g.klik('tik'); } } this.in = k; this.int = 0.12;
   }
@@ -278,12 +279,12 @@ export class KommandoKip {
   }
   tekenOver(x, dt) {
     if (!this.los) return; const W = this.W, H = this.H; x.fillStyle = 'rgba(6,8,14,0.72)'; x.fillRect(0, 0, W, H);
-    if (this.los === 'naam') { this.nx = Math.round((W - NW) / 2) + 4; this.ny = Math.round((H - 224) / 2) - 8; if ((this.int = (this.int || 0) - dt) <= 0) this.in = null; x.save(); x.translate(this.nx, this.ny); tekenNaam(x, this.tekstnaam, this.t, this.in, this.blad); x.restore(); x.textAlign = 'left'; return; }
+    if (this.los === 'naam') { this.nx = Math.round((W - NW) / 2) + 4; this.ny = Math.round((H - 224) / 2) - 8; if ((this.int = (this.int || 0) - dt) <= 0) this.in = null; x.save(); x.translate(this.nx, this.ny); tekenNaam(x, this.tekstnaam, this.t, this.in, this.blad, RANG.aan); x.restore(); x.textAlign = 'left'; return; }
     const w = Math.min(280, W - 20), h = 196, px = Math.round((W - w) / 2), py = Math.round((H - h) / 2), l = RANG.lijst('kip'), rij = l || RANG.eigen('kip').sort((a, b) => b.p - a.p).slice(0, 8), u = this.uitslag;
     x.fillStyle = '#08090b'; x.fillRect(px - 3, py - 3, w + 6, h + 6); x.fillStyle = '#6c5c38'; x.fillRect(px - 2, py - 2, w + 4, h + 4); x.fillStyle = '#1c2126'; x.fillRect(px, py, w, h); x.fillStyle = '#242a30'; for (let i = 0; i < h; i += 4) x.fillRect(px, py + i, w, 1); for (const [q, r] of [[2, 2], [w - 5, 2], [2, h - 5], [w - 5, h - 5]]) { x.fillStyle = '#ffe878'; x.fillRect(px + q, py + r, 3, 3); }
     schrijf(x, 'Highscores', W / 2, py + 25, 30, 'goud', 0.5); x.fillStyle = '#a01c14'; x.fillRect(px + 14, py + 31, w - 28, 2); if (!rij.length) schrijf(x, !l && RANG.bezig.kip ? 'Even ophalen...' : 'Nog geen scores', W / 2, py + 108, 15, 'wit', 0.5);
     rij.forEach((r, i) => { const y = py + 49 + i * 16, st = i === 0 || r.ik ? 'goud' : 'wit'; if (r.ik && (!u || r.n === this.naam)) { x.fillStyle = '#7c2414'; x.fillRect(px + 8, y - 12, w - 16, 15); } schrijf(x, i + 1, px + 32, y, 15, st, 1); schrijf(x, r.n, px + 46, y, 15, st); schrijf(x, r.p.toLocaleString('nl-NL'), px + w - 18, y, 15, st, 1); });
-    schrijf(x, l ? 'Alle spelers samen' : RANG.bezig.kip ? 'Verbinden...' : 'Geen verbinding: alleen dit apparaat', W / 2, py + h - 7, 15, 'grijs', 0.5);
+    schrijf(x, l ? 'Alle spelers samen' : !RANG.aan ? 'Alleen scores van dit apparaat' : RANG.bezig.kip ? 'Verbinden...' : 'Geen verbinding: alleen dit apparaat', W / 2, py + h - 7, 15, 'grijs', 0.5);
   }
   eindscherm(x, dt) {
     const u = this.uitslag, W = this.W, H = this.H; u.t += dt; const a = Math.min(1, u.t / 0.3), w = Math.min(340, W - 20), h = 164, px = Math.round((W - w) / 2), py = Math.round((H - h) / 2 - 18 - (1 - a) * 220); x.fillStyle = `rgba(12,4,16,${0.62 * a})`; x.fillRect(0, 0, W, H);

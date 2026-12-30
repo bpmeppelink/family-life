@@ -9,12 +9,13 @@ export const bord = (s) => (Array.isArray(s.flipbord) ? s.flipbord.filter((r) =>
 // zet een score op het bord; geeft de plek (0 = bovenaan) of -1
 export function noteer(s, n, p) { if (!(p > 0)) return -1; const rij = { n, p }, l = [...bord(s), rij].sort((a, b) => b.p - a.p || (a === rij ? 1 : b === rij ? -1 : 0)).slice(0, PLEKKEN); s.flipbord = l; return l.indexOf(rij); }
 export function toets(naam, k) { if (k === 'wis') return naam.slice(0, -1); return MAG.has(k) && naam.length < MAX && !(k === ' ' && (!naam || naam.endsWith(' '))) ? naam + k : naam; }
-export const raakt = (x, y, blad) => knoppen(blad).find((q) => x >= q.x - 1 && x <= q.x + q.w + 1 && y >= q.y - 1.5 && y <= q.y + q.h + 1.5);
+export const raakt = (x, y, blad) => (y >= 25 && y < 72 && x >= 38 && x <= 254 ? { k: 'deel' } : null) || knoppen(blad).find((q) => x >= q.x - 1 && x <= q.x + q.w + 1 && y >= q.y - 1.5 && y <= q.y + q.h + 1.5);
 
 const T = (x, s, a, b, m, kl, kant = 'center') => { x.font = `${m}px "Jersey 15"`; x.textAlign = kant; x.fillStyle = '#141008'; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(s, a + i, b + j); x.fillStyle = kl; x.fillText(s, a, b); };
 // het naamscherm over de tafel heen
-export function tekenNaam(x, naam, t, in_, blad) {
-  T(x, 'Wie speelt er?', 146, 32, 30, '#ffe058'); T(x, 'Naam en score ziet iedereen online', 146, 47, 15, '#c0c8a0'); x.fillStyle = '#0c0c06'; x.fillRect(38, 52, 216, 38); x.fillStyle = '#ffa830'; x.fillRect(38, 52, 216, 1); x.fillRect(38, 89, 216, 1); x.fillRect(38, 52, 1, 38); x.fillRect(253, 52, 1, 38);
+export function tekenNaam(x, naam, t, in_, blad, deel) {
+  T(x, 'Wie speelt er?', 146, 25, 22, '#ffe058');
+  x.fillStyle = '#14160c'; x.fillRect(38, 31, 216, 19); x.fillStyle = deel ? '#386030' : '#54483c'; x.fillRect(39, 32, 214, 16); x.fillStyle = '#0c0c06'; x.fillRect(44, 35, 10, 10); if (deel) { x.fillStyle = '#98f048'; x.fillRect(46, 37, 6, 6); } T(x, deel ? 'Online delen: aan, iedereen ziet het' : 'Online delen: uit', 154, 45, 15, '#ffffff'); x.fillStyle = '#0c0c06'; x.fillRect(38, 52, 216, 38); x.fillStyle = '#ffa830'; x.fillRect(38, 52, 216, 1); x.fillRect(38, 89, 216, 1); x.fillRect(38, 52, 1, 38); x.fillRect(253, 52, 1, 38);
   T(x, naam, 146, 81, 30, '#ffffff'); if (Math.floor(t * 2.5) % 2 && naam.length < MAX) { x.font = '30px "Jersey 15"'; x.fillStyle = '#ffa830'; x.fillRect(Math.round(146 + x.measureText(naam).width / 2 + 3), 60, 3, 22); }
   for (const q of knoppen(blad)) { const go = q.k === 'speel', uit = go && !naam, op = in_ === q.k; x.globalAlpha = uit ? 0.4 : 1; x.fillStyle = '#14160c'; x.fillRect(q.x, q.y, q.w, q.h); x.fillStyle = op ? '#ff9030' : go ? '#c43c18' : klein(q) ? '#54483c' : '#505c30'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, q.h - 4 + (op ? 2 : 0)); x.fillStyle = op ? '#fff0b0' : go ? '#ff9458' : klein(q) ? '#a09080' : '#98a860'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, 1); T(x, q.t || q.k, q.x + q.w / 2, q.y + q.h / 2 + (klein(q) ? 5 : 7), go ? 30 : klein(q) ? 15 : 22, '#ffffff'); x.globalAlpha = 1; }
 }
