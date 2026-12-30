@@ -175,6 +175,7 @@ if __name__ == '__main__':
     for nr in [int(q) for q in sys.argv[1:] if q.isdigit()] or [0]:
         M = KAART[nr]; n = nr + 1; verte_, voor_, mist_, mn = verte, voorgrond, mistlaag, 'mist'
         if M['sfeer'] == 'regen': import front2; verte_, voor_, mist_, mn = front2.verte, front2.voorgrond, front2.mistlaag, f'm{n}-mist'
+        if M['sfeer'] == 'zon': import front3; verte_, voor_, mist_, mn = front3.verte, front3.voorgrond, front3.mistlaag, f'm{n}-mist'
         P = '/tmp/lagen%d.npz' % n; oud = dict(np.load(P)) if os.path.exists(P) else {}
         if 'v' not in sys.argv or 'verte' not in ' '.join(oud): lagen = verte_(M); oud.update({f'verte{i}': q.astype('uint8') for i, q in enumerate(lagen)})
         if 'a' not in sys.argv: oud['voor'] = voor_(M).astype('uint8')

@@ -52,7 +52,7 @@ export class Mancave {
       g._work(1.8, 'sizzle', 'hand', () => { g.sound.sfx('eat'); this._fun('popcorn', 4, 25); say('Een grote bak warme popcorn. De helft ligt op de grond, maar dat telt niet.'); });
     });
     on('flipperkast', 'Flipperen', () => (g.flipper ||= new Flipperkast(g)).start((u) => {
-      if (!u) return; this._fun('flipper', 5); const t = u.n.toLocaleString('nl-NL'); say(u.record && !u.eerste ? `Nieuw record: ${t} punten! De koeien van Ezinge slapen weer rustig.` : `${t} punten op de flipperkast.`);
+      if (!u) return; this._fun('flipper', 5); const t = u.n.toLocaleString('nl-NL'); say(u.record && !u.eerste ? `Nieuw record: ${t} punten! Ezinge slaapt weer rustig.` : `${t} punten op de flipperkast.`);
     }));
     on('jukebox', 'Plaat opzetten', () => { this.dans = 5.4; this.noot = 0; this.nt = 0; this._doe(5.4, 'pop', () => { this.dans = 0; g.player.dir = 'down'; this._fun('jukebox', 10); say(pick(['Je danst alsof niemand kijkt. Er kijkt ook niemand.', 'Wat een plaat! Je heup kraakt op de maat mee.', 'Nog één keer. En dan echt de laatste.'])); }); });
     on('aquarium', s.today['cave:aquarium'] ? 'Naar de vissen kijken' : 'Vissen voeren', () => g._work(1.2, 'plant', 'hand', () => { say(this._fun('aquarium', 8) ? 'Bubbel, Citroen en Kapitein Rood happen het voer van het water.' : pick(['Kapitein Rood kijkt je aan. Hij weet iets.', 'Blub.', 'Citroen heeft zich weer in de schatkist verstopt.'])); }));
