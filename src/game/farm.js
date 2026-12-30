@@ -32,12 +32,13 @@ export function growWeed(t, rain = false) {
   if (t.age >= 4) { if (!rain) return; t.big = true; } // was hij al rijp? Dan maakt een bui hem nog groter
   if (t.age !== 3) { t.age = 3; t.sun = 0; }
 }
-const randen = new Map(); // het silhouet van een plaatje, een pixel dikker, in een kleur
+const randen = new Map(); // de rand om een plaatje, een pixel dik, in een kleur; binnenin is hij doorzichtig
 function omtrek(img, kleur) {
   let r = randen.get(img); if (!r) randen.set(img, (r = {})); if (r[kleur]) return r[kleur];
   const c = document.createElement('canvas'); c.width = img.width + 2; c.height = img.height + 2; const g = c.getContext('2d');
   for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(img, a, b);
-  g.globalCompositeOperation = 'source-in'; g.fillStyle = kleur; g.fillRect(0, 0, c.width, c.height); return (r[kleur] = c);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = kleur; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'destination-out'; g.drawImage(img, 1, 1); return (r[kleur] = c);
 }
 export const SUN = 1.5; // uren zon
 export const CROP_KEYS = Object.keys(CROPS);
@@ -201,22 +202,25 @@ export class Farm {
       if (t.watered || t.wet) { ctx.fillStyle = 'rgba(160,200,255,0.35)'; ctx.fillRect(x + 3, y + 3, 2, 1); ctx.fillRect(x + 10, y + 9, 2, 1); }
     }
   }
-  // aim = het vak waar Hans naar kijkt: die wietplant krijgt een rand en komt voor de plant onder hem, zodat je ziet welke plant je plukt
-  actors(cx, cy, vw, vh, aim = null, rand = '#ffffff') {
+  // aim = het vak waar Hans naar kijkt: dat gewas krijgt een rand en komt voor de planten onder hem, zodat je ziet voor welke je staat.
+  // Staat Hans er zelf onder (onder = true), dan blijft hij voor de plant staan en loopt alleen de rand over hem heen. Zaadjes zijn te klein voor een rand, die houden het vierkante kader.
+  actors(cx, cy, vw, vh, aim = null, rand = '#ffffff', onder = false) {
     const out = [];
     for (const t of this.tiles.values()) {
       if (!t.crop) continue;
       const st = this.stage(t), img = this.sprites[t.crop][t.big && st > 2 ? st + 2 : st];
       const x = t.tx * PPM + 1, y = t.ty * PPM + 15 - img.height + 2;
       if (x - cx > vw || y - cy > vh || x + 20 < cx || y + img.height < cy) continue;
-      if (aim && t.crop === 'wiet' && t.tx === aim[0] && t.ty === aim[1]) {
+      if (aim && st > 0 && t.tx === aim[0] && t.ty === aim[1]) {
         const X = x - cx - ((img.width - 16) >> 1), Y = y - cy, o = omtrek(img, rand);
-        out.push({ base: t.ty * PPM + (this.get(t.tx, t.ty + 1) ? 31 : 14), sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => { ctx.drawImage(o, X - 1, Y - 1); ctx.drawImage(img, X, Y); } }); continue;
+        out.push({ base: t.ty * PPM + (onder ? 14 : this.eronder(t, 2) ? 47 : this.eronder(t, 1) ? 31 : 14), sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => { ctx.drawImage(o, X - 1, Y - 1); ctx.drawImage(img, X, Y); } });
+        if (onder) out.push({ base: t.ty * PPM + 60, drawFn: (ctx) => ctx.drawImage(o, X - 1, Y - 1) }); continue;
       }
       out.push({ base: t.ty * PPM + 14, sh: { img, x: x - ((img.width - 16) >> 1), y }, drawFn: (ctx) => ctx.drawImage(img, x - cx - ((img.width - 16) >> 1), y - cy) });
     }
     return out;
   }
+  eronder(t, n) { const o = this.get(t.tx, t.ty + n); return !!(o && o.crop); } // staat er n vakken lager ook iets?
   save() { return [...this.tiles.values()]; }
   load(arr) { this.tiles.clear(); for (const t of arr || []) this.tiles.set(this.key(t.tx, t.ty), t); }
 }
