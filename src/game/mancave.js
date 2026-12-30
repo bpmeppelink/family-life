@@ -7,13 +7,13 @@ import { Dartspel } from './dartspel.js';
 const STUDIO = 3;
 export const CAVE = {
   dartbord: { name: 'Dartbord', price: 250, een: 'een dartbord', text: 'Speel 301 of 501 met vrienden of tegen het hele dorp. Kies zelf hoeveel sets en legs.', done: 'Het dartbord hangt rechts in de studio. Let een beetje op het behang!' },
-  popcorn: { name: 'Popcornkar', price: 400, een: 'een popcornkar', text: 'Elke dag een verse bak. Daar krijg je energie van.', done: 'De popcornkar staat in de studio. Het ruikt er meteen naar bioscoop!' },
+  popcorn: { name: 'Popcornkar', price: 350, een: 'een popcornkar', text: 'Elke dag een verse bak. Daar krijg je energie van.', done: 'De popcornkar staat in de studio. Het ruikt er meteen naar bioscoop!' },
   flipperkast: { name: 'Flipperkast', price: 750, een: 'een flipperkast', text: 'UFO boven Ezinge: red de koeien, start de koeienregen en verbreek je record.', done: 'De flipperkast staat in de studio. Niet tegen de kast duwen, dan gaat hij op tilt!' },
   jukebox: { name: 'Jukebox', price: 900, een: 'een jukebox', text: 'Gooi er een plaat op en dans mee. Je wordt er elke dag gelukkiger van.', done: 'De jukebox staat in de studio en gloeit in alle kleuren. Dansen maar!' },
   aquarium: { name: 'Aquarium', price: 1100, een: 'een aquarium', text: 'Met Bubbel, Citroen en Kapitein Rood. Voer ze elke dag, daar word je rustig van.', done: 'Het aquarium staat in de studio. Bubbel, Citroen en Kapitein Rood zwemmen al rond.' },
-  massagestoel: { name: 'Massagestoel', price: 1300, een: 'een massagestoel', text: 'Trilt alle spierpijn weg. Eén keer per dag krijg je er veel energie van.', done: 'De massagestoel staat in de studio. Je rug zegt nu al dankjewel.' },
-  pooltafel: { name: 'Pooltafel', price: 1600, een: 'een pooltafel', text: 'Speel elke dag een potje. Zit de band in de studio, dan speelt Manny mee.', done: 'De pooltafel staat midden in de speelhoek. Krijt je keu!' },
-  motor: { name: 'Oude motor', price: 2800, een: 'een oude motor', text: 'Hij doet het nog niet. Sleutel er vijf dagen aan, dan brult hij weer.', done: 'De oude motor staat in de studio. Hij mist nog wat onderdelen, maar wat een schoonheid!' },
+  massagestoel: { name: 'Massagestoel', price: 1200, een: 'een massagestoel', text: 'Trilt alle spierpijn weg. Eén keer per dag krijg je er veel energie van.', done: 'De massagestoel staat in de studio. Je rug zegt nu al dankjewel.' },
+  pooltafel: { name: 'Pooltafel', price: 1500, een: 'een pooltafel', text: 'Speel elke dag een potje. Zit de band in de studio, dan speelt Manny mee.', done: 'De pooltafel staat midden in de speelhoek. Krijt je keu!' },
+  motor: { name: 'Oude motor', price: 2400, een: 'een oude motor', text: 'Hij doet het nog niet. Sleutel er vijf dagen aan, dan brult hij weer.', done: 'De oude motor staat in de studio. Hij mist nog wat onderdelen, maar wat een schoonheid!' },
 };
 // plek (midden onder), wat er massief is (breedte, diepte), waar je staat en hoeveel beeldjes hij heeft
 const SPOT = {

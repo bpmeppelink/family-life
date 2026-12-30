@@ -11,26 +11,27 @@ import { season, inSeason, isWinter } from './kalender.js';
 // waar je muziek kunt maken; staat de piano nog op slot, dan vertelt hij je hoe je hem vrijspeelt
 export const MUZIEK = /^(Piano spelen|Drummen|Oefenen met de band|Nog een keer spelen|Piano \(op slot\))$/;
 // Verhaallijn. ev = waar het spel op telt, find = de actie waar het pijltje naar wijst.
+// doe = wat je moet doen, in gewone woorden op het briefje linksboven.
 export const STORY = [
-  { title: 'Grond losmaken', ev: 'hoe', n: 3, coins: 10, text: 'Gefeliciteerd met je nieuwe huis! Begin met je moestuin. Loop naar het gele pijltje bij de aarde in het gras en druk op A. De schoffel pakt Hans vanzelf.' },
-  { title: 'Zaadjes zaaien', ev: 'plant', n: 3, seeds: { wortel: 3 }, text: 'Goed zo! Ga nu voor de losse aarde staan en druk weer op A. Dan zaai je een zaadje. Doe dat drie keer.' },
-  { title: 'Water geven', ev: 'water', n: 3, coins: 10, text: 'Zaadjes hebben dorst! Ga ervoor staan en druk op A om drie plantjes water te geven. Doe dat elke dag, dan groeien ze goed.' },
-  { title: 'Kippen voeren', who: 'Henny en Kakel', ev: 'feed', n: 1, find: /Kippen voeren/, coins: 15, text: 'Tok tok tok! Wij hebben honger! De voerbak staat in de ren, rechts in de tuin.' },
-  { title: 'Kijk op het prikbord', who: 'Buurvrouw Anita', ev: 'board', n: 1, find: /Prikbord/, coins: 10, text: 'Hallo buurman! In je keuken hangt een prikbord met briefjes van de buurt. Ik heb ze zelf opgehangen, je achterdeur stond toch open. Kijk eens of je iemand kunt helpen.' },
-  { title: 'De afwas', who: 'Briefje op de deur', ev: 'dishes', n: 1, find: /Afwassen/, coins: 15, text: 'De vorige bewoner heeft de afwas laten staan. Ga via de tuindeur naar de keuken en doe de afwas.' },
-  { title: 'Stofzuigen', who: 'Briefje op de deur', ev: 'dust', n: 5, coins: 20, text: 'Wat een stof! Pak de stofzuiger en loop in huis over vijf stofwolkjes.' },
-  { title: 'Lekker slapen', who: 'Je bed', ev: 'sleep', n: 1, find: /Slapen|Bed opmaken/, coins: 15, text: 'Je hebt hard gewerkt! Maak je bed op en ga slapen als je klaar bent voor vandaag. Dan begint er een nieuwe dag.' },
-  { title: 'Eieren rapen', who: 'Henny en Kakel', ev: 'egg', n: 1, find: /Eieren rapen|Kippen voeren/, coins: 10, text: 'Tok! Als wij voer krijgen, leggen we twee uur later een ei. Kijk maar eens in het hok, rechts in de tuin.' },
-  { title: 'Bak een ei', who: 'Het kookboek', ev: 'cook', n: 1, find: /Koken/, coins: 20, text: 'Een vers ei hoort in de pan. Ga naar het fornuis in de keuken en maak je eerste gerecht.' },
-  { title: 'De eerste oogst', ev: 'harvest', n: 3, coins: 20, seeds: { tomaat: 2 }, text: 'Is er al iets rijp? Wortels en sla kun je oogsten als je ze drie dagen water hebt gegeven. Oogst drie groenten.' },
-  { title: 'Iets verkopen', who: 'Bakker Joost', ev: 'sell', n: 1, find: /erkoopkist/, coins: 15, text: 'Ik koop graag eten van eigen grond! Leg iets in de verkoopkist op het terras, dan heb je morgen je geld.' },
-  { title: 'Help de buren', who: 'Buurvrouw Anita', ev: 'order', n: 2, find: /Prikbord/, coins: 40, text: 'De hele buurt heeft het over je! Doe wat er op twee briefjes van het prikbord staat.' },
-  { title: 'Wortelsoep', who: 'Het kookboek', ev: 'cook:wortelsoep', n: 1, find: /Koken/, coins: 30, text: 'Twee wortels, een pan en een beetje liefde. Maak wortelsoep, net als vroeger.' },
-  { title: 'Iets moois voor de tuin', who: 'Buurjongen Sem', ev: 'decor', n: 1, find: /Winkel/, coins: 20, text: 'Je tuin is netjes, maar er mag wel iets grappigs in. Bij het kraampje op de oprit verkopen ze kabouters!' },
-  { title: 'De kachel aan', who: 'Buurman Manny', ev: 'stove', n: 1, find: /Kachel|Hout pakken/, coins: 25, text: 'Er gaat niets boven een brandende kachel. Pak hout uit het houthok bij de containers en steek de kachel in de woonkamer aan.' },
-  { title: 'Spic en span', who: 'Buurvrouw Patricia', ev: 'alldone', n: 1, coins: 60, text: 'Een man die al zijn klusjes op één dag doet, daar krijg ik het heet van. De mijne komt niet eens van de bank. Lukt het jou wel? Ik kijk graag.', end: 'Buurvrouw Patricia: Poeh. Ik moet even gaan liggen. Kom je mee?\nHans: Eh... ik geloof dat Sabine belt.' },
-  { title: 'Het buurtfeest', who: 'De hele buurt', ev: 'cook', n: 4, fresh: true, find: /Koken/, coins: 75, text: 'We geven een feest in jouw tuin! Kook vier gerechten, dan zorgen wij voor de slingers.', decor: 'vlaggetjes', end: 'Wat een feest! De buurt heeft een vlaggenlijn aan je gevel gehangen. Nu is dit echt jouw Happy Home. ♥' },
-  { title: 'Hans in concert', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: MUZIEK, coins: 60, text: 'Dus jij hebt een geluiddichte studio, stouterd? Handig, want ik kan nogal luid zijn. Speel eens drie nummers op de piano of het drumstel, of samen met je bandje.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Hans! Mijn man raakt nooit de juiste snaar.\nHans: Eh... biertje?' },
+  { title: 'Grond losmaken', doe: 'Maak drie stukjes grond los', ev: 'hoe', n: 3, coins: 10, text: 'Gefeliciteerd met je nieuwe huis! Begin met je moestuin. Loop naar het gele pijltje bij de aarde in het gras en druk op A. De schoffel pakt Hans vanzelf.' },
+  { title: 'Zaadjes zaaien', doe: 'Zaai drie zaadjes in losse grond', ev: 'plant', n: 3, seeds: { wortel: 3 }, text: 'Goed zo! Ga nu voor de losse aarde staan en druk weer op A. Dan zaai je een zaadje. Doe dat drie keer.' },
+  { title: 'Water geven', doe: 'Geef drie plantjes water', ev: 'water', n: 3, coins: 10, text: 'Zaadjes hebben dorst! Ga ervoor staan en druk op A om drie plantjes water te geven. Doe dat elke dag, dan groeien ze goed.' },
+  { title: 'Kippen voeren', doe: 'Vul de voerbak in de ren', who: 'Henny en Kakel', ev: 'feed', n: 1, find: /Kippen voeren/, coins: 15, text: 'Tok tok tok! Wij hebben honger! De voerbak staat in de ren, rechts in de tuin.' },
+  { title: 'Kijk op het prikbord', doe: 'Bekijk het prikbord in de keuken', who: 'Buurvrouw Anita', ev: 'board', n: 1, find: /Prikbord/, coins: 10, text: 'Hallo buurman! In je keuken hangt een prikbord met briefjes van de buurt. Ik heb ze zelf opgehangen, je achterdeur stond toch open. Kijk eens of je iemand kunt helpen.' },
+  { title: 'De afwas', doe: 'Doe de afwas in de keuken', who: 'Briefje op de deur', ev: 'dishes', n: 1, find: /Afwassen/, coins: 15, text: 'De vorige bewoner heeft de afwas laten staan. Ga via de tuindeur naar de keuken en doe de afwas.' },
+  { title: 'Stofzuigen', doe: 'Zuig vijf hoopjes vuil op in huis', who: 'Briefje op de deur', ev: 'dust', n: 5, coins: 20, text: 'Wat een stof! Pak de stofzuiger en loop in huis over vijf hoopjes vuil.' },
+  { title: 'Lekker slapen', doe: 'Maak je bed op en ga slapen', who: 'Je bed', ev: 'sleep', n: 1, find: /Slapen|Bed opmaken/, coins: 15, text: 'Je hebt hard gewerkt! Maak je bed op en ga slapen als je klaar bent voor vandaag. Dan begint er een nieuwe dag.' },
+  { title: 'Eieren rapen', doe: 'Raap een ei in het kippenhok', who: 'Henny en Kakel', ev: 'egg', n: 1, find: /Eieren rapen|Kippen voeren/, coins: 10, text: 'Tok! Als wij voer krijgen, leggen we twee uur later een ei. Kijk maar eens in het hok, rechts in de tuin.' },
+  { title: 'Bak een ei', doe: 'Kook iets op het fornuis', who: 'Het kookboek', ev: 'cook', n: 1, find: /Koken/, coins: 20, text: 'Een vers ei hoort in de pan. Ga naar het fornuis in de keuken en maak je eerste gerecht.' },
+  { title: 'De eerste oogst', doe: 'Oogst drie rijpe groenten', ev: 'harvest', n: 3, coins: 20, seeds: { tomaat: 2 }, text: 'Is er al iets rijp? Wortels en sla kun je oogsten als je ze drie dagen water hebt gegeven. Oogst drie groenten.' },
+  { title: 'Iets verkopen', doe: 'Leg iets in de verkoopkist', who: 'Bakker Joost', ev: 'sell', n: 1, find: /erkoopkist/, coins: 15, text: 'Ik koop graag eten van eigen grond! Leg iets in de verkoopkist op het terras, dan heb je morgen je geld.' },
+  { title: 'Help de buren', doe: 'Lever twee briefjes van het prikbord in', who: 'Buurvrouw Anita', ev: 'order', n: 2, find: /Prikbord/, coins: 40, text: 'De hele buurt heeft het over je! Doe wat er op twee briefjes van het prikbord staat.' },
+  { title: 'Wortelsoep', doe: 'Kook wortelsoep op het fornuis', who: 'Het kookboek', ev: 'cook:wortelsoep', n: 1, find: /Koken/, coins: 30, text: 'Twee wortels, een pan en een beetje liefde. Maak wortelsoep, net als vroeger.' },
+  { title: 'Iets moois voor de tuin', doe: 'Koop iets moois op je telefoon', who: 'Buurjongen Sem', ev: 'decor', n: 1, coins: 20, text: 'Je tuin is netjes, maar er mag wel iets grappigs in. Pak je telefoon, linksboven in beeld. In de Dorpswinkel verkopen ze kabouters! Ik breng je bestelling meteen langs.' },
+  { title: 'De kachel aan', doe: 'Steek de kachel aan met hout', who: 'Buurman Manny', ev: 'stove', n: 1, find: /Kachel|Hout pakken/, coins: 25, text: 'Er gaat niets boven een brandende kachel. Pak hout uit het houthok bij de containers en steek de kachel in de woonkamer aan.' },
+  { title: 'Spic en span', doe: 'Alle klusjes van vandaag', who: 'Buurvrouw Patricia', ev: 'alldone', n: 1, coins: 60, text: 'Een man die al zijn klusjes op één dag doet, daar krijg ik het heet van. De mijne komt niet eens van de bank. Lukt het jou wel? Ik kijk graag.', end: 'Buurvrouw Patricia: Poeh. Ik moet even gaan liggen. Kom je mee?\nHans: Eh... ik geloof dat Sabine belt.' },
+  { title: 'Het buurtfeest', doe: 'Kook vier gerechten', who: 'De hele buurt', ev: 'cook', n: 4, fresh: true, find: /Koken/, coins: 75, text: 'We geven een feest in jouw tuin! Kook vier gerechten, dan zorgen wij voor de slingers.', decor: 'vlaggetjes', end: 'Wat een feest! De buurt heeft een vlaggenlijn aan je gevel gehangen. Nu is dit echt jouw Happy Home. ♥' },
+  { title: 'Hans in concert', doe: 'Speel drie nummers in de studio', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: MUZIEK, coins: 60, text: 'Dus jij hebt een geluiddichte studio, stouterd? Handig, want ik kan nogal luid zijn. Speel eens drie nummers op de piano of het drumstel, of samen met je bandje.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Hans! Mijn man raakt nooit de juiste snaar.\nHans: Eh... biertje?' },
 ];
 
 // vaardigheden: elke handeling telt mee; per niveau krijg je een klein voordeel; wat je vrijspeelt staat in vaardig.js
@@ -69,7 +70,7 @@ const PAT_JOB = {
   weed: 'Elke keer als jij bukt, beslaat mijn raam. Trek nog eens vier plukjes onkruid uit. Langzaam.',
   pet: 'Jouw kippen worden vaker geaaid dan ik. Doe het nog eens twee keer, dan kijk ik naar je handen.',
   window: 'Lap je ramen eens, Hans. Ik lig hier met een verrekijker en ik zie bijna niks.',
-  dust: 'Mijn man weet niet eens waar de slang zit. Jij wel! Zuig zes stofwolkjes op en denk aan mij.',
+  dust: 'Mijn man weet niet eens waar de slang zit. Jij wel! Zuig zes hoopjes vuil op en denk aan mij.',
   pear: 'Ik hou van een man die overal bij kan. Klim in die boom en pluk hem helemaal leeg.',
   water: 'Ik sta al jaren droog, Hans. Geef zes plantjes water en kom daarna bij mij langs.',
   cook: 'In ons bed brandt het vuur al jaren niet meer. Maak jij eens iets heets voor me?',
@@ -153,7 +154,7 @@ const JOBS = [
   { ev: 'weed', n: 4, title: 'Onkruid wieden', text: 'Dat onkruid waait zo mijn tuin in! Wil jij vier plukjes weghalen?', coins: 15 },
   { ev: 'pet', n: 2, title: 'Kippen aaien', text: 'Kippen leggen beter als ze aandacht krijgen. Aai ze twee keer.', coins: 12 },
   { ev: 'window', n: 1, title: 'Ramen lappen', text: 'Ik kan niet meer bij je naar binnen kijken. Lap eens een raam!', coins: 12 },
-  { ev: 'dust', n: 6, title: 'Stofzuigen', text: 'Ik moet niezen als ik bij jou op bezoek kom. Zuig jij zes stofwolkjes op?', coins: 15 },
+  { ev: 'dust', n: 6, title: 'Stofzuigen', text: 'Ik moet niezen als ik bij jou op bezoek kom. Zuig jij zes hoopjes vuil op?', coins: 15 },
   { ev: 'pear', n: 1, title: 'Peren plukken', text: 'De perenboom hangt vol. Pluk hem leeg voordat de vogels het doen!', coins: 12 },
   { ev: 'water', n: 6, title: 'Planten water geven', text: 'De grond is droog. Geef zes plantjes in je moestuin water.', coins: 15 },
   { ev: 'cook', n: 1, title: 'Iets lekkers koken', text: 'Ik ruik bij jou nooit eens iets lekkers. Ga eens koken!', coins: 15 },
@@ -164,11 +165,13 @@ const JOBS = [
 const LATER = ['aardbei', 'pompoen', 'mais', 'spruitjes', 'paprika', 'bloemkool'], fresh = (k, akker) => Object.keys(RECIPES[k].need).every((i) => (CROPS[i] ? inSeason(i) && (akker || !CROPS[i].veld) : i !== 'peer' || !isWinter()));
 const topic = (o) => (o.ev === 'water:wiet' || (RECIPES[o.item] && RECIPES[o.item].high) ? 'wiet' : o.ev === 'pear' ? 'peer' : o.ev === 'cook' || RECIPES[o.item] ? 'koken' : o.item || o.ev); // waar gaat het briefje over?
 
-const worth = (k, n) => (k === 'wiet' ? 25 * n : Math.round((ITEMS[k].price * n * 1.5) / 5) * 5 + 5); // een briefje betaalt beter dan de verkoopkist
+const worth = (k, n) => (k === 'wiet' ? 35 * n : Math.round((ITEMS[k].price * n * 1.5) / 5) * 5 + 5); // een briefje betaalt beter dan de verkoopkist
 
 export class Progress {
   constructor(game) { this.g = game; }
   get s() { return this.g.state; }
+  // hoe ver je bent, als [gedaan, totaal]; bij 'alle klusjes' telt de lijst van vandaag
+  stand() { const q = this.quest; if (!q) return [0, 0]; if (q.ev !== 'alldone') return [Math.min(this.s.quest.n, q.n), q.n]; const l = this.g.choreList(); return [l.filter((c) => c.done).length, l.length]; }
   get quest() { return STORY[this.s.quest.i] || null; }
 
   skill(id) { return skillLevel(this.s.skills[id] || 0); }
@@ -236,7 +239,7 @@ export class Progress {
       const has = (w) => s.orders.some((o) => o.who === w), who = !stil && !has(PAT) ? PAT : !has(MAN) ? MAN : !has(ANI) && r() < 0.6 ? ANI : WHO[Math.floor(r() * WHO.length)]; // Patricia en Manny hebben altijd wel iets nodig
       if (s.orders.some((o) => o.who === who) || (stil && who === PAT)) continue;
       let o;
-      if (who === MAN) { const n = 1 + Math.floor(r() * 2), dish = Object.keys(RECIPES).filter((k) => RECIPES[k].high && RECIPES[k].level <= s.level && (!RECIPES[k].oven || (s.plan && s.plan.oven))); o = dish.length && r() < 0.35 ? this._mannyDish(dish[Math.floor(r() * dish.length)]) : r() < 0.6 ? { item: 'wiet', n, title: cap(amount(n, 'wiet')), coins: 25 * n } : { ev: 'water:wiet', n: 4, title: 'Wietplanten water geven', coins: 15, have: 0 }; }
+      if (who === MAN) { const n = 1 + Math.floor(r() * 2), dish = Object.keys(RECIPES).filter((k) => RECIPES[k].high && RECIPES[k].level <= s.level && (!RECIPES[k].oven || (s.plan && s.plan.oven))); o = dish.length && r() < 0.35 ? this._mannyDish(dish[Math.floor(r() * dish.length)]) : r() < 0.6 ? { item: 'wiet', n, title: cap(amount(n, 'wiet')), coins: worth('wiet', n) } : { ev: 'water:wiet', n: 4, title: 'Wietplanten water geven', coins: 15, have: 0 }; }
       else if (r() < 0.4) { const jobs = JOBS.filter((q) => !isWinter() || (q.ev !== 'pear' && q.ev !== 'water')), j = jobs[Math.floor(r() * jobs.length)]; o = { ...j, have: 0 }; }
       else {
         const dishes = Object.keys(RECIPES).filter((k) => RECIPES[k].level <= s.level && k !== 'stoofpot' && !RECIPES[k].high && !RECIPES[k].oven && fresh(k, this.g.land.akker)); // wietgerechten zijn alleen voor Manny

@@ -23,7 +23,7 @@ export class Kledingkast {
   buy(k) {
     const g = this.g, s = this.s, o = OUTFITS[k], price = g.score.price(o.price); if (this.has(k) || s.level < (o.level || 1) || s.coins < price) return;
     s.coins -= price; s.outfits = { ...s.outfits, [k]: s.day }; s.outfit = k; g.sound.sfx('quest'); g.hud.menus.close(); g._confetti(); g._gain(10);
-    g.hud.say(`${o.name} gekocht! Je hebt het meteen aangetrokken.\nOmkleden kan hier in de winkel, of thuis bij de kledingkast in de werkkamer.`); if (o.sabine) g.hud.say(`Sabine appt: ${o.sabine}`); g.saver.soon();
+    g.hud.say(`${o.name} gekocht! Je hebt het meteen aangetrokken.\nOmkleden kan in de Dorpswinkel op je telefoon, of thuis bij de kledingkast in de werkkamer.`); if (o.sabine) g.hud.say(`Sabine appt: ${o.sabine}`); g.saver.soon();
   }
   wear(k) {
     const g = this.g; if (!this.has(k) || k === this.cur) return; this.s.outfit = k; g.sound.sfx('dust'); g.saver.soon();

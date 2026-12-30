@@ -74,6 +74,7 @@ export class Drama {
     const d = this.s, h = s.time / 60, i = d.later.findIndex((q) => q.day <= s.day);
     if (i >= 0 && h >= 7 && h < 22) { const q = d.later.splice(i, 1)[0], f = LATER[q.key]; this.wait = 14; if (f) f(this, q.data); g.saver.soon(); return; }
     if (g.dak.beat()) { this.wait = 14; return; }
+    if (g.handel.inval && !(d.brief && !d.brief.klaar) && EVENTS.inval.can(g, this) && EVENTS.inval.when(g, h)) { this.raid(); return; } // te veel verkocht (handel.js)
     if (s.day >= d.next && !(d.brief && !d.brief.klaar)) { const e = this.choose(); if (e && EVENTS[e].when(g, h)) { EVENTS[e].start(this); return; } }
     if (s.day >= d.klein && s.day !== d.next && h >= 8 && h < 19) this.small();
   }
@@ -143,7 +144,7 @@ export class Drama {
   }
   cops() {
     const g = this.g, s = g.state, L = this.live, left = this.weeds(), n = left.length + L.arm.length, H = L.hidden || []; L.wait = 1e9;
-    const caught = (k, where) => { const fine = Math.min(s.coins, Math.min(150, 40 * k)); this.pay(-fine); this.happy(-15); s.kaal = s.day + 4; this.later(4, 'stekjes'); if (where === 'schuur') { this.s.stash = null; this.s.stashBag = 0; } for (const t of left) { t.crop = null; t.age = 0; } L.arm = [];
+    const caught = (k, where) => { const fine = Math.min(s.coins, Math.min(200, 50 * k)); this.pay(-fine); this.happy(-15); s.kaal = s.day + 4; this.later(4, 'stekjes'); if (where === 'schuur') { this.s.stash = null; this.s.stashBag = 0; } delete s.bag.wiet; for (const t of left) { t.crop = null; t.age = 0; } L.arm = [];
       this.fact('inval', 'betrapt'); this.weet('Sabine', 'Er stond een politieauto op je oprit.'); this.scene([[COPPER, `${where === 'schuur' ? 'Achter het drumstel. Creatief.' : 'Dit zijn dus geen tomaten.'} ${k === 1 ? 'Deze plant gaat' : `Deze ${k} planten gaan`} mee, en dat kost u ${fine} munten.`], ['Sabine', 'Hans, het staat al in de dorpsapp. Met foto. Je kijkt er wel heel zielig op.']], [{ label: 'Dit was verraad', fn: () => this.raidDone(H) }]); };
     const clean = () => { this.fact('inval', 'vrij'); this.happy(12); g._gain(15); this.ask(COPPER, 'Dan was het een valse tip. Goedemiddag, meneer Hans. Mooie tomaten, trouwens.', [{ label: 'Dag, agent', fn: () => { g.sound.sfx('quest'); this.raidDone(H); this.say('Je zet de planten weer terug in de grond. Je handen trillen nog een beetje.'); } }]); };
     const search = () => {
@@ -159,7 +160,7 @@ export class Drama {
   raidDone(H) {
     const g = this.g, s = g.state, who = s.secret.no >= 2 ? 'Patricia' : (s.politicus || {}).met && Math.random() < 0.5 ? POL : (s.henk || {}).met ? 'Henk' : 'Patricia';
     this.putBack(); if ((H || []).includes('patricia')) { this.weet('Patricia', 'Zij verstopte jouw planten. Dat kost je nog iets.'); this.later(2, 'schuld'); g.secret.add(5); }
-    this.s.tip = { who, n: 0 }; this.later(1, 'tip'); this.later(2, 'tip'); this.later(3, 'wie'); this.end('inval'); g._applyVisuals();
+    this.s.tip = { who, n: 0 }; this.later(1, 'tip'); this.later(2, 'tip'); this.later(3, 'wie'); this.end('inval'); g.handel.naInval(); g._applyVisuals();
   }
 
   // ================= de afperser =================

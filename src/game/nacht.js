@@ -107,7 +107,7 @@ export class Nacht {
     if (n.dag !== d && id && this._dag === d && (n.nu || (this.lok && this.lok === id) || d % 2) && this.h >= 20 && s.quest.i >= 1) out.push(NIGHTS[id].gemist(g)); // je sliep erdoorheen
     if (n.schade) { n.schade = 0; s.eggs = 0; }
     n.nu = null; this.lok = null; this._id = null; this.haan = null; this.eyes = []; this.prints = []; this.walk = null; this.bats = [];
-    if (n.gast >= s.day) { s.energy = Math.min(s.energy, 70); c.dust.push(...g._makeDust(4, s.day + 500)); c.dust0 = c.dust.length; out.push('Je hebt slecht geslapen. Er lag de hele nacht iemand naast je. Het kussen is nog nat.'); }
+    if (n.gast >= s.day) { s.energy = Math.min(s.energy, 70); c.dust.push(...g._makeDust(4, s.day + 500, c.dust)); c.dust0 = c.dust.length; out.push('Je hebt slecht geslapen. Er lag de hele nacht iemand naast je. Het kussen is nog nat.'); }
     if (n.los >= s.day) { s.energy = Math.min(s.energy, 80); out.push('Je hebt nog steeds geen schaduw. Je voelt je wat dun vandaag.'); }
     if (n.ring >= s.day) { s.energy = Math.min(s.energy, 75); out.push('Om drie uur stond er iemand naast je bed. Ze wees naar de ring.'); }
     if (n.vrij >= s.day) { c.weeds = []; c.dishes = false; out.push('Het onkruid is weg en de afwas is klaar. Op de keukenmuur zwaait je schaduw naar je.'); }

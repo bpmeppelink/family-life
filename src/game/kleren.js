@@ -98,6 +98,6 @@ export const OUTFITS = {
   cowboy: { name: 'Cowboypak', price: 300, level: 3, text: 'Met hoed, laarzen en een echte sheriffster. Zonder paard.', sabine: 'Howdy, Hans. De kippen zijn geen vee, dat weet je toch?' },
   avontuur: { name: 'Avonturierspak', price: 450, level: 4, text: 'Leren jack, deukhoed en een schoudertas. Zonder slangen.', sabine: 'Als je toch op zoek bent naar verloren schatten: mijn oorbel ligt onder de bank.' },
   kerst: { name: 'Kerstmanpak', price: 600, level: 5, text: 'Het hele jaar te dragen. Alleen in december kijkt niemand ervan op.', sabine: 'Hans, je hebt een baard OVER je baard. Ho ho ho.' },
-  ruimte: { name: 'Ruimtepak', price: 1500, level: 6, text: 'Echt getest in de ruimte. Nou ja, in de bijkeuken.', sabine: 'Houston, we hebben een probleem. Mijn vriend wiedt onkruid in een ruimtepak.' },
+  ruimte: { name: 'Ruimtepak', price: 1200, level: 6, text: 'Echt getest in de ruimte. Nou ja, in de bijkeuken.', sabine: 'Houston, we hebben een probleem. Mijn vriend wiedt onkruid in een ruimtepak.' },
 };
 export const OUTFIT_KEYS = Object.keys(OUTFITS);

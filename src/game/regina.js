@@ -16,7 +16,7 @@ export const TASKS = [
   { id: 'was', q: 'de was wil doen', tip: 'Eerst in de machine, daarna op het droogrek.', short: 'De was doen', ev: 'laundry', find: /^Was /, can: (g, c) => c.laundry === 'full' },
   { id: 'planten', q: 'de planten binnen water wil geven', tip: 'Eén plant is genoeg. Neem je gieter mee.', short: 'Kamerplanten water', ev: 'plant2', find: /[Pp]lant.*water|water.*plant/, can: (g, c) => c.plants.length > 0 },
   { id: 'bed', q: 'het bed wil opmaken', tip: 'De slaapkamer is links bovenin het huis.', short: 'Bed opmaken', ev: 'bed', find: /Bed opmaken/, can: (g, c) => c.bed },
-  { id: 'stof', q: 'even wil stofzuigen', tip: 'Pak de stofzuiger en loop in huis over vijf stofwolkjes.', short: 'Stofzuigen', ev: 'dust', n: 5, can: (g, c) => c.dust.length >= 5 },
+  { id: 'stof', q: 'even wil stofzuigen', tip: 'Pak de stofzuiger en loop in huis over vijf hoopjes vuil.', short: 'Stofzuigen', ev: 'dust', n: 5, can: (g, c) => c.dust.length >= 5 },
   { id: 'bedden', q: 'de andere bedden ook wil opmaken', tip: 'Eén in de logeerkamer en twee op zolder.', short: 'Bedden opmaken', ev: 'bed2', n: 3, find: /Logeerbed|Kinderbed|Zolderbed/, can: (g, c) => c.home && Object.values(c.home.bed).every(Boolean) },
   { id: 'vouwen', q: 'de schone kleren wil opvouwen', tip: 'Ze liggen op de kast in de logeerkamer.', short: 'Kleren opvouwen', ev: 'fold', find: /Kleren opvouwen/, can: (g, c) => c.home && c.home.vouw },
   { id: 'mail', q: 'je mail wil bijwerken', tip: 'De computer staat in de werkkamer. Je oude baas heeft vast al drie keer gemaild. Hij snapt nog steeds niet dat je weg bent.', short: 'Mailtjes lezen', ev: 'mail', find: /Mailtjes lezen/, can: (g, c) => c.home && c.home.mail },
