@@ -1,4 +1,4 @@
-// Feedback geven: de speler typt een bericht en verstuurt het zelf via het deelmenu van de telefoon (WhatsApp of een andere app).
+// Feedback geven: de speler typt een bericht en verstuurt het zelf via het deelmenu van de telefoon (WhatsApp, mail of wat hij zelf wil).
 // Het spel verstuurt dus zelf niets, en er staat bewust geen adres, nummer of naam van de maker in: deze code is openbaar.
 import { makeSprite } from './pix.js';
 
@@ -29,7 +29,7 @@ export class Feedback {
   // tekst na het delen: de telefoon vertelt niet of het bericht echt verstuurd is, dus het blijft staan tot de speler op Klaar tikt
   async stuur() {
     if (this.leeg || this.bezig) return; const text = this.bericht(); this.bezig = true; let stand = '';
-    try { if (navigator.share) { await navigator.share({ text }); stand = 'gedeeld'; } } catch (e) { if (e.name === 'AbortError') stand = 'typ'; } // teruggegaan zonder te kiezen
+    try { if (navigator.share) { await navigator.share({ title: 'Feedback over Family Life', text }); stand = 'gedeeld'; } } catch (e) { if (e.name === 'AbortError') stand = 'typ'; } // teruggegaan zonder te kiezen
     if (!stand) stand = (await this.kopie(text)) ? 'kopie' : 'mis';
     this.bezig = false; this.stand = stand; if (this.m.view && this.m.view.id === 'feedback') this.m.draw();
   }
@@ -48,7 +48,7 @@ export class Feedback {
     }
     const t = this.tekst.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     return frame(`<div class="fbk"><p class="fbuit">Wat vind je leuk, wat kan beter, of wat ging er mis?</p><textarea id="fbtekst" maxlength="${MAX}" aria-label="Jouw feedback" placeholder="Tik hier en typ je bericht">\n${t}</textarea>
-      <div class="fbo"><small>${this.stand === 'mis' ? '<span class="bad">Delen lukt niet in deze browser. Maak een schermfoto van je bericht en stuur die.</span>' : 'Tik op Versturen en kies in WhatsApp of een andere app de maker van dit spel. Je speldag, niveau en schermmaat gaan mee.'}</small>${m.btn('Terug', 'fb:terug')}${m.btn('Versturen', 'fbstuur', { go: true, off: this.leeg })}</div><button class="wbtn go fbdicht" data-a="fb:toets">Klaar</button></div>`);
+      <div class="fbo"><small>${this.stand === 'mis' ? '<span class="bad">Delen lukt niet in deze browser. Maak een schermfoto van je bericht en stuur die.</span>' : 'Tik op Versturen en stuur het via WhatsApp of mail naar de maker van dit spel. Je speldag, niveau en schermmaat gaan mee.'}</small>${m.btn('Terug', 'fb:terug')}${m.btn('Versturen', 'fbstuur', { go: true, off: this.leeg })}</div><button class="wbtn go fbdicht" data-a="fb:toets">Klaar</button></div>`);
   }
 }
 
