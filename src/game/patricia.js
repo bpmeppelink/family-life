@@ -17,7 +17,7 @@ export const TASKS = [
   { id: 'kachel', q: 'Ik heb het zo koud, Hans. Stook jij je kachel eens flink op? Dan kom ik me zo bij jou opwarmen.', doe: 'De kachel aansteken', short: 'Kachel voor Patricia', ev: 'stove', find: /Kachel|Hout pakken/, can: (g) => !g.state.stove },
   { id: 'bed', q: 'Maak je bed eens netjes op. Je weet nooit wie er vanavond nog in wil.', doe: 'Bed opmaken', short: 'Bed opmaken voor Patricia', ev: 'bed', find: /Bed opmaken/, can: (g, c) => c.bed },
   { id: 'eieren', q: 'Raap je eitjes eens, Hans. Voorzichtig, hè? Niet te hard knijpen.', doe: 'Eieren rapen', short: 'Eieren voor Patricia', ev: 'egg', find: /Eieren rapen/, can: (g) => g.state.eggs > 0 },
-  { id: 'zuigen', q: 'Pak je stofzuiger er eens bij en zuig vijf stofwolkjes op. Ik word altijd zo rustig van dat gebrom.', doe: 'Stofzuigen', short: 'Zuigen voor Patricia', ev: 'dust', n: 5, can: (g, c) => c.dust.length >= 5 },
+  { id: 'zuigen', q: 'Pak je stofzuiger er eens bij en zuig vijf hoopjes vuil op. Ik word altijd zo rustig van dat gebrom.', doe: 'Stofzuigen', short: 'Zuigen voor Patricia', ev: 'dust', n: 5, can: (g, c) => c.dust.length >= 5 },
   { id: 'was', q: 'Hang je was eens buiten. Ik wil al weken weten of je boxers draagt of slips.', doe: 'De was doen', short: 'Was voor Patricia', ev: 'laundry', find: /^Was /, can: (g, c) => c.laundry === 'full' },
   { id: 'muziek', q: 'Speel eens een nummer voor me in je studio. Ik wil zien wat jij met die vingers kunt.', doe: 'Een nummer spelen', short: 'Muziek voor Patricia', ev: 'jam', find: MUZIEK, can: (g) => g.state.helped >= UNLOCK.piano || g.band.here },
 ];

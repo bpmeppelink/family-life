@@ -38,6 +38,7 @@ import { Drama } from './drama.js';
 import { Nacht } from './nacht.js';
 import { Reus } from './reus.js';
 import { Dak } from './dak.js';
+import { Vuil, vuil } from './vuil.js';
 import { Party, GATE as PARTY_GATE } from './party.js';
 import { weedPlant, fillWeedBed } from './weed.js';
 import { buildGround, buildAttic, IN, GROUND, LOFT } from './house.js';
@@ -120,7 +121,7 @@ export class Game {
     this.floors = [f0, f1, f2, f3, f4]; this.rooms = new RoomWork(this); this.projects = new Projects(this); this.band = new Band(this); this.sky = new Sky(this); this.drama = new Drama(this); this.handel = new Handel(this); this.nacht = new Nacht(this); this.dak = new Dak(this); { const q = f3.props; this.studioThings = { drums: q.drums, gitaar: q.gitaar, game: q.arcade.e }; } this.high = new High(this); this.joint = new Joint(this); this.gnome = new Gnome(this); this.henk = new Henk(this); this.politicus = new Politicus(this); this.pastoor = new Pastoor(this); this.activist = new Activist(this); this.kwame = new Kwame(this); this.wong = new Wong(this); this.buur = new Buur(this); this.pub = new Pub(this); this.caves = new Caves(this);
     this.farm = new Farm(f0); this.farm.sheltered = (t) => this.projects.glass(t); this.land = new Land(this); this.reus = new Reus(this); this.season = new Season(this);
     f0.drawUnder = (ctx, cx, cy) => { this.land.under(ctx, cx, cy); this.farm.drawSoil(ctx, cx, cy); this.reus.under(ctx, cx, cy); };
-    f2.drawUnder = (ctx, cx, cy) => this._drawDust(ctx, cx, cy);
+    this.vuil = new Vuil(this); f2.drawUnder = (ctx, cx, cy) => this.vuil.draw(ctx, cx, cy);
     this.kast = new Kledingkast(this); this.loads = { trash: trashBag(), laundry: laundryBasket(), side: laundryBasket(true) };
     this.toolImgs = {}; for (const k of ['hoe', 'can', 'seeds', 'vacuum', 'sponge', 'hand']) this.toolImgs[k] = toolIcon(k);
     this.prodImgs = {}; for (const k of Object.keys(ITEMS)) this.prodImgs[k] = itemIcon(k);
@@ -202,7 +203,7 @@ export class Game {
       setCalendar(this.state.lente, s.day);
       if (s.layout !== LAYOUT) this._moveIn(s.layout);
       if (this.state.chores && !this.state.chores.weeds) this.state.chores.weeds = this._makeWeeds(4, this.state.day);
-      { const h = this.state.chores; if (h && h.dust) { const n = h.dust.length; h.dust = h.dust.filter((q) => this._reachable(q.x, q.y)); h.dust0 -= n - h.dust.length; } } // stof waar nu een meubel staat
+      { const h = this.state.chores; if (h && h.dust) { const n = h.dust.length; h.dust = h.dust.filter((q) => this._dustSpot(q.x, q.y)); h.dust.push(...this._makeDust(n - h.dust.length, s.day + 700, h.dust)); h.dust0 -= n - h.dust.length; } } // vuil dat onder een meubel ligt, komt ergens anders
       this.prog.renameNeighbours();
       if (!this.state.orders.length) this.prog.fillBoard(rng(this.state.day * 313 + 7));
       return true;
@@ -223,12 +224,14 @@ export class Game {
   static hasSave() { try { return !!JSON.parse(localStorage.getItem(SAVE_KEY) || 'null')?.day; } catch { return false; } }
 
   // ================= dag / klusjes =================
-  _makeDust(n, day) { // stofplekken op vrije vloer, verdeeld over de kamers
+  // ligt vuil hier in het zicht? Bereikbaar, vrij van de muren, en niet half onder of achter een meubel (het ligt plat op de vloer, dus alles staat ervoor)
+  _dustSpot(x, y) { const f = this.floors[HUIS]; return this._reachable(x, y) && [[-13, -8], [13, -8], [-13, 9], [13, 9]].every(([a, b]) => f.isWalk(x + a, y + b)) && this._zicht(f, vuil('pluis').los, x - 15, y - 11, -1) >= 0.9; }
+  _makeDust(n, day, near = []) { // plekken voor vuil op vrije vloer, verdeeld over de kamers
     const r = rng(day * 911 + 5), f = this.floors[HUIS], dust = [];
     for (let tries = 0; dust.length < n && tries < 400; tries++) {
       const z = f.zones[Math.floor(r() * f.zones.length)].r;
       const x = Math.round((z[0] + r() * (z[2] - z[0])) * PPM), y = Math.round((z[1] + r() * (z[3] - z[1])) * PPM);
-      if (this._reachable(x, y) && !dust.some((q) => Math.hypot(q.x - x, q.y - y) < 40)) dust.push({ x, y, seed: Math.floor(r() * 1000) });
+      if (![...near, ...dust].some((q) => Math.hypot(q.x - x, q.y - y) < 40) && this._dustSpot(x, y)) dust.push({ x, y, seed: Math.floor(r() * 1000) });
     }
     return dust;
   }
@@ -245,13 +248,16 @@ export class Game {
   _weedSpot(x, y) {
     const f = this.floors[TUIN], tile = (v) => Math.floor(v / PPM); if (!this._fits(f, x, y)) return false;
     for (const a of [x - 7, x, x + 7]) for (const b of [y - 2, y + 11]) if (inPlot(tile(a), tile(b)) || this.farm.get(tile(a), tile(b))) return false;
-    const w = this.weedImg.width, h = this.weedImg.height, x0 = x - 6, y0 = y - 10, mower = this.projects.e.maaier;
-    const c = this._weedCv ||= canvas(w, h), g = this._weedCtx ||= c.getContext('2d', { willReadFrequently: true });
+    return this._zicht(f, this.weedImg, x - 6, y - 10, y, this.projects.e.maaier) >= 0.85;
+  }
+  // welk deel van een plaatje op deze plek blijft zichtbaar, met alles ervoor wat dichterbij staat?
+  _zicht(f, img, x0, y0, base, skip = []) {
+    const w = img.width, h = img.height, c = canvas(w, h), g = c.getContext('2d', { willReadFrequently: true });
     const seen = () => { const d = g.getImageData(0, 0, w, h).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 100) n++; return n; };
-    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.drawImage(this.weedImg, 0, 0); const all = seen();
+    g.drawImage(img, 0, 0); const all = seen();
     g.globalCompositeOperation = 'destination-out'; // alles wat ervoor staat gaat eraf: wat overblijft, zie je
-    for (const e of [...f.entities.filter((q) => q.base > y), ...f.overhead]) if (e.alpha > 0 && !mower.includes(e) && e.x < x0 + w && e.y < y0 + h && e.x + e.img.width > x0 && e.y + e.img.height > y0) g.drawImage(e.img, e.x - x0, e.y - y0);
-    return seen() >= all * 0.85;
+    for (const e of [...f.entities.filter((q) => q.base > base), ...(f.strips || []).filter((q) => q.base > base), ...f.overhead]) if (e.alpha > 0 && !skip.includes(e) && e.x < x0 + w && e.y < y0 + h && e.x + e.img.width > x0 && e.y + e.img.height > y0) g.drawImage(e.img, e.x - x0, e.y - y0);
+    return seen() / all;
   }
   // onkruid dat achter iets verstopt zit komt ergens anders te staan, en voor een klusje staat er altijd genoeg
   _fixWeeds() {
@@ -397,7 +403,7 @@ export class Game {
     }
     this.tool = id;
     if (id === 'seeds' && !(this.state.seeds[this.seedKind] > 0)) { const k = CROP_KEYS.find((q) => this.state.seeds[q] > 0); if (k) this.seedKind = k; }
-    const names = { hand: 'Hand: oogsten, kippen aaien, dingen pakken', hoe: 'Schoffel: maak de grond los om in te zaaien', can: 'Gieter: water geven (vul hem bij de regenton)', seeds: `${cap(CROPS[this.seedKind].seeds)}\n(tik nog eens voor andere zaadjes)`, vacuum: 'Stofzuiger: loop in huis over de stofwolkjes' };
+    const names = { hand: 'Hand: oogsten, kippen aaien, dingen pakken', hoe: 'Schoffel: maak de grond los om in te zaaien', can: 'Gieter: water geven (vul hem bij de regenton)', seeds: `${cap(CROPS[this.seedKind].seeds)}\n(tik nog eens voor andere zaadjes)`, vacuum: 'Stofzuiger: loop in huis over de hoopjes vuil' };
     this.hud.msg(names[id], 2);
   }
 
@@ -617,17 +623,6 @@ export class Game {
   _drawSter(ctx, x, y, t) { ctx.globalAlpha = Math.min(1, (2.2 - t) * 3); ster(ctx, 'klein', t < 0.9 ? Math.floor(t * 18) % 8 : 0, x, y, Math.min(1, t * 6)); if (t > 0.9) for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.785, d = 8 + (t - 0.9) * 12; if (t < 1.6) vonk(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, t < 1.25 ? 2 : 1, '#ffe868'); } ctx.globalAlpha = 1; }
   _hearts(x, y) { for (let i = 0; i < 3; i++) this.particles.push({ x: x + (i - 1) * 5, y, vx: (i - 1) * 6, vy: -18, t: 1.0, heart: true }); }
 
-  _drawDust(ctx, cx, cy) {
-    const c = this.state.chores; if (!c) return;
-    for (const d of c.dust) {
-      const x = d.x - cx, y = d.y - cy; if (x < -6 || y < -6 || x > this.vw || y > this.vh) continue;
-      ctx.fillStyle = '#8a847a'; ctx.fillRect(x - 3, y - 1, 6, 3); ctx.fillRect(x - 2, y - 2, 4, 5);
-      ctx.fillStyle = '#c8c2b6'; ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y + 1, 1, 1);
-      ctx.fillStyle = '#5a544a'; ctx.fillRect(x + (d.seed % 3) - 1, y + 2, 1, 1);
-    }
-    ctx.globalAlpha = 1;
-  }
-
   // kopen kan overal, dus er kan iets groots precies op Hans terechtkomen: dan stapt hij naar de dichtstbijzijnde vrije plek
   _opzij() {
     const p = this.player, f = this.floors[this.floorIdx]; if (p.sit || this._fits(f, p.x, p.y)) return;
@@ -722,7 +717,7 @@ export class Game {
       if (vac && c) {
         const [fx, fy] = this._front(8), [nx, ny] = this._front(17);
         const before = c.dust.length;
-        c.dust = c.dust.filter((d) => Math.hypot(d.x - fx, d.y - (fy + 4)) > 9 && Math.hypot(d.x - nx, d.y - (ny + 4)) > 9); // vlak voor je voeten of onder de zuigmond
+        c.dust = c.dust.filter((d) => { const ver = Math.hypot(d.x - fx, d.y - (fy + 4)) > 11 && Math.hypot(d.x - nx, d.y - (ny + 4)) > 11; if (!ver) this.vuil.zuig(d); return ver; }); // vlak voor je voeten of onder de zuigmond
         if (c.dust.length < before) { this._gain(1); this.prog.ev('dust', before - c.dust.length); this.sound.sfx('dust'); s.energy = Math.max(0, s.energy - 0.5); if (c.dust.length === 0) this._choreDone('Het hele huis is gestofzuigd!', 'vacuumed'); }
       }
     } else if (this.sound) this.sound.vacuum(false);
@@ -736,7 +731,7 @@ export class Game {
     this.sound.update(dt, inHouse ? 1 : 0); this.sound.attic = this.floorIdx === ZOLDER; this.sound.diep = this.caves.in;
 
     const hour = s.time / 60;
-    this.projects.update(dt); this.land.update(dt); this.season.update(dt); this.chickens.update(dt, p, hour >= 20.5 || hour < 6 || (this.weather.k > 0.6 && !!this.weather.now && this.weather.now.storm), s.fed);
+    this.vuil.update(dt); this.projects.update(dt); this.land.update(dt); this.season.update(dt); this.chickens.update(dt, p, hour >= 20.5 || hour < 6 || (this.weather.k > 0.6 && !!this.weather.now && this.weather.now.storm), s.fed);
     if (this.phase === 'play' && !inHouse && Math.random() < dt * 0.06) this.sound.sfx('cluck');
     for (const cr of this.critters) {
       cr.t += dt;
