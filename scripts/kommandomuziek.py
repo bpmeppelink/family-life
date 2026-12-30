@@ -1,0 +1,117 @@
+# Muziek van de shooter, zelf geschreven: een eigen stuk per level, een eindbaasstuk, een menustuk en een overwinning. Stijl: marskoper, slapbas en rockgitaar door elkaar.
+# Klinkt met FluidR3 GM (MIT-licentie). Nodig: pip install mido; fluidsynth, fluid-soundfont-gm, ffmpeg. Gebruik: python3 scripts/kommandomuziek.py [mars baas menu winst haven valk]
+import sys
+bron = open('scripts/flippermuziek.py').read(); exec(bron[:bron.index('# ---- 1.')]) # zelfde gereedschap als bij de flipperkast
+TRP, BRS, TUB, BAS, GTR, KOR, HIT, ACC, STR = 0, 1, 2, 3, 4, 5, 6, 7, 8; DR = 9
+AK = {'Am': 'A C E', 'Dm': 'D F A', 'E': 'E G# B', 'F': 'F A C', 'G': 'G B D', 'C': 'C E G', 'Bb': 'A# D F', 'B7': 'B D# A', 'Em': 'E G B', 'Gm': 'G A# D', 'A': 'A C# E'}
+def band(s, trp=100, gtr=84): [s.stem(*a) for a in ((TRP, 56, trp, 52, 55), (BRS, 61, 92, 76, 55), (TUB, 58, 104, 64, 25), (BAS, 36, 112, 64, 10), (GTR, 30, gtr, 34, 35), (KOR, 52, 96, 88, 85), (HIT, 55, 96, 64, 70), (ACC, 21, 88, 98, 40), (STR, 48, 74, 28, 75), (DR, 0, 114, 64, 35))]
+def rol(s, t, l, v0=60, v1=112): k = int(l * 8); [s.noot(DR, SNARE, t + i / 8, .1, v0 + (v1 - v0) * i / k) for i in range(k)]
+def marsdrum(s, m, vol=1, vul=False):
+    t = m * 4
+    for q in (0, 1, 2, 3): s.noot(DR, KICK, t + q, .2, 112 if q % 2 == 0 else 98); s.noot(DR, HH, t + q + .5, .1, 84)
+    for q, v in ((.5, 74), (.75, 66), (1, 116), (1.5, 78), (1.75, 70), (2.5, 74), (2.75, 66), (3, 118), (3.5, 84), (3.75, 88)): s.noot(DR, SNARE, t + q, .1, v)
+    if vol > 1: [s.noot(DR, OH if q == 3 else HH, t + q, .1, 92) for q in range(4)]
+    if vul: [s.noot(DR, d, t + 2 + i / 4, .2, 98 + i * 3) for i, d in enumerate((SNARE, SNARE, TOM1, TOM1, TOM2, TOM2, 41, 41))]
+def laag(a): r = n(AK[a].split()[0] + '2'); return r - 12 * (r > 43)
+def slap(s, m, a, druk=True): # slapbas: grondtoon, octaaf en een loopje
+    t, r = m * 4, laag(a); kw = 6 if a == 'B7' else 7; rij = ((0, 0, .4), (.75, 0, .2), (1, 12, .3), (1.5, 0, .2), (1.75, 0, .2), (2, kw, .3), (2.5, 12, .3), (3, 0, .3), (3.25, 10, .2), (3.5, 12, .3)) if druk else ((0, 0, .5), (1, 7, .5), (2, 0, .5), (3, 7, .5)); [s.noot(BAS, r + p, t + q, d, 112 if p != 0 or q == 0 else 100) for q, p, d in rij]
+def tonen(a, o=4, top=71): return sorted(n(x + str(o)) - 12 * (n(x + str(o)) > top) for x in AK[a].split())
+def koper(s, m, a, plek=(.5, 1.5, 2.5, 3.5), v=86, d=.25): [s.noot(BRS, p, m * 4 + q, d, v) for q in plek for p in tonen(a)]
+def powerriff(s, m, a, pat, v=96): r = n(AK[a].split()[0] + '3'); r -= 12 * (r > 52); [(s.noot(GTR, r + p, m * 4 + q, d, v), s.noot(GTR, r + p + 7, m * 4 + q, d, v - 8)) for q, p, d in pat]
+def hit(s, t, a, v=112): [s.noot(HIT, p, t, .6, v) for p in tonen(a, 3, 60)[:2]]; s.noot(DR, CRASH, t, 1, 112)
+CHUG = [(i / 2, 0, .2) for i in range(8)]; GAL = [(q + d, 0, .16) for q in range(4) for d in (0, .5, .75)]
+wat = sys.argv[1:] or ['mars', 'baas', 'menu', 'winst', 'haven', 'valk']
+if 'mars' in wat: # ---- level 1: Operatie IJzeren Vuist, la klein, 156. Winterse mars met accordeon en een brommend mannenkoor
+    s = Stuk(156, 36); band(s); form = 'Am Am Am E  Am Am Dm Am F G Am E  Am Am Dm F G E Am Am  C G Am E F C Dm E  Am F G Am Am F E E'.split()
+    for m, a in enumerate(form):
+        t = m * 4; intro = m < 4
+        if intro: rol(s, t, 1.5 if m < 3 else 4, 64, 100 if m < 3 else 122); hit(s, t, a, 118); s.noot(TUB, laag(a), t, 1, 112); [s.noot(KOR, p - 12, t, 1.4, 110) for p in tonen(a)]; [s.noot(DR, KICK, t + q, .2, 110) for q in (0, 2)]; [s.noot(47 and TUB, laag(a) + q2, t + q, .4, 100) for q, q2 in ((2, 0), (2.5, 0), (3, 0))]; continue
+        marsdrum(s, m, 2 if m >= 28 else 1, m % 8 == 3); slap(s, m, a); koper(s, m, a) if not 20 <= m < 28 else koper(s, m, a, (0, 1.5, 3), 74, .5)
+        for q in (0, 2): s.noot(TUB, laag(a) + (7 if q else 0) - (12 if q and laag(a) + 7 > 47 else 0), t + q, .7, 100)
+        if m % 8 == 4: hit(s, t, a)
+        if 12 <= m < 20: [s.noot(KOR, p - 12, t + q, .5, 104) for q in (0, 2) for p in tonen(a)] # koor stampt mee
+        if m >= 28: powerriff(s, m, a, GAL, 92)
+        elif m >= 12: powerriff(s, m, a, CHUG, 70)
+        if 20 <= m < 28: [s.noot(STR, p + 12, t, 3.9, 70) for p in tonen(a)]
+    A = 'A4:.75 A4:.25 E5:1 D5:.5 C5:.5 B4:.5 C5:.5 | A4:1 E4:1 A4:.5 B4:.5 C5:.5 E5:.5 | F5:1.5 E5:.5 D5:.5 E5:.5 F5:.5 A5:.5 | E5:2 r:.5 C5:.5 D5:.5 E5:.5 | '
+    s.wijs(TRP, 4, A + 'F5:.75 F5:.25 C5:1 F5:.5 G5:.5 A5:1 | G5:.75 G5:.25 D5:1 G5:.5 A5:.5 B5:1 | C6:1 B5:.5 A5:.5 E5:1 C5:1 | B4:.5 C5:.5 D5:.5 E5:.5 G#5:1 E5:1', 108, leg=.86)
+    s.wijs(TRP, 12, A + 'A5:.75 A5:.25 G5:.5 F5:.5 G5:1 C5:1 | B4:.5 D5:.5 G5:.5 F5:.5 E5:.5 D5:.5 B4:1 | A4:.5 C5:.5 E5:1 A5:2 | A5:.5 r:.5 A5:.5 r:.5 A5:1 r:1'.replace('| A5:.5 r:.5', '| A5:.5 r:.5').replace('A5:.75 A5:.25 G5:.5 F5:.5 G5:1 C5:1', 'A5:.75 A5:.25 G5:.5 F5:.5 G5:1 D5:1 | G#4:.5 B4:.5 E5:1 D5:.5 C5:.5 B4:1').replace('B4:.5 D5:.5 G5:.5 F5:.5 E5:.5 D5:.5 B4:1 | A4', 'A4'), 110, leg=.86)
+    s.wijs(ACC, 20, 'G5:.5 E5:.5 G5:.5 C6:.5 B5:.5 A5:.5 G5:1 | D5:.5 G5:.5 B5:.5 G5:.5 D6:1 B5:1 | C6:.5 B5:.5 A5:.5 B5:.5 C6:.5 A5:.5 E5:1 | G#5:.5 A5:.5 B5:.5 G#5:.5 E5:2 | A5:.5 F5:.5 A5:.5 C6:.5 D6:.5 C6:.5 A5:1 | G5:.5 E5:.5 G5:.5 C6:.5 E6:1 C6:1 | D6:.5 C6:.5 A5:.5 F5:.5 A5:.5 D5:.5 F5:1 | E5:.5 F5:.5 E5:.5 D5:.5 B4:.5 D5:.5 E5:1', 104, leg=.8)
+    s.wijs(TRP, 20, 'E5:4 | D5:4 | C5:4 | B4:4 | C5:4 | E5:4 | F5:4 | E5:2 G#5:2', 70)
+    s.wijs(TRP, 28, 'E5:1.5 A5:.5 C6:1 B5:.5 A5:.5 | A5:1.5 F5:.5 C5:1 F5:1 | G5:1.5 D5:.5 B5:1 A5:.5 G5:.5 | E5:3 r:1 | E5:1.5 A5:.5 C6:1 B5:.5 A5:.5 | F5:1 A5:1 C6:1 A5:1 | B5:1.5 G#5:.5 E5:2 | E5:.25 E5:.25 E5:.5 G#5:.25 G#5:.25 G#5:.5 B5:.25 B5:.25 B5:.5 E6:1', 112, leg=.88)
+    s.wijs(BRS, 28, 'C5:1.5 E5:.5 E5:1 D5:.5 C5:.5 | C5:1.5 A4:.5 A4:1 C5:1 | B4:1.5 G4:.5 D5:1 C5:.5 B4:.5 | C5:3 r:1 | C5:1.5 E5:.5 E5:1 D5:.5 C5:.5 | C5:1 F5:1 A5:1 F5:1 | E5:1.5 B4:.5 G#4:2 | B4:.25 B4:.25 B4:.5 E5:.25 E5:.25 E5:.5 G#5:.25 G#5:.25 G#5:.5 B5:1', 92, leg=.88); s.bewaar('kommando-1', -16)
+if 'baas' in wat: # ---- eindbaas: mi klein, 174, zware gitaren, pauken en koperstoten
+    s = Stuk(174, 24); band(s, 104, 104); form = 'Em Em Em F  Em Em Em F  Em Em G F Am C B7 B7  Em F Em F Am G F B7'.split()
+    for m, a in enumerate(form):
+        t = m * 4; r = laag(a); L = m >= 4
+        [s.noot(BAS, r + (12 if i % 4 == 3 else 0), t + i / 2, .4, 112) for i in range(8)]; powerriff(s, m, a, GAL if m % 4 != 3 else [(0, 0, .5), (.75, 0, .5), (1.5, 1, .5), (2, 0, .3), (2.5, 0, .3), (3, 3, .3), (3.5, 1, .3)], 104)
+        for q in range(4): s.noot(DR, KICK, t + q, .2, 116); s.noot(DR, KICK, t + q + .5, .1, 96); s.noot(DR, SNARE, t + q + .5 if False else t + q, .1, 116 if q % 2 else 0) if q % 2 else None; s.noot(DR, OH if L else HH, t + q, .1, 88); s.noot(DR, HH, t + q + .5, .1, 74)
+        [s.noot(TUB, r, t + q, .5, 108) for q in (0, 1.5, 3)]
+        if m % 4 == 0: hit(s, t, a, 122)
+        if m % 4 == 3: [s.noot(DR, d, t + 2 + i / 4, .2, 104 + i * 2) for i, d in enumerate((SNARE, SNARE, TOM1, TOM1, TOM2, TOM2, 41, 41))]
+        if m >= 16: [s.noot(KOR, p - 12, t, 3.8, 104) for p in tonen(a)]; [s.noot(STR, p + 12, t + i / 2, .4, 84) for i in range(8) for p in (tonen(a)[i % 3],)]
+        else: [s.noot(KOR, p - 12, t + q, .4, 110) for q in ((0,) if m % 2 == 0 else (0, 2, 2.5)) for p in tonen(a)]
+    s.wijs(BRS, 4, 'E4:1.5 E4:.5 G4:1 F4:1 | E4:1.5 B4:.5 A#4:1 A4:1 | G4:1.5 E4:.5 G4:1 A#4:1 | A4:1 F4:1 C5:2', 112); s.wijs(TRP, 4, 'E5:1.5 E5:.5 G5:1 F5:1 | E5:1.5 B5:.5 A#5:1 A5:1 | G5:1.5 E5:.5 G5:1 A#5:1 | A5:1 F5:1 C6:2', 106)
+    s.wijs(TRP, 8, 'B5:2 G5:1 E5:1 | F#5:1 G5:.5 F#5:.5 E5:2 | D5:1 G5:1 B5:1 D6:1 | C6:2 A5:2 | E5:1 A5:1 C6:1 B5:.5 A5:.5 | G5:2 E5:2 | D#5:1 F#5:1 A5:1 B5:1 | B5:.5 B5:.5 B5:.5 B5:.5 D#6:2', 112)
+    s.wijs(BRS, 16, 'E4:.5 E4:.5 E4:1 B4:2 | F4:.5 F4:.5 F4:1 C5:2 | E4:.5 E4:.5 E4:1 B4:2 | F4:.5 F4:.5 F4:1 C5:2 | A4:1 C5:1 E5:2 | G4:1 B4:1 D5:2 | F4:1 A4:1 C5:2 | D#5:1 B4:1 F#4:1 B4:1', 112); s.bewaar('kommando-baas', -15.5)
+if 'menu' in wat: # ---- menu: trom, tuba en een sluipend loopje
+    s = Stuk(112, 8); band(s); form = 'Am Am F E Am Am F E'.split()
+    for m, a in enumerate(form):
+        t = m * 4; slap(s, m, a, m >= 4); [s.noot(DR, SNARE, t + q, .1, v) for q, v in ((0, 96), (.5, 60), (.75, 66), (1, 90), (1.5, 60), (1.75, 66), (2, 96), (2.25, 60), (2.5, 66), (2.75, 72), (3, 100), (3.5, 84))]; [s.noot(DR, KICK, t + q, .2, 96) for q in (0, 2)]; [s.noot(STR, p, t, 3.8, 70) for p in tonen(a)]; [s.noot(KOR, p - 12, t, 3.8, 74) for p in tonen(a)] if m >= 4 else None
+    s.wijs(TRP, 0, 'r:4 | E4:.5 A4:.5 B4:.5 C5:.5 E5:2 | F5:1.5 E5:.5 C5:1 A4:1 | B4:3 r:1 | A4:1.5 C5:.5 E5:2 | A5:1.5 G5:.5 E5:2 | F5:1 E5:.5 D5:.5 C5:1 D5:1 | E5:3 r:1', 88); s.bewaar('kommando-menu', -18)
+if 'winst' in wat: # ---- missie volbracht: fanfare en dan rustig doormarcheren
+    s = Stuk(144, 8); band(s); form = 'C F G C  C F G G'.split()
+    for m, a in enumerate(form): t = m * 4; marsdrum(s, m, 1, m == 7); slap(s, m, a, False); koper(s, m, a, (0, .75, 1.5, 2.5, 3) if m < 3 else (.5, 1.5, 2.5, 3.5), 98 if m < 4 else 66); hit(s, t, a) if m in (0, 3) else None
+    s.wijs(TRP, 0, 'G4:.25 G4:.25 G4:.5 C5:1 E5:1 G5:1 | A5:1.5 G5:.5 F5:1 A5:1 | B5:1 A5:.5 B5:.5 D6:2 | C6:3 r:1 | E5:1 G5:.5 E5:.5 C5:1 G4:1 | A4:1 C5:.5 F5:.5 A5:2 | G5:1 F5:.5 D5:.5 B4:1 D5:1 | G4:.5 A4:.5 B4:.5 D5:.5 G5:1 r:1', 112, leg=.88); s.bewaar('kommando-winst', -16)
+VIO, KOT, TAI, HAK = 10, 11, 12, 13 # knievedel, plankciter, grote trom, hakkebord
+def oost(s, vio=104): [s.stem(*a) for a in ((VIO, 110, vio, 74, 70), (KOT, 107, 104, 26, 60), (TAI, 116, 116, 64, 55), (HAK, 15, 98, 96, 60))]
+def trom(s, t, pat, p=45): [s.noot(TAI, p + h, t + q, .4, v) for q, h, v in pat]
+VIJF = {'Dm': 'D F G A C', 'C': 'C D E G A', 'Bb': 'A# C D F G', 'F': 'F G A C D', 'Gm': 'G A# C D F', 'A': 'A C# E G A', 'Am': 'A C D E G'}
+def tokkel(s, c, m, a, v, stap=.25, o=4): # loopje over de vijf tonen van het akkoord, op en neer
+    r = [n(x + str(o)) for x in VIJF[a].split()]; r = [x + 12 if i and x < r[0] else x for i, x in enumerate(r)]; r += [x + 12 for x in r]; g = (0, 2, 4, 5, 7, 5, 4, 2, 3, 5, 7, 8, 7, 5, 3, 1); [s.noot(c, r[g[int(i * stap * 4) % 16 if stap >= .25 else i % 16]], m * 4 + i * stap, stap * 1.6, v + (10 if i % 4 == 0 else 0)) for i in range(int(4 / stap))]
+if 'haven' in wat: # ---- level 2: Operatie Rode Haven, re klein in vijf tonen, 148. Funkrock met grote trommen, hakkebord en knievedel
+    s = Stuk(148, 36); band(s, 98, 98); oost(s); form = 'Dm Dm Dm A  Dm Dm C Dm Bb C Dm A  Dm Dm C Dm Bb C A Dm  Gm Dm Bb F Gm Dm Bb A  Dm C Bb F Gm Dm A A'.split()
+    RIFF = ((0, 0, .3), (.5, 0, .15), (.75, 12, .2), (1.25, 10, .2), (1.5, 12, .2), (2, 0, .3), (2.5, 3, .2), (2.75, 5, .2), (3.25, 5, .15), (3.5, 7, .2), (3.75, 10, .2))
+    for m, a in enumerate(form):
+        t = m * 4; r = laag(a); stil = 20 <= m < 28
+        if m < 4:
+            trom(s, t, ((0, -5, 122), (.75, 0, 96), (1.5, 0, 104), (2, -5, 118), (2.5, 2, 96), (3, 2, 104), (3.5, 4, 110))); hit(s, t, a, 116) if m in (0, 2) else None
+            if m > 0: [s.noot(BAS, r + p, t + q, d, 112) for q, p, d in RIFF]
+            if m > 1: tokkel(s, HAK, m, a, 84); [s.noot(DR, HH, t + i / 2, .1, 84) for i in range(8)]
+            if m == 3: rol(s, t + 2, 2, 74, 124)
+            continue
+        [s.noot(BAS, r + min(p, 12) if a != 'A' or p not in (3, 10) else r + 12, t + q, d, 114 if q in (0, 2) else 100) for q, p, d in (RIFF if not stil else ((0, 0, 1.4), (1.5, 0, .4), (2, 7, 1), (3, 12, .5), (3.5, 7, .4)))]
+        for q, v in ((0, 118), (.75, 90), (2.25, 104), (2.5, 112)) if not stil else ((0, 108), (2.5, 92)): s.noot(DR, KICK, t + q, .2, v)
+        for q in (1, 3): s.noot(DR, SNARE if not stil else RIM, t + q, .1, 120 if not stil else 96)
+        if not stil: [s.noot(DR, SNARE, t + q, .1, v) for q, v in ((1.75, 56), (2.75, 60), (3.75, 74))]
+        for i in range(16 if m >= 28 else 8): st = 4 / (16 if m >= 28 else 8); s.noot(DR, OH if i * st in (3.5,) else HH, t + i * st, .1, 92 if (i * st) % 1 == 0 else 70)
+        trom(s, t, ((0, -5, 104), (1.5, 0, 84), (2.5, -5, 96), (3.5, 2, 84)) if m % 4 != 3 else ((0, -5, 112), (1, 0, 96), (1.5, 0, 100), (2, 2, 108), (2.25, 2, 90), (2.5, 2, 110), (3, 4, 116), (3.25, 4, 96), (3.5, 4, 120)))
+        if m % 8 == 4: hit(s, t, a, 118)
+        if stil: tokkel(s, KOT, m, a, 80); [s.noot(STR, p, t, 3.9, 74) for p in tonen(a)]
+        elif m >= 28: powerriff(s, m, a, ((0, 0, .45), (.75, 0, .2), (1.5, 0, .3), (2, 0, .2), (2.5, 0, .4), (3.25, 0, .2), (3.5, 0, .4)), 104); tokkel(s, HAK, m, a, 80); [s.noot(KOR, p - 12, t + q, 1.8, 100) for q in (0, 2) for p in tonen(a)]
+        else: koper(s, m, a, (.75, 2.75) if m % 2 == 0 else (.75, 1.5, 2.75, 3.5), 90, .2); powerriff(s, m, a, ((0, 0, .3), (.75, 0, .15), (1.5, 0, .15), (2, 0, .3), (2.75, 0, .15), (3.5, 0, .3)), 88 if m >= 12 else 66)
+    A = 'D5:.75 F5:.25 G5:.5 A5:1.5 G5:.5 F5:.5 | G5:.5 F5:.5 D5:1 C5:.5 D5:.5 F5:1 | E5:.75 G5:.25 A5:.5 G5:1.5 E5:.5 C5:.5 | D5:3 r:1 | '
+    s.wijs(TRP, 4, A + 'F5:.75 G5:.25 A#5:.5 A5:1.5 G5:.5 F5:.5 | G5:.5 A5:.5 C6:1 A5:.5 G5:.5 E5:1 | F5:.5 G5:.5 A5:1 D6:1 C6:.5 A5:.5 | A5:1 G5:.5 E5:.5 C#5:1 A4:1', 108, leg=.84)
+    s.wijs(HAK, 7, 'r:1 D6:.25 C6:.25 A5:.25 G5:.25 F5:.25 G5:.25 A5:.25 C6:.25 D6:1', 104); s.wijs(HAK, 15, 'r:1 A5:.25 C6:.25 D6:.25 F6:.25 G6:.25 F6:.25 D6:.25 C6:.25 A5:1', 104)
+    s.wijs(TRP, 12, A + 'D6:.75 C6:.25 A#5:.5 F5:1.5 G5:.5 A#5:.5 | C6:.75 A5:.25 G5:.5 E5:1.5 G5:.5 A5:.5 | C#6:1 A5:.5 G5:.5 E5:1 A5:1 | D6:.5 r:.5 D6:.5 r:.5 D6:1 r:1', 112, leg=.84); s.wijs(HAK, 12, A + 'D6:.75 C6:.25 A#5:.5 F5:1.5 G5:.5 A#5:.5 | C6:.75 A5:.25 G5:.5 E5:1.5 G5:.5 A5:.5 | C#6:1 A5:.5 G5:.5 E5:1 A5:1 | D6:.5 r:.5 D6:.5 r:.5 D6:1 r:1', 84)
+    s.wijs(VIO, 20, 'D5:1.5 F5:.5 G5:2 | A5:1.5 G5:.5 F5:1 D5:1 | F5:1.5 G5:.5 A#5:1 A5:.5 G5:.5 | A5:3 C6:1 | D6:1.5 C6:.5 A#5:1 G5:1 | A5:1.5 F5:.5 D5:2 | D5:.5 F5:.5 G5:.5 A5:.5 A#5:1 D6:1 | C#6:2 E6:2', 108, leg=1.02)
+    K = 'D6:1 A5:.5 C6:.5 D6:.5 F6:.5 D6:1 | C6:1 G5:.5 A5:.5 C6:.5 D6:.5 E6:1 | D6:1 A#5:.5 C6:.5 D6:1 F6:1 | C6:1.5 A5:.5 F5:1 C6:1 | A#5:.75 A5:.25 G5:.5 A#5:.5 D6:1 C6:.5 A#5:.5 | A5:1 F5:.5 G5:.5 A5:1 D6:1 | C#6:.5 C#6:.5 A5:1 E6:.5 E6:.5 C#6:1 | A5:.25 A5:.25 A5:.5 C#6:.25 C#6:.25 C#6:.5 E6:.25 E6:.25 E6:.5 A5:1'
+    s.wijs(TRP, 28, K, 110, leg=.88); s.wijs(VIO, 28, K, 92); s.wijs(BRS, 28, K, 88, tr=-12, leg=.88); s.bewaar('kommando-2', -16)
+if 'valk' in wat: # ---- eindbaas level 2: de helikopter, la klein, 180. Trommen als rotorbladen, jagende gitaar en hakkebord
+    s = Stuk(180, 32); band(s, 104, 108); oost(s, 108); form = 'Am Am Am Bb  Am Am F G Am Am Bb E  Am C G F Dm Am Bb E  Am Bb Am Bb F G Bb E  Am G F E'.split()
+    for m, a in enumerate(form):
+        t = m * 4; r = laag(a); los = 20 <= m < 24
+        [s.noot(BAS, r + (12 if i in (3, 6) else 0), t + i / 2, .42, 114 if i % 4 == 0 else 102) for i in range(8)]
+        [s.noot(TAI, 40 + (5 if i % 4 == 2 else 0), t + i / 4, .2, 112 if i % 4 == 0 else 70 + 8 * (i % 2 == 0)) for i in range(16)] # de rotor
+        if not los: powerriff(s, m, a, GAL if m % 4 != 3 else [(0, 0, .4), (.5, 0, .2), (1, 3, .4), (1.5, 1, .2), (2, 0, .4), (2.5, -2, .2), (3, 0, .3), (3.5, 1, .3)], 106)
+        for q in range(4): s.noot(DR, KICK, t + q, .2, 118); s.noot(DR, HH, t + q + .5, .1, 78); s.noot(DR, OH if m >= 4 else HH, t + q, .1, 86)
+        if m >= 2: [s.noot(DR, SNARE, t + q, .1, 122) for q in (1, 3)]
+        if m % 4 == 0: hit(s, t, a, 122)
+        if m % 4 == 3: [s.noot(DR, d, t + 2 + i / 4, .2, 104 + i * 2) for i, d in enumerate((SNARE, SNARE, TOM1, TOM1, TOM2, TOM2, 41, 41))]
+        if 12 <= m < 20 or m >= 28: [s.noot(KOR, p - 12, t, 3.8, 108) for p in tonen(a)]
+        elif not los: koper(s, m, a, (0, 1.5) if m % 2 == 0 else (0, .75, 1.5, 2.5, 3), 100, .25)
+    s.wijs(HAK, 0, ' | '.join(['A5:.25 E5:.25 C6:.25 A5:.25 E6:.25 C6:.25 A5:.25 E5:.25'.replace(':.25', ':.25') + ' G5:.25 A5:.25 C6:.25 D6:.25 E6:.25 D6:.25 C6:.25 A5:.25'] * 3) + ' | A#5:.25 F5:.25 D6:.25 A#5:.25 F6:.25 D6:.25 A#5:.25 F5:.25 F6:.5 D6:.5 A#5:1', 96)
+    s.wijs(TRP, 4, 'A5:1.5 G5:.5 E5:1 A5:1 | C6:1 A5:.5 G5:.5 A5:2 | A5:1 C6:1 F6:1 E6:.5 C6:.5 | D6:1.5 B5:.5 G5:2 | A5:1.5 G5:.5 E5:1 A5:1 | C6:1 D6:.5 C6:.5 A5:2 | A#5:1 D6:1 F6:1 D6:1 | E6:.5 E6:.5 G#5:.5 B5:.5 E6:2', 112, leg=.88)
+    H = 'E6:2 C6:1 A5:1 | G5:1 C6:1 E6:2 | D6:1.5 B5:.5 G5:1 B5:1 | C6:1 A5:1 F5:2 | A5:1 D6:1 F6:1 E6:.5 D6:.5 | E6:2 C6:1 A5:1 | A#5:1 D6:1 F6:2 | E6:1 D6:.5 B5:.5 G#5:2'; s.wijs(VIO, 12, H, 112); s.wijs(TRP, 12, H, 96, leg=.9)
+    s.wijs(BRS, 20, 'A3:.5 A3:.5 C4:.5 D4:.5 E4:1 r:1 | A#3:.5 A#3:.5 D4:.5 F4:.5 A#4:1 r:1 | A3:.5 A3:.5 C4:.5 D4:.5 E4:1 G4:1 | A#4:.5 A#4:.5 F4:.5 D4:.5 F4:2 | F4:1 A4:1 C5:2 | G4:1 B4:1 D5:2 | A#4:1 D5:1 F5:2 | E5:1 B4:1 G#4:2', 118); s.wijs(HAK, 24, 'F5:.25 A5:.25 C6:.25 A5:.25 F6:.25 C6:.25 A5:.25 C6:.25 F5:.25 A5:.25 C6:.25 A5:.25 F6:1 | G5:.25 B5:.25 D6:.25 B5:.25 G6:.25 D6:.25 B5:.25 D6:.25 G5:.25 B5:.25 D6:.25 B5:.25 G6:1 | A#5:.25 D6:.25 F6:.25 D6:.25 A#6:.25 F6:.25 D6:.25 F6:.25 A#5:.25 D6:.25 F6:.25 D6:.25 A#6:1 | E6:.5 B5:.5 G#5:.5 B5:.5 E6:2', 98)
+    s.wijs(TRP, 28, 'A5:1 C6:.5 E6:.5 A6:2 | G6:1 D6:.5 B5:.5 D6:2 | F6:1 C6:.5 A5:.5 C6:2 | E6:.25 E6:.25 E6:.5 G#5:.25 G#5:.25 G#5:.5 B5:.25 B5:.25 B5:.5 E6:1', 114, leg=.9); s.bewaar('kommando-valk', -15.5)

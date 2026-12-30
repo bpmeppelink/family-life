@@ -95,7 +95,7 @@ function frame(now) {
   last = now;
   if (!running) { title.t += Math.max(0, dt); title.render(); return; }
   game.update(dt); music.play(game.wantsMusic, dt);
-  if (!(game.flipper && game.flipper.open && game.flipper.S) && !(game.poolspel && game.poolspel.open && game.poolspel.fond) && !(game.schaakspel && game.schaakspel.open && game.schaakspel.klaar)) game.render(); // de flipperkast, de pooltafel en het schaakbord vullen het hele scherm
+  if (!(game.flipper && game.flipper.open && game.flipper.S) && !(game.poolspel && game.poolspel.open && game.poolspel.fond) && !(game.schaakspel && game.schaakspel.open && game.schaakspel.klaar) && !(game.kommando && game.kommando.open && game.kommando.W)) game.render(); // de flipperkast, de pooltafel, het schaakbord en de shooter vullen het hele scherm
 }
 requestAnimationFrame(frame);
 

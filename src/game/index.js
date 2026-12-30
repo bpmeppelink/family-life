@@ -1,5 +1,6 @@
 // Family Life: Happy Home. 16-bit pixel-art van bovenaf: tuinieren, kippen en klusjes in huis.
 // Begint met verblindend zonlicht dat wegtrekt; je wordt wakker op het gras in de tuin van je nieuwe huis.
+import { KommandoKip } from './kommandokip.js';
 import { Brouwen } from './brouwen.js';
 import { BierHandel } from './bierhandel.js';
 import { ster, vonk } from './ster.js';
@@ -470,7 +471,7 @@ export class Game {
     const play = (key, at, rad, label, fn) => { const weg = this.drama.gone(key); if (weg) { add(STUDIO, at, rad, weg === 'kwijt' ? 'Lege standaard' : 'Laten maken', () => (weg === 'kwijt' ? this.hud.msg('Hier stond je rode gitaar. Iemand heeft hem meegenomen.', 3) : this.drama.repair(key))); return; } const left = (UNLOCK[key] || 0) - s.helped; if (left > 0) add(STUDIO, at, rad, LOCKED[key], () => { this.sound.sfx('bad'); this.hud.msg(`Dat heb je met Sabina afgesproken: eerst nog ${left === 1 ? 'één klusje' : `${left} klusjes`} voor haar, dan mag je ${DOING[key]}.`, 3.5); this.regina.soon(); }); else add(STUDIO, at, rad, label, fn); };
     play('bier', ST.bar, 1.5, 'Biertje tappen', () => this.hud.mini.play('bier', (st) => { this._gain(1 + st); this.prog.ev('bier'); this.hud.menus.ask('Een vers getapt biertje. Wat doe je ermee?', [{ label: 'Opdrinken', fn: () => this._drink() }, { label: 'Laten staan', fn: () => this.hud.msg('Je laat het biertje staan. Sabina zou trots zijn.', 2.5) }]); }));
     play('tv', ST.tv, 1.6, 'Tv kijken', () => this._watch(() => { s.energy = Math.min(100, s.energy + 8); fun('tv', 4, 2); this.prog.ev('tv'); }));
-    play('game', ST.arcade, 1.2, 'Gamen', () => this.hud.mini.play('kip', (n) => { s.record = Math.max(s.record || 0, n); fun('game', 3, Math.min(6, 1 + (n >> 2))); this.prog.ev('game'); }, { best: s.record || 0 }));
+    play('game', ST.arcade, 1.2, 'Gamen', () => this.startKommando((u) => { if (!u) return; s.record = Math.max(s.record || 0, u.score); fun('game', 3 + u.st, 2 + u.st * 2); this.prog.ev('game'); this.hud.msg(u.win ? `Missie volbracht! ${u.score.toLocaleString('nl-NL')} punten in Staalstorm.` : `${u.score.toLocaleString('nl-NL')} punten in Staalstorm. Volgende keer haal je de missie.`, 3); }));
     for (const [k, at, rad, l] of [['piano', ST.piano, 1.2, 'Piano spelen'], ['drums', ST.drums, 1.6, 'Drummen']]) if (!this.band.here) play(k, at, rad, l, () => { const mini = this.hud.mini, nr = (s.songs || {})[k] || 0, klaar = (st) => { s.songs = { ...s.songs, [k]: ((s.songs || {})[k] || 0) + 1 }; fun(k, (1 + st) * (this.projects.has('disco') ? 2 : 1), 1 + st * 2); this.prog.ev('jam', 1, k); };
       if (k !== 'drums') { mini.play('jam', klaar, { kind: k, nr }); return; }
       this.hud.menus.ask('Je kruipt achter het drumstel. Je mag met meerdere vingers tegelijk slaan.', [{ label: 'Nummer spelen', fn: () => mini.play('vingerdrum', klaar, { nr }) }, { label: 'Vrij drummen', fn: () => mini.play('vingerdrum', () => {}, { vrij: true }) }]); });
@@ -496,7 +497,8 @@ export class Game {
   get muted() { return localStorage.getItem('family-life-stil') === '1'; }
   setMuted(on) { localStorage.setItem('family-life-stil', on ? '1' : '0'); if (this.sound) this.sound.master.gain.value = on ? 0 : 0.9; if (this.music) this.music.sync(); }
   // binnen en buiten hebben elk hun eigen muziek; niet door de feestmuziek van de buren, de radio, de tv of je eigen instrument heen
-  get wantsMusic() { return !(this.flipper && this.flipper.open) && !(this.poolspel && this.poolspel.open) && !this.nacht.stil && !(this.floorIdx === TUIN && (this.party.in || this.party.k > 0.05)) && !this.under && !this.rooms.radio && !(this.tvOn >= 0) && !(this.hud.mini.game && /^(piano|drums|dans|band)$/.test(this.hud.mini.key || '')) ? (this.floorIdx === TUIN ? 'buiten' : 'binnen') : ''; }
+  startKommando(cb) { return (this.kommando ||= new KommandoKip(this)).start(cb); }
+  get wantsMusic() { return !(this.flipper && this.flipper.open) && !(this.kommando && this.kommando.open) && !(this.poolspel && this.poolspel.open) && !this.nacht.stil && !(this.floorIdx === TUIN && (this.party.in || this.party.k > 0.05)) && !this.under && !this.rooms.radio && !(this.tvOn >= 0) && !(this.hud.mini.game && /^(piano|drums|dans|band)$/.test(this.hud.mini.key || '')) ? (this.floorIdx === TUIN ? 'buiten' : 'binnen') : ''; }
   // ---------- koken ----------
   _cook(k) {
     const s = this.state, q = RECIPES[k];
