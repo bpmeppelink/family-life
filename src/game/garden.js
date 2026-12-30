@@ -109,7 +109,7 @@ export function buildGarden(f) {
   const S = (x, y, w, d) => [x - w / 2, y - d, x + w / 2, y];
   f.add(F.hydrangea(4, 26, 24), 9.1, 23.95, { solid: S(9.1, 23.95, 1.2, 0.7) });
   f.add(O.rainBarrel(), 10.5, 24.0, { solid: S(10.5, 24.0, 0.8, 0.5) });
-  f.add(O.wateringCan(), 11.35, 23.85, { solid: S(11.35, 23.8, 0.6, 0.4) });
+  f.canEntity = f.add(O.wateringCan(), 11.35, 23.85, { solid: S(11.35, 23.8, 0.6, 0.4) });
   f.add(F.zincPot('empty', 1, 0.9), 12.0, 23.85, { solid: S(12.1, 23.8, 1.0, 0.4) });
   f.add(F.zincPot('empty', 2, 1), 12.55, 23.95, {});
   f.add(O.picnicTable(), 10.0, 26.0, { solid: S(10.0, 26.0, 2.6, 1.2) });
