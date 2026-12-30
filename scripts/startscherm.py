@@ -45,8 +45,14 @@ bosrand(HZ + 11, 5, 200, 11, ['#3c3450', '#544c50', '#7c6c48'], '#e8b458')
 GR = ['#143428', '#1f4c2c', '#34692f', '#568838', '#86a43c', '#c4bc4c', '#f8dc78']; m = yy >= HZ + 5; dp = np.clip((yy - HZ - 5) / (H - HZ), 0, 1); zl = np.clip(1 - np.hypot((xx - ZON[0]) / 420, (yy - HZ) / 150), 0, 1)
 d.zet(m, d.trap(.34 + zl * .52 - dp * .12 + (d.ruis(60, 5, 8, 3) - .5) * .35 + (d.ruis(2.4, 2, 9) - .5) * (.12 + dp * .32), GR, .8))
 def sloot(y0, dik, buig):
-    c = y0 + np.sin(xx / 90 + buig) * 3 + (xx - 300) * .012 * buig; m = (yy >= c) & (yy < c + dik); d.zet(m, d.trap(.3 + np.clip(1 - np.abs(xx - ZON[0] - (yy - c) * 3) / 130, 0, 1) * .75 + (d.ruis(14, 1, 5) - .5) * .4, ['#50408c', '#94589c', '#e07c88', '#fcac78', '#ffdc90', '#fffbdc'])); d.zet((yy >= c - 2) & (yy < c), '#28502c'); d.zet((yy >= c + dik) & (yy < c + dik + 1), '#e4cc68')
-sloot(HZ + 14, 3, .4); sloot(HZ + 34, 6, -.7); sloot(HZ + 74, 10, .9)
+    c = y0 + np.sin(xx / 90 + buig) * 3 + (xx - 300) * .012 * buig; m = (yy >= c) & (yy < c + dik); d.zet(m, d.trap(.3 + np.clip(1 - np.abs(xx - ZON[0] - (yy - c) * 3) / 150, 0, 1) * .75 + (d.ruis(14, 1, 5) - .5) * .4, ['#50408c', '#94589c', '#e07c88', '#fcac78', '#ffdc90', '#fffbdc'])); d.zet((yy >= c - 2) & (yy < c), '#28502c'); d.zet((yy >= c + dik) & (yy < c + dik + 1), '#e4cc68')
+sloot(HZ + 14, 3, .4); sloot(HZ + 34, 6, -.7); br = np.clip((xx - 425) / 60, 0, 1); br = br * br * (3 - 2 * br); sloot(HZ + 74 + br * 15, 10 + br * 19, .5) # de voorste wordt rechts breed: de zon spiegelt er goud in, achter Hans en Sabina
+c = HZ + 74 + br * 15 + np.sin(xx / 90 + .5) * 3 + (xx - 300) * .006; water = (yy >= c) & (yy < c + 10 + br * 19); g = np.random.default_rng(6)
+for i in range(46): # rimpels, naar voren toe langer
+    x, k = 452 + g.random() * 110, g.random(); y = 322 + k * 30; q = water & (np.abs(yy - round(y)) < .5) & (np.abs(xx - x) < 3 + k * 8); d.zet(q, ['#e88c70', '#f4b078', '#b8709c'][i % 3], .85)
+def eend(x, y, s, kop, lijf): # eendje, zwemt naar kant s
+    d.rect(x - 5, y + 3, 11, 1, '#fffbdc'); d.ovaal(x, y, 5, 3, '#30182c'); d.ovaal(x, y, 4, 2, lijf); d.rect(x - 2, y - 1, 4, 1, '#e8d0b0'); d.ovaal(x + s * 4, y - 4, 2.4, 2.4, '#30182c'); d.ovaal(x + s * 4, y - 4, 1.5, 1.5, kop); d.rect(x + s * 6 + (s < 0) * -1, y - 4, 2, 1, '#f0a020')
+eend(463, 325, 1, '#2c8058', '#a89890'); eend(475, 334, 1, '#a87048', '#8c5c3c')
 def riet(x, y, n, z): # rietpluimen langs de sloot
     g = np.random.default_rng(z)
     for i in range(n): X = x + int(g.integers(-n, n)); h = int(g.integers(6, 15)); b = int(g.integers(-2, 3)); d.lijn(X, y + int(g.integers(3)), X + b, y - h, ['#1f4c2c', '#568838', '#c4bc4c'][i % 3]); i % 3 == 0 and d.rect(X + b, y - h - 3, 2, 5, '#7c4030')
@@ -55,11 +61,11 @@ def knotwilg(x, y, s, z):
     q.ovaal(30, 35, 8, 6, '#4c3028')
     for i in range(90): a = -math.pi / 2 + (g.random() - .5) * 3.3; r = 12 + g.random() * 12 + 5 * math.cos((a + math.pi / 2) * 1.2); q.lijn(30 + math.cos(a) * 3, 35, 30 + math.cos(a) * r, 35 + math.sin(a) * r * 1.1, ['#1f4c2c', '#568838', '#86a43c', '#e0cc5c'][int(np.clip(1.6 - math.cos(a) * -1.6 + g.random(), 0, 3))])
     q.a[30:37, 24:37][q.al[30:37, 24:37] == 0] = 0; b = los.pixels(q.img(), round(60 * s), round(74 * s), 20); d.zet(d.el(x - 14 * s, y, 26 * s, 3 * s), '#1c4030', .5); leg(b, x - b.w / 2, y - b.h + 2)
-for x, y, n in ((60, 276, 9), (196, 273, 7), (330, 276, 10), (520, 275, 8), (118, 312, 14), (300, 308, 12), (404, 306, 14)): riet(x, y, n, x)
+for x, y, n in ((60, 276, 9), (196, 273, 7), (330, 276, 10), (520, 275, 8), (118, 312, 14), (300, 308, 12), (446, 316, 7), (586, 326, 8)): riet(x, y, n, x)
 g = np.random.default_rng(12) # boterbloemen, klaver en graspollen; naar voren toe groter
 for i in range(900):
     y = HZ + 16 + g.random() ** .7 * 150; x = g.random() * 620; k = (y - HZ) / 150
-    if d.a[int(y), int(x), 2] > d.a[int(y), int(x), 1]: continue
+    if d.a[int(y), int(x), 2] > d.a[int(y), int(x), 1] or water[int(y), int(x)]: continue
     if i % 3: d.rect(x, y, 1, 1 + k * 3, '#c4bc4c' if i % 2 else '#1f4c2c'); d.rect(x + 1, y + 1, 1, k * 2, '#86a43c')
     else: d.rect(x, y, 1 + (k > .45), 1 + (k > .6), ['#ffe470', '#fff4e0', '#f8a0b0'][i // 3 % 3])
 for x, y, w, h, z, sp in KOEIEN: # koeien met lange schaduwen, van de zon af
@@ -161,9 +167,9 @@ for i in range(30):
 # avondkleur: iets warmer bij de zon, donkerder in de hoeken
 v = np.clip(np.hypot((xx - 480) / 620, (yy - 230) / 330) - .55, 0, 1); d.a *= (1 - np.floor(v * 9 + d.b * .8)[..., None] / 9 * .55); d.gloed(*ZON, 260, '#3c1c08', .55, 7)
 # Hans en Sabina, hele figuren op schaal met de deuren (startpaar.py)
-wie = sys.argv[2] if len(sys.argv) > 2 else 'voor'; q = startpaar.PAAR[wie]()
-if wie == 'voor': # vooraan in de tuin, dichter bij ons dan de gevel en dus een kwart groter
-    d.gloed(518, 372, 96, '#6c4418', .62, 6); d.zet(d.el(520, 412, 72, 6), '#0c2420', .55); leg(q, 519 - q.w / 2, 416 - q.h)
+wie = sys.argv[2] if len(sys.argv) > 2 else 'rug'; q = startpaar.PAAR[wie]()
+if wie == 'rug': # vooraan in de tuin, dichter bij ons dan de gevel en dus een kwart groter
+    d.gloed(518, 372, 96, '#6c4418', .62, 6); d.zet(d.el(524, 415, 78, 6), '#0c2420', .55); leg(q, 519 - q.w / 2, 421 - q.h)
 elif wie == 'bank': d.zet(d.el(524, 372, 58, 4), '#0c2420', .5); leg(q, 466, 375 - q.h)
 else: d.zet(d.vlak([(684, 391), (736, 391), (770, 400), (724, 402)]), '#3c1c2c', .5); leg(q, 662, 395 - q.h)
 kip = Image.open('src/images/spel/kip-los.webp').convert('RGBA').crop((0, 0, 34, 34)); q = Doek(34, 34); a = np.array(kip).astype(float); q.a, q.al = a[..., :3] * np.array([1.02, .92, .86]), a[..., 3]; leg(q, 706 if wie != 'deur' else 746, H - 48)

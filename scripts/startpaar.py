@@ -39,31 +39,35 @@ def bank():
     x, y = sx - 3.6, 21; m = v.m([(x - 4, y - 10), (x + 3, y - 9.4), (x + 8.4, y - 3), (x + 9.4, y + 6), (x + 12, y + 15), (x + 10, y + 23), (x + 5, y + 21), (x + 1, y + 24), (x - 3, y + 20), (x - 5.6, y + 22), (x - 7, y + 12), (x - 9.4, y + 3), (x - 8.6, y - 5)]); L = v.bolling(m, 3); v.leg(m, '#84482a', L + .04)
     for k in range(-4, 5): q = m & (np.abs(X - x - k * 2.1 - (Y - y) * .1 - np.sin((Y + k * 3) / 4) * 1.1) < .42) & (Y > y - 7 + abs(k)); v.leg(q, '#c47c40' if k % 2 else '#54281a', L * .5)
     return v
-def voor(): # op het bankje met hun gezicht naar ons toe, de zon in de rug
-    v = Verf(108, 84); X, Y = v.xx, v.yy; hx_, sx = 43, 65; F = 79
+def rug(): # op het bankje van achteren, kijkend naar de zon; lage leuning, zodat je hun ruggen goed ziet
+    v = Verf(108, 84); X, Y = v.xx, v.yy; hx_, sx = 43, 64; F = 79
     def lat(x0, x1, y, h, k, l=0.): m = v.m([(x0, y), (x1, y), (x1, y + h), (x0, y + h)], False); v.leg(m, k, v.bolling(m, 1.3) + np.sin(Y * 3 + np.sin(X / 9 + y) * 1.4) * .1 + l)
-    for x in (12, 96): m = v.m([(x - 2, 33), (x + 2, 33), (x + 2, F - 2), (x - 2, F - 2)], False); v.leg(m, '#6c4028', v.bolling(m, 1.4))
-    for y in (36, 43.5, 51): lat(7, 101, y, 5.4, '#a86438')
-    m = v.m([(24, 34.4), (54, 33.6), (87, 34.4), (88, 61), (23, 61)], False); L = v.bolling(m, 2) - .08; v.leg(m, '#f4e2c0', L); v.leg(m & ((X % 11 < 2) | ((Y - 33) % 9 < 1.6)), '#e09058', L) # plaid over de leuning
-    hoofden.sabine(v, sx - 1.4, 26.4)
-    m = v.m([(hx_ - 12, 40.5), (hx_ - 5, 36), (hx_ + 5, 36), (hx_ + 12, 40.5), (hx_ + 11, 61), (hx_ - 11, 61)]); L = v.bolling(m, 3.4) + .06; v.leg(m, ruit(v), L); v.leg(v.m([(hx_ - 4, 35), (hx_ + 4, 35), (hx_ + 2, 61), (hx_ - 1.6, 61)], False) & m, '#201c26', L * .6); [v.leg(v.m([(hx_ + q * 3.4, 35.4), (hx_ + q * 7, 37), (hx_ + q * 3, 45)], False), '#5c7cc4', .1) for q in (-1, 1)]
-    lid(v, [(hx_ + 9, 41), (hx_ + 20, 42), (hx_ + 31, 43)], (8, 7.4, 6.6), ruit(v), 1.8) # zijn arm achter haar langs
-    m = v.m([(sx - 10, 43), (sx - 4.4, 39), (sx + 4, 39), (sx + 10, 43), (sx + 9.6, 62), (sx - 9.6, 62)]); trui(v, m, v.bolling(m, 3) + .08); k = v.m([(sx - 5, 35), (sx + 3.6, 35), (sx + 4.4, 41), (sx - 5.4, 41)]); v.leg(k, '#54b8ac', v.bolling(k, 1.4))
-    lat(5, 103, 60, 4.6, '#c4824c', .08); lat(5, 103, 65, 2.4, '#7c4830')
-    for x in (12, 96): m = v.m([(x - 2.4, 66), (x + 2.4, 66), (x + 2.4, F), (x - 2.4, F)], False); v.leg(m, '#8c5430', v.bolling(m, 1.4))
-    for x in (12, 96): lat(x - 2.6, x + 2.6, 49.6, 2.8, '#c4824c', .1); m = v.m([(x - 1.6, 52), (x + 1.6, 52), (x + 1.6, 60), (x - 1.6, 60)], False); v.leg(m, '#8c5430', v.bolling(m, 1.2)) # armleuningen
-    # benen: bovenbeen komt naar ons toe, onderbeen recht naar beneden
-    for a, b, l in ((-5, -8.4, .06), (5, 6.6, -.06)): lid(v, [(hx_ + b * .98, 64), (hx_ + b, 74)], (8.6, 7), '#4470a4', 1.8, l - .12); schoen(v, hx_ + b, F, -1 if a < 0 else 1, '#8c5830'); lid(v, [(hx_ + a, 58.6), (hx_ + b, 63)], (10.4, 10), '#5080b4', 2.2, l + .1)
-    lid(v, [(sx + 3.4, 65), (sx + 5, 75)], (7, 5.6), '#34406c', 1.6, -.05); schoen(v, sx + 5, F, 1, '#a4603c'); lid(v, [(sx - 3, 65), (sx - 2, 75)], (7, 5.6), '#34406c', 1.6, .05); schoen(v, sx - 2, F, -1, '#a4603c')
-    for a, b, l in ((4, 4, 0), (-4, -3.4, .1)): lid(v, [(sx + a, 60), (sx + b, 63.6)], (9, 8.4), '#40508c', 2, l)
-    # armen ervoor
-    lid(v, [(hx_ - 10, 42), (hx_ - 14.6, 53)], (8, 7.2), ruit(v), 1.8, .1); lid(v, [(hx_ - 14.6, 53), (hx_ - 8.6, 60)], (5.4, 4.4), HUID, 1.2, .05); lid(v, [(hx_ - 8.6, 60), (hx_ - 7, 61.4)], (5.2, 4.6), HUID, 1.2)
-    lid(v, [(sx + 8.8, 44), (sx + 12, 54), (sx + 4, 59)], (6.8, 6.2, 5.2), '#349890', 1.5); lid(v, [(sx + 3.4, 59.4), (sx + 1, 60)], (4.6, 4.2), '#f0b48c', 1)
-    lid(v, [(sx - 8.6, 45), (sx - 10, 55), (sx - 15, 59)], (6.2, 5.8, 5), '#349890', 1.5, .05); lid(v, [(sx - 15.4, 59.4), (sx - 18, 60.4)], (4.6, 4.2), '#f0b48c', 1) # haar hand op zijn knie
-    [v.leg(el(v, sx + 10.8 - i * .5, 44.6 + i * 1.7, 2.7, 1.05, .3), HUID, .14 - i * .1) for i in range(4)] # zijn vingers om haar schouder
-    lid(v, [(hx_, 30), (hx_, 36)], (8, 8), HUID, 1.4, -.35); hoofden.hans(v, hx_, 23)
-    b = ((X - hx_) / 4.6) ** 2; v.leg((Y > 27.4 - b * 1.5) & (Y < 30.6 - b * 3.6) & (b < 1), '#7c2c2c'); v.leg((Y > 27.7 - b * 1.5) & (Y < 29.6 - b * 2.6) & (b < .8), '#fff6ea') # brede lach
-    lid(v, [(sx - 1.4, 32), (sx - 1, 36)], (6, 6), '#f0b48c', 1.4, -.35); hoofden.sabine(v, sx - 1.8, 26.6, False); return v
-PAAR = {'voor': lambda: gloed(voor().klein(124, 60, None), 1.12), 'deur': lambda: gloed(deur().klein(100, 60, None)), 'bank': lambda: gloed(bank().klein(100, 50, None))}
+    # benen onder de zitting door
+    for x, k, b, z in ((hx_ - 6, '#3c6494', 7.4, -1), (hx_ + 5, '#3c6494', 7.4, 1), (sx - 3, '#303a64', 5.8, -1), (sx + 4, '#303a64', 5.8, 1)): schoen(v, x, F - 1.6, z, '#7c4c2c'); lid(v, [(x, 62), (x, 74)], (b, b * .8), k, 1.6, -.12)
+    lat(8, 100, 61, 4.4, '#8c5430', -.05)
+    # ruggen
+    m = v.m([(sx - 9, 43.6), (sx - 4, 39.6), (sx + 4, 39.6), (sx + 9.4, 43.6), (sx + 10, 53), (sx + 10.6, 63), (sx - 10, 63), (sx - 9.4, 53)]); L = v.bolling(m, 3.4) * .7 + .04; v.leg(m, '#24a096', L); b = (np.abs((X % 3.4) - 1.7) < .9) & ((Y + np.abs((X % 3.4) - 1.7)) % 2.6 < 1.1); v.leg(m & b, '#50ccb8', L); v.leg(m & (Y > 59.6), '#2c847e', L)
+    lid(v, [(sx + 8.4, 44.6), (sx + 12.6, 54), (sx + 10, 61)], (6.6, 6, 5), '#349890', 1.6, .05)
+    m = v.m([(hx_ - 12.4, 41), (hx_ - 5, 36), (hx_ + 5, 36), (hx_ + 12.4, 41), (hx_ + 11.4, 52), (hx_ + 11.4, 63), (hx_ - 11.4, 63), (hx_ - 11.4, 52)]); L = v.bolling(m, 3.6) * .62 + .02; v.leg(m, ruit(v), L); v.leg(m & (np.abs(Y - 43.4 - np.abs(X - hx_) * .06) < .45), '#141c3c'); v.leg(m & (np.abs(X - hx_) < .4) & (Y > 43.4), '#1c2850')
+    k = v.m([(hx_ - 5.4, 34.6), (hx_ + 5.4, 34.6), (hx_ + 6, 38), (hx_, 39.4), (hx_ - 6, 38)]); v.leg(k, '#5474bc', v.bolling(k, 1) + .1) # kraag
+    lid(v, [(hx_ - 10.4, 42), (hx_ - 15.4, 53), (hx_ - 11, 60)], (8.2, 7.4, 6), ruit(v), 1.8, -.1)
+    # zijn arm om haar heen
+    lid(v, [(hx_ + 9, 41.6), (hx_ + 20, 45), (hx_ + 29.4, 47)], (8.2, 7.4, 6.4), ruit(v), 1.8, -.08); lid(v, [(hx_ + 29.4, 47), (hx_ + 32, 48.4)], (5.2, 5), HUID, 1.2, .1); [v.leg(el(v, hx_ + 33.4 - i * .5, 46.4 + i * 1.6, 2.4, 1), HUID, .12 - i * .1) for i in range(4)]
+    # het bankje ervoor: twee latten
+    for x in (13, 95): m = v.m([(x - 2.4, 50), (x + 2.4, 50), (x + 2.8, F), (x - 2.8, F)], False); v.leg(m, '#8c5430', v.bolling(m, 1.4)); m = v.m([(x - 2.8, 48.6), (x + 2.8, 48.6), (x + 2.4, 51), (x - 2.4, 51)], False); v.leg(m, '#d89858', .1)
+    for y in (53, 59): lat(8, 100, y, 3.6, '#c07c44', .06); [v.leg(el(v, x, y + 1.8, .8, .8), '#3c2018') for x in (13, 95)]
+    # hoofd van Hans: krullen, grijs bij de slapen, oren en een randje baard
+    lid(v, [(hx_, 30), (hx_, 36)], (8.4, 9), HUID, 1.4, -.12); x, y = hx_, 22
+    m = el(v, x, y + 3, 8, 7.4); v.leg(m, '#8c7464', v.bolling(m, 1.6)); [v.leg(q, HUID, v.bolling(q, 1) + .1) for q in (el(v, x - 8.6, y + 2, 1.7, 2.6), el(v, x + 8.6, y + 2, 1.7, 2.6))]
+    m = el(v, x, y + 9.6, 4.4, 2.6); v.leg(m, HUID, -.16)
+    HA = el(v, x, y - 1.6, 9.2, 9.6) | el(v, x, y + 5, 7, 5); v.leg(HA, '#44261c', v.bolling(HA, 3) * .7); g = np.random.default_rng(7)
+    for a, b, r in ((-8.4, -3, 3), (8.4, -3.4, 3), (-6.8, -7.4, 3.2), (6.6, -7.8, 3.3), (-2.6, -10.6, 3.4), (2.6, -10.8, 3.2), (-8, 2, 2.6), (8, 2, 2.6), (-5, 7.6, 2.4), (5, 7.6, 2.4), (-1.6, 8.6, 2.3), (1.8, 8.4, 2.3), (-4.4, -4.6, 3), (1, -6, 3.2), (4.6, -2.6, 2.8), (-1.6, -1, 3), (-5, 1.6, 2.6), (2, 2.8, 2.8), (-2, 4.6, 2.4), (5.4, 3.6, 2.4)):
+        m = el(v, x + a, y + b, r, r * .9); q = np.hypot(v.xx - x - a, (v.yy - y - b) / .9); gr = abs(a) >= 7.9 and b > 0; v.leg(m, '#90857c' if gr else '#54301f', v.bolling(m, 1.2) * .55); h = g.random() * 6.3
+        krul = m & (np.abs(q - r * .58) < r * .17) & (np.cos(np.arctan2(v.yy - y - b, v.xx - x - a) - 3.9 + (h - 3) * .25) > .1); v.leg(krul, '#cfc4b8' if gr else '#8c5636')
+    # Sabina: losse haren tot op haar rug, haar hoofd tegen het zijne
+    x, y = sx - 3.4, 27; m = v.m([(x - 2.6, y - 9.8), (x + 3.4, y - 9.4), (x + 8.2, y - 4), (x + 9.2, y + 4), (x + 8.8, y + 9), (x + 10.4, y + 14), (x + 8, y + 17), (x + 5, y + 15.6), (x + 2.2, y + 18), (x - 1.6, y + 15.8), (x - 4.8, y + 17), (x - 7, y + 12), (x - 8, y + 6), (x - 9, y - 1), (x - 7.4, y - 6.6)]); L = v.bolling(m, 3) * .8 + .04; v.leg(m, '#904c24', L)
+    for k in range(-5, 6): c = x + k * 1.75 * (1 + np.clip(Y - y, 0, 20) * .012) + np.sin((Y + k * 4) / 4.4) * .9; q = m & (np.abs(X - c) < (.5 if k % 2 else .4)) & (Y > y - 8 + abs(k) * .9); v.leg(q, '#cc7c3c' if k % 2 else '#66301c', L * .5)
+    v.leg(m & (np.abs(Y - y + 3.4 + ((X - x) / 7) ** 2 * -2.4) < 1.1) & (np.sin(X * 2.4) > -.3), '#f4b468'); return v # glans op haar kruin
+PAAR = {'rug': lambda: gloed(rug().klein(132, 72, None), 1.06), 'deur': lambda: gloed(deur().klein(100, 60, None)), 'bank': lambda: gloed(bank().klein(100, 50, None))}
 if __name__ == '__main__':
-    s = Doek(360, 106, '#5c7840'); s.op(PAAR['deur'](), 2, 2); s.op(PAAR['bank'](), 100, 10); s.op(PAAR['voor'](), 222, 4); s.img().convert('RGB').resize((1800, 530), 0).save('/tmp/w/paar.png')
+    s = Doek(360, 106, '#5c7840'); s.op(PAAR['deur'](), 2, 2); s.op(PAAR['bank'](), 100, 10); s.op(PAAR['rug'](), 222, 4); s.img().convert('RGB').resize((1800, 530), 0).save('/tmp/w/paar.png')
