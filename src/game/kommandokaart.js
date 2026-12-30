@@ -1,4 +1,4 @@
-// De missies van de shooter. Dit bestand wordt ook gelezen door scripts/kommando/decor.py, dat er de decors bij tekent: verander je de grond,
+// De missies van de shooter. Dit bestand wordt ook gelezen door scripts/kommando/front.py, dat er de decors bij tekent: verander je de grond,
 // een platform of een gebouw, draai dan dat script opnieuw. Maten in beeldpunten; y loopt naar beneden, het beeld is 224 hoog.
 // grond: knikpunten [x, y]. vlak: [x0, x1, y] = platform waar je van onderen op springt. bouw: [soort, x, y?] = alleen tekening.
 // komt: [x, soort, instelling] verschijnt zodra dat punt in beeld schuift. slot: hier stopt het beeld tot alle golven verslagen zijn.

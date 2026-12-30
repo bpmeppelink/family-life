@@ -4,7 +4,8 @@ os.makedirs('src/images/kommando', exist_ok=True); uit = {}; DELEN = 'src/game/k
 VEL = [('h', 'held', commando), ('v', 'rus', russen), ('d', 'dorp', kameraden), ('w', 'ruswagens', rusvoertuigen), ('b', 'rusbaas', rusbaas), ('e', 'effecten', effecten)]
 wat = sys.argv[1:] or [v[1] for v in VEL]; oud = json.loads(open(DELEN).read().split('export default ')[1].rstrip().rstrip(';')) if os.path.exists(DELEN) else {}
 from concurrent.futures import ProcessPoolExecutor
-def doe(i): p, naam, fn = VEL[i]; return vel(naam, fn(), 2048)
+import klei
+def doe(i): p, naam, fn = VEL[i]; klei.FEL[0] = {'held': 1.12, 'rus': 1.12, 'dorp': 1.15, 'ruswagens': 1.12}.get(naam, 1.); return vel(naam, fn(), 2048)
 if __name__ == '__main__':
   with ProcessPoolExecutor(3) as E: klaar = dict(zip([i for i, v in enumerate(VEL) if v[1] in wat], E.map(doe, [i for i, v in enumerate(VEL) if v[1] in wat])))
   for i, (p, naam, fn) in enumerate(VEL):

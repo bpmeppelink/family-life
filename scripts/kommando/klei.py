@@ -81,6 +81,7 @@ class Stof: # materiaal: verloop van donker naar licht, met ruis, glans of een t
     def __init__(s, *kl, ruis=0., schaal=(2, 2, 2), glans=0., vlek=None, deel=.5, vs=(4, 4, 4), patroon=None, licht=0., gloei=False, scherp=14): s.kl = np.array([hx(k) for k in kl]); s.ruis, s.schaal, s.glans, s.vs, s.deel, s.patroon, s.licht, s.gloei, s.scherp = ruis, schaal, glans, vs, deel, patroon, licht, gloei, scherp; s.vlek = None if vlek is None else np.array([hx(k) for k in vlek])
 LICHT = np.array([-.42, -.72, .56]); LICHT /= np.linalg.norm(LICHT); HALF = LICHT + [0, 0, 1]; HALF /= np.linalg.norm(HALF)
 DICHT = 2 # beeldpunten per spelpunt: alles wordt dubbel zo fijn getekend als de spelregels rekenen
+FEL = [1.] # figuren mogen iets lichter dan het decor, dan springen ze eruit
 RAUW = [True] # rauwe stand: meer tinten, minder kleur, harder licht, vuil en slijtage
 def rauwkl(c, sat=.72, stap=2): # palet met tussentinten en minder verzadiging
     n = len(c); x = np.linspace(0, n - 1, (n - 1) * stap + 1); i = np.minimum(x.astype(int), n - 2); f = (x - i)[:, None]; k = c[i] * (1 - f) + c[i + 1] * f; g = (k * [.3, .59, .11]).sum(-1, keepdims=True); return np.clip(g + (k - g) * sat, 0, 255) * [.97, .98, 1.]
@@ -107,7 +108,7 @@ class Klei:
     def stip(s, x, y, rijen, kl, z=0, d=DICHT): p = s.T + s.M @ np.array([x, y, z], float); s.dots.append((p[0], p[1], rijen, kl, d)); return s # losse pixels bovenop: ogen, knopen
     def beeld(s, w, h, ox, oy, ss=2, rand=True, naad=2.2, licht=1., diep=70, rauw=None):
         w, h, ox, oy, diep, naad = int(w * DICHT), int(h * DICHT), ox * DICHT, oy * DICHT, diep * DICHT, naad * DICHT * .7
-        rauw = RAUW[0] if rauw is None else rauw; P = np.array(s.P, float); n = len(P); P = P.copy(); U = schiet(P, w, h, float(ox), float(oy), ss, float(diep), float(DICHT)); B = U[..., 0].astype(int); hit = B >= 0
+        licht *= FEL[0]; rauw = RAUW[0] if rauw is None else rauw; P = np.array(s.P, float); n = len(P); P = P.copy(); U = schiet(P, w, h, float(ox), float(oy), ss, float(diep), float(DICHT)); B = U[..., 0].astype(int); hit = B >= 0
         l = U[..., 1] * LICHT[0] + U[..., 2] * LICHT[1] + U[..., 3] * LICHT[2]; sp = np.clip(U[..., 1] * HALF[0] + U[..., 2] * HALF[1] + U[..., 3] * HALF[2], 0, 1); v = np.clip(.40 + .52 * l + .10 * U[..., 3], 0, 1.1) * (1 - .55 * np.clip(U[..., 5], 0, 1)) * licht + .02
         if rauw: v = np.clip(.23 + .68 * l + .08 * U[..., 3], 0, 1.) * (1 - .85 * np.clip(U[..., 5], 0, 1)) * licht + .02
         kl = np.zeros(B.shape + (3,)); waarde = np.zeros(B.shape); stofid = np.full(B.shape, -1); stoffen = []
