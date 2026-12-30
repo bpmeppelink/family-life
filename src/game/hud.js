@@ -17,6 +17,7 @@ import { MiniGames } from './minigames.js';
 import { nameOf, wie, viaLine, split, stem } from './gesprek.js';
 import { KLEIN } from './eten.js';
 import { grotCss } from './grotten.js';
+import { missieKnop, zetMissie, missieCss } from './missie.js';
 
 // gouden sierrand als 9-delig plaatje (vier keer vergroot, zodat de pixels scherp blijven)
 function goldFrame() {
@@ -85,8 +86,6 @@ const css = () => `
 #l2act .lbl { padding: 0 6px; line-height: 1.1; font-size: clamp(15px, 4.7vh, 22px); white-space: nowrap; }
 #l2act.off .lbl { opacity: 0; }
 #l2tasksBtn { flex: none; pointer-events: auto; width: calc(var(--u) * 27); height: calc(var(--u) * 27); padding: 0; } #l2tasksBtn img { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
-#l2reg { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffb0d4 !important; font-size: 1em; line-height: 1.05; } #l2reg { white-space: pre; } #l2reg:empty { display: none; } #l2reg.late { color: #ff7060 !important; } #l2reg.soon { color: #ffd848 !important; animation: soon 1s steps(2, jump-none) infinite; } @keyframes soon { from { opacity: 1; } to { opacity: 0.55; } }
-#l2patl { display: block; background: none; border: 0; padding: 0; text-align: left; text-shadow: inherit; pointer-events: auto; color: #ffc068 !important; font-size: 1em; line-height: 1.05; } #l2patl:empty { display: none; }
 #l2pat { width: calc(var(--u) * 152) !important; display: flex; align-items: center; gap: calc(var(--u) * 5); }
 /* appje van Sabine: schuift links in beeld, het midden blijft vrij */
 #l2saved { position: absolute; right: 1.6vw; top: calc(1.5vh + var(--u) * 78); display: flex; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 11); color: #fff8dc; opacity: 0; transition: opacity 0.3s; } #l2saved.show { opacity: 1; } #l2saved img { height: calc(var(--u) * 13); image-rendering: pixelated; }
@@ -94,7 +93,6 @@ const css = () => `
 #l2pop { width: calc(var(--u) * 142) !important; display: flex; flex-direction: column; } #l2pop b { order: -1; display: flex; align-items: center; gap: calc(var(--u) * 5); margin-bottom: calc(var(--u) * 2); } #l2pop b span { flex: 1; }
 #l2pop.show, #l2pat.show { transform: none; visibility: visible; pointer-events: auto; } #l2pop p { margin: 0 0 calc(var(--u) * 2); } #l2pop div { display: flex; gap: calc(var(--u) * 4); margin-top: calc(var(--u) * 4); } #l2pop .wbtn { flex: 1; flex-direction: column; font-size: calc(var(--u) * 11); padding: calc(var(--u) * 1.5) 0; line-height: 1; white-space: nowrap; } #l2pop .wbtn i { display: block; font-style: normal; font-size: calc(var(--u) * 9); color: #b01830; }
 #l2hearts.ouch { animation: ouch 0.12s linear 6; } @keyframes ouch { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-#l2quest { display: block; background: none; border: 0; padding: 2px 0; text-align: left; text-shadow: inherit; pointer-events: auto; max-width: 25vw; color: #ffe890; font-size: 1em; line-height: 1.05; }
 `;
 
 export const TOOLS = [
@@ -110,12 +108,12 @@ const toolImg = (k) => (k === 'seeds' ? seedIcon(CROP_KEYS[0]) : makeSprite(16, 
 export class Hud {
   constructor(game) {
     this.g = game; this._queue = [];
-    const st = document.createElement('style'); st.textContent = css() + uiCss() + grotCss; document.head.appendChild(st);
+    const st = document.createElement('style'); st.textContent = css() + uiCss() + missieCss() + grotCss; document.head.appendChild(st);
     const ui = this.el = document.createElement('div');
     ui.id = 'l2ui'; ui.className = 'fl';
     ui.innerHTML = `
       <div id="l2top"><button id="l2tasksBtn" class="wbtn" aria-label="Menu"></button><div>
-        <button id="l2quest"></button><button id="l2reg"></button><button id="l2patl"></button>
+        ${missieKnop('l2quest', 'verhaal')}${missieKnop('l2reg', 'sabine')}${missieKnop('l2patl', 'patricia')}
         <div class="lvl"><span class="lv"></span><span class="xp"><i></i></span></div>
       </div></div>
       <div id="l2clock"><canvas id="l2dial" width="26" height="48"></canvas><div class="box wood"><div class="d"><img class="szn" alt=""><span></span></div><div id="l2hearts">${'<img alt="">'.repeat(5)}</div><div class="t"><canvas id="l2sky" width="13" height="11"></canvas><span></span></div></div>
@@ -173,14 +171,13 @@ export class Hud {
     if (offer) { const t = `Sabine vroeg je of je ${offer.q}. Graag voor ${clock(this.g.regina.by(offer))} uur.`; if (el.firstChild.textContent !== t) { el.firstChild.textContent = t; } }
     el.classList.toggle('show', !!offer);
     const n = cur ? this.g.regina.need(cur) : 1;
-    const extra = cur ? [n > 1 ? `${Math.min(n, r.have)}/${n}` : '', r.late ? 'te laat!' : r.by ? `voor ${clock(r.by)} uur` : ''].filter(Boolean).join(', ') : '';
-    const line = cur && this.g.phase === 'play' ? `♥ ${cur.short}${extra ? `\n   ${extra}` : ''}` : '';
-    const b = this.$('#l2reg'); if (line !== this._rl) { this._rl = line; b.textContent = line; }
+    const extra = cur ? [n > 1 ? `${Math.min(n, r.have)}/${n}` : '', r.late ? 'te laat!' : r.by ? `voor ${clock(r.by)}` : ''].filter(Boolean).join(', ') : '';
+    const b = this.$('#l2reg'); zetMissie(b, cur && this.g.phase === 'play' ? cur.short : '', extra, 'Sabine');
     b.classList.toggle('late', !!(cur && r.late)); b.classList.toggle('soon', !!(cur && r.by && !r.late && r.by - this.g.state.time <= 30));
   }
   patricia(offer, cur) {
     const el = this.$('#l2pat'), r = this.g.state.pat; if (offer) { const p = el.querySelector('p'), t = offer.q; if (p.textContent !== t) p.textContent = t; } el.classList.toggle('show', !!offer);
-    const n = cur ? cur.n || 1 : 1, line = cur && this.g.phase === 'play' ? `♥ ${cur.short}${n > 1 ? ` ${Math.min(n, r.have)}/${n}` : ''}` : ''; if (line !== this._pl) { this._pl = line; this.$('#l2patl').textContent = line; }
+    const n = cur ? cur.n || 1 : 1; zetMissie(this.$('#l2patl'), cur && this.g.phase === 'play' ? cur.doe : '', n > 1 ? `${Math.min(n, r.have)}/${n}` : '', 'Patricia');
   }
   saved() { const el = this.$('#l2saved'); el.classList.add('show'); clearTimeout(this._svT); this._svT = setTimeout(() => el.classList.remove('show'), 1800); }
   mount() { document.body.append(this.el, this.menus.el, this.mini.el); }
@@ -218,8 +215,7 @@ export class Hud {
     if (day + txt !== this._t) { this._t = day + txt; this.$('#l2clock .d span').textContent = day; this.$('#l2clock .t span').textContent = txt; this._dial((s.time / 60 - 6) / 18); }
     this.$('#l2money .coins').textContent = s.coins;
     this.$('#l2top .lv').textContent = `Niveau ${s.level}`; this.$('#l2top .xp i').style.width = `${Math.round(g.prog.xpPart() * 100)}%`;
-    const q = g.prog.quest, qt = q && g.phase === 'play' ? `► ${q.title}${q.n > 1 ? ` ${Math.min(s.quest.n, q.n)}/${q.n}` : ''}` : '';
-    if (qt !== this._q) { this._q = qt; this.$('#l2quest').textContent = qt; }
+    const q = g.phase === 'play' && g.prog.quest; const [af, van] = g.prog.stand(); zetMissie(this.$('#l2quest'), q ? q.doe : '', q && van > 1 ? `${af}/${van}` : '', q ? q.title : '');
     // berichten in de wachtrij komen pas als het venster vrij is
     if (this._queue.length && !this._dlgOpen && g.busy <= 0 && !g._sleeping && !g._switching && !this.$('#l2msg').classList.contains('show')) this.msg(this._queue.shift(), 6);
     const en = this.$('#l2en'); en.style.height = `${Math.max(0, s.energy)}%`; en.classList.toggle('low', s.energy < 25);
