@@ -8,14 +8,14 @@ import { FOLK } from './dorpsboek.js';
 
 const TEMPO = 24; // milliseconden per letter
 // toonhoogte van de stem, per naam in het Dorpsboek (Hz)
-const STEM = { Hans: 210, Sabine: 390, Patricia: 340, Anita: 420, Manny: 150, 'Boer Henk': 125, 'Vader Wijwater': 165, 'Meneer Wong': 235, 'Agent Wiersma': 140, Bertus: 520, Sem: 560, 'Bakker Joost': 190, 'Juf Marloes': 440, 'Henny en Kakel': 760, Toon: 480, Knor: 300, Sjaan: 610, Kees: 500, Fenna: 580, Trui: 430, Noor: 520 };
+const STEM = { Hans: 210, Sabina: 390, Patricia: 340, Anita: 420, Manny: 150, 'Boer Henk': 125, 'Vader Wijwater': 165, 'Meneer Wong': 235, 'Agent Wiersma': 140, Bertus: 520, Sem: 560, 'Bakker Joost': 190, 'Juf Marloes': 440, 'Henny en Kakel': 760, Toon: 480, Knor: 300, Sjaan: 610, Kees: 500, Fenna: 580, Trui: 430, Noor: 520 };
 export const stem = (name) => STEM[name] || (/Dommelstra/.test(name) ? 135 : /Mensah/.test(name) ? 175 : /Robin/.test(name) ? 270 : 260);
 
 // bij welk plaatje hoort welke naam? null = geen persoon (eten, een brief, een kaart)
 const LOS = [hansFace(false), hansFace(true)];
 export function nameOf(src) { if (!src) return null; if (LOS.includes(src)) return 'Hans'; const f = FOLK.find((q) => portrait(q.id) === src); return f ? f.name : null; }
 
-const VOOR = /^[A-Z][A-Za-z ]{1,30}?(?: (appt|belt))?: */; // "Patricia: ", "Sabine appt: "
+const VOOR = /^[A-Z][A-Za-z ]{1,30}?(?: (appt|belt))?: */; // "Patricia: ", "Sabina appt: "
 const VERTEL = /^(Je krijgt|Je wordt|Je hebt|Je haalt|En hij|[A-Z][a-z]+ (verslikt|knikt|mompelt))/;
 // een tekst met meer sprekers wordt een rijtje: elke spreker met zijn eigen gezicht. img = wie er praat als er geen naam voor staat
 export function pages(text, img = null) {

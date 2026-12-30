@@ -43,7 +43,7 @@ const TALK = {
   ],
 };
 const BEER = ['Een schuimkraag als een wolkje. Hans zucht van geluk.', 'En nog eentje. Niemand telt mee. Nou ja, de lei telt mee.', 'Hans legt Toon uit hoe het leven zit. Toon knikt en tapt.', 'Proost! De hele kroeg heft het glas.', 'Dit biertje smaakt nog beter dan het vorige. Hoe doen ze dat?', 'Hans zijn riem gaat een gaatje losser. Niemand kijkt ervan op.', 'Hans heeft een schuimsnor. Hij staat hem goed.'];
-const SMOKE = ['Knor geeft door. Hans blaast een kringetje. Knor blaast er een kabouter doorheen.', 'De lampen zingen zacht. Of is dat Sjaan?', 'Hans zakt achterover en is het met alles eens.', 'Lekker hoor. Sabine kan het hier niet ruiken. Alleen de mollen.', 'Hans kijkt heel lang naar het tafelkleed. Er staat een heel dorp op.'];
+const SMOKE = ['Knor geeft door. Hans blaast een kringetje. Knor blaast er een kabouter doorheen.', 'De lampen zingen zacht. Of is dat Sjaan?', 'Hans zakt achterover en is het met alles eens.', 'Lekker hoor. Sabina kan het hier niet ruiken. Alleen de mollen.', 'Hans kijkt heel lang naar het tafelkleed. Er staat een heel dorp op.'];
 const DEEP = ['Ik ben gewoon... Hans.', 'Een tafel is een vloer voor bier.', 'Wat zijn mijn handen groot hier.', 'Boven bestaat even niet.', 'Kabouters snappen het.'];
 const SING = ['Hans zingt uit volle borst. Hij kent de woorden niet, maar dat geldt voor iedereen.', 'De hele kroeg haakt in. Hans moet wel bukken.', 'Daar in dat kleine café onder de boom! Er wordt gestampt en geklapt.', 'Hans zingt zo hard dat boven een peer uit de boom valt.'];
 const SNACK = ['Bitterballen! Ze zijn zo groot als een knikker, dus Hans neemt er twintig.', 'Nog een handje bitterballen. Er komen er vanzelf nieuwe bij.'];

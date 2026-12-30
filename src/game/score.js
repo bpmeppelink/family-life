@@ -9,7 +9,7 @@ export const secs = (n) => `${n.toFixed(1).replace('.', ',')} sec`;
 // geluk: vanaf vier hartjes is Hans blij, met een hartje of minder is hij somber. Met wat speling, zodat het niet heen en weer springt.
 export const BLIJ = 2, GEWOON = 1, SOMBER = 0;
 const MOOD_TEXT = ['Hans is somber: hij is traag, leert minder en verdient minder met briefjes.', 'Met vier hartjes krijg je korting en loop je sneller.', 'Hans is blij: 20% korting, 10% meer voor briefjes en hij loopt sneller.'];
-const MOOD_SAY = ['Je hebt bijna geen hartjes meer. Hans sloft, leert minder, krijgt minder voor briefjes en wordt morgen moe wakker.\nDoe iets leuks, eet iets lekkers of help Sabine.', '', 'Vier hartjes! Hans straalt. Je krijgt 20% korting in de winkel, meer munten voor briefjes en je loopt sneller.'];
+const MOOD_SAY = ['Je hebt bijna geen hartjes meer. Hans sloft, leert minder, krijgt minder voor briefjes en wordt morgen moe wakker.\nDoe iets leuks, eet iets lekkers of help Sabina.', '', 'Vier hartjes! Hans straalt. Je krijgt 20% korting in de winkel, meer munten voor briefjes en je loopt sneller.'];
 
 export class Score {
   constructor(game) { this.g = game; }
