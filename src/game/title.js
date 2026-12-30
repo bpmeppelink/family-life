@@ -1,7 +1,8 @@
 // Startscherm: zomeravond bij het huis. De plaat en het logo komen uit scripts/startscherm.py; hier bewegen alleen de kleine dingen.
-import avond from '../images/start/avond.webp';
-import logo from '../images/start/logo.webp';
-import wieken from '../images/start/wieken.webp';
+// De drie platen zitten in het script zelf (?inline): zo kan het startscherm nooit zonder beeld staan als er net een nieuwe versie online is gezet.
+import avond from '../images/start/avond.webp?inline';
+import logo from '../images/start/logo.webp?inline';
+import wieken from '../images/start/wieken.webp?inline';
 
 const load = (src) => Object.assign(new Image(), { src }), BACK = load(avond), LOGO = load(logo), WIEK = load(wieken);
 const BW = 900, BH = 420, VIEW = 360;             // maat van de plaat; zo hoog is het beeld op een liggende telefoon
