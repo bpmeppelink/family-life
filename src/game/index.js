@@ -456,10 +456,12 @@ export class Game {
       c.weeds = c.weeds.filter((q) => q !== w); for (let k = 0; k < 6; k++) this.particles.push({ x: w[0], y: w[1] - 3, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 30, t: 0.5, c: k % 2 ? '#7a9a28' : '#8a5a34' });
       s.energy = Math.max(0, s.energy - 1); this.prog.ev('weed'); if (c.weeds.length) this._gain(2); else this._choreDone('Geen onkruid meer te zien.');
     }));
-    if (s.wood < 3) add(0, SPOTS.wood, 1.2, 'Hout pakken', () => { s.wood = 3; this.sound.sfx('hoe'); this.hud.msg('Je hebt drie blokken hout voor de kachel.', 2); });
-    if (!s.stove) add(HUIS, IN.stove, 1.2, 'Kachel aansteken', () => {
-      if (!s.wood) { this.sound.sfx('bad'); this.hud.msg('Je hebt geen hout. Haal het uit het houthok bij de containers.', 3); return; }
-      this._work(1.0, 'dust', 'hand', () => { s.wood--; s.stove = true; const rain = this.weather.raining; s.happy = Math.min(100, s.happy + (rain ? 15 : 5)); this._applyVisuals(); if (rain) { s.energy = Math.min(100, s.energy + 10); this._hearts(this.player.x, this.player.y - 34); } this.hud.msg(rain ? 'Buiten tikt de regen, binnen knettert het vuur. Heerlijk! Je krijgt er geluk en energie van.' : 'Het vuur knettert. Wat gezellig!', rain ? 3.5 : 2); this._gain(5); this.prog.ev('stove'); });
+    // een keer hout halen is een keer stoken; alleen wie hout krijgt heeft een voorraadje
+    if (!s.wood) add(0, SPOTS.wood, 1.2, 'Hout pakken', () => { s.wood = 1; this.sound.sfx('hoe'); this.hud.msg('Je hebt hout voor één keer stoken.', 2); });
+    // zonder hout met een kleine letter, zodat de pijltjes van opdrachten (/Kachel|Hout pakken/) dan naar het houthok wijzen
+    if (!s.stove) add(HUIS, IN.stove, 1.2, s.wood ? `Kachel aansteken (${s.wood} hout)` : 'Geen hout voor de kachel', () => {
+      if (!s.wood) { this.houtTip = true; this.sound.sfx('bad'); this.hud.msg('Je hebt geen hout. Haal het buiten uit het houthok, naast de schuur bij de containers.', 3.5); return; }
+      this._work(1.0, 'dust', 'hand', () => { s.wood--; s.stove = true; this.houtTip = false; const rain = this.weather.raining; s.happy = Math.min(100, s.happy + (rain ? 15 : 5)); this._applyVisuals(); if (rain) { s.energy = Math.min(100, s.energy + 10); this._hearts(this.player.x, this.player.y - 34); } this.hud.msg(rain ? 'Buiten tikt de regen, binnen knettert het vuur. Heerlijk! Je krijgt er geluk en energie van.' : 'Het vuur knettert. Wat gezellig!', rain ? 3.5 : 2); this._gain(5); this.prog.ev('stove'); });
     });
     if (c.bath !== false || s.today.slip) add(HUIS, IN.bath, 1.2, 'In bad gaan', () => this._bathe(() => { c.bath = false; s.energy = Math.min(100, s.energy + 30); s.happy = Math.min(100, s.happy + 4); this.sound.sfx('done'); this.hud.msg(this.bell.washed() ? 'Alle sporen zijn weg. Nu nog een goede smoes voor Sabina.' : 'Heerlijk! Je hebt weer energie.', 2); this._gain(3); this.prog.ev('bath'); }));
     if (c.row !== false) add(ZOLDER, IN.rower, 1.4, 'Roeien', () => {
@@ -1037,7 +1039,7 @@ export class Game {
     if (this.drama.hot) return;
     if (this.nacht.pijl) { const d = this._where(this.state.chores.bed ? /^Bed opmaken/ : /^Slapen/); if (d) arrow(d[0], d[1] - 1.9, '#a8c4ff'); }
     if (at) arrow(at[0], at[1] - 1.7, '#ffd840');
-    if (this.weather.cosy && !(q && /Kachel/.test(q.find))) { const d = this._where(this.state.wood ? /^Kachel aansteken/ : /^Hout pakken/); if (d) arrow(d[0], d[1] - 1.9, '#ff7838'); }
+    if ((this.weather.cosy || this.houtTip) && !(q && /Kachel/.test(q.find))) { const d = this._where(this.state.wood ? /^Kachel aansteken/ : /^Hout pakken/); if (d) arrow(d[0], d[1] - 1.9, '#ff7838'); }
     ready = this.floorIdx === HUIS && this.state.orders.some((o) => this.prog.ready(o));
     if (reg && reg.find) { const w = this._where(reg.find); if (w && !(at && Math.hypot(at[0] - w[0], at[1] - w[1]) < 0.5)) arrow(w[0], w[1] - 1.9, '#ff80b8'); }
     const pat = this.pat.cur, pw = pat ? (pat.find ? this._where(pat.find) : pat.ev === 'water' ? soil('water') : null) : null; if (pw) arrow(pw[0], pw[1] - 1.9, '#ffa030');
