@@ -279,7 +279,7 @@ export class KommandoKip {
   }
   tekenOver(x, dt) {
     if (!this.los) return; const W = this.W, H = this.H; x.fillStyle = 'rgba(6,8,14,0.72)'; x.fillRect(0, 0, W, H);
-    if (this.los === 'naam') { this.nx = Math.round((W - NW) / 2) + 4; this.ny = Math.round((H - 224) / 2) - 8; if ((this.int = (this.int || 0) - dt) <= 0) this.in = null; x.save(); x.translate(this.nx, this.ny); tekenNaam(x, this.tekstnaam, this.t, this.in, this.blad, RANG.aan); x.restore(); x.textAlign = 'left'; return; }
+    if (this.los === 'naam') { this.nx = Math.round((W - NW) / 2) + 4; this.ny = Math.round((H - 224) / 2) - 7; if ((this.int = (this.int || 0) - dt) <= 0) this.in = null; x.save(); x.translate(this.nx, this.ny); tekenNaam(x, this.tekstnaam, this.t, this.in, this.blad, RANG.aan); x.restore(); x.textAlign = 'left'; return; }
     const w = Math.min(280, W - 20), h = 196, px = Math.round((W - w) / 2), py = Math.round((H - h) / 2), l = RANG.lijst('kip'), rij = l || RANG.eigen('kip').sort((a, b) => b.p - a.p).slice(0, 8), u = this.uitslag;
     x.fillStyle = '#08090b'; x.fillRect(px - 3, py - 3, w + 6, h + 6); x.fillStyle = '#6c5c38'; x.fillRect(px - 2, py - 2, w + 4, h + 4); x.fillStyle = '#1c2126'; x.fillRect(px, py, w, h); x.fillStyle = '#242a30'; for (let i = 0; i < h; i += 4) x.fillRect(px, py + i, w, 1); for (const [q, r] of [[2, 2], [w - 5, 2], [2, h - 5], [w - 5, h - 5]]) { x.fillStyle = '#ffe878'; x.fillRect(px + q, py + r, 3, 3); }
     schrijf(x, 'Highscores', W / 2, py + 25, 30, 'goud', 0.5); x.fillStyle = '#a01c14'; x.fillRect(px + 14, py + 31, w - 28, 2); if (!rij.length) schrijf(x, !l && RANG.bezig.kip ? 'Even ophalen...' : 'Nog geen scores', W / 2, py + 108, 15, 'wit', 0.5);
