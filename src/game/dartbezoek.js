@@ -52,15 +52,18 @@ export class DartAvond {
   }
   binnen(n) {
     const g = this.g; this.r.mode = 'weg'; this.st = { doet: 'wacht', at: [...BIN], weg: [], bier: false, w: 0, back: true, zeg: 2 }; g.saver.soon(); g._goTo(STUDIO, 8.2, 9.0, 'up');
-    setTimeout(() => { if (!this.st) return; vertel(g, SHORT, this.m, [om(BIER, Math.min(n, 1) + (n > 1 ? 1 : 0)), { k: [['Ga je gang', ['Dank je wel, Hans. Eerst even schuin houden, en dan recht. Dat heb ik in een folder gelezen.'], { zet: ['bier', n + 1], weet: n ? null : 'Je liet hem in je studio zelf een biertje tappen.' }], ['Liever niet', ['Dat begrijp ik heel goed. Dan neem ik een slokje uit mijn thermoskan.']]] }], () => [{ label: 'Tot zo bij het bord', fn: () => { const ja = (this.m.keus || {}).bier === n + 1; this.ga(ja ? TAP : BORD, ja ? 'tap' : 'klaar'); } }]); }, 1500);
+    setTimeout(() => { if (!this.st) return; vertel(g, SHORT, this.m, [this.dorst || om(BIER, Math.min(n, 1) + (n > 1 ? 1 : 0)), { k: [['Ga je gang', ['Dank je wel, Hans. Eerst even schuin houden, en dan recht. Dat heb ik in een folder gelezen.'], { zet: ['bier', n + 1], weet: n ? null : 'Je liet hem in je studio zelf een biertje tappen.' }], ['Liever niet', ['Dat begrijp ik heel goed. Dan neem ik een slokje uit mijn thermoskan.']]] }], () => [{ label: 'Tot zo bij het bord', fn: () => { const ja = (this.m.keus || {}).bier === n + 1; this.ga(ja ? TAP : BORD, ja ? 'tap' : 'klaar'); } }]); }, 1500);
   }
+  // hoe ver het met zijn drinken is (bierhandel.js)
+  get dorst() { const b = this.g.bier; return b.st.minder ? 'Eén biertje per avond, dat heb ik met mezelf afgesproken. Mag dat ene uit jouw tap komen?' : b.fase > 1 ? 'Ik had er thuis al een paar, maar van darten krijg je zo\'n dorst. Mag ik er zelf eentje tappen? Of twee?' : null; }
   ga(naar, doet) { const q = this.st; if (!q) return; q.weg = pad(this.g, q.at, naar); q.doet = 'loopt'; q.dan = doet; }
   spelen() {
     const g = this.g, q = this.st; g.projects.cave.darten({ wie: 'raadslid', bier: q.bier }, (u) => {
       const s = g.state, n = (this.m.darts || 1) - 1, k = !u ? 'stop' : u.won ? 'verliest' : 'wint'; if (u) { s.happy = Math.min(100, s.happy + 3); g._gain(3); }
-      vertel(g, SHORT, this.m, [om(NA[k], n), ...(q.bier && !n ? ['En bedankt voor het biertje. Ik heb het glas netjes omgespoeld.'] : [])], () => [{ label: `Welterusten, ${SHORT}`, fn: () => { q.bier = false; this.ga(BIN, 'uit'); g.saver.soon(); } }]);
+      vertel(g, SHORT, this.m, [om(NA[k], n), ...(q.bier && !n ? ['En bedankt voor het biertje. Ik heb het glas netjes omgespoeld.'] : [])], () => this.slot(q));
     });
   }
+  slot(q) { const g = this.g; return [...g.bier.knop('d', () => vertel(g, SHORT, this.m, ['Dan ga ik nu echt naar huis, Hans.'], () => this.slot(q))), { label: `Welterusten, ${SHORT}`, fn: () => { q.bier = false; this.ga(BIN, 'uit'); g.saver.soon(); } }]; }
   actions(add) { if (this.st && this.st.doet === 'klaar') { const f = () => this.spelen(); add(STUDIO, BORD, 1.5, `Darten met ${SHORT}`, f, 'hand', true); add(STUDIO, [18.35, 4.6], 1.1, `Darten met ${SHORT}`, f, 'hand', true); } }
   update(dt) {
     const q = this.st, g = this.g; if (!q) return; if (g.state.time > 23.5 * 60 && q.doet === 'klaar') { this.st = null; return; } q.w -= dt;

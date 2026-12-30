@@ -88,14 +88,14 @@ export class Politicus extends Bezoeker {
     const mag = this.mag; if (mag && this.mode === 'weg') this.awake = false; this.loop(dt, mag, this.darts.due ? `${TITLE} sjokt je tuin in, met een koker dartpijlen onder zijn arm.` : this.s.met ? `${TITLE} sjokt achterom je tuin in.` : 'Er sjokt een man in een grijs pak je tuin in.');
     if (!this.here || !garden || !g.regina._calm()) return;
     this.snore -= dt; if (this.snore > 0 || g.henk.wordT > 0) return; this.snore = 5 + Math.random() * 3;
-    if (g.henk.here && !this.teased) { this.teased = true; g.henk.say('Wakker worden, slapjanus!', 3); } else this.say(pick(SNORE));
+    if (g.henk.here && !this.teased) { this.teased = true; g.henk.say('Wakker worden, slapjanus!', 3); } else this.say(g.bier.fase > 1 && !g.bier.st.minder && Math.random() < 0.4 ? 'Zzz... nog één flesje...' : pick(SNORE));
   }
   night() { super.night(); this.darts.night(); this.teased = false; }
 
   talk() {
     if (this.darts.due) { this.darts.vraag(); return; }
     const g = this.g, m = this.s, n = m.n || 0, q = m.met ? TALKS[n % TALKS.length] : HELLO, praatje = [q[0], q[1].filter(([l]) => !/Henny/.test(l) || g.state.chickens[0]), q[2]]; this.awake = true;
-    this.bezoek({ praatje, dag: `Dag, ${SHORT}`, klaar: (soort) => {
+    this.bezoek({ praatje, dag: `Dag, ${SHORT}`, extra: () => g.bier.knop('d', () => this.rond(2)), klaar: (soort) => {
       const s = g.state; if (soort === 'praatje') next(m, n, TALKS.length, [TALKS.length - 1]); m.met = true; s.today.politicus = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon(); if (soort !== 'verhaal' && praatje[2]) g.hud.say(praatje[2]);
     } });
   }
