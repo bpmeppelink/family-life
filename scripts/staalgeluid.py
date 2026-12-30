@@ -22,7 +22,12 @@ def motor(d, f=31): t = T(d); w = 2 * np.pi * f * t; m = sum(np.sin(w * k + k * 
 def lus(x, k=.25): n = int(k * SR); a = np.linspace(0, 1, n); y = x[n:].copy(); y[-n:] = y[-n:] * (1 - a) + x[:n] * a; return y
 def grom(d, f0, f1, open_=1.): # korte schreeuw: zagende stem door klinkers
     t = T(d); f = np.interp(t, [0, d * .2, d], [f0 * .85, f0, f1]) * (1 + .02 * np.sin(2 * np.pi * 7 * t)) * (1 + .012 * laag(wit(d), 60) * 9); x = 2 * np.mod(np.cumsum(f) / SR, 1) - 1 + wit(d) * .22; y = band(x, 560 * open_, 900 * open_) * 1.5 + band(x, 1050 * open_, 1500 * open_) * .9 + band(x, 2300, 3000) * .4 + laag(x, 300) * .3; return zaal(rij(y * np.interp(t, [0, .02, d * .4, d], [0, 1, .85, 0]), 3), .3, .16)
+def rotor(d, f=10): t = T(d); u = np.mod(t * f, 1); slag = np.exp(-u * 9); x = laag(wit(d), 520) * slag * 2.6 + np.sin(2 * np.pi * 46 * t) * slag * .9 + band(wit(d), 900, 3200) * np.exp(-u * 22) * .55 + laag(wit(d), 260) * .5; return rij(x, 2) + .05 * np.sin(2 * np.pi * 1240 * t) + .035 * np.sin(2 * np.pi * 1870 * t) + band(wit(d), 1500, 5000) * .05
+def brommer(d, f=58): t = T(d); w = 2 * np.pi * f * t; x = sum(np.sin(w * k + k) / k ** .55 for k in range(1, 18)) * (.62 + .38 * np.sin(w / 2)); return rij(band(x + wit(d) * .5, 90, 2600), 2.2)
+def langs(x, fs, d, piek): i = np.cumsum(np.interp(T(d), [p for p, _ in fs], [v for _, v in fs])); return np.interp(i, np.arange(len(x)), x) * np.exp(-((T(d) - piek) / (d * .24)) ** 2) # voorbijrazen: eerst hoog, dan laag
 G = {
+ 'rotor': lambda: lus(rotor(2.25), .25), 'brom': lambda: zaal(langs(brommer(5), [(0, 1.5), (.9, 1.7), (1.3, 1.1), (2, 1)], 2, 1.05), .4, .2), 'duik': lambda: zaal(plus((langs(rotor(6, 12), [(0, 1.5), (1.2, 1.6), (1.6, 1.05), (2.6, .95)], 2.6, 1.45), 0), (np.sin(2 * np.pi * np.cumsum(np.interp(T(2.4), [0, 1.3, 1.7, 2.4], [520, 1100, 640, 420])) / SR) * np.exp(-((T(2.4) - 1.35) / .6) ** 2) * .4, 0)), .6, .3),
+ 'snip': lambda: plus((schot(.9, 44, 7500, .05, 4.2, .75), 0), (metaal([1500, 2300, 3300], .08, .015) * .4, .42), (metaal([1150, 1900], .08, .02) * .4, .55)), 'o_start2': lambda: stem('Missie twee! . Aanvallen!'), 'o_heli': lambda: stem('Let op! Gevechts heelie!', 20, 150),
  'geweer': lambda: schot(.2, 62, 5200, .030, 2.6, .30), 'mg1': lambda: schot(.17, 74, 4600, .026, 3.0, .24), 'mg2': lambda: schot(.17, 70, 4100, .028, 3.0, .24), 'mg3': lambda: schot(.17, 78, 5000, .025, 3.0, .24),
  'hagel': lambda: plus((schot(.5, 46, 3200, .075, 3.4, .5), 0), (metaal([1700, 2350, 3300], .06, .012), .34), (metaal([1300, 2100, 2900], .07, .015), .43)), 'vijand': lambda: schot(.2, 90, 2500, .028, 2.0, .42) * .8, 'zwaarmg': lambda: schot(.26, 50, 3400, .045, 3.2, .4),
  'raket': lambda: zaal(rij(plus((laag(wit(.12), 1600) * ex(.12, .04) * 1.4, 0), (band(wit(.9), 500, 3800) * np.interp(T(.9), [0, .06, .9], [0, 1, 0]) ** 1.4, .02)), 2), .4, .2), 'vlam': lambda: rij(band(wit(.22), 220, 2600) * np.interp(T(.22), [0, .03, .22], [0, 1, 0]), 2.2),
@@ -41,5 +46,5 @@ if __name__ == '__main__':
     os.makedirs(UIT, exist_ok=True)
     for n in sys.argv[1:] or G:
         x = G[n](); x = x[np.nonzero(np.abs(x) > 1e-4)[0][0]:]; x = x / np.abs(x).max() * .89 * ZACHT.get(n, 1); u = min(len(x), 200)
-        if n not in ('motor', 'rups', 'drone'): x[-u:] *= np.linspace(1, 0, u); x = x[:max(np.nonzero(np.abs(x) > .002)[0][-1], 100)]
+        if n not in ('motor', 'rups', 'drone', 'rotor'): x[-u:] *= np.linspace(1, 0, u); x = x[:max(np.nonzero(np.abs(x) > .002)[0][-1], 100)]
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'aac', '-b:a', '80k', UIT + n + '.m4a'], input=(x * 32767).astype('<i2').tobytes(), check=True)
