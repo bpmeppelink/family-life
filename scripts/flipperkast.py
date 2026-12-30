@@ -1,10 +1,12 @@
 # De flipperkast "UFO boven Ezinge": speelveld, banen, losse figuren en de achterwand. Gebruik: python3 scripts/flipperkast.py (vanuit de hoofdmap; node en fonttools nodig)
-# De maten komen uit src/game/flipperbaan.js. Alles wordt drie keer zo groot getekend met hoogte, licht en schaduw, en daarna teruggebracht tot pixels.
+# De maten komen uit src/game/flipperbaan.js. Alles wordt groter getekend met hoogte, licht en schaduw, en daarna teruggebracht tot D pixels per punt. Het geschilderde veld zelf staat in flipperverf.py.
 import json, math, os, subprocess, sys, io
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from fontTools.ttLib import TTFont
-S = 3; UIT = 'src/images/flipper'; os.makedirs(UIT, exist_ok=True)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from flipperverf import schilder
+S = 4; D = 2; UIT = 'src/images/flipper'; os.makedirs(UIT, exist_ok=True)
 G = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import * as b from './src/game/flipperbaan.js'; console.log(JSON.stringify(b))"], capture_output=True, text=True, check=True).stdout)
 TW, TH = G['TW'], G['TH']; W, H = TW * S, TH * S
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32); X, Y = (XX + .5) / S, (YY + .5) / S
@@ -20,7 +22,13 @@ def ruis(X, Y, s, zaad, lagen=4):
 def verloop(v, stops):
     p = [s[0] for s in stops]; c = np.array([hx(s[1]) for s in stops]); return np.stack([np.interp(v, p, c[:, k]) for k in range(3)], -1).astype(np.float32)
 def meng(a, b, k): k = np.clip(k, 0, 1)[..., None] if getattr(k, 'ndim', 0) == 2 else k; return a * (1 - k) + b * k
-def lijnafstand(X, Y, p):
+def lijnafstand(X, Y, p, marge=26):
+    if X.shape == (H, W) and marge: # alleen rekenen in de buurt van de lijn
+        x0, x1, y0, y1 = (int(max(0, (f(q[k] for q in p) + g) * S)) for f, g, k in ((min, -marge, 0), (max, marge, 0), (min, -marge, 1), (max, marge, 1))); v = (slice(y0, y1), slice(x0, x1)); uit = [np.full(X.shape, 1e9, np.float32), np.zeros(X.shape, np.float32), np.zeros(X.shape, np.float32)]
+        for a, b in zip(uit, _lijn(X[v], Y[v], p)): a[v] = b
+        return uit
+    return _lijn(X, Y, p)
+def _lijn(X, Y, p):
     d = np.full(X.shape, 1e9, np.float32); s = np.zeros(X.shape, np.float32); kant = np.zeros(X.shape, np.float32); loop = 0
     for (ax, ay), (bx, by) in zip(p, p[1:]):
         dx, dy = bx - ax, by - ay; l = math.hypot(dx, dy)
@@ -36,10 +44,10 @@ def licht(alb, hoog, glans=.5, sterk=.32, schaduw=True): # hoogtekaart naar lich
     v = 1 + (d - .66) * sterk * 3; out = alb * np.clip(v, .25, 1.7)[..., None]
     if schaduw:
         s = np.zeros(hoog.shape, np.float32)
-        for i in range(1, 16): dx, dy = round(i * 1.5), round(i * 2.1); q = np.zeros_like(hoog); q[dy:, dx:] = hoog[:-dy, :-dx]; s = np.maximum(s, glad(0, 1.2, q - hoog - i * .62))
-        out *= (1 - .55 * vaag(s, 1.6))[..., None]
+        for i in range(1, 16): dx, dy = round(i * .5 * S), round(i * .7 * S); q = np.zeros_like(hoog); q[dy:, dx:] = hoog[:-dy, :-dx]; s = np.maximum(s, glad(0, 1.2, q - hoog - i * .62))
+        out *= (1 - .55 * vaag(s, .53 * S))[..., None]
     return out + (sp * 255 * glans * (np.hypot(gx, gy) > .02))[..., None]
-def klein(rgb, al=None, s=S, stap=10): # terug naar pixels, met een fijn raster tussen de tinten
+def klein(rgb, al=None, s=S // D, stap=7): # terug naar pixels, met een fijn raster tussen de tinten
     h, w = rgb.shape[0] // s, rgb.shape[1] // s; r = rgb[:h * s, :w * s]
     if al is None: a = r.reshape(h, s, w, s, 3).mean((1, 3)); A = None
     else: q = al[:h * s, :w * s]; A = q.reshape(h, s, w, s).mean((1, 3)); a = (r * q[..., None]).reshape(h, s, w, s, 3).mean((1, 3)) / np.maximum(A, 1e-4)[..., None]
@@ -72,28 +80,7 @@ def lucht(X, Y, y0, y1, zaad=3): # paarse nacht met melkweg en sterren
     return a
 # ---------- het speelveld ----------
 def speelveld():
-    hor = 420; a = lucht(X, Y, 0, hor)
-    im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')); d = ImageDraw.Draw(im); s = S
-    maan = np.hypot(X - 212, Y - 372); # maan achter het dorp
-    a = nar(im); a += (hx('#ffd890') * .5)[None, None] * np.exp(-(maan / 40) ** 2)[..., None]; k = glad(19.5, 18.5, maan); a = meng(a, hx('#fff0c0') * (1 - .16 * np.clip((ruis(X, Y, 9, 5, 3) - .45) * 5, 0, 1))[..., None], k); im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')); d = ImageDraw.Draw(im)
-    v1, v2 = '#5c1c5c', '#2c0e40'
-    d.polygon([(0, hor * s)] + [(x * s, (404 + 6 * math.sin(x / 23) + 4 * math.sin(x / 9)) * s) for x in range(0, 301, 3)] + [(W, hor * s)], fill=v1)
-    for x, r in ((40, 9), (55, 12), (72, 8), (120, 9), (190, 10), (238, 13), (255, 9)): boom(d, x * s, 417 * s, r * s, v1)
-    toren(d, 98 * s, 421 * s, 1.15 * s, v2); huis(d, 52 * s, 421 * s, 1.1 * s, v2, '#1c0830'); huis(d, 174 * s, 422 * s, 1.0 * s, v2, '#1c0830'); huis(d, 206 * s, 423 * s, 1.25 * s, v2, '#1c0830'); boom(d, 168 * s, 423 * s, 11 * s, v2); boom(d, 88 * s, 423 * s, 9 * s, v2); boom(d, 244 * s, 424 * s, 12 * s, v2); boom(d, 44 * s, 424 * s, 12 * s, v2)
-    a = nar(im)
-    # akkers in perspectief met een graancirkel
-    m = Y > hor; t = (Y - hor) / (TH - hor); diep = 1 / (t + .16); u = (X - 143) * diep; veld = verloop(t, [(0, '#5c5c2c'), (.12, '#3c6c38'), (.45, '#1c5c4c'), (1, '#0c2c40')]); rij = .5 + .5 * np.sin(u * .32); veld = veld * (.78 + .34 * rij * glad(0, .15, t))[..., None] * (.8 + .4 * ruis(X, Y * 2.2, 14, 21, 4))[..., None]
-    c = np.hypot((X - 143) / 1.0, (Y - 482) / 1.0); licht_ = hx('#e8c858'); graan = np.zeros(c.shape, np.float32)
-    for r, w in ((56, 3.2), (30, 2.2)): graan = np.maximum(graan, glad(w + .7, w - .3, np.abs(c - r)))
-    for i in range(6): h = math.radians(60 * i + 30); q = np.hypot(X - 143 - math.cos(h) * 72, Y - 482 - math.sin(h) * 72 * .92); graan = np.maximum(graan, glad(6, 5, q)); h2 = X * 0; dd, _, _ = lijnafstand(X, Y, [(143 + math.cos(h) * 30, 482 + math.sin(h) * 30), (143 + math.cos(h) * 66, 482 + math.sin(h) * 62)]); graan = np.maximum(graan, glad(1.6, .8, dd))
-    veld = meng(veld, licht_ * (.62 + .3 * ruis(X, Y, 2.5, 8, 2))[..., None], graan * .72); a = np.where(m[..., None], veld, a); a = meng(a, hx('#ffb060'), np.exp(-((Y - hor) / 4) ** 2) * .55)
-    # de lichtstraal van de ufo, en de koe die erin zweeft
-    br = 16 + np.clip(Y - 262, 0, 170) * .33; k = glad(1, .62, np.abs(X - 148) / br) * glad(256, 280, Y) * (1 - glad(400, 436, Y) * .95); a += (hx('#58f0d0') * .5) * (k * (1 - .55 * glad(300, 400, Y)) * (.7 + .3 * np.sin((Y - 262) * .22) ** 2))[..., None]
-    z = S * 1.35; koe = DIER.resize((round(DIER.width * z), round(DIER.height * z)), Image.LANCZOS).rotate(14, expand=True, resample=Image.BICUBIC); im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')); im.paste(koe, (round(148 * S - koe.width / 2), round(388 * S - koe.height / 2)), koe)
-    a = nar(im); a = meng(a, hx('#0a0626'), .10 + .16 * glad(430, 640, Y))
-    # randen van geschilderde banen: naar de banen toe
-    for x0, x1, kl in ((58, 94, '#28c8d8'), (202, 238, '#ff58b8')):
-        q = np.abs(X - (x0 + x1) / 2 - (Y - 300) * (.14 if x0 < 143 else -.14)); k = glad(12.5, 11.5, q) * glad(9.5, 10.5, q) * (Y > 300) * (Y < 366) ; a = meng(a, hx(kl), k * .9)
+    a, _ = schilder(X, Y, S, FONT, ruis, verloop, meng, G); g = a.mean(-1, keepdims=True); a = (g + (a - g) * .9) * .84 # iets rustiger, zodat bal en lampjes eruit springen
     # lanceerbaan
     k = (X > 278) & (X < 296) & (Y > 180); a = np.where(k[..., None], verloop(np.abs(X - 287) / 9, [(0, '#58607c'), (.7, '#343858'), (1, '#1c1c38')]) * (.85 + .25 * ((Y / 10).astype(int) % 2))[..., None], a)
     # ---- hoogtes en kleuren van de onderdelen
@@ -104,15 +91,15 @@ def speelveld():
         if kl == '#7a4a28': n = ruis(X, Y, 4, 3, 3); k = glad(17, 13, q + n * 5) * glad(8, 9.5, q); a = meng(a, verloop(n, [(0, '#3c2010'), (.5, '#7c4c24'), (1, '#c08848')]), k); hoog += k * n * 5
     # lampjes: gedoofd glas in een ring
     for l in G['LAMPEN']:
-        n, x, y, soort, kl = l[:5]; ex = l[5] if len(l) > 5 else 0; q = lampvorm(X, Y, l); rand = glad(1.6, 1.0, q); vul = glad(.2, -.4, q); a = meng(a, hx('#140a24'), rand); a = meng(a, hx(kl) * .40 + hx('#281838') * .4, vul); a = meng(a, hx(kl) * .5 + 80, vul * glad(-1, -3.5, q) * (Y < y - 1) * .4)
+        n, x, y, soort, kl = l[:5]; ex = l[5] if len(l) > 5 else 0; q = lampvorm(X, Y, l); rand = glad(2.3, 1.8, q); a = meng(a, hx('#140a24'), rand); a = meng(a, verloop((X - x + Y - y) / 22 + .5, [(0, '#ffffff'), (.5, '#b8a890'), (1, '#6c5868')]), glad(1.7, 1.2, q)); rand = glad(.7, .3, q); vul = glad(.2, -.4, q); a = meng(a, hx('#140a24'), rand); fac = .5 + .5 * np.cos(np.arctan2(Y - y, X - x) * 12); a = meng(a, (hx(kl) * .52 + hx('#281838') * .4) * (.86 + .2 * fac)[..., None], vul); a = meng(a, hx(kl) * .5 + 80, vul * glad(-1, -3.5, q) * (Y < y - 1) * .4)
     im = Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
     for l in G['LAMPEN']:
-        if l[3] == 'l': tekst(im, l[1] + .4, l[2] - .2, l[5], 15, '#1c0c28')
+        if l[3] == 'l': tekst(im, l[1] + .4, l[2] - .2, l[5], 13 if len(l[5]) < 2 else 11, '#1c0c28')
     tekst(im, 143, 566.3, 'NOG EENS', 9, '#2c1408')
     a = nar(im)
     # wanden
     binnen = veelhoek([p for p in G['WANDEN'][0]['p']] + [[298, 640], [10, 640]]); rd, _, _ = lijnafstand(X, Y, G['WANDEN'][0]['p'] + [[298, 640]]); buiten = ~binnen
-    hout = verloop(ruis(X * .5, Y * 4, 16, 40, 4) , [(.2, '#3c1430'), (.5, '#6c2440'), (.8, '#a04048')]); a = np.where(buiten[..., None], hout, a); hoog = np.where(buiten, 8 + 0 * hoog, hoog)
+    hout = verloop(ruis(X * .5, Y * 4, 16, 40, 4) , [(.2, '#3c1430'), (.5, '#6c2440'), (.8, '#a04048')]); a = np.where((buiten & (Y > 150))[..., None], hout, a); hoog = np.where(buiten, 8 + 0 * hoog, hoog)
     for w in G['WANDEN'][1:]: pass
     for w in G['WANDEN']:
         dd, _, _ = lijnafstand(X, Y, w['p']); st = w['s']; m = glad(2.5, 1.9, dd); prof = np.sqrt(np.clip(1 - (dd / 2.6) ** 2, 0, 1))
@@ -124,10 +111,12 @@ def speelveld():
     for t_ in G['SLING']: # rubber om de slingshots
         for p in ((t_[0], t_[1]), (t_[1], t_[2]), (t_[0], t_[2])): dd, _, _ = lijnafstand(X, Y, p); a = meng(a, hx('#f4ece0'), glad(2.4, 1.8, dd)); hoog = np.where(dd < 2.4, 6, hoog)
         for x, y in t_: q = np.hypot(X - x, Y - y); a = meng(a, hx('#b8c0d8'), glad(4, 3.4, q)); hoog = np.where(q < 4, 8, hoog)
-    for x, y, r in G['BUMPER']: # ring onder de paddenstoel
-        q = np.hypot(X - x, Y - y); a = meng(a, hx('#201038'), glad(18, 17, q)); a = meng(a, hx('#ffe8b0'), glad(17, 16, q) * glad(14, 15, q)); a = meng(a, hx('#d8d0f0'), glad(13.5, 12.5, q)); hoog = np.where(q < 13, 7, hoog)
-    a = licht(a, hoog); over = OVER[1]; a *= (1 - .5 * SCHADUW)[..., None] # schaduw van de hoge banen
-    vig = np.hypot((X - 150) / 210, (Y - 320) / 420); a *= (1.05 - .3 * glad(.5, 1.05, vig))[..., None]; a = np.where((buiten & (rd > 2))[..., None], a * .8, a)
+    for x, y, r in G['BUMPER']: hoog = np.where(np.hypot(X - x, Y - y) < 13, 7, hoog)
+    LICHT = [(20, 160), (274, 160), (42, 262), (250, 262), (57, 258), (239, 258), (95, 243), (201, 243), (120, 296), (176, 296), (32, 452), (254, 452), (79, 538), (207, 538), (20, 334), (266, 334), (20, 396), (266, 396)]
+    a = licht(a, hoog)
+    for x, y in LICHT + [(q, 70) for q in (103, 133, 163, 193)] + [(69, 480), (217, 480)]: a += (hx('#ffb868') * .42)[None, None] * np.exp(-((X - x) ** 2 + (Y - y) ** 2) / 340)[..., None] # gloeilampjes onder het plastic
+    over = OVER[1]; a *= (1 - .5 * SCHADUW)[..., None] # schaduw van de hoge banen
+    vig = np.hypot((X - 150) / 210, (Y - 320) / 420); a *= (1.05 - .3 * glad(.5, 1.05, vig))[..., None]; 
     return a
 def lampvorm(X, Y, l): # afstand tot de rand van het lampje, negatief is erin
     _, x, y, soort, _ = l[:5]; e = l[5] if len(l) > 5 else 0
@@ -162,12 +151,16 @@ def overlaag():
         for yy in (287,): leg(glad(1.6, 1, np.hypot(np.abs(X - x0) - 9, Y - yy)), hx('#384060'))
     # poortje boven de lanceerbaan en kapjes op de palen bovenin
     for w in G['WANDEN']:
-        if w['s'] == 'post': (x, y0), (_, y1) = w['p']; q, _, _ = lijnafstand(X, Y, w['p']); leg(glad(4.6, 4, q), hx('#ff58a8')); leg(glad(2.4, 1.8, q), hx('#ffd0f0')); hoog = np.where(q < 4.4, 9, hoog); sch = np.maximum(sch, q < 4.4)
+        if w['s'] == 'post': (x, y0), (_, y1) = w['p']; q, _, _ = lijnafstand(X, Y, w['p']); eind = (Y < y0 + 1.5) | (Y > y1 - 1.5); leg(glad(5, 4.4, q), hx('#280818')); leg(glad(4.3, 3.7, q), meng(np.broadcast_to(hx('#fff4d8'), a.shape), hx('#d81c34'), eind * 1.)); leg(glad(2, 1.4, q) * ~eind, hx('#ffffff')); leg(glad(1.6, 1.1, np.minimum(np.hypot(X - x, Y - y0), np.hypot(X - x, Y - y1))), hx('#d0d8f0')); hoog = np.where(q < 4.4, 9, hoog); sch = np.maximum(sch, q < 4.4)
     # onderplaat, met de afvoer in het midden
-    pl = veelhoek([(0, 604), (12, 598), (60, 604), (100, 616), (120, 640), (0, 640)]) | veelhoek([(276, 598), (226, 604), (186, 616), (166, 640), (276, 640)]) | veelhoek([(276, 616), (300, 616), (300, 640), (276, 640)]); k = vaag(pl.astype(np.float32), 1.2); vl = verloop((Y - 598) / 42, [(0, '#e8405c'), (.4, '#a01c50'), (1, '#4c0c38')]); st = (X * .8 + Y) % 22 < 9; vl = np.where((st & (Y > 612))[..., None], verloop((Y - 598) / 42, [(0, '#ffd848'), (1, '#c86c20')]), vl); leg(glad(.4, .6, k), vl); leg(glad(.3, .5, k) * glad(.85, .6, k), hx('#ffe8b0')); hoog = np.maximum(hoog, glad(.3, .8, k) * 9)
+    pl = veelhoek([(0, 604), (12, 598), (60, 604), (100, 616), (120, 640), (0, 640)]) | veelhoek([(276, 598), (226, 604), (186, 616), (166, 640), (276, 640)]) | veelhoek([(276, 616), (300, 616), (300, 640), (276, 640)]); k = vaag(pl.astype(np.float32), 1.2); vl = verloop((Y - 598) / 42, [(0, '#e8405c'), (.4, '#a01c50'), (1, '#4c0c38')]); vl = meng(vl, hx('#1c0a28'), glad(7, 8.2, np.minimum(np.abs(X - 143), 1e3) * 0 + (Y - 598) * .8)); leg(glad(.4, .6, k), vl); leg(glad(.3, .5, k) * glad(.85, .6, k), hx('#ffe8b0')); hoog = np.maximum(hoog, glad(.3, .8, k) * 9)
+    im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')); d = ImageDraw.Draw(im)
+    for x, t in ((49, '3 BALLEN'), (237, 'VEEL PLEZIER')): d.rounded_rectangle([(x - 31) * S, 612 * S, (x + 31) * S, 628 * S], 2 * S, fill='#fff0cc', outline='#f8c040', width=S); tekst(im, x, 619.8, t, 11 if len(t) < 9 else 9, '#a01030')
+    a = nar(im)
     b = licht(a, hoog, .55, .22, False); q = np.zeros_like(sch); q[13:, 8:] = sch[:-13, :-8]; return b, al, vaag(q, 3)
 OA, OL, SCHADUW = overlaag(); OVER = (OA, OL)
 # ---------- losse figuren: in een eigen klein vlak ----------
+FIJN = 1 # 1 voor het puntenscherm, 2 voor de tafel
 class Vel:
     def __init__(s, w, h, z=6): s.w, s.h, s.z = w, h, z; s.im = Image.new('RGBA', (w * z, h * z)); y, x = np.mgrid[0:h * z, 0:w * z].astype(np.float32); s.X, s.Y = (x + .5) / z, (y + .5) / z; s.a = np.zeros((h * z, w * z, 3), np.float32); s.al = np.zeros((h * z, w * z), np.float32)
     def leg(s, k, c, dek=1.): c = hx(c) if isinstance(c, str) else c; k = np.clip(np.asarray(k, np.float32) * dek, 0, 1); n = k + s.al * (1 - k); s.a = np.where((n > 1e-4)[..., None], (np.broadcast_to(c, s.a.shape) * k[..., None] + s.a * (s.al * (1 - k))[..., None]) / np.maximum(n, 1e-4)[..., None], s.a); s.al = n
@@ -179,7 +172,7 @@ class Vel:
         if rand: m = vaag(veelhoek(p, s.w * s.z, s.h * s.z, s.z).astype(np.float32), s.z * .9); s.leg(glad(.06, .12, m), rand)
         s.leg(veelhoek(p, s.w * s.z, s.h * s.z, s.z), c)
     def lijn(s, p, w, c): d, _, _ = lijnafstand(s.X, s.Y, p); s.leg(glad(w + .15, w - .15, d), c)
-    def img(s): i = klein(s.a, s.al, s.z, 8); q = np.array(i); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); return Image.fromarray(q)
+    def img(s): i = klein(s.a, s.al, s.z // FIJN, 8 // FIJN + 2); q = np.array(i); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); return Image.fromarray(q)
 def ufo():
     v = Vel(104, 60); v.leg(v.el(52, 38, 50, 17), '#140a28'); v.leg(v.el(52, 41, 40, 14), verloop(v.X / 104, [(0, '#5c6898'), (.5, '#30345c'), (1, '#1c1838')])) 
     v.leg(v.el(52, 36, 49, 15), verloop(v.X / 104 + (v.Y - 36) / 90, [(0, '#8490c0'), (.22, '#f4f8ff'), (.4, '#a8b4d8'), (.62, '#6470a0'), (.8, '#9ca8d0'), (1, '#343864')])); v.leg(v.el(52, 33.5, 40, 10), verloop(v.X / 104, [(0, '#c050d8'), (.35, '#ff98f0'), (.6, '#a838c0'), (1, '#50187c')])); v.leg(v.el(52, 32.5, 27, 7), '#281040')
@@ -216,7 +209,7 @@ def hok():
     for x in range(4, 31, 4): v.lijn([(x, 13), (x, 29)], .35, '#701820')
     v.poly([(0, 13), (8, 2), (26, 2), (34, 13)], '#e8b048', '#180820')
     for k in range(4): v.lijn([(2 + k * 1.9, 11 - k * 2.6), (32 - k * 1.9, 11 - k * 2.6)], .45, '#a87020')
-    v.leg(v.el(17, 21, 8, 7), '#ffe8c0'); v.leg(v.el(17, 21.3, 6.8, 6), '#241018'); i = v.img(); k = kipje(False); k = k.crop((0, 0, 14, 12)); i.paste(k, (9, 15), k); return i
+    v.leg(v.el(17, 21, 8, 7), '#ffe8c0'); v.leg(v.el(17, 21.3, 6.8, 6), '#241018'); i = v.img(); k = kipje(False); k = k.crop((0, 0, 14 * FIJN, 12 * FIJN)); i.paste(k, (9 * FIJN, 15 * FIJN), k); return i
 def molen(h): # wieken, h in graden
     v = Vel(48, 48); 
     for q in range(4):
@@ -229,7 +222,7 @@ def uitportret(naam, vak, w): # figuur uit een portret van de gebruiker, verklei
     i = Image.open(f'src/images/{naam}.webp').convert('RGB').crop(vak); a = nar(i); return i, a
 def barend():
     i = Image.open('src/images/barend.webp').convert('RGB').crop((55, 0, 312, 385)); a = nar(i); h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w]; cx = w / 2 - 4; kroon = (y < 180) & (y > 2) & (np.abs(x - cx) < 116) & (a[..., 0] > a[..., 2] + 25) & (a[..., 0] > 60); kroon |= (y > 138) & (y < 178) & (np.abs(x - cx) < 106); kop = ((x - cx) / 128) ** 2 + ((y - 262) / 112) ** 2 < 1
-    m = Image.fromarray(((kroon | (kop & (y > 165))) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(3)); q = Image.fromarray(np.clip(a * 1.35 + 14, 0, 255).astype('uint8')); q.putalpha(m); q = q.resize((34, 50), Image.LANCZOS); r = np.array(q); r[..., 3] = np.where(r[..., 3] > 120, 255, 0); return Image.fromarray(r)
+    m = Image.fromarray(((kroon | (kop & (y > 165))) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(3)); q = Image.fromarray(np.clip(a * 1.35 + 14, 0, 255).astype('uint8')); q.putalpha(m); q = q.resize((34 * FIJN, 50 * FIJN), Image.LANCZOS); r = np.array(q); r[..., 3] = np.where(r[..., 3] > 120, 255, 0); return Image.fromarray(r)
 def henk():
     i = Image.open('src/images/henk.webp').convert('RGB'); m = i.copy(); [ImageDraw.floodfill(m, p, (255, 0, 255), thresh=62) for p in ((2, 2), (363, 2), (30, 150), (345, 150))]; q = np.array(m); al = ~((q[..., 0] == 255) & (q[..., 1] == 0) & (q[..., 2] == 255)); al = Image.fromarray((al * 255).astype('uint8')).filter(ImageFilter.MinFilter(3)); i.putalpha(al); return i
 def achterwand():
@@ -242,7 +235,7 @@ def achterwand():
 def logo():
     s = 4; i = Image.new('RGBA', (130 * s, 46 * s)); 
     for dx, dy, c in ((0, 2.2, '#1c0830'),): tekst(i, 65 + dx, 14 + dy, 'UFO BOVEN', 20, c, c, s, dik=2.4); tekst(i, 65 + dx, 31 + dy, 'EZINGE', 26, c, c, s, dik=2.4)
-    tekst(i, 65, 14, 'UFO BOVEN', 20, '#fff', '#1c0830', s, dik=2); tekst(i, 65, 31, 'EZINGE', 26, '#fff', '#1c0830', s, dik=2); a = nar(i); y = np.mgrid[0:a.shape[0], 0:a.shape[1]][0] / s; wit = (a[..., :3].min(-1) / 255)[..., None]; boven = verloop(y, [(6, '#e8fffb'), (13, '#58f0e0'), (14, '#1890c8'), (21, '#b0f8ff')]); onder = verloop(y, [(21, '#fffbd0'), (30, '#ffd040'), (31.5, '#f07020'), (41, '#ffe060')]); a[..., :3] = np.where((y < 22)[..., None], boven, onder) * wit + a[..., :3] * (1 - wit) * 1; a[..., :3] = np.where(wit > .02, a[..., :3], a[..., :3]); q = klein(a[..., :3], a[..., 3] / 255, s, 8); r = np.array(q); r[..., 3] = np.where(r[..., 3] > 120, 255, 0); return Image.fromarray(r)
+    tekst(i, 65, 14, 'UFO BOVEN', 20, '#fff', '#1c0830', s, dik=2); tekst(i, 65, 31, 'EZINGE', 26, '#fff', '#1c0830', s, dik=2); a = nar(i); y = np.mgrid[0:a.shape[0], 0:a.shape[1]][0] / s; wit = (a[..., :3].min(-1) / 255)[..., None]; boven = verloop(y, [(6, '#e8fffb'), (13, '#58f0e0'), (14, '#1890c8'), (21, '#b0f8ff')]); onder = verloop(y, [(21, '#fffbd0'), (30, '#ffd040'), (31.5, '#f07020'), (41, '#ffe060')]); a[..., :3] = np.where((y < 22)[..., None], boven, onder) * wit + a[..., :3] * (1 - wit) * 1; a[..., :3] = np.where(wit > .02, a[..., :3], a[..., :3]); q = klein(a[..., :3], a[..., 3] / 255, s // FIJN, 8); r = np.array(q); r[..., 3] = np.where(r[..., 3] > 120, 255, 0); return Image.fromarray(r)
 def bewaar(delen, naam, breed):
     x = y = rij = 0; plek = {}
     for n, i in delen.items():
@@ -250,10 +243,15 @@ def bewaar(delen, naam, breed):
         plek[n] = [x, y, i.width, i.height]; x += i.width; rij = max(rij, i.height)
     v = Image.new('RGBA', (breed, y + rij)); [v.paste(i, tuple(plek[n][:2])) for n, i in delen.items()]; v.save(f'{UIT}/{naam}.webp', lossless=True); return plek
 if __name__ == '__main__':
-    klein(speelveld()).save(f'{UIT}/veld.webp', lossless=True)
-    o = np.array(klein(OA, OL)); o[..., 3] = np.where(o[..., 3] < 40, 0, o[..., 3]); Image.fromarray(o).save(f'{UIT}/boven.webp', lossless=True); lampen().save(f'{UIT}/lampen.webp', lossless=True); achterwand().save(f'{UIT}/achter.webp', lossless=True)
-    delen = dict(ufo=ufo(), logo=logo(), barend=barend(), hok=hok(), koe=DIER, bump0=paddenstoel(0, 0), bump0a=paddenstoel(1, 0), bump1=paddenstoel(0, 1), bump1a=paddenstoel(1, 1), kab=kabouter(0), kaba=kabouter(1), kip=kipje(0), kipa=kipje(1), ul0=ufolamp(('#7c3c08', '#c88028')), ul1=ufolamp(('#ffb020', '#fff080')))
-    for i in range(8): delen[f'molen{i}'] = molen(i * 11.25)
-    N = 14
-    for i in range(N): delen[f'flip{i}'] = flipper(G['RUST'] + (G['OP'] - G['RUST']) * i / (N - 1))
-    p = bewaar(delen, 'los', 396); open('src/game/flipperdelen.js', 'w').write('// Plek van elk los deel in images/flipper/los.webp; gemaakt door scripts/flipperkast.py\nexport default ' + json.dumps(p).replace('"', "'") + ';\n')
+    deel = sys.argv[1] if len(sys.argv) > 1 else 'alles' # 'veld' of 'los' maakt alleen dat deel
+    if deel != 'los':
+        klein(speelveld()).save(f'{UIT}/veld.webp', quality=93, method=6)
+        o = np.array(klein(OA, OL)); o[..., 3] = np.where(o[..., 3] < 40, 0, o[..., 3]); Image.fromarray(o).save(f'{UIT}/boven.webp', quality=93, method=6); lampen().save(f'{UIT}/lampen.webp', quality=93, method=6)
+    if deel != 'veld':
+        achterwand().save(f'{UIT}/achter.webp', lossless=True); N = 14
+        for FIJN, naam in ((1, 'los'), (2, 'los2')):
+            delen = dict(ufo=ufo(), logo=logo(), barend=barend(), hok=hok(), koe=DIER.resize((DIER.width * FIJN, DIER.height * FIJN), Image.NEAREST), bump0=paddenstoel(0, 0), bump0a=paddenstoel(1, 0), bump1=paddenstoel(0, 1), bump1a=paddenstoel(1, 1), kab=kabouter(0), kaba=kabouter(1), kip=kipje(0), kipa=kipje(1), ul0=ufolamp(('#7c3c08', '#c88028')), ul1=ufolamp(('#ffb020', '#fff080')))
+            for i in range(8): delen[f'molen{i}'] = molen(i * 11.25)
+            for i in range(N): delen[f'flip{i}'] = flipper(G['RUST'] + (G['OP'] - G['RUST']) * i / (N - 1))
+            p = bewaar(delen, naam, 396 * FIJN)
+            if FIJN == 1: open('src/game/flipperdelen.js', 'w').write('// Plek van elk los deel in images/flipper/los.webp (los2.webp is hetzelfde, twee keer zo fijn); gemaakt door scripts/flipperkast.py\nexport default ' + json.dumps(p).replace('"', "'") + ';\n')

@@ -47,6 +47,6 @@ export const LAMPEN = [
   ['om0', 27, 292, 'p', K.wit, 0, 7], ['om1', 263, 292, 'p', K.wit, 0, 7], ['hol', 107, 312, 'o', K.paars, 5], ['hok', 189, 312, 'o', K.geel, 5],
   ...[0, 1, 2].map((i) => [`kab${i}`, 34, 345 + i * 20, 'o', K.rood, 4]), ...[0, 1, 2].map((i) => [`kip${i}`, 252, 345 + i * 20, 'o', K.geel, 4]),
   ...[2, 3, 4, 5].map((n, i) => [`maal${n}`, 113 + i * 20, i === 0 || i === 3 ? 508 : 514, 'l', K.roze, `${n}`]),
-  ...[0, 1, 2, 3, 4, 5].map((i) => { const a = ((-150 + i * 24) * Math.PI) / 180; return [`red${i}`, 143 + Math.cos(a) * 46, 478 + Math.sin(a) * 46, 'o', K.groen, 4.5]; }),
+  ...[0, 1, 2, 3, 4, 5].map((i) => { const a = ((-150 + i * 24) * Math.PI) / 180; return [`red${i}`, 143 + Math.cos(a) * 46, 482 + Math.sin(a) * 46, 'l', K.groen, 'EZINGE'[i]]; }),
   ['nogeens', 143, 566, 'b', K.oranje, 17], ['hulp', 22, 500, 'p', K.groen, 0, 6],
 ];
