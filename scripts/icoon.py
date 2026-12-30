@@ -5,7 +5,7 @@ import sys
 from PIL import ImageFont, ImageFilter
 from scipy.ndimage import distance_transform_edt as afstand, gaussian_filter as vaag
 from kunst import *
-import startpaar
+import startpaar, logo
 from startdelen import loof, kroon
 N = 288; WARM = ['#e07c2c', '#f8a838', '#ffd05c', '#ffec94', '#fffbd8']; GRAS = ['#1f4c2c', '#2c6430', '#468034', '#6c9c3c', '#9cb444', '#ccc454', '#f8dc78']; LUCHT = ['#1c1f58', '#2c2c74', '#47388c', '#6c4698', '#98549a', '#c86490', '#e87a80', '#f89a70', '#fcbc70', '#fed88c', '#fff0b8']
 GOUD = ['#c8480c', '#e87414', '#fc9c1c', '#ffc02c', '#ffdc4c', '#fff08c', '#fffbd8']; WIT = ['#e8a468', '#f8cc90', '#ffe8c0', '#fff8e4', '#ffffff', '#ffffff', '#ffffff']
@@ -65,7 +65,9 @@ def avond(): # Hans en Sabina op het bankje voor de zon, de titel in de avondluc
     d.zet(Y >= hz, d.trap(1.08 - np.abs(X - 144) / 135 + (d.ruis(22, 1.4, 5) - .5) * .5, ['#50408c', '#94589c', '#e07c88', '#fcac78', '#ffdc90', '#fffbdc'], .7)); d.zet(Y >= 244 + np.sin(X / 22) * 2, d.trap(.56 - np.abs(X - 144) / 330 + (d.ruis(3, 2, 9) - .5) * .7, GRAS, .7))
     q = startpaar.gloed(startpaar.rug().klein(126, 80, None), 1.12); s = q.w / 108; leg(d, q, 144 - 53.5 * s, 267 - 84 * s)
     bloemen(d, [(34, 262, 78, 56, 3, ROOS), (254, 262, 78, 56, 4, PAARS), (74, 284, 66, 34, 5, GEEL), (214, 284, 66, 34, 6, WITB)])
-    tekst(d, 'FAMILY', 144, 65, 202, 54, boog=11); tekst(d, 'LIFE', 144, 114, 144, 47); bordje(d, 144, 157, 184, 30); ster(d, 222, 46, 7); ster(d, 54, 116, 6); return d
+    for w, y, z, k, g in (('HAPPY', 33, 3, .76, 7), ('HOME', 82, 9, .85, 8), ('VALLEY', 131, 21, .68, 6)): # planken letters van het logo, met een donkere gloed erachter
+        q = logo.woord(w, 41, z, k, 11.5, g); x0 = round(144 - q.w / 2); m = np.zeros((N, N)); m[y - 7:y - 7 + q.h, x0:x0 + q.w] = q.al > 0; d.a *= 1 - np.clip(vaag((afstand(m == 0) < 3).astype(float), 3) * .5, 0, .4)[..., None] * np.array([.8, 1, .6]); q.a = q.a * 1.1 + 6 * (q.a.sum(2) > 330)[..., None]; leg(d, q, x0, y - 7)
+    return d
 def huis(): # het huis in de avondzon met de titel ervoor, bloemen onderaan
     d = Doek(N, N, '#000000'); X, Y = d.xx, d.yy; stralen(d, 144, 96, 15, ['#241c60', '#3c2c80', '#6c4098', '#a85098', '#e86c88', '#fc9870', '#fcc474', '#ffeca8'], .1)
     d.zet(Y > 100 - 14 * np.cos((X - 144) / 70), d.trap(.8 - np.hypot((X - 144) / 260, (Y - 100) / 190) + (d.ruis(4, 2, 9) - .5) * .4, GRAS, .7)); leg(d, huisje(), 144 - 66, 16)
