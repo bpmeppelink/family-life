@@ -1,0 +1,23 @@
+// Naam invullen en het highscorebord van de flipperkast. Het bord hoort bij het opgeslagen spel; de dorpsgenoten hebben er al op gespeeld.
+export const DORP = [['BAREND', 1500000], ['PATRICIA', 1000000], ['KWAME', 750000], ['MANNY', 500000], ['SABINE', 350000], ['ROBIN', 200000], ['ANITA', 100000], ['HENK', 25000]];
+export const MAX = 9, PLEKKEN = 8, NW = 300;
+const RIJEN = ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ '], TW = 29, TH = 27, X0 = 8, Y0 = 104;
+export const KNOPPEN = [...RIJEN.flatMap((r, j) => [...r].map((t, i) => ({ k: t, t: t === ' ' ? '_' : t, x: X0 + i * (TW + 2), y: Y0 + j * (TH + 3), w: TW, h: TH }))), { k: 'wis', t: 'Wissen', x: X0, y: Y0 + 94, w: 84, h: 34 }, { k: 'speel', t: 'Spelen', x: X0 + 90, y: Y0 + 94, w: 187, h: 34 }];
+export const bord = (s) => (Array.isArray(s.flipbord) ? s.flipbord : DORP.map(([n, p]) => ({ n, p, dorp: true })));
+// zet een score op het bord; geeft de plek (0 = bovenaan) of -1
+export function noteer(s, n, p) { const rij = { n, p }, l = [...bord(s), rij].sort((a, b) => b.p - a.p || (a === rij ? 1 : b === rij ? -1 : 0)).slice(0, PLEKKEN); s.flipbord = l; return l.indexOf(rij); }
+export function toets(naam, k) { if (k === 'wis') return naam.slice(0, -1); return /^[A-Z ]$/.test(k) && naam.length < MAX && !(k === ' ' && (!naam || naam.endsWith(' '))) ? naam + k : naam; }
+export const raakt = (x, y) => KNOPPEN.find((q) => x >= q.x - 1 && x <= q.x + q.w + 1 && y >= q.y - 1.5 && y <= q.y + q.h + 1.5);
+
+const T = (x, s, a, b, m, kl, kant = 'center') => { x.font = `${m}px "Jersey 15"`; x.textAlign = kant; x.fillStyle = '#1c0830'; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(s, a + i, b + j); x.fillStyle = kl; x.fillText(s, a, b); };
+// het naamscherm over de tafel heen
+export function tekenNaam(x, naam, t, in_) {
+  T(x, 'Wie speelt er?', 146, 38, 30, '#ffe058'); x.fillStyle = '#080410'; x.fillRect(38, 52, 216, 38); x.fillStyle = '#58f0e0'; x.fillRect(38, 52, 216, 1); x.fillRect(38, 89, 216, 1); x.fillRect(38, 52, 1, 38); x.fillRect(253, 52, 1, 38);
+  T(x, naam, 146, 81, 30, '#ffffff'); if (Math.floor(t * 2.5) % 2 && naam.length < MAX) { x.font = '30px "Jersey 15"'; x.fillStyle = '#58f0e0'; x.fillRect(Math.round(146 + x.measureText(naam).width / 2 + 3), 60, 3, 22); }
+  for (const q of KNOPPEN) { const go = q.k === 'speel', uit = go && !naam, op = in_ === q.k; x.globalAlpha = uit ? 0.4 : 1; x.fillStyle = '#10061c'; x.fillRect(q.x, q.y, q.w, q.h); x.fillStyle = op ? '#ff70c0' : go ? '#28a850' : q.k === 'wis' ? '#a02848' : '#4c2c88'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, q.h - 4 + (op ? 2 : 0)); x.fillStyle = op ? '#ffc8e8' : go ? '#88f098' : q.k === 'wis' ? '#f07890' : '#9878e0'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, 1); T(x, q.t || q.k, q.x + q.w / 2, q.y + q.h / 2 + (q.k === 'wis' ? 5 : 7), go ? 30 : q.k === 'wis' ? 15 : 22, '#ffffff'); x.globalAlpha = 1; }
+}
+// het bord op de achterwand, 200 x 146; plek = de rij van dit potje
+export function tekenBord(x, a, y, s, plek, t) {
+  x.fillStyle = 'rgba(12,4,32,0.9)'; x.fillRect(a, y, 200, 146); T(x, 'HIGHSCORES', a + 100, y + 20, 22, '#ffe058'); x.fillStyle = '#ff58b8'; x.fillRect(a + 14, y + 25, 172, 1);
+  bord(s).forEach((r, i) => { const b = y + 39 + i * 14, ik = i === plek; if (ik) { x.fillStyle = Math.floor(t * 2.5) % 2 ? '#b02878' : '#7c1c70'; x.fillRect(a + 8, b - 11, 184, 14); } const kl = ik ? '#ffffff' : i === 0 ? '#ffe058' : r.dorp ? '#a898e0' : '#58f0e0'; T(x, `${i + 1}`, a + 22, b, 15, kl, 'right'); T(x, r.n, a + 32, b, 15, kl, 'left'); T(x, r.p.toLocaleString('nl-NL'), a + 184, b, 15, kl, 'right'); });
+}
