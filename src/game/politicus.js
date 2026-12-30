@@ -6,6 +6,7 @@ import { PPM, rng } from './pix.js';
 import { Bezoeker } from './bezoeker.js';
 import { agenda, away, next } from './bezoek.js';
 import { PASTOOR } from './portraits.js';
+import { DartAvond } from './dartbezoek.js';
 import { FULL, SHORT, TITLE, PARTY, politician, sign } from './politicusart.js';
 
 const SPOT = [17.0, 28.9], SPEED = 1.2, SIGN = [16.95, 46.1]; // waar hij staat, waar zijn bord staat (m), en hoe langzaam hij loopt (m per seconde)
@@ -73,22 +74,26 @@ export class Politicus extends Bezoeker {
   constructor(game) {
     super(game, { key: 'politicus', naam: SHORT, plek: SPOT, speed: SPEED, hoog: 41 }); this.snore = 1; this.awake = false; this.teased = false;
     this.img = { slaap: [politician({ dicht: true }), politician({ dicht: true, zak: 1 })], sta: politician(), praat: politician({ talk: true }), heen: [politician({ back: true, step: 1 }), politician({ back: true, step: 2 })], terug: [politician({ step: 1 }), politician({ step: 2 })], bord: sign() };
+    this.darts = new DartAvond(this); // 's avonds een potje darten
   }
   // met = kennisgemaakt, n = volgende gesprek
-  get due() { const s = this.g.state, h = politicianHour(s.day); return h !== null && !away(s, 'politicus') && !s.today.politicus && s.time >= h * 60 && s.time < h * 60 + STAY; }
-  actions(add) { if (this.here && this.due) add(0, this.plaats, 1.5, WAKE_UP, () => this.talk(), 'hand', true); }
+  get due() { return this.ochtend || this.darts.due; }
+  get ochtend() { const s = this.g.state, h = politicianHour(s.day); return h !== null && !away(s, 'politicus') && !s.today.politicus && s.time >= h * 60 && s.time < h * 60 + STAY; }
+  get bezig() { return this.mode !== 'weg' || this.darts.hier; }
+  actions(add) { this.darts.actions(add); if (this.here && this.due) add(0, this.plaats, 1.5, WAKE_UP, () => this.talk(), 'hand', true); }
 
   update(dt) {
     const g = this.g, garden = g.floorIdx === 0; this.wordT = Math.max(0, this.wordT - dt);
-    if (g.hud._dlgOpen || g.hud.mini.game) return;
-    const mag = this.mag; if (mag && this.mode === 'weg') this.awake = false; this.loop(dt, mag, this.s.met ? `${TITLE} sjokt achterom je tuin in.` : 'Er sjokt een man in een grijs pak je tuin in.');
+    if (g.hud._dlgOpen || g.hud.mini.game) return; this.darts.update(dt); if (this.here && this.darts.due) this.darts.tip();
+    const mag = this.mag; if (mag && this.mode === 'weg') this.awake = false; this.loop(dt, mag, this.darts.due ? `${TITLE} sjokt je tuin in, met een koker dartpijlen onder zijn arm.` : this.s.met ? `${TITLE} sjokt achterom je tuin in.` : 'Er sjokt een man in een grijs pak je tuin in.');
     if (!this.here || !garden || !g.regina._calm()) return;
     this.snore -= dt; if (this.snore > 0 || g.henk.wordT > 0) return; this.snore = 5 + Math.random() * 3;
     if (g.henk.here && !this.teased) { this.teased = true; g.henk.say('Wakker worden, slapjanus!', 3); } else this.say(pick(SNORE));
   }
-  night() { super.night(); this.teased = false; }
+  night() { super.night(); this.darts.night(); this.teased = false; }
 
   talk() {
+    if (this.darts.due) { this.darts.vraag(); return; }
     const g = this.g, m = this.s, n = m.n || 0, q = m.met ? TALKS[n % TALKS.length] : HELLO, praatje = [q[0], q[1].filter(([l]) => !/Henny/.test(l) || g.state.chickens[0]), q[2]]; this.awake = true;
     this.bezoek({ praatje, dag: `Dag, ${SHORT}`, klaar: (soort) => {
       const s = g.state; if (soort === 'praatje') next(m, n, TALKS.length, [TALKS.length - 1]); m.met = true; s.today.politicus = 1; s.happy = Math.min(100, s.happy + 3); g._gain(4); g.saver.soon(); if (soort !== 'verhaal' && praatje[2]) g.hud.say(praatje[2]);
@@ -96,8 +101,9 @@ export class Politicus extends Bezoeker {
   }
   dag() { this.say(this.g.state.today.pastoor ? 'Eerst nog even langs de pastoor.' : pick(BYE), 3); }
 
+  bubble(ctx) { super.bubble(ctx); this.darts.bubble(ctx); }
   actors() {
-    if (this.g.floorIdx !== 0) return [];
+    if (this.g.floorIdx !== 0) return this.darts.actors();
     const t = this.g.t, I = this.img, out = [];
     if (this.s.met) { const x = Math.round(SIGN[0] * PPM) - 9, y = Math.round(SIGN[1] * PPM) - I.bord.height; out.push({ base: SIGN[1] * PPM, z: 1, sh: { img: I.bord, x, y }, drawFn: (c, cx, cy) => c.drawImage(I.bord, x - cx, y - cy) }); } // zijn verkiezingsbord staat voortaan naast de oprit
     if (this.zichtbaar) out.push(this.teken(this.here && !this.awake ? I.slaap[Math.floor(t * 0.8) % 2] : this.beeld(I, 3), 9));

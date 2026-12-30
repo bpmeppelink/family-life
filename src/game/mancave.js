@@ -1,12 +1,12 @@
 // De speelhoek rechts in de studio: grote aankopen uit het tabblad Mancave, en wat je ermee kunt doen. Kopen en sparen regelt projects.js.
 import { canvas, Pen, PPM } from './pix.js';
 import { cave } from './winkelart.js';
-import { MiniGames } from './minigames.js';
 import { Flipperkast } from './flipperkast.js';
+import { Dartspel } from './dartspel.js';
 
 const STUDIO = 3;
 export const CAVE = {
-  dartbord: { name: 'Dartbord', price: 250, een: 'een dartbord', text: 'Drie pijlen, één roos. Darten is een echt spel met sterren en medailles.', done: 'Het dartbord hangt rechts in de studio. Let een beetje op het behang!' },
+  dartbord: { name: 'Dartbord', price: 250, een: 'een dartbord', text: 'Speel 301 of 501 met vrienden of tegen het hele dorp. Kies zelf hoeveel sets en legs.', done: 'Het dartbord hangt rechts in de studio. Let een beetje op het behang!' },
   popcorn: { name: 'Popcornkar', price: 350, een: 'een popcornkar', text: 'Elke dag een verse bak. Daar krijg je energie van.', done: 'De popcornkar staat in de studio. Het ruikt er meteen naar bioscoop!' },
   flipperkast: { name: 'Flipperkast', price: 750, een: 'een flipperkast', text: 'UFO boven Ezinge: red de koeien, start de koeienregen en verbreek je record.', done: 'De flipperkast staat in de studio. Niet tegen de kast duwen, dan gaat hij op tilt!' },
   jukebox: { name: 'Jukebox', price: 900, een: 'een jukebox', text: 'Gooi er een plaat op en dans mee. Je wordt er elke dag gelukkiger van.', done: 'De jukebox staat in de studio en gloeit in alle kleuren. Dansen maar!' },
@@ -45,7 +45,7 @@ export class Mancave {
   }
   actions(add) {
     const g = this.g, s = this.s, say = (t, n = 3) => g.hud.msg(t, n), on = (k, label, fn) => { if (this.p.has(k)) add(STUDIO, SPOT[k].stand, SPOT[k].r || 1.1, label, fn); };
-    on('dartbord', 'Darten', () => g.hud.mini.play('darts', (n) => { this._fun('darts', 4); say(n >= 100 ? `${n} punten! Heel Ezinge kan het horen.` : `${n} punten met drie pijlen.`); }));
+    on('dartbord', 'Darten', () => this.darten());
     on('popcorn', 'Popcorn maken', () => {
       if (s.today['cave:popcorn']) { say('De mais is op voor vandaag. Je lippen zijn ook al zout genoeg.'); return; }
       g._work(1.8, 'sizzle', 'hand', () => { g.sound.sfx('eat'); this._fun('popcorn', 4, 25); say('Een grote bak warme popcorn. De helft ligt op de grond, maar dat telt niet.'); });
@@ -72,6 +72,13 @@ export class Mancave {
       });
     });
   }
+  // gast = een dorpsgenoot die echt langs is (politicus.js); klaar(uitslag) = na afloop, uitslag is leeg als de partij niet is uitgespeeld
+  darten(gast = null, klaar = null) {
+    const g = this.g, say = (t) => g.hud.msg(t, 3); (g.darts ||= new Dartspel(g)).start((u) => {
+      if (u) this._fun('darts', 4); if (klaar) { klaar(u); return; } if (!u) { if (this.s.dartpartij) say('De stand blijft op het krijtbord staan. Je kunt later verder.'); return; }
+      say(u.n === 180 ? 'Honderdtachtig! Heel Ezinge kan het horen.' : u.solo ? `Lekker geoefend. Je hoogste beurt was ${u.n}.` : u.won ? (u.tegen.length ? `Gewonnen van ${u.tegen.join(' en ')}!` : 'Gewonnen! Jij bent de baas van de mancave.') : `${u.wint} wint. Volgende keer beter.`);
+    }, gast);
+  }
   _doe(sec, snd, fn) { const p = this.g.player; p.sit = true; this.g._work(sec, snd, null, () => { p.sit = false; fn(); }); } // bezig zonder dat er een hand of gereedschap in beeld komt
   _sit() {
     const g = this.g, s = this.s, p = g.player, back = [p.x, p.y, p.dir], [x, y] = SPOT.massagestoel.at; p.x = x * PPM; p.y = y * PPM + 1; p.dir = 'down'; p.sit = true; this.tril = 4.5;
@@ -94,47 +101,3 @@ export class Mancave {
     if (this.rook > 0) { this.rook -= dt; this.e.motor.x = Math.round(SPOT.motor.at[0] * PPM - 27) + (Math.floor(t * 24) % 2); if (Math.random() < dt * 22) g.particles.push({ x: 17.4 * PPM, y: 9.6 * PPM, vx: -14 - Math.random() * 20, vy: -8 - Math.random() * 10, t: 1, c: pick(['#c8ccd4', '#9ca0ac', '#e8ecf0']) }); }
   }
 }
-
-// ---------- darten: eerst links-rechts mikken, dan hoog-laag; elke tik zet een lijn vast ----------
-const W = 264, H = 176, CX = 132, CY = 93, R = 58, VAK = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
-export function dartScore(dx, dy) { // punten op deze plek, met de naam van het vak
-  const r = Math.hypot(dx, dy) / R; if (r < 0.09) return [50, 'Roos!']; if (r < 0.19) return [25, 'Buitenste roos']; if (r > 1) return [0, 'Mis!'];
-  const n = VAK[Math.floor((((Math.atan2(dx, -dy) * 180) / Math.PI + 369) % 360) / 18) % 20]; return r > 0.9 ? [n * 2, `Dubbel ${n}!`] : r > 0.53 && r < 0.64 ? [n * 3, `Driedubbel ${n}!`] : [n, `${n}`];
-}
-let doek = null;
-const bord = () => doek ||= (() => { // houten muur met het bord, in hele pixels
-  const c = canvas(W, H), x = c.getContext('2d'), p = new Pen(x);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = i % 22, d = ((i * 7 + j * 3) % 11 === 0 ? 1 : 0) + (Math.sin(j / 5 + Math.floor(i / 22) * 2.1 + k * 0.4) > 0.86 ? 1 : 0); p.px(i, j, k === 0 ? '#2c1610' : k === 1 ? '#8c5834' : ['#6c3f24', '#623820', '#57301a'][d]); }
-  for (let r = 100; r > 66; r -= 6) p.ellipse(CX, CY - 6, r, r * 0.86, `rgba(255,214,140,${0.05})`); p.ellipse(CX + 3, CY + 5, R + 15, R + 15, 'rgba(20,8,8,0.45)'); p.ellipse(CX, CY, R + 15, R + 15, '#0c0a10'); p.ellipse(CX, CY, R + 14, R + 14, '#24222c');
-  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
-    const r = Math.hypot(i, j) / R; if (r > 1) continue; const a = ((Math.atan2(i, -j) * 180) / Math.PI + 369) % 360, v = Math.floor(a / 18) % 2, ring = r > 0.9 || (r > 0.53 && r < 0.64), licht = (i + j) / R < -0.5 && (i + j) % 2 === 0;
-    const draad = Math.min(a % 18, 18 - (a % 18)) * r * R * 0.01745 < 0.5 || [0.09, 0.19, 0.53, 0.64, 0.9].some((q) => Math.abs(r - q) * R < 0.5);
-    p.px(CX + i, CY + j, r < 0.09 ? '#e03030' : r < 0.19 ? '#2c9850' : draad ? '#a8a8b4' : ring ? (v ? (licht ? '#48b868' : '#2c9850') : licht ? '#f05850' : '#d42c34') : v ? (licht ? '#fff0cc' : '#ecd8ac') : licht ? '#34303c' : '#201e28');
-  }
-  x.font = '13px "Jersey 15"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#f4f0e4'; VAK.forEach((n, i) => { const a = (i * Math.PI) / 10; x.fillText(n, CX + Math.sin(a) * (R + 8), CY - Math.cos(a) * (R + 8)); }); x.textBaseline = 'alphabetic'; return c;
-})();
-const pijl = (p, x, y, c) => { p.line(x + 1, y + 1, x + 9, y + 9, 'rgba(10,4,8,0.5)'); p.line(x, y, x + 3, y + 2, '#e8ecf4'); p.line(x + 3, y + 2, x + 8, y + 6, '#b8a060'); p.line(x + 3, y + 3, x + 8, y + 7, '#7c6430'); p.poly([[x + 8, y + 5], [x + 15, y + 6], [x + 14, y + 13], [x + 8, y + 9]], c); p.line(x + 9, y + 7, x + 14, y + 10, '#ffffff'); };
-
-Object.assign(MiniGames.prototype, {
-  darts() {
-    const G = { text: 'Tik om te mikken: eerst opzij, dan omhoog', darts: [], som: 0, mik: 0, u: Math.random() * 2, x: CX, y: CY, wacht: 0, kop: '' }, snel = 1 + this.lvl * 0.14;
-    const heen = (u) => 1 - Math.abs((u % 2) - 1) * 2; // van -1 naar 1 en terug
-    G.tap = () => {
-      if (G.wacht > 0 || G.darts.length >= 3) return; if (!G.mik) { G.mik = 1; G.u = Math.random() * 2; this.sfx('type'); return; }
-      const [n, naam] = dartScore(G.x - CX, G.y - CY); G.darts.push([Math.round(G.x), Math.round(G.y)]); G.som += n; G.kop = naam; G.wacht = 0.9; G.mik = 0; G.u = Math.random() * 2; this.sfx('hoe'); if (n >= 25) this.sfx('coin'); this.puff(G.x, G.y, n >= 25 ? ['#ffe860', '#ffffff'] : ['#e8d0a0', '#a87848'], n >= 25 ? 16 : 6, 70, 120, 2);
-    };
-    G.key = (c) => c === 'Space' && G.tap(); G.auto = () => { G.x = CX; G.y = CY; G.mik = 1; G.wacht = 0; G.tap(); };
-    G.draw = (x, dt) => {
-      const P = new Pen(x), klaar = G.darts.length >= 3; x.drawImage(bord(), 0, 0);
-      if (G.wacht > 0) { G.wacht -= dt; if (G.wacht <= 0 && klaar && !this.over) G.perfect = G.som >= 120, this.finish(G.som, `${G.som} punten!`, G.som >= 90 ? 3 : G.som >= 50 ? 2 : G.som >= 20 ? 1 : 0, G.som); }
-      else if (!klaar && !this.over) { G.u += dt * 0.92 * snel; const v = heen(G.u) * (R + 8); if (G.mik) G.y = CY + v; else { G.x = CX + v; G.y = CY; } }
-      G.darts.forEach(([a, b], i) => pijl(P, a, b, ['#e83840', '#3890e8', '#f8c030'][i]));
-      if (G.wacht <= 0 && !klaar && !this.over) {
-        const a = Math.round(G.x), b = Math.round(G.y); P.rect(a - 1, 4, 3, H - 30, 'rgba(20,8,8,0.5)'); P.rect(a, 4, 1, H - 30, G.mik ? '#ffe860' : '#ffffff'); if (G.mik) { P.rect(52, b - 1, 160, 3, 'rgba(20,8,8,0.5)'); P.rect(52, b, 160, 1, '#ffffff'); P.rect(a - 3, b, 7, 1, '#ff5040'); P.rect(a, b - 3, 1, 7, '#ff5040'); }
-      }
-      const txt = (s, a, b, z, c) => { x.font = `${z}px "Jersey 15"`; x.textAlign = 'left'; x.fillStyle = '#1c1020'; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(s, a + i, b + j); x.fillStyle = c; x.fillText(s, a, b); };
-      txt(`${G.som}`, 10, 150, 28, '#ffffff'); txt('punten', 10, 162, 12, '#ffe0a0'); for (let i = 0; i < 3 - G.darts.length; i++) pijl(P, 212 + i * 15, 142, ['#e83840', '#3890e8', '#f8c030'][G.darts.length + i]); if (G.wacht > 0 && !this.over) txt(G.kop, 10, 124, 16, '#ffe860');
-    };
-    return G;
-  },
-});
