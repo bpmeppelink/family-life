@@ -1,6 +1,7 @@
 // Family Life: Happy Home. 16-bit pixel-art van bovenaf: tuinieren, kippen en klusjes in huis.
 // Begint met verblindend zonlicht dat wegtrekt; je wordt wakker op het gras in de tuin van je nieuwe huis.
 import { Brouwen } from './brouwen.js';
+import { BierHandel } from './bierhandel.js';
 import { ster, vonk } from './ster.js';
 import { makeSprite, PPM, canvas, rng } from './pix.js';
 import { Floor } from './world.js';
@@ -119,7 +120,7 @@ export class Game {
     buildGround(f2); this.bell.build(f2); f2.bake();
     const f3 = new Floor(CAVE_W, STUDIO_SIZE.h, dark); buildStudio(f3); f3.bake();
     const f4 = new Floor(STUDIO_SIZE.w, STUDIO_SIZE.h, dark); buildPub(f4); f4.bake();
-    this.floors = [f0, f1, f2, f3, f4]; this.rooms = new RoomWork(this); this.projects = new Projects(this); this.brouw = new Brouwen(this); this.band = new Band(this); this.sky = new Sky(this); this.drama = new Drama(this); this.handel = new Handel(this); this.nacht = new Nacht(this); this.dak = new Dak(this); { const q = f3.props; this.studioThings = { drums: q.drums, gitaar: q.gitaar, game: q.arcade.e }; } this.high = new High(this); this.joint = new Joint(this); this.gnome = new Gnome(this); this.henk = new Henk(this); this.politicus = new Politicus(this); this.pastoor = new Pastoor(this); this.activist = new Activist(this); this.kwame = new Kwame(this); this.wong = new Wong(this); this.buur = new Buur(this); this.pub = new Pub(this); this.caves = new Caves(this);
+    this.floors = [f0, f1, f2, f3, f4]; this.rooms = new RoomWork(this); this.projects = new Projects(this); this.brouw = new Brouwen(this); this.bier = new BierHandel(this); this.band = new Band(this); this.sky = new Sky(this); this.drama = new Drama(this); this.handel = new Handel(this); this.nacht = new Nacht(this); this.dak = new Dak(this); { const q = f3.props; this.studioThings = { drums: q.drums, gitaar: q.gitaar, game: q.arcade.e }; } this.high = new High(this); this.joint = new Joint(this); this.gnome = new Gnome(this); this.henk = new Henk(this); this.politicus = new Politicus(this); this.pastoor = new Pastoor(this); this.activist = new Activist(this); this.kwame = new Kwame(this); this.wong = new Wong(this); this.buur = new Buur(this); this.pub = new Pub(this); this.caves = new Caves(this);
     this.farm = new Farm(f0); this.farm.sheltered = (t) => this.projects.glass(t); this.land = new Land(this); this.reus = new Reus(this); this.season = new Season(this);
     f0.drawUnder = (ctx, cx, cy) => { this.land.under(ctx, cx, cy); this.farm.drawSoil(ctx, cx, cy); this.reus.under(ctx, cx, cy); };
     this.vuil = new Vuil(this); f2.drawUnder = (ctx, cx, cy) => this.vuil.draw(ctx, cx, cy);

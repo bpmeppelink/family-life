@@ -168,7 +168,7 @@ export class Wong extends Bezoeker {
   }
   talk() {
     const m = this.s, n = m.n || 0; let soort = 'nieuw';
-    this.bezoek({ praatje: m.met ? TALKS[n % TALKS.length] : HELLO, dag: 'Dank u wel, meneer Wong', klaar: (k) => { soort = k; }, extra: () => { this.geven = () => this.hand(n, soort); return []; } });
+    this.bezoek({ praatje: m.met ? TALKS[n % TALKS.length] : HELLO, dag: 'Dank u wel, meneer Wong', klaar: (k) => { soort = k; }, extra: () => { this.geven = () => this.hand(n, soort); return m.met ? this.g.bier.knop('w', () => this.rond(2)) : []; } });
   }
   dag() { this.geven(); }
   hand(n, soort) {
