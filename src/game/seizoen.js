@@ -8,7 +8,7 @@ import { portrait } from './portraits.js';
 import { season, seasonNr, weekDay, year, feast } from './kalender.js';
 
 const TUIN = 0, HUIS = 2, pick = (l) => l[Math.floor(Math.random() * l.length)];
-const RUG = [10.7, 44.5], TREE = [16.9, 30.9], KIDS = [12.9, 46], FIRE = [17.4, 40.75], BOTTLE = [15.3, 30.6], SHOE = [15.9, 29.5];
+const RUG = [11.3, 44.5], TREE = [16.9, 30.9], KIDS = [12.9, 46], FIRE = [17.4, 40.75], BOTTLE = [15.3, 30.6], SHOE = [15.9, 29.5];
 
 // ---------- verkleuren ----------
 const lum = (r, g, b) => (r * 0.3 + g * 0.59 + b * 0.11) / 255, green = (r, g, b) => g > r * 1.04 && g > b * 1.12 && g > 40;
