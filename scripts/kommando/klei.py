@@ -40,18 +40,18 @@ def veld(P, L, n, x, y, z):
     if gd < best: best = gd; bi = gi
     return best, bi
 @njit(parallel=True, fastmath=True, cache=True)
-def schiet(P, w, h, ox, oy, ss, diep):
+def schiet(P, w, h, ox, oy, ss, diep, fijn):
     W, H, N = w * ss, h * ss, P.shape[0]; uit = np.zeros((H, W, 9), np.float32)
     for j in prange(H):
         L = np.zeros(N, np.int64)
         for i in range(W):
             x, y = (i + .5) / ss - ox, (j + .5) / ss - oy; n = 0
             for q in range(N):
-                if (x - P[q, 20]) ** 2 + (y - P[q, 21]) ** 2 < (P[q, 22] + 2) ** 2: L[n] = q; n += 1
+                if (x - P[q, 20]) ** 2 + (y - P[q, 21]) ** 2 < (P[q, 22] + 2 + 2 * fijn) ** 2: L[n] = q; n += 1
             uit[j, i, 0] = -1
             if n == 0: continue
             z = diep
-            for _ in range(90):
+            for _ in range(140):
                 d, b = veld(P, L, n, x, y, z)
                 if d < .03: break
                 z -= max(d * .92, .03)
@@ -59,7 +59,7 @@ def schiet(P, w, h, ox, oy, ss, diep):
             if z < -diep: continue
             e = .12; gx = veld(P, L, n, x + e, y, z)[0] - veld(P, L, n, x - e, y, z)[0]; gy = veld(P, L, n, x, y + e, z)[0] - veld(P, L, n, x, y - e, z)[0]; gz = veld(P, L, n, x, y, z + e)[0] - veld(P, L, n, x, y, z - e)[0]; m = math.sqrt(gx * gx + gy * gy + gz * gz) + 1e-9; gx /= m; gy /= m; gz /= m
             ao = 0.
-            for r in (1.5, 3.5): ao += max(0., r - veld(P, L, n, x + gx * r, y + gy * r, z + gz * r)[0]) / r * .5
+            for r in (1.5 * fijn, 3.5 * fijn): ao += max(0., r - veld(P, L, n, x + gx * r, y + gy * r, z + gz * r)[0]) / r * .5
             dx, dy, dz = x - P[b, 1], y - P[b, 2], z - P[b, 3]
             uit[j, i, 0] = b; uit[j, i, 1] = gx; uit[j, i, 2] = gy; uit[j, i, 3] = gz; uit[j, i, 4] = z; uit[j, i, 5] = ao
             uit[j, i, 6] = P[b, 4] * dx + P[b, 5] * dy + P[b, 6] * dz; uit[j, i, 7] = P[b, 7] * dx + P[b, 8] * dy + P[b, 9] * dz; uit[j, i, 8] = P[b, 10] * dx + P[b, 11] * dy + P[b, 12] * dz
@@ -80,8 +80,12 @@ def ruis3(X, Y, Z, s): # gladde ruis 0..1
 class Stof: # materiaal: verloop van donker naar licht, met ruis, glans of een tweede kleur
     def __init__(s, *kl, ruis=0., schaal=(2, 2, 2), glans=0., vlek=None, deel=.5, vs=(4, 4, 4), patroon=None, licht=0., gloei=False, scherp=14): s.kl = np.array([hx(k) for k in kl]); s.ruis, s.schaal, s.glans, s.vs, s.deel, s.patroon, s.licht, s.gloei, s.scherp = ruis, schaal, glans, vs, deel, patroon, licht, gloei, scherp; s.vlek = None if vlek is None else np.array([hx(k) for k in vlek])
 LICHT = np.array([-.42, -.72, .56]); LICHT /= np.linalg.norm(LICHT); HALF = LICHT + [0, 0, 1]; HALF /= np.linalg.norm(HALF)
+DICHT = 2 # beeldpunten per spelpunt: alles wordt dubbel zo fijn getekend als de spelregels rekenen
+RAUW = [True] # rauwe stand: meer tinten, minder kleur, harder licht, vuil en slijtage
+def rauwkl(c, sat=.72, stap=2): # palet met tussentinten en minder verzadiging
+    n = len(c); x = np.linspace(0, n - 1, (n - 1) * stap + 1); i = np.minimum(x.astype(int), n - 2); f = (x - i)[:, None]; k = c[i] * (1 - f) + c[i + 1] * f; g = (k * [.3, .59, .11]).sum(-1, keepdims=True); return np.clip(g + (k - g) * sat, 0, 255) * [.97, .98, 1.]
 class Klei:
-    def __init__(s): s.P = []; s.S = []; s.g = 0; s.k = 0; s.los = True; s.M = np.eye(3); s.T = np.zeros(3); s.stapel = []; s.dots = []
+    def __init__(s): s.P = []; s.S = []; s.g = 0; s.k = 0; s.los = True; s.M = np.eye(3) * DICHT; s.T = np.zeros(3); s.stapel = []; s.dots = []
     def duw(s, x=0, y=0, z=0, rz=0, ry=0, rx=0, m=1): s.stapel.append((s.M, s.T)); s.T = s.T + s.M @ np.array([x, y, z], float); s.M = s.M @ rot(rz, ry, rx) * m; return s
     def pop(s): s.M, s.T = s.stapel.pop(); return s
     def samen(s, k=2.): s.g += 1; s.los = False; s.k = k; return s
@@ -89,7 +93,7 @@ class Klei:
     def _zet(s, t, c, R, p, stof, r):
         if s.los: s.g += 1
         m = np.cbrt(abs(np.linalg.det(s.M))); c = s.T + s.M @ np.array(c, float); Q = (s.M / m @ R).T; p = [q * m for q in p] + [0] * (4 - len(p)); r = r * m; b = c + (Q.T @ np.array([0, p[0] / 2, 0]) if t == 1 else 0)
-        s.P.append([t, *c, *Q.flatten(), *p, s.g, 0, 0 if s.los else s.k, b[0], b[1], r + (0 if s.los else s.k * .3)]); s.S.append(stof); return s
+        s.P.append([t, *c, *Q.flatten(), *p, s.g, 0, 0 if s.los else s.k * m, b[0], b[1], r + (0 if s.los else s.k * m * .3)]); s.S.append(stof); return s
     def bol(s, x, y, z, rx, ry, rz, stof, d=0, ry_=0, rx_=0): return s._zet(0, (x, y, z), rot(d, ry_, rx_), [rx, ry, rz], stof, max(rx, ry, rz))
     def pil(s, a, b, ra, rb, stof):
         a, b = np.array(a, float), np.array(b, float); v = b - a; l = max(np.linalg.norm(v), 1e-3); return s._zet(1, a, s.as_(v / l), [l, ra, rb], stof, l / 2 + max(ra, rb))
@@ -100,10 +104,12 @@ class Klei:
     def buis(s, a, b, r, stof, r2=None, rond=.4):
         a, b = np.array(a, float), np.array(b, float); v = b - a; l = max(np.linalg.norm(v), 1e-3); r2 = r if r2 is None else r2; return s._zet(3, (a + b) / 2, s.as_(v / l), [l / 2, r, r2, min(rond, l / 2, min(r, r2))], stof, math.hypot(l / 2, max(r, r2)))
     def ring(s, x, y, z, R, r, stof, d=0, ry=0, rx=0): return s._zet(4, (x, y, z), rot(d, ry, rx), [R, r], stof, R + r)
-    def stip(s, x, y, rijen, kl, z=0): p = s.T + s.M @ np.array([x, y, z], float); s.dots.append((p[0], p[1], rijen, kl)); return s # losse pixels bovenop: ogen, knopen
-    def beeld(s, w, h, ox, oy, ss=3, rand=True, naad=2.2, licht=1., diep=70):
-        P = np.array(s.P, float); n = len(P); P = P.copy(); U = schiet(P, w, h, float(ox), float(oy), ss, float(diep)); B = U[..., 0].astype(int); hit = B >= 0
+    def stip(s, x, y, rijen, kl, z=0, d=DICHT): p = s.T + s.M @ np.array([x, y, z], float); s.dots.append((p[0], p[1], rijen, kl, d)); return s # losse pixels bovenop: ogen, knopen
+    def beeld(s, w, h, ox, oy, ss=2, rand=True, naad=2.2, licht=1., diep=70, rauw=None):
+        w, h, ox, oy, diep, naad = int(w * DICHT), int(h * DICHT), ox * DICHT, oy * DICHT, diep * DICHT, naad * DICHT * .7
+        rauw = RAUW[0] if rauw is None else rauw; P = np.array(s.P, float); n = len(P); P = P.copy(); U = schiet(P, w, h, float(ox), float(oy), ss, float(diep), float(DICHT)); B = U[..., 0].astype(int); hit = B >= 0
         l = U[..., 1] * LICHT[0] + U[..., 2] * LICHT[1] + U[..., 3] * LICHT[2]; sp = np.clip(U[..., 1] * HALF[0] + U[..., 2] * HALF[1] + U[..., 3] * HALF[2], 0, 1); v = np.clip(.40 + .52 * l + .10 * U[..., 3], 0, 1.1) * (1 - .55 * np.clip(U[..., 5], 0, 1)) * licht + .02
+        if rauw: v = np.clip(.23 + .68 * l + .08 * U[..., 3], 0, 1.) * (1 - .85 * np.clip(U[..., 5], 0, 1)) * licht + .02
         kl = np.zeros(B.shape + (3,)); waarde = np.zeros(B.shape); stofid = np.full(B.shape, -1); stoffen = []
         for q, st in enumerate(s.S):
             if st not in stoffen: stoffen.append(st)
@@ -111,7 +117,9 @@ class Klei:
         for q, st in enumerate(stoffen):
             m = stofid == q
             if not m.any(): continue
-            a, b, c = (U[..., 6 + i][m].astype(float) for i in range(3)); y = v[m] + st.licht
+            a, b, c = (U[..., 6 + i][m].astype(float) / DICHT for i in range(3)); y = v[m] + st.licht
+            if rauw and not st.gloei: # vegen, spatten en krassen
+                y = y + (ruis3(a / 2.1 + 70, b / 3.4 + 70, c / 2.1 + 70, 21) - .5) * .20 + (ruis3(a / 9 + 40, b / 14 + 40, c / 9 + 40, 22) - .5) * .30; sp_ = ruis3(a / .7 + 30, b / .7 + 30, c / .7 + 30, 23); y = y - .16 * (sp_ > .86) + (.14 * (sp_ < .10) if st.glans else 0)
             if st.gloei: y = np.full_like(y, .55) + .5 * U[..., 3][m] - .1
             if st.ruis: y = y + (ruis3(a / st.schaal[0] + 50, b / st.schaal[1] + 50, c / st.schaal[2] + 50, 3) - .5) * st.ruis * 2
             if st.glans: y = y + st.glans * (sp[m] ** st.scherp)
@@ -126,21 +134,26 @@ class Klei:
         for dy, dx, k in ((0, 1, 1), (0, -1, 1), (1, 0, 1), (-1, 0, .7)):
             Z2 = np.roll(Z, (dy, dx), (0, 1)); g2 = np.roll(grp, (dy, dx), (0, 1)); d2 = np.roll(dek, (dy, dx), (0, 1)); dr = np.maximum(dr, k * (d2 & dek & (g2 != grp) & (Z2 - Z > naad)))
         for q in np.unique(mat[dek]):
-            m = dek & (mat == q); st = stoffen[q // 2]; c = st.vlek if q % 2 and st.vlek is not None else st.kl; i = np.clip(np.round(np.clip(V[m], 0, 1) * (len(c) - 1)), 0, len(c) - 1).astype(int); i = np.where((dr[m] > 0) & (not st.gloei), np.maximum(0, i - 2), i); r = c[i]; r = np.where((dr[m] > .8)[:, None] & (i == 0)[:, None], r * .6 + RAND * .4, r); a[m] = r
+            m = dek & (mat == q); st = stoffen[q // 2]; c = st.vlek if q % 2 and st.vlek is not None else st.kl; c = rauwkl(c) if rauw and not st.gloei else c; i = np.clip(np.round(np.clip(V[m], 0, 1) * (len(c) - 1)), 0, len(c) - 1).astype(int); i = np.where((dr[m] > 0) & (not st.gloei), np.maximum(0, i - (4 if rauw else 2)), i); r = c[i]; r = np.where((dr[m] > .8)[:, None] & (i == 0)[:, None], r * .6 + RAND * .4, r); a[m] = r
         al = np.where(dek, 255., 0.)
-        for x, y, rijen, kl in s.dots:
+        for x, y, rijen, kl, dk in s.dots:
             for j, r in enumerate(rijen):
                 for i, c in enumerate(r):
-                    u, t = round(x + ox) + i, round(y + oy) + j
-                    if c in kl and 0 <= t < h and 0 <= u < w: a[t, u] = hx(kl[c]); al[t, u] = 255
+                    u, t = round(x + ox) + i * dk, round(y + oy) + j * dk
+                    if c in kl and 0 <= t < h and 0 <= u < w: a[t:t + dk, u:u + dk] = hx(kl[c]); al[t:t + dk, u:u + dk] = 255
         if rand:
-            m = al > 0; n = np.zeros_like(m); n[1:] |= m[:-1]; n[:-1] |= m[1:]; n[:, 1:] |= m[:, :-1]; n[:, :-1] |= m[:, 1:]; n &= ~m; a[n] = RAND; al[n] = 255
+            m = al > 0; n = np.zeros_like(m); n[1:] |= m[:-1]; n[:-1] |= m[1:]; n[:, 1:] |= m[:, :-1]; n[:, :-1] |= m[:, 1:]; n &= ~m; a[n] = RAND
+            if rauw: # rand in een donkere tint van wat ernaast ligt
+                b = np.zeros_like(a); t = np.zeros(m.shape)
+                for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)): q = np.roll(m, (dy, dx), (0, 1)); b += np.roll(a, (dy, dx), (0, 1)) * q[..., None]; t += q
+                a[n] = (b[n] / np.maximum(1, t[n])[:, None]) * .16 + np.array([10, 9, 12.]) * .9
+            al[n] = 255
         return np.dstack([a, al])
 def plaat(A): return Image.fromarray(np.clip(A, 0, 255).astype('uint8'), 'RGBA')
 def vel(naam, delen, breed=1024): # alle beeldjes strak bijgesneden in een vel; geeft [x, y, b, h, ankerx, ankery]
     lijst = []
     for n, (A, ax, ay) in delen.items():
-        ys, xs = np.nonzero(A[..., 3]); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; lijst.append((n, A[y0:y1, x0:x1], int(ax - x0), int(ay - y0)))
+        ys, xs = np.nonzero(A[..., 3]); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; lijst.append((n, A[y0:y1, x0:x1], int(ax * DICHT - x0), int(ay * DICHT - y0)))
     lijst.sort(key=lambda q: -q[1].shape[0]); x = y = rij = 0; plek = {}
     for n, A, ax, ay in lijst:
         h, w = A.shape[:2]

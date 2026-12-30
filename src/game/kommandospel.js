@@ -70,7 +70,7 @@ export class Spel {
     for (const w of this.wag) if (!w.stuk && !w.weg && Math.abs(w.x - p.x) < 22 && (i.y > 0.45 || (p.vy > 0 && !p.grond && p.y > w.y - 40)) && (w.uit || 0) <= 0) { p.wagen = w; p.vx = 0; p.grond = true; w.hp = Math.max(w.hp, 3); this.meld('instap', {}); return; }
     this.vuur(p, i);
   }
-  loopmond(p) { const h = p.buk ? 18.4 : 21.4, a = RICHT[p.mik], l = p.wapen === 'K' ? 19 : 25, ox = p.mik === 'o' ? 7 : 1.5, oy = p.mik === 'o' ? -h + 2.4 : -h; return [p.x + p.kijk * (ox + Math.cos(a) * l), p.y + oy + Math.sin(a) * l, a]; }
+  loopmond(p) { const h = p.buk ? 20.4 : 25.4, a = RICHT[p.mik], l = p.wapen === 'K' ? 19 : 25, ox = p.mik === 'o' ? 7 : 1.5, oy = p.mik === 'o' ? -h + 2.4 : -h; return [p.x + p.kijk * (ox + Math.cos(a) * l), p.y + oy + Math.sin(a) * l, a]; }
   vuur(p, i) {
     if (i.gooi && p.gooit > 0.32) { if (p.ei > 0) { p.ei--; p.gooit = 0; this.gr.push({ s: 'ei', x: p.x + p.kijk * 8, y: p.y - 30, vx: p.kijk * 128 + p.vx * 0.55, vy: -205, van: 0, t: 0 }); this.meld('gooi', {}); } else if (i.gooi) this.meld('leeg', {}); }
     if (!i.vuur || p.wacht > 0) return;
