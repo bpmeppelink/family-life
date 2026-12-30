@@ -52,7 +52,7 @@ import './klik.js';
 import { Farm, CROPS, CROP_KEYS } from './farm.js';
 import { ITEMS, RECIPES, TAKEOUT, VERS, DECOR, crateValue, itemIcon, decorImg, weedSprite, amount } from './items.js';
 import { Progress } from './quests.js';
-import { Chickens, RUN, COOP, FEEDER } from './chickens.js';
+import { Chickens, RUN, COOP } from './chickens.js';
 import { Hud, TOOLS } from './hud.js';
 import { Saver, SAVE_KEY, keepGame } from './save.js';
 import { Score, SOMBER } from './score.js';
@@ -475,9 +475,10 @@ export class Game {
       if (k !== 'drums') { mini.play('jam', klaar, { kind: k, nr }); return; }
       this.hud.menus.ask('Je kruipt achter het drumstel. Je mag met meerdere vingers tegelijk slaan.', [{ label: 'Nummer spelen', fn: () => mini.play('vingerdrum', klaar, { nr }) }, { label: 'Vrij drummen', fn: () => mini.play('vingerdrum', () => {}, { vrij: true }) }]); });
     if (this.drama.gone('gitaar')) play('gitaar', ST.guitar, 1.5); // solo spelen kan niet meer; wel laten maken na brand, of zien dat hij gestolen is
-    if (s.chickens.some(Boolean) && !s.fed) add(0, [FEEDER.x, FEEDER.y - 0.1], 0.9, 'Kippen voeren', () => this._work(0.8, 'cluck', 'hand', () => { s.fed = true; s.layAt = s.time + 120; this._applyVisuals(); this._choreDone('De kippen pikken tevreden het voer op. Over twee uur ligt er een vers ei.', 'feed'); }));
+    // voeren kan overal in de tuin (zie _action); dit wijst alleen de weg voor de gele pijl
+    const kip = !s.fed && this.chickens.list.find((h) => h.alive); if (kip) add(0, [kip.x / PPM, kip.y / PPM], 0, 'Kippen voeren', () => this._voer());
     if (s.eggs > 0) add(0, [COOP.x, COOP.y + 0.15], 1.0, `Eieren rapen (${s.eggs})`, () => { s.bag.ei = (s.bag.ei || 0) + s.eggs; this.hud.msg(`${s.eggs} ${s.eggs === 1 ? 'ei' : 'eieren'} geraapt!`, 2); const n = s.eggs; s.eggs = 0; this.sound.sfx('pop'); s.happy = Math.min(100, s.happy + 3); this._applyVisuals(); this._gain(2 * n); this.prog.ev('egg', n); });
-    else add(0, [COOP.x, COOP.y + 0.15], 0.9, 'Kippenhok (leeg)', () => this.hud.msg(!s.chickens.some(Boolean) ? 'Het is stil in het hok. Er wonen geen kippen meer.' : s.layAt > 0 ? 'Nog geen eieren. De kippen hebben gegeten, dus het duurt niet lang meer.' : s.fed ? 'De eieren van vandaag heb je al. Voer de kippen morgen weer.' : 'Geen eieren. Voer eerst de kippen, dan leggen ze er twee uur later een.', 4));
+    else if (!kip) add(0, [COOP.x, COOP.y + 0.15], 0.9, 'Kippenhok (leeg)', () => this.hud.msg(!s.chickens.some(Boolean) ? 'Het is stil in het hok. Er wonen geen kippen meer.' : s.layAt > 0 ? 'Nog geen eieren. De kippen hebben gegeten, dus het duurt niet lang meer.' : 'De eieren van vandaag heb je al. Voer de kippen morgen weer.', 4));
     return out;
   }
 
@@ -576,12 +577,13 @@ export class Game {
       this._work(0.3, 'plant', 'seeds', () => { this.farm.plant(tx, ty, this.seedKind); s.seeds[this.seedKind]--; this._gain(1); this._applyVisuals(); this.prog.ev('plant'); });
     } };
     if (t && t.crop && !this.chickens.near(fx, fy + 4, 13)) return { label: `${CROPS[t.crop].name} bekijken`, tile: true, fn: () => { const n = this.farm.nights(t), slow = this.farm.slow(t); this.hud.msg(`${slow ? 'Dit is niet het goede seizoen, dus dit groeit maar half zo snel.' : 'Dit groeit \'s nachts, als het water heeft gehad.'} ${n === 1 ? 'Morgen kun je oogsten!' : `Nog ${n} nachtjes slapen, dan kun je oogsten.`}`, 4); } };
+    if (!s.fed && s.chickens.some(Boolean)) return { label: 'Kippen voeren', fn: () => this._voer() };
     // pas daarna de kippen, zodat een kip die in de weg loopt het tuinieren niet stopt
     const hen = this.chickens.near(fx, fy + 4, 13);
     if (hen) {
       const idx = this.chickens.list.indexOf(hen);
       if (this.tool === 'hoe') return { label: `${hen.name} slachten`, fn: () => this.hud.menus.ask(`Wil je ${hen.name} echt slachten? Daar word je niet gelukkig van…`, [{ label: 'Ja, slachten', fn: () => this._slaughter(hen, idx) }, { label: 'Nee!' }]) };
-      if (!s.petted[idx]) return { label: `${hen.name} aaien`, fn: () => { s.petted[idx] = true; s.happy = Math.min(100, s.happy + 3); this.sound.sfx('cluck'); this._hearts(hen.x, hen.y - 12); this.hud.msg(`${hen.name} kakelt tevreden.`, 1.8); this._gain(2); this.prog.ev('pet'); } };
+      if (!s.petted[idx]) return { label: `${hen.name} aaien`, fn: () => { s.petted[idx] = true; this.chickens.pet(hen, this.player); s.happy = Math.min(100, s.happy + 3); this.sound.sfx('cluck'); this._hearts(hen.x, hen.y - 12); this.hud.msg(`${hen.name} kakelt tevreden.`, 1.8); this._gain(2); this.prog.ev('pet'); } };
     }
     return null;
   }
@@ -629,6 +631,10 @@ export class Game {
       e.img = F[Math.round(k * (ROW_FRAMES - 1))]; e.y = y - ROW_TOP;
     };
     this._busyDone = () => { this.player.row = null; e.img = idle; e.y = y; done(); };
+  }
+  _voer() {
+    const s = this.state, [x, y] = this._front(16);
+    this._work(0.8, 'cluck', 'hand', () => { s.fed = true; s.layAt = s.time + 120; this.chickens.strew(x, y + 4); this._applyVisuals(); this._choreDone('De kippen pikken tevreden het voer op. Over twee uur ligt er een vers ei.', 'feed'); });
   }
   _slaughter(hen, idx) {
     hen.alive = false; this.state.chickens[idx] = false;

@@ -59,14 +59,43 @@ export class Chickens {
   }
   egg() { return (this.eggImg ||= makeSprite(17, 17, (p) => { p.rect(1, 0, 14, 12, '#fffdf4'); p.rect(0, 1, 16, 10, '#fffdf4'); p.rect(6, 12, 4, 2, '#fffdf4'); p.rect(7, 14, 2, 1, '#fffdf4'); p.ellipse(8, 6, 3, 4, '#c88850'); p.ellipse(8, 6, 2, 3, '#f4c898'); p.rect(7, 4, 1, 2, '#fff4e0'); })); }
   setState(fed, eggs) { this.coopE.img = this.coopImgs[eggs > 0 ? 1 : 0]; this.feederE.img = this.feederImgs[fed ? 1 : 0]; }
+  // Hans strooit voer: wie wakker is en in de buurt loopt, komt erop af
+  strew(x, y) {
+    this.grain = { x, y, t: 9, bits: Array.from({ length: 16 }, () => [Math.round((Math.random() - 0.5) * 22), Math.round((Math.random() - 0.5) * 11)]) };
+    this.list.forEach((c, i) => { if (c.alive && !c.hidden && Math.hypot(c.x - x, c.y - y) < 160) { c.eat = [x + [-9, 9, 0][i], y + [1, 2, 7][i]]; c.wait = c.peck = c.flee = 0; } });
+  }
+  // aaien: de kip blijft even stil zitten en kijkt naar Hans
+  pet(c, player) { c.calm = 2; c.peck = c.flee = 0; c.wait = 1; c.flip = player.x < c.x; }
+  // een stapje; langs een hek of muur schuift ze verder
+  _step(c, ax, ay, d) {
+    const ok = (x, y) => this.f.isWalk(x, y) && this.f.isWalk(x - 3, y) && this.f.isWalk(x + 3, y), nx = c.x + ax * d, ny = c.y + ay * d;
+    if (Math.abs(ax) > 0.2) c.flip = ax < 0;
+    if (ok(nx, ny)) { c.x = nx; c.y = ny; return true; }
+    if (Math.abs(ax) > 0.3 && ok(nx, c.y)) { c.x = nx; return true; }
+    if (Math.abs(ay) > 0.3 && ok(c.x, ny)) { c.y = ny; return true; }
+    return false;
+  }
   update(dt, player, night, fed) {
+    const moved = Math.hypot(player.x - (this.px ?? player.x), player.y - (this.py ?? player.y)); this.px = player.x; this.py = player.y;
+    this.still = moved > 0.05 ? 0 : (this.still || 0) + dt; const loopt = this.still < 0.12;
+    if (this.grain && (this.grain.t -= dt) <= 0) this.grain = null;
     for (const c of this.list) {
       if (!c.alive) continue;
-      c.t += dt;
-      if (night) { c.x += ((COOP.x + ({ wit: -0.3, bruin: 0.3, zwart: 0 }[c.color])) * PPM - c.x) * Math.min(1, dt * 2); c.y += ((COOP.y + 0.25) * PPM - c.y) * Math.min(1, dt * 2); c.hidden = true; continue; }
+      c.t += dt; c.go = false;
+      if (night) { c.eat = null; c.calm = c.flee = 0; c.x += ((COOP.x + ({ wit: -0.3, bruin: 0.3, zwart: 0 }[c.color])) * PPM - c.x) * Math.min(1, dt * 2); c.y += ((COOP.y + 0.25) * PPM - c.y) * Math.min(1, dt * 2); c.hidden = true; continue; }
       c.hidden = false;
-      if (c.peck > 0) { c.peck -= dt; continue; }
+      if (c.calm > 0) { c.calm -= dt; continue; }
+      if (c.eat) {
+        const ex = c.eat[0] - c.x, ey = c.eat[1] - c.y, l = Math.hypot(ex, ey);
+        if (!this.grain) { c.eat = null; c.tx = 0; c.peck = 0; } else if (l < 2) { c.peck = 0.2; continue; }
+        else { if (this._step(c, ex / l, ey / l, Math.min(l, 44 * dt))) c.go = true; else c.eat = null; continue; }
+      }
       const dp = Math.hypot(player.x - c.x, player.y - c.y);
+      // loopt Hans tegen haar aan, dan kiest ze een kant en stapt ze door; staat hij stil, dan blijft zij ook staan. Niet per beeldje kiezen, dan gaat ze trillen
+      if (loopt && dp < 14 && !(c.flee > 0)) { const h = dp > 1 ? Math.atan2(c.y - player.y, c.x - player.x) : Math.random() * 6.28; c.flee = 0.7; c.fx = Math.cos(h); c.fy = Math.sin(h); c.peck = c.wait = 0; c.tx = 0; }
+      if (c.flee > 0) { c.flee -= dt; if (!loopt || !this._step(c, c.fx, c.fy, 22 * dt)) { c.flee = 0; c.wait = 0.6; } else c.go = true; continue; }
+      if (c.peck > 0) { c.peck -= dt; continue; }
+      if (dp < 24) { c.wait = Math.max(c.wait, 0.4); continue; }
       if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0 && Math.random() < 0.5) c.peck = 0.6 + Math.random(); continue; }
       if (!c.tx || Math.hypot(c.tx - c.x, c.ty - c.y) < 2) {
         // als er voer is blijven ze vaker in de buurt van de voerbak
@@ -74,22 +103,19 @@ export class Chickens {
         c.tx = home[0] * PPM + (Math.random() - 0.5) * 20; c.ty = home[1] * PPM + (Math.random() - 0.5) * 20;
         c.wait = 0.5 + Math.random() * 2.5; continue;
       }
-      let ax = c.tx - c.x, ay = c.ty - c.y; const l = Math.hypot(ax, ay); ax /= l; ay /= l;
-      if (dp < 18) { ax = (c.x - player.x) / dp; ay = (c.y - player.y) / dp; } // even opzij
-      const sp = 14 * dt;
-      const nx = c.x + ax * sp, ny = c.y + ay * sp;
-      if (this.f.isWalk(nx, ny) && this.f.isWalk(nx - 3, ny) && this.f.isWalk(nx + 3, ny)) { c.x = nx; c.y = ny; c.flip = ax < 0; }
-      else { c.tx = 0; c.wait = 0.3; }
+      const ax = c.tx - c.x, ay = c.ty - c.y, l = Math.hypot(ax, ay), ox = c.x, oy = c.y;
+      if (this._step(c, ax / l, ay / l, 14 * dt) && Math.hypot(c.x - ox, c.y - oy) > 3 * dt) c.go = true; else { c.tx = 0; c.wait = 0.3; }
     }
   }
   near(x, y, r = 14) { return this.list.find((c) => c.alive && !c.hidden && Math.hypot(c.x - x, c.y - y) < r); }
   actors(cx, cy) {
-    return this.list.filter((c) => c.alive && !c.hidden).map((c) => ({
+    const q = this.grain, food = q ? [{ base: 0, drawFn: (ctx) => { q.bits.forEach(([a, b], i) => { if (i < q.t * 2.5) { ctx.fillStyle = i % 2 ? '#f0c850' : '#c88820'; ctx.fillRect(Math.round(q.x + a - cx), Math.round(q.y + b - cy), 2, 1); } }); } }] : [];
+    return food.concat(this.list.filter((c) => c.alive && !c.hidden).map((c) => ({
       base: c.y, sh: { img: this.frames[c.color][0], x: c.x - 7, y: c.y - 14 }, drawFn: (ctx) => {
-        const fr = this.frames[c.color][c.peck > 0 ? (Math.floor(c.t * 6) % 2 ? 2 : 0) : (c.wait > 0 ? 0 : Math.floor(c.t * 8) % 2)];
+        const fr = this.frames[c.color][c.peck > 0 ? (Math.floor(c.t * 6) % 2 ? 2 : 0) : (c.go ? Math.floor(c.t * 8) % 2 : 0)];
         if (c.flip) { ctx.save(); ctx.translate(Math.round(c.x - cx), 0); ctx.scale(-1, 1); ctx.drawImage(fr, -7, Math.round(c.y - cy - 14)); ctx.restore(); }
         else ctx.drawImage(fr, Math.round(c.x - cx - 7), Math.round(c.y - cy - 14));
       },
-    }));
+    })));
   }
 }
