@@ -1,10 +1,11 @@
-# De flipperkast "UFO boven Ezinge": speelveld, banen, losse figuren en de achterwand. Gebruik: python3 scripts/flipperkast.py (vanuit de hoofdmap; node en fonttools nodig)
+# De flipperkast "Kommando Kip" (kip Henny tegen het vossenleger): speelveld, banen, losse figuren en de achterwand. Gebruik: python3 scripts/flipperkast.py (vanuit de hoofdmap; node en fonttools nodig)
 # De maten komen uit src/game/flipperbaan.js. Alles wordt groter getekend met hoogte, licht en schaduw, en daarna teruggebracht tot D pixels per punt. Het geschilderde veld zelf staat in flipperverf.py.
 import json, math, os, subprocess, sys, io
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from fontTools.ttLib import TTFont
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import flipperverf as fv
 from flipperverf import schilder
 S = 4; D = 2; UIT = 'src/images/flipper'; os.makedirs(UIT, exist_ok=True)
 G = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import * as b from './src/game/flipperbaan.js'; console.log(JSON.stringify(b))"], capture_output=True, text=True, check=True).stdout)
@@ -99,7 +100,7 @@ def speelveld():
     a = nar(im)
     # wanden
     binnen = veelhoek([p for p in G['WANDEN'][0]['p']] + [[298, 640], [10, 640]]); rd, _, _ = lijnafstand(X, Y, G['WANDEN'][0]['p'] + [[298, 640]]); buiten = ~binnen
-    hout = verloop(ruis(X * .5, Y * 4, 16, 40, 4) , [(.2, '#3c1430'), (.5, '#6c2440'), (.8, '#a04048')]); a = np.where((buiten & (Y > 150))[..., None], hout, a); hoog = np.where(buiten, 8 + 0 * hoog, hoog)
+    hout = verloop(ruis(X * .5, Y * 4, 16, 40, 4) , [(.2, '#28301c'), (.5, '#48542c'), (.8, '#707c44')]); a = np.where((buiten & (Y > 150))[..., None], hout, a); hoog = np.where(buiten, 8 + 0 * hoog, hoog)
     for w in G['WANDEN'][1:]: pass
     for w in G['WANDEN']:
         dd, _, _ = lijnafstand(X, Y, w['p']); st = w['s']; m = glad(2.5, 1.9, dd); prof = np.sqrt(np.clip(1 - (dd / 2.6) ** 2, 0, 1))
@@ -137,10 +138,10 @@ def overlaag():
         k = np.clip(k * dek, 0, 1); n = k + al * (1 - k); a = np.where((n > 1e-4)[..., None], ((c if getattr(c, 'ndim', 1) == 3 else np.broadcast_to(c, a.shape)) * k[..., None] + a * (al * (1 - k))[..., None]) / np.maximum(n, 1e-4)[..., None], a); al = n
     # plastic op de slingshots
     for i, t in enumerate(G['SLING']):
-        cx, cy = np.mean(t, 0); m = veelhoek([(cx + (x - cx) * .8, cy + (y - cy) * .8) for x, y in t]).astype(np.float32); m = vaag(m, 1.2); kl = verloop((Y - 450) / 66, [(0, '#48e0f0'), (.5, '#3068d8'), (1, '#6c28b8')] if i == 0 else [(0, '#ff80c8'), (.5, '#e83078'), (1, '#8c1c90')]); leg(glad(.4, .6, m), kl); r_ = glad(.3, .5, m) * glad(.9, .6, m); leg(r_, hx('#ffffff'), .8); hoog = np.maximum(hoog, glad(.3, .8, m) * 11)
+        cx, cy = np.mean(t, 0); m = veelhoek([(cx + (x - cx) * .8, cy + (y - cy) * .8) for x, y in t]).astype(np.float32); m = vaag(m, 1.2); kl = verloop((Y - 450) / 66, [(0, '#a8b468'), (.5, '#64743c'), (1, '#303c20')] if i == 0 else [(0, '#ff9058'), (.5, '#d83c28'), (1, '#741424')]); leg(glad(.4, .6, m), kl); r_ = glad(.3, .5, m) * glad(.9, .6, m); leg(r_, hx('#ffffff'), .8); hoog = np.maximum(hoog, glad(.3, .8, m) * 11)
         sx = 1 if i == 0 else -1; bl = veelhoek([(cx + sx * q, cy + p) for q, p in ((-1, -17), (5, -4), (1, -4), (6, 10), (-5, -1), (-1, -1), (-6, -14))]); leg(vaag(bl.astype(np.float32), .8), hx('#ffe858')); sch = np.maximum(sch, m)
         for x, y in t: q = np.hypot(X - x, Y - y); leg(glad(3.2, 2.6, q), hx('#e8f0ff')); hoog = np.where(q < 3, 13 * np.sqrt(np.clip(1 - (q / 4) ** 2, 0, 1)), hoog)
-    kleuren = (('#18a0b8', '#a0fff8', '#d8ffff'), ('#c82888', '#ffa8e0', '#ffe8f8'))
+    kleuren = (('#7c8c48', '#f0f0a8', '#ffffe0'), ('#c84c24', '#ffc888', '#fff0d8'))
     for i, b in enumerate(G['BANEN']):
         d0, s0, _ = lijnafstand(X, Y, b['p'][:b['top'] + 1]); d1, s1, k1 = lijnafstand(X, Y, b['p'][b['top']:]); c0, c1, c2 = kleuren[i]; s1 = s1 + b['st']
         m = glad(13.6, 13, d0) * (Y < 286); vl = glad(10.6, 10, d0); kolom = np.where((s0 % 16 + d0 * .55) % 16 < 5, 1, 0) * (d0 < 8); vloer = meng(np.broadcast_to(hx(c0) * .75, a.shape), hx(c1), kolom * .75); leg(m * vl, vloer, .74); leg(m * (1 - vl), hx(c1)); rim = m * glad(11.4, 12, d0); leg(rim, hx(c2)); hoog = np.maximum(hoog, m * (10 + np.minimum(s0, 110) * .05) * (1 - .45 * vl)); sch = np.maximum(sch, m * .9)
@@ -153,9 +154,9 @@ def overlaag():
     for w in G['WANDEN']:
         if w['s'] == 'post': (x, y0), (_, y1) = w['p']; q, _, _ = lijnafstand(X, Y, w['p']); eind = (Y < y0 + 1.5) | (Y > y1 - 1.5); leg(glad(5, 4.4, q), hx('#280818')); leg(glad(4.3, 3.7, q), meng(np.broadcast_to(hx('#fff4d8'), a.shape), hx('#d81c34'), eind * 1.)); leg(glad(2, 1.4, q) * ~eind, hx('#ffffff')); leg(glad(1.6, 1.1, np.minimum(np.hypot(X - x, Y - y0), np.hypot(X - x, Y - y1))), hx('#d0d8f0')); hoog = np.where(q < 4.4, 9, hoog); sch = np.maximum(sch, q < 4.4)
     # onderplaat, met de afvoer in het midden
-    pl = veelhoek([(0, 604), (12, 598), (60, 604), (100, 616), (120, 640), (0, 640)]) | veelhoek([(276, 598), (226, 604), (186, 616), (166, 640), (276, 640)]) | veelhoek([(276, 616), (300, 616), (300, 640), (276, 640)]); k = vaag(pl.astype(np.float32), 1.2); vl = verloop((Y - 598) / 42, [(0, '#e8405c'), (.4, '#a01c50'), (1, '#4c0c38')]); vl = meng(vl, hx('#1c0a28'), glad(7, 8.2, np.minimum(np.abs(X - 143), 1e3) * 0 + (Y - 598) * .8)); leg(glad(.4, .6, k), vl); leg(glad(.3, .5, k) * glad(.85, .6, k), hx('#ffe8b0')); hoog = np.maximum(hoog, glad(.3, .8, k) * 9)
+    pl = veelhoek([(0, 604), (12, 598), (60, 604), (100, 616), (120, 640), (0, 640)]) | veelhoek([(276, 598), (226, 604), (186, 616), (166, 640), (276, 640)]) | veelhoek([(276, 616), (300, 616), (300, 640), (276, 640)]); k = vaag(pl.astype(np.float32), 1.2); vl = verloop((Y - 598) / 42, [(0, '#98a468'), (.4, '#5c6838'), (1, '#2c341c')]); vl = meng(vl, hx('#28241c'), glad(7, 8.2, np.minimum(np.abs(X - 143), 1e3) * 0 + (Y - 598) * .8)); leg(glad(.4, .6, k), vl); leg(glad(.3, .5, k) * glad(.85, .6, k), hx('#ffe8b0')); hoog = np.maximum(hoog, glad(.3, .8, k) * 9)
     im = Image.fromarray(np.clip(a, 0, 255).astype('uint8')); d = ImageDraw.Draw(im)
-    for x, t in ((49, '3 BALLEN'), (237, 'VEEL PLEZIER')): d.rounded_rectangle([(x - 31) * S, 612 * S, (x + 31) * S, 628 * S], 2 * S, fill='#fff0cc', outline='#f8c040', width=S); tekst(im, x, 619.8, t, 11 if len(t) < 9 else 9, '#a01030')
+    for x, t in ((49, '3 BALLEN'), (237, 'VEEL SUCCES')): d.rounded_rectangle([(x - 31) * S, 612 * S, (x + 31) * S, 628 * S], 2 * S, fill='#fff0cc', outline='#f8c040', width=S); tekst(im, x, 619.8, t, 11 if len(t) < 9 else 9, '#a01030')
     a = nar(im)
     b = licht(a, hoog, .55, .22, False); q = np.zeros_like(sch); q[13:, 8:] = sch[:-13, :-8]; return b, al, vaag(q, 3)
 OA, OL, SCHADUW = overlaag(); OVER = (OA, OL)
@@ -173,50 +174,45 @@ class Vel:
         s.leg(veelhoek(p, s.w * s.z, s.h * s.z, s.z), c)
     def lijn(s, p, w, c): d, _, _ = lijnafstand(s.X, s.Y, p); s.leg(glad(w + .15, w - .15, d), c)
     def img(s): i = klein(s.a, s.al, s.z // FIJN, 8 // FIJN + 2); q = np.array(i); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); return Image.fromarray(q)
-def ufo():
-    v = Vel(104, 60); v.leg(v.el(52, 38, 50, 17), '#140a28'); v.leg(v.el(52, 41, 40, 14), verloop(v.X / 104, [(0, '#5c6898'), (.5, '#30345c'), (1, '#1c1838')])) 
-    v.leg(v.el(52, 36, 49, 15), verloop(v.X / 104 + (v.Y - 36) / 90, [(0, '#8490c0'), (.22, '#f4f8ff'), (.4, '#a8b4d8'), (.62, '#6470a0'), (.8, '#9ca8d0'), (1, '#343864')])); v.leg(v.el(52, 33.5, 40, 10), verloop(v.X / 104, [(0, '#c050d8'), (.35, '#ff98f0'), (.6, '#a838c0'), (1, '#50187c')])); v.leg(v.el(52, 32.5, 27, 7), '#281040')
-    # het groene mannetje onder de koepel
-    v.bol(52, 24, 9, 8.5, [(0, '#0c4c30'), (.4, '#30a848'), (.75, '#88f068'), (1, '#e0ffb0')], '#0c2820')
-    for x in (47.5, 56.5): v.leg(v.el(x, 24, 3.1, 4), '#08080c'); v.leg(v.el(x - .8, 22.4, 1.1, 1.1), '#ffffff')
-    v.lijn([(49.5, 29.6), (52, 30.4), (54.5, 29.6)], .5, '#0c4c30'); v.lijn([(47, 17), (44, 11)], .6, '#30a848'); v.lijn([(57, 17), (60, 11)], .6, '#30a848'); v.leg(v.el(44, 10, 1.7, 1.7), '#ffe858'); v.leg(v.el(60, 10, 1.7, 1.7), '#ffe858')
-    k = glad(1.02, .98, np.hypot((v.X - 52) / 24, (v.Y - 31) / 25)) * (v.Y < 33.5); r = np.hypot((v.X - 52) / 24, (v.Y - 31) / 25); v.leg(k, '#80e8ff', .2); v.leg(k * glad(.86, .97, r), '#c8f8ff', .8); v.leg(k * v.el(41, 18, 4, 7), '#ffffff', .75)
-    return v.img()
+def figuur(w, h, fn): # tekenen met de verf van flipperverf.py, dan terug naar pixels
+    z = 8; v = fv.Verf(w, h, z, FONT); fn(v); a, al = v.uit(); a = a / np.maximum(al, 1e-3)[..., None]; i = klein(a, al, z // FIJN, 8 // FIJN + 2); q = np.array(i); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); return Image.fromarray(q)
+def ufo(): i = Image.open('scripts/flipper/b_dorser0.png'); q = np.array(i.resize((58 * 2 * FIJN, 67 * FIJN), Image.LANCZOS)) if FIJN == 1 else np.pad(np.array(i), ((0, 1), (0, 1), (0, 0))); q[..., 3] = np.where(q[..., 3] > 110, 255, 0); return Image.fromarray(q) # de Dorser uit Kommando Kip; op de plek van de ufo
 def ufolamp(kl): v = Vel(9, 7); v.bol(4.5, 3.5, 3.4, 2.4, [(0, kl[0]), (.6, kl[1]), (1, '#ffffff')], '#281040'); return v.img()
-def paddenstoel(aan, kl):
-    v = Vel(40, 40); c = [(0, '#5c0c28'), (.35, '#b81c38'), (.7, '#f04850'), (1, '#ffb098')] if not aan else [(0, '#e83030'), (.3, '#ff6848'), (.65, '#ffc070'), (1, '#fffbe0')]
-    if kl: c = [(0, '#28105c'), (.35, '#5c2cc0'), (.7, '#9868f8'), (1, '#e0d0ff')] if not aan else [(0, '#7c48ff'), (.3, '#b080ff'), (.65, '#e8c8ff'), (1, '#ffffff')]
-    v.bol(20, 20, 16, 16, c)
-    for x, y, r in ((13, 13, 4), (25, 11, 3), (28, 21, 3.6), (18, 23, 4.2), (9.5, 23, 2.6), (25, 30, 2.8), (14.5, 31.5, 2.4)): v.leg(v.el(x, y, r, r * .92), '#fff4e0' if not aan else '#ffffff'); v.leg(v.el(x + .5, y + .7, r * .7, r * .6), '#f0d8d0' if not aan else '#fffff0', .7)
-    v.leg(v.el(13, 9.5, 5, 2.6), '#ffffff', .4); return v.img()
+def paddenstoel(aan, kl): # zeemijn met tuiten
+    def f(v):
+        k = [(0, '#ff9070'), (.4, '#d02c28'), (1, '#5c0c1c')] if not kl else [(0, '#b8c8d0'), (.4, '#54687c'), (1, '#1c2438')]
+        if aan: k = [(0, '#ffffff'), (.35, '#fff0a0'), (.7, '#ffb040'), (1, '#e85020')]
+        for i in range(8): h = i * math.pi / 4 + .39; v.lijn([(20 + math.cos(h) * 12, 20 + math.sin(h) * 12), (20 + math.cos(h) * 17, 20 + math.sin(h) * 17)], fv.INKT, 5.4); v.lijn([(20 + math.cos(h) * 12, 20 + math.sin(h) * 12), (20 + math.cos(h) * 16.8, 20 + math.sin(h) * 16.8)], '#c0c8d0' if not aan else '#ffffff', 3.2)
+        v.vul(v.rond(20, 20, 14.6), (10, 8, 30, 33, k), 1.5); v.lijn(v.rond(20, 20, 9.6), fv.INKT, .9, True, .6); [v.vul(v.rond(20 + math.cos(q) * 12, 20 + math.sin(q) * 12, 1), '#ffe8c0', .6) for q in np.arange(0, 6.2, .785)]
+        v.vul(v.rond(20, 20, 7.6), fv.GOUD if not aan else '#ffffff', 1.1); v.vul([(18.7, 15), (21.3, 15), (20.8, 21.4), (19.2, 21.4)], fv.INKT); v.vul(v.rond(20, 24, 1.3), fv.INKT); v.lijn(glad_boog(20, 20, 12.4, 200, 262), '#ffffff', 1.6, dek=.75)
+    return figuur(40, 40, f)
+glad_boog = fv.boogp
 def flipper(h): # punt naar rechts, h = hoek in radialen
     n = 66; v = Vel(n, n); cx, cy = 9, n / 2 - 6; F = G['FL']; c, s = math.cos(h), math.sin(h); u, w = (v.X - cx) * c + (v.Y - cy) * s, -(v.X - cx) * s + (v.Y - cy) * c; t = np.clip(u / F, 0, 1); d = np.hypot(u - t * F, w); R = 7 - t * 2.6
     v.leg(glad(R + 1.3, R + .7, d), '#1c0820'); v.leg(glad(R + .1, R - .3, d), verloop((d / R), [(0, '#e02848'), (1, '#b01038')])); v.leg(glad(R - 1.7, R - 2.2, d), verloop(.5 - ((v.X - cx - u * c) * -s * 0 + w) / 9, [(0, '#c8a060'), (.35, '#ffe8b0'), (.7, '#fffbf0'), (1, '#ffffff')])); v.leg(glad(.9, .4, np.abs(w + R * .72)) * (t > 0) * (t < 1), '#ff98a0', .8)
     v.leg(v.el(cx, cy, 3.2, 3.2), '#5c6488'); v.leg(v.el(cx - .6, cy - .7, 1.8, 1.8), '#e8f0ff'); return v.img()
-def kabouter(aan):
-    v = Vel(16, 21); v.leg(v.el(8, 16, 6, 4.8), '#180820'); v.leg(v.el(8, 15.8, 5, 3.9), '#3080d0' if not aan else '#60c0ff'); v.leg(v.el(8, 11.5, 5, 4.6), '#180820'); v.leg(v.el(8, 11.4, 4.2, 3.8), '#f8c098'); v.leg(v.el(8, 14.4, 4.2, 3.6), '#f8f8f0'); v.leg(v.el(8.8, 11.8, 1.3, 1.2), '#f07860')
-    for x in (6, 10.6): v.leg(v.el(x, 10.4, .8, .9), '#180820')
-    v.poly([(2.4, 9.4), (8.6, .8), (13.6, 9.4)], '#e02838' if not aan else '#ff7868', '#180820'); v.poly([(4.2, 8.6), (8.2, 2.8), (7.6, 8.6)], '#ff8878'); return v.img()
+def kabouter(aan): return figuur(16, 21, lambda v: (v.vul(v.rond(8, 11, 8), '#ffd048', .8) if aan else None, fv.vos(v, 8, 11.5, .43, False))) # vossensoldaat achter de zijkant
 def kipje(aan):
     v = Vel(20, 20); L = '#ffe070' if aan else '#f8f4e8'; D = '#c0a890'
     v.poly([(14, 10), (19, 4), (19.4, 12), (14, 15)], L, '#180820'); v.leg(v.el(11, 12.5, 7, 5.6), '#180820'); v.leg(v.el(7, 6.5, 4.4, 4.8), '#180820'); v.leg(v.el(11, 12.4, 6.1, 4.7), L); v.leg(v.el(7, 6.8, 3.5, 4.4), L); v.leg(v.el(12.6, 12.8, 3.6, 2.5), D); v.leg(v.el(12.2, 12.1, 3.4, 2.1), '#ffffff')
     for x in (5, 7, 9): v.leg(v.el(x, 2.4, 1.5, 1.8), '#e82838')
     v.poly([(3.8, 6), (.4, 7.4), (3.8, 8.6)], '#f8a020'); v.leg(v.el(4.6, 9.6, 1.1, 1.6), '#e82838'); v.leg(v.el(6, 6, .9, 1), '#180820')
     for x in (9.5, 12.5): v.lijn([(x, 17), (x, 19.6)], .55, '#f8a020')
+    v.leg(v.el(7.4, 3.6, 5, 3.6) * (v.Y < 4.8), '#180820'); v.leg(v.el(7.4, 3.7, 4.2, 2.9) * (v.Y < 4.2), '#5c6838' if not aan else '#a8b468'); v.leg(v.el(6, 2.4, 1.6, .8), '#a0ac68')
     return v.img()
 def hok():
-    v = Vel(34, 30); v.poly([(3, 12), (31, 12), (31, 29), (3, 29)], '#a82c30', '#180820')
-    for x in range(4, 31, 4): v.lijn([(x, 13), (x, 29)], .35, '#701820')
-    v.poly([(0, 13), (8, 2), (26, 2), (34, 13)], '#e8b048', '#180820')
-    for k in range(4): v.lijn([(2 + k * 1.9, 11 - k * 2.6), (32 - k * 1.9, 11 - k * 2.6)], .45, '#a87020')
+    v = Vel(34, 30); v.poly([(3, 12), (31, 12), (31, 29), (3, 29)], '#8c7848', '#180820')
+    for x in range(4, 31, 4): v.lijn([(x, 13), (x, 29)], .35, '#4c3c24')
+    v.poly([(0, 13), (8, 2), (26, 2), (34, 13)], '#5c6838', '#180820'); [v.leg(v.el(*q) * (v.Y < 12.6) * (v.Y > 2.4), k) for q, k in (((10, 8, 4, 2.4), '#2c341c'), ((22, 5, 4, 2), '#8c7848'), ((25, 11, 5, 2), '#2c341c'), ((14, 11.6, 3, 1.4), '#8c7848'))]
+    for k in range(4): v.lijn([(2 + k * 1.9, 11 - k * 2.6), (32 - k * 1.9, 11 - k * 2.6)], 0.3, '#38421f')
     v.leg(v.el(17, 21, 8, 7), '#ffe8c0'); v.leg(v.el(17, 21.3, 6.8, 6), '#241018'); i = v.img(); k = kipje(False); k = k.crop((0, 0, 14 * FIJN, 12 * FIJN)); i.paste(k, (9 * FIJN, 15 * FIJN), k); return i
 def molen(h): # wieken, h in graden
     v = Vel(48, 48); 
     for q in range(4):
         r = math.radians(h + q * 90); P = lambda u, w: (24 + math.cos(r) * u - math.sin(r) * w, 24 + math.sin(r) * u + math.cos(r) * w)
-        v.poly([P(6, 0), P(21, 0), P(21, 6.5), P(6, 5)], '#f8ecd0', '#281020')
-        for u in (9, 12, 15, 18): v.lijn([P(u, 0), P(u, 5.6)], .4, '#c08848')
-        v.lijn([P(0, 0), P(22, 0)], 1.1, '#7c4420')
+        v.poly([P(6, 0), P(21, 0), P(21, 6.5), P(6, 5)], '#c0ccd8', '#1c1420')
+        for u in (9, 12, 15, 18): v.lijn([P(u, 0), P(u, 5.6)], .4, '#50607c')
+        v.lijn([P(0, 0), P(22, 0)], 1.1, '#c42420')
     v.bol(24, 24, 3.6, 3.6, [(0, '#8c5418'), (.6, '#f0b840'), (1, '#fff8c0')]); return v.img()
 def uitportret(naam, vak, w): # figuur uit een portret van de gebruiker, verkleind
     i = Image.open(f'src/images/{naam}.webp').convert('RGB').crop(vak); a = nar(i); return i, a

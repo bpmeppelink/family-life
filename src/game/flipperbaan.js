@@ -40,7 +40,7 @@ export const opBaan = (b, s) => { s = Math.min(b.len - 0.001, Math.max(0, s)); l
 // lampjes in het speelveld: [naam, x, y, soort, kleur, extra]. soort: o = rond, p = pijl (extra = hoek), b = balkje, l = letter in een rondje (extra)
 const K = { wit: '#fff4d0', geel: '#ffd838', oranje: '#ff9028', rood: '#ff4048', roze: '#ff60c0', cyaan: '#48e8ff', groen: '#58f068', paars: '#b878ff' };
 export const LAMPEN = [
-  ...['B', 'O', 'E'].map((l, i) => [`boe${i}`, 118 + i * 30, i === 1 ? 103 : 106, 'l', K.geel, l]),
+  ...['B', 'A', 'M'].map((l, i) => [`boe${i}`, 118 + i * 30, i === 1 ? 103 : 106, 'l', K.geel, l]),
   ...['K', 'O', 'E'].map((l, i) => [`koe${i}`, 129 + i * 19, 314, 'l', K.cyaan, l]),
   ['straal', 148, 340, 'p', K.groen, 0, 9], ['super', 148, 362, 'p', K.rood, 0, 8],
   ['baan0', 81, 322, 'p', K.oranje, -8, 8], ['baan1', 212, 340, 'p', K.oranje, 8, 8], ['pot0', 84, 344, 'p', K.rood, -8, 8], ['pot1', 209, 362, 'p', K.rood, 8, 8],
