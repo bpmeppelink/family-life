@@ -2,12 +2,13 @@
 import { canvas, Pen, PPM } from './pix.js';
 import { cave } from './winkelart.js';
 import { MiniGames } from './minigames.js';
+import { Flipperkast } from './flipperkast.js';
 
 const STUDIO = 3;
 export const CAVE = {
   dartbord: { name: 'Dartbord', price: 250, een: 'een dartbord', text: 'Drie pijlen, één roos. Darten is een echt spel met sterren en medailles.', done: 'Het dartbord hangt rechts in de studio. Let een beetje op het behang!' },
   popcorn: { name: 'Popcornkar', price: 400, een: 'een popcornkar', text: 'Elke dag een verse bak. Daar krijg je energie van.', done: 'De popcornkar staat in de studio. Het ruikt er meteen naar bioscoop!' },
-  flipperkast: { name: 'Flipperkast', price: 750, een: 'een flipperkast', text: 'Knipperende lampjes en een record om te verbreken.', done: 'De flipperkast staat in de studio. Niet tegen de kast duwen, dan gaat hij op tilt!' },
+  flipperkast: { name: 'Flipperkast', price: 750, een: 'een flipperkast', text: 'UFO boven Ezinge: red de koeien, start de koeienregen en verbreek je record.', done: 'De flipperkast staat in de studio. Niet tegen de kast duwen, dan gaat hij op tilt!' },
   jukebox: { name: 'Jukebox', price: 900, een: 'een jukebox', text: 'Gooi er een plaat op en dans mee. Je wordt er elke dag gelukkiger van.', done: 'De jukebox staat in de studio en gloeit in alle kleuren. Dansen maar!' },
   aquarium: { name: 'Aquarium', price: 1100, een: 'een aquarium', text: 'Met Bubbel, Citroen en Kapitein Rood. Voer ze elke dag, daar word je rustig van.', done: 'Het aquarium staat in de studio. Bubbel, Citroen en Kapitein Rood zwemmen al rond.' },
   massagestoel: { name: 'Massagestoel', price: 1300, een: 'een massagestoel', text: 'Trilt alle spierpijn weg. Eén keer per dag krijg je er veel energie van.', done: 'De massagestoel staat in de studio. Je rug zegt nu al dankjewel.' },
@@ -49,12 +50,9 @@ export class Mancave {
       if (s.today['cave:popcorn']) { say('De mais is op voor vandaag. Je lippen zijn ook al zout genoeg.'); return; }
       g._work(1.8, 'sizzle', 'hand', () => { g.sound.sfx('eat'); this._fun('popcorn', 4, 25); say('Een grote bak warme popcorn. De helft ligt op de grond, maar dat telt niet.'); });
     });
-    on('flipperkast', 'Flipperen', () => {
-      this.tilt = 3.4; this._doe(3.4, 'coin', () => {
-        const n = Math.round((4 + Math.random() * 30 + (Math.random() < 0.12 ? 60 : 0)) * 1000) * 10, best = s.flipper || 0, t = n.toLocaleString('nl-NL'); this._fun('flipper', 5);
-        if (n > best) { s.flipper = n; g.sound.sfx('done'); say(best ? `Nieuw record: ${t} punten!` : `${t} punten! Dat is je eerste record.`); } else { g.sound.sfx('bad'); say(`${t} punten. Je record is ${best.toLocaleString('nl-NL')}.`); }
-      });
-    });
+    on('flipperkast', 'Flipperen', () => (g.flipper ||= new Flipperkast(g)).start((u) => {
+      if (!u) return; this._fun('flipper', 5); const t = u.n.toLocaleString('nl-NL'); say(u.record && !u.eerste ? `Nieuw record: ${t} punten! De koeien van Ezinge slapen weer rustig.` : `${t} punten op de flipperkast.`);
+    }));
     on('jukebox', 'Plaat opzetten', () => { this.dans = 5.4; this.noot = 0; this.nt = 0; this._doe(5.4, 'pop', () => { this.dans = 0; g.player.dir = 'down'; this._fun('jukebox', 10); say(pick(['Je danst alsof niemand kijkt. Er kijkt ook niemand.', 'Wat een plaat! Je heup kraakt op de maat mee.', 'Nog één keer. En dan echt de laatste.'])); }); });
     on('aquarium', s.today['cave:aquarium'] ? 'Naar de vissen kijken' : 'Vissen voeren', () => g._work(1.2, 'plant', 'hand', () => { say(this._fun('aquarium', 8) ? 'Bubbel, Citroen en Kapitein Rood happen het voer van het water.' : pick(['Kapitein Rood kijkt je aan. Hij weet iets.', 'Blub.', 'Citroen heeft zich weer in de schatkist verstopt.'])); }));
     on('massagestoel', 'In de massagestoel', () => this._sit());
@@ -86,8 +84,7 @@ export class Mancave {
   }
   update(dt) {
     const g = this.g, t = g.t, p = g.player; if (g.floorIdx !== STUDIO) return;
-    for (const [k, q] of Object.entries(SPOT)) if (q.n && this.p.has(k)) this.e[k].img = q.img[Math.floor(t * (k === 'jukebox' && this.dans > 0 ? 8 : k === 'flipperkast' && this.tilt > 0 ? 12 : q.f * 0.6)) % q.n];
-    if (this.tilt > 0) { this.tilt -= dt; if (Math.random() < dt * 7) { g.sound.sfx(Math.random() < 0.3 ? 'coin' : 'plant'); g.particles.push({ x: 22.6 * PPM + (Math.random() - 0.5) * 18, y: 2.6 * PPM, vx: (Math.random() - 0.5) * 30, vy: -20, t: 0.6, c: pick(['#ffd840', '#f05868', '#58c8f8']) }); } }
+    for (const [k, q] of Object.entries(SPOT)) if (q.n && this.p.has(k)) this.e[k].img = q.img[Math.floor(t * (k === 'jukebox' && this.dans > 0 ? 8 : q.f * 0.6)) % q.n];
     if (this.dans > 0) {
       this.dans -= dt; this.nt -= dt; p.dir = ['down', 'left', 'down', 'right'][Math.floor(t * 4) % 4];
       if (this.nt <= 0) { this.nt += 0.165; const n = BOOGIE[this.noot++ % BOOGIE.length], hz = (k) => 130.81 * 2 ** (k / 12); g.sound.note('piano', hz(n + 12), '', 0.7); if (this.noot % 2) g.sound.note('drums', 0, this.noot % 4 === 1 ? 'k' : 's', 0.5); g.particles.push({ x: 20.75 * PPM + (Math.random() - 0.5) * 26, y: 1.9 * PPM, vx: (Math.random() - 0.5) * 16, vy: -14, t: 0.9, c: pick(['#ffa840', '#c468e0', '#f8d038', '#58a0e8']) }); }

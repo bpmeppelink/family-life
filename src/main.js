@@ -83,7 +83,7 @@ function frame(now) {
   last = now;
   if (!running) { title.t += Math.max(0, dt); title.render(); return; }
   game.update(dt); music.play(game.wantsMusic, dt);
-  game.render();
+  if (!(game.flipper && game.flipper.open && game.flipper.S)) game.render(); // de flipperkast vult het hele scherm
 }
 requestAnimationFrame(frame);
 
