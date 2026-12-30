@@ -34,6 +34,7 @@ export const uiCss = () => {
 .wbtn img { height: calc(var(--u) * 13); }
 .sl { position: relative; box-sizing: border-box; width: calc(var(--u) * 26); height: calc(var(--u) * 26); padding: 0; border: calc(var(--u) * 2) solid transparent; border-image: url(${s}) ${2 * K} / calc(var(--u) * 2) stretch; background: #ecb878; background-clip: padding-box; display: flex; align-items: center; justify-content: center; }
 .sl.on { border-image-source: url(${so}); background-color: #ffe0a0; } .sl img { width: calc(var(--u) * 18); height: calc(var(--u) * 18); }
+.sl .slotje { position: absolute; right: calc(var(--u) * 1); top: calc(var(--u) * 1); width: calc(var(--u) * 11) !important; height: calc(var(--u) * 13) !important; filter: none !important; }
 .sl.dim img { filter: brightness(0) opacity(0.28); } .sl.poor img { filter: saturate(0.35) opacity(0.7); }
 .sl i { position: absolute; right: calc(var(--u) * 0.5); bottom: calc(var(--u) * -1.5); font-style: normal; font-size: calc(var(--u) * 10); color: #fff; text-shadow: 1px 0 0 #3a1410, -1px 0 0 #3a1410, 0 1px 0 #3a1410, 0 -1px 0 #3a1410, 1.5px 1.5px 0 #3a1410; }
 

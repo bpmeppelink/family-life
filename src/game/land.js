@@ -14,22 +14,22 @@ import { isWinter } from './kalender.js';
 import { winkel } from './winkelart.js';
 
 const TUIN = 0, OPEN_NA = STORY.findIndex((q) => q.title === 'Het buurtfeest') + 1; // Henk verkoopt pas als Hans erbij hoort
-export const PRIJS = [2000, 3000, 4000, 5000]; // het eerste stukje dat je koopt, het tweede, enzovoort
+export const PRIJS = [1200, 1800, 2400, 3000]; // het eerste stukje dat je koopt, het tweede, enzovoort
 const NAMEN = ['Linksboven', 'Rechtsboven', 'Linksonder', 'Rechtsonder'], VOL = 2; // dieren per wei
 // r = het stukje (m), bed = moestuin in hele tegels (x, y, breed, diep), kant = waar het hekje opengaat: 1 rechts, -1 links
 const STUK = [{ r: [21.9, 28.3, 26.2, 33.2], bed: [22, 29, 4, 3], kant: 1 }, { r: [27.5, 28.3, 31.85, 33.2], bed: [28, 29, 3, 4], kant: -1 }, { r: [21.9, 33.7, 26.2, 38.6], bed: [22, 35, 4, 3], kant: 1 }, { r: [27.5, 33.7, 31.85, 38.6], bed: [28, 34, 3, 4], kant: -1 }];
 const BUREN = [[1, 2], [0, 3], [0, 3], [1, 2]]; // welke stukjes liggen tegen elkaar aan
 const PAD = [21.3, 25.05, 23.0, 28.4], BOVEN = [21.7, 27.15, 32, 28.3], MIDDEN = [26.2, 28.2, 27.5, 38.7], VAK = [21.2, 25, 32, 39.4];
 export const DOEL = {
-  moestuin: { name: 'Moestuin', price: 400, text: 'Twaalf vakken, ook voor mais, hop, tarwe en gerst.', done: 'De grond is omgespit. Je hebt er twaalf vakken bij, ook voor mais, hop, tarwe en gerst!' },
-  hek: { name: 'Houten hekje', price: 300, text: 'Een wei met een hekje en een voerbak, voor twee dieren.', done: 'Het hekje staat! Nu kun je in de winkel dieren kopen voor deze wei.' },
-  bijen: { name: 'Bijenkasten', price: 600, text: 'Twee kasten vol bijen. Elke twee dagen haal je er een pot honing uit, behalve in de winter.', done: 'Zoem! De bijen zijn verhuisd. Over twee dagen is er honing.' },
-  vijver: { name: 'Vijver', price: 900, text: 'Met waterlelies en een steiger. Eén keer per dag kom je er helemaal tot rust.', done: 'De vijver is klaar. Ga maar eens lekker op de steiger zitten.' },
+  moestuin: { name: 'Moestuin', price: 300, text: 'Twaalf vakken, ook voor mais, hop, tarwe en gerst.', done: 'De grond is omgespit. Je hebt er twaalf vakken bij, ook voor mais, hop, tarwe en gerst!' },
+  hek: { name: 'Houten hekje', price: 250, text: 'Een wei met een hekje en een voerbak, voor twee dieren.', done: 'Het hekje staat! Nu kun je in de winkel dieren kopen voor deze wei.' },
+  bijen: { name: 'Bijenkasten', price: 500, text: 'Twee kasten vol bijen. Elke twee dagen haal je er een pot honing uit, behalve in de winter.', done: 'Zoem! De bijen zijn verhuisd. Over twee dagen is er honing.' },
+  vijver: { name: 'Vijver', price: 700, text: 'Met waterlelies en een steiger. Eén keer per dag kom je er helemaal tot rust.', done: 'De vijver is klaar. Ga maar eens lekker op de steiger zitten.' },
 };
 export const DIER = {
-  koe: { name: 'Koe', price: 1200, text: 'Goed gevoerd geeft een koe elke ochtend twee flessen melk.', namen: ['Klaartje', 'Bella', 'Geertje', 'Roza', 'Margriet', 'Dina', 'Truida', 'Liesje'], geeft: 'melk', n: 2, dagen: 1, doe: 'melken', w: 16 },
-  geit: { name: 'Geit', price: 700, text: 'Goed gevoerd geeft een geit elke ochtend een fles melk.', namen: ['Mekkie', 'Sikkie', 'Hupje', 'Gijsje', 'Belle', 'Snoes', 'Pukkie', 'Trien'], geeft: 'melk', n: 1, dagen: 1, doe: 'melken', w: 11 },
-  schaap: { name: 'Schaap', price: 550, text: 'Heeft na drie dagen voer een dikke vacht. Dan kun je het scheren voor wol.', namen: ['Wolletje', 'Dotje', 'Krulletje', 'Pluis', 'Mientje', 'Bolletje', 'Sokje', 'Wattie'], geeft: 'wol', n: 1, dagen: 3, doe: 'scheren', w: 11 },
+  koe: { name: 'Koe', price: 900, text: 'Goed gevoerd geeft een koe elke ochtend twee flessen melk.', namen: ['Klaartje', 'Bella', 'Geertje', 'Roza', 'Margriet', 'Dina', 'Truida', 'Liesje'], geeft: 'melk', n: 2, dagen: 1, doe: 'melken', w: 16 },
+  geit: { name: 'Geit', price: 450, text: 'Goed gevoerd geeft een geit elke ochtend een fles melk.', namen: ['Mekkie', 'Sikkie', 'Hupje', 'Gijsje', 'Belle', 'Snoes', 'Pukkie', 'Trien'], geeft: 'melk', n: 1, dagen: 1, doe: 'melken', w: 11 },
+  schaap: { name: 'Schaap', price: 500, text: 'Heeft na drie dagen voer een dikke vacht. Dan kun je het scheren voor wol.', namen: ['Wolletje', 'Dotje', 'Krulletje', 'Pluis', 'Mientje', 'Bolletje', 'Sokje', 'Wattie'], geeft: 'wol', n: 1, dagen: 3, doe: 'scheren', w: 11 },
   varken: { name: 'Varken', price: 450, text: 'Snuffelt in de grond en vindt na elke twee dagen voer een truffel.', namen: ['Snuitje', 'Rozemarijn', 'Modder', 'Babs', 'Krulstaart', 'Pietje', 'Toos', 'Gerrit'], geeft: 'truffel', n: 1, dagen: 2, doe: 'truffel', w: 12 },
 };
 const ZEGT = { koe: 'loeit tevreden', geit: 'mekkert en eet bijna je mouw op', schaap: 'duwt een zachte neus in je hand', varken: 'knort en laat zich op een zij vallen' };
@@ -262,7 +262,7 @@ export class Land {
   card(m) {
     const v = m.view, l = this.l, s = this.s, g = this.g, i = v.plot ??= Math.max(0, l.own.findIndex((o, n) => o && !l.use[n])), own = l.own[i], u = l.use[i], groep = this.groep(i), hier = this.kudde(i), plek = groep.length * VOL, kan = this.kan(i), naast = BUREN[i].some((n) => l.use[n] === 'hek'), wei = u === 'hek' || !own, L = wei ? DIER : DOEL, opts = !u || wei ? Object.keys(L) : [], k = opts.includes(m.sel) ? m.sel : '';
     const vak = (a, im, txt, cls) => `<button class="sl ${cls}" style="width:calc(var(--u)*50);height:calc(var(--u)*44);flex-direction:column;justify-content:space-evenly" data-a="land:${a}"><img style="width:calc(var(--u)*30);height:calc(var(--u)*30)" src="${im}">${txt}</button>`, grid = (h) => `<div class="grid" style="grid-template-columns:repeat(4, calc(var(--u)*50));gap:calc(var(--u)*3) calc(var(--u)*4)">${h}</div>`, prijs = (q) => g.score.price(q.price);
-    const top = NAMEN.map((n, q) => vak(`p${q}`, winkel(l.own[q] ? (this.bij(q)[0] || {}).k || l.use[q] || 'grond' : 'grond'), l.own[q] ? `<span class="good" style="white-space:nowrap">${l.use[q] ? 'Van jou' : 'Nog leeg'}</span>` : !this.mag ? '<span>Later</span>' : this.kan(q) ? m.coin(this.prijs) : '<span style="white-space:nowrap">Nog niet</span>', `${q === i ? 'on' : ''} ${l.own[q] ? '' : 'poor'}`)).join('');
+    const top = NAMEN.map((n, q) => vak(`p${q}`, winkel(l.own[q] ? (this.bij(q)[0] || {}).k || l.use[q] || 'grond' : 'grond'), l.own[q] ? `<span class="good" style="white-space:nowrap">${l.use[q] ? 'Van jou' : 'Nog leeg'}</span>` : !this.mag ? `${m.slotje()}<span>Later</span>` : this.kan(q) ? m.coin(this.prijs) : `${m.slotje()}<span style="white-space:nowrap">Nog niet</span>`, `${q === i ? 'on' : ''} ${l.own[q] ? '' : 'poor'}`)).join('');
     const onder = opts.map((q) => vak(q, winkel(q), m.coin(prijs(L[q])), `${q === k ? 'on' : ''} ${own ? '' : 'poor'}`)).join(''), spaar = (n, label, a) => `<div class="row" style="align-self:stretch"><div class="bar"><i style="width:${Math.min(100, (s.coins / n) * 100)}%"></i><span>${Math.min(s.coins, n)} / ${n}</span></div></div>${m.btn(s.coins < n ? `Nog ${n - s.coins} sparen` : `${label} ${m.coin(n)}`, a, { go: true, off: s.coins < n })}`;
     let kop = NAMEN[i], pic = '', tekst, knop = '';
     if (k) { kop = L[k].name; pic = winkel(k); tekst = k === 'hek' && naast ? `Het hek van de wei ernaast schuift op. Samen wordt het één grote wei.` : L[k].text; knop = !own ? '<small>Hiervoor heb je eerst een stukje grond met een houten hekje nodig.</small>' : wei && hier.length >= plek ? '<small>Deze wei is vol.</small>' : spaar(prijs(L[k]), 'Kopen', 'land:koop'); }
