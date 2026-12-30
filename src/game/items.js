@@ -43,6 +43,14 @@ export const RECIPES = {
   bietensalade: { desc: 'Pas op voor je overhemd!', name: 'Bietensalade', plural: 'bietensalades', price: 26, need: { biet: 1, ei: 1 }, energy: 45, happy: 7, level: 2 },
   stamppot: { desc: 'Met een kuiltje jus, zoals het hoort.', name: 'Stamppot', plural: 'stamppotten', price: 28, need: { boerenkool: 1, wortel: 1 }, energy: 75, happy: 9, level: 2 },
   brood: { desc: 'Van je eigen tarwe.', name: 'Brood', plural: 'broden', price: 52, need: { tarwe: 2 }, energy: 70, happy: 9, level: 2 },
+  // van de nieuwere groente; elk gerecht is in een seizoen te maken
+  bonensalade: { desc: 'Knapperig, met tomaat en een beetje ui.', name: 'Bonensalade', plural: 'bonensalades', price: 34, need: { boon: 2, tomaat: 1 }, energy: 40, happy: 8, level: 2 },
+  erwtensoep: { desc: 'Zo groen dat het bijna licht geeft.', name: 'Doperwtensoep', plural: 'kommen doperwtensoep', price: 34, need: { erwt: 2, wortel: 1 }, energy: 45, happy: 8, level: 2 },
+  preisoep: { desc: 'Romig en zacht. Het hele huis ruikt ernaar.', name: 'Preisoep', plural: 'kommen preisoep', price: 42, need: { prei: 2 }, energy: 55, happy: 8, level: 3 },
+  spinazietaart: { desc: 'Hartig, met witte kaas. Ook lekker als hij koud is.', name: 'Spinazietaart', plural: 'spinazietaarten', price: 38, need: { spinazie: 2, ei: 2 }, energy: 60, happy: 11, level: 3 },
+  ratatouille: { desc: 'De hele zomer op een rij.', name: 'Ratatouille', plural: 'porties ratatouille', price: 62, need: { courgette: 1, paprika: 1, tomaat: 1 }, energy: 75, happy: 13, level: 4 },
+  bloemkoolschotel: { desc: 'Met een dikke laag kaassaus.', name: 'Bloemkoolschotel', plural: 'bloemkoolschotels', price: 38, need: { bloemkool: 1, ei: 1 }, energy: 65, happy: 10, level: 4 },
+  spruitjesschotel: { desc: 'Met prei en gesmolten kaas. Nu vindt Hans ze echt lekker.', name: 'Spruitjesschotel', plural: 'spruitjesschotels', price: 50, need: { spruitjes: 1, prei: 1 }, energy: 80, happy: 11, level: 5 },
   // pizza's (oven): alleen in de pizzaoven op de oprit
   pizza: { desc: 'Krokante bodem, eigen tomaten, eitje erop.', name: 'Pizza met ei', plural: 'pizza\'s met ei', price: 32, need: { tomaat: 2, ei: 1 }, energy: 90, happy: 20, level: 0, oven: true },
   pizzamargherita: { desc: 'Tomaat, kaas en basilicum. Meer hoeft niet.', name: 'Pizza margherita', plural: 'pizza\'s margherita', price: 26, need: { tomaat: 2 }, energy: 80, happy: 16, level: 0, oven: true },
@@ -51,6 +59,10 @@ export const RECIPES = {
   pizzapompoen: { desc: 'Zoete pompoen met witte kaas. De herfst op een bord.', name: 'Pizza pompoen', plural: 'pizza\'s pompoen', price: 46, need: { pompoen: 1 }, energy: 90, happy: 20, level: 0, oven: true },
   pizzapeer: { desc: 'Peer, blauwe kaas en walnoten. Hans was de ananas vergeten.', name: 'Pizza peer', plural: 'pizza\'s peer', price: 22, need: { peer: 3 }, energy: 75, happy: 20, level: 0, oven: true },
   pizzawinter: { desc: 'Boerenkool en spruitjes. Hans bewaart een punt voor Sabina, voor na haar dienst.', name: 'Winterpizza', plural: 'winterpizza\'s', price: 38, need: { boerenkool: 1, spruitjes: 1 }, energy: 95, happy: 18, level: 0, oven: true },
+  pizzaerwt: { desc: 'Doperwten, munt en witte kaas. De lente op een bord.', name: 'Pizza doperwt', plural: 'pizza\'s doperwt', price: 26, need: { erwt: 2 }, energy: 80, happy: 17, level: 0, oven: true },
+  pizzaspinazie: { desc: 'Met een eitje in het midden. Wie krijgt de dooier?', name: 'Pizza spinazie', plural: 'pizza\'s spinazie', price: 34, need: { spinazie: 2, ei: 1 }, energy: 90, happy: 18, level: 0, oven: true },
+  pizzazomer: { desc: 'Courgette en paprika, nog warm van de zon.', name: 'Zomerpizza', plural: 'zomerpizza\'s', price: 52, need: { courgette: 1, paprika: 1 }, energy: 95, happy: 21, level: 0, oven: true },
+  pizzabloemkool: { desc: 'Geroosterde bloemkool met prei. Lekkerder dan het klinkt.', name: 'Pizza bloemkool', plural: 'pizza\'s bloemkool', price: 52, need: { bloemkool: 1, prei: 1 }, energy: 95, happy: 19, level: 0, oven: true },
   pizzawiet: { desc: 'Bedacht door Manny. Hij weet niet meer wanneer.', name: 'Pizza Manny', plural: 'pizza\'s Manny', price: 44, need: { tomaat: 2, wiet: 1 }, energy: 40, happy: 24, level: 0, oven: true, high: 2 },
 };
 // eten van De Lachende Draak (wong.js): cost = wat Hans betaalt. Prijs 0: het gaat niet in de verkoopkist en de buren vragen er niet om
@@ -70,7 +82,7 @@ export const FULL = 3;
 export const crateValue = (k, n) => Math.round(ITEMS[k].price * (Math.min(n, FULL) + Math.max(0, n - FULL) / 2));
 export const itemIcon = (k) => drawIcon(RECIPES[k]?.oven ? 'pizza' : /^ras/.test(k) ? 'sla' : k); // het simpele plaatje in de wereld; in de menu's staat het echte (eten.js)
 // aantal in gewone taal: een kom wortelsoep, drie tomaten
-const ONE = { schuurbier: 'flesje Ezinger Goud', melk: 'fles melk', honing: 'pot honing', wol: 'bol wol', wiet: 'zakje wiet', sla: 'krop sla', mais: 'maiskolf', boerenkool: 'stronk boerenkool', spruitjes: 'zakje spruitjes', spinazie: 'bos spinazie', erwt: 'bakje doperwten', boon: 'bakje sperziebonen', tarwe: 'bos tarwe', gerst: 'bos gerst', hop: 'mandje hop', maiskolf: 'geroosterde maiskolf', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', spacecake: 'stuk spacecake', pizzawiet: 'pizza Manny' };
+const ONE = { schuurbier: 'flesje Ezinger Goud', melk: 'fles melk', honing: 'pot honing', wol: 'bol wol', wiet: 'zakje wiet', sla: 'krop sla', mais: 'maiskolf', boerenkool: 'stronk boerenkool', spruitjes: 'zakje spruitjes', spinazie: 'bos spinazie', erwt: 'bakje doperwten', boon: 'bakje sperziebonen', tarwe: 'bos tarwe', gerst: 'bos gerst', hop: 'mandje hop', maiskolf: 'geroosterde maiskolf', vlees: 'stuk kip', wortelsoep: 'kom wortelsoep', tomatensoep: 'kom tomatensoep', pompoensoep: 'kom pompoensoep', wietsoep: 'kom wietsoep', erwtensoep: 'kom doperwtensoep', preisoep: 'kom preisoep', ratatouille: 'portie ratatouille', spacecake: 'stuk spacecake', pizzawiet: 'pizza Manny' };
 export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowerCase()}` : `${['', '', 'twee', 'drie', 'vier', 'vijf', 'zes'][n] || n} ${ITEMS[k].plural}`);
 
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----
