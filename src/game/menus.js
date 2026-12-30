@@ -20,6 +20,7 @@ import { winkel, zaadje } from './winkelart.js';
 import { MIJL, kaarten } from './vaardig.js';
 import { folkTab } from './dorpsboek.js';
 import { Gesprek } from './gesprek.js';
+import { Feedback } from './feedback.js';
 
 const TABS = [['bag', 'Rugzak'], ['quests', 'Opdrachten'], ['skills', 'Vaardigheden'], ['folk', 'Dorpsboek'], ['secrets', 'Sabina', portrait('Sabina')], ['recipes', 'Kookboek'], ['options', 'Opties']];
 const url = (c) => c.toDataURL();
@@ -27,7 +28,7 @@ const url = (c) => c.toDataURL();
 export class Menus {
   constructor(hud) {
     this.hud = hud; this.g = hud.g; this.sel = null; this.view = null;
-    this.el = document.createElement('div'); this.el.id = 'fmenu'; this.el.className = 'fl'; this.praat = new Gesprek(this);
+    this.el = document.createElement('div'); this.el.id = 'fmenu'; this.el.className = 'fl'; this.praat = new Gesprek(this); this.fb = new Feedback(this);
     this.el.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.el.addEventListener('click', (e) => {
       if (performance.now() - this._opened < 250) return;           // de tik waarmee het menu openging telt niet mee
@@ -160,8 +161,10 @@ export class Menus {
   can(k) { return Object.entries(RECIPES[k].need).every(([i, n]) => (this.s.bag[i] || 0) >= n); }
   t_options() {
     const mute = this.g.muted;
-    return `<div class="side" style="justify-content:center;gap:calc(var(--u)*7)">${this.btn(`Geluid: ${mute ? 'uit' : 'aan'}`, 'mute')}${this.btn(`Muziek: ${this.g.music.on ? 'aan' : 'uit'}`, 'music')}${this.btn('Naar het startscherm', 'quit', { go: true })}<p>Alles wat je doet, wordt vanzelf bewaard.</p></div>`;
+    return `<div class="side" style="justify-content:center;gap:calc(var(--u)*7)">${this.btn(`Geluid: ${mute ? 'uit' : 'aan'}`, 'mute')}${this.btn(`Muziek: ${this.g.music.on ? 'aan' : 'uit'}`, 'music')}${this.btn('Feedback geven', 'feedback')}${this.btn('Naar het startscherm', 'quit', { go: true })}<p>Alles wat je doet, wordt vanzelf bewaard.</p></div>`;
   }
+
+  v_feedback() { return this.fb.html(); }
 
   // ---------- fornuis ----------
   kitchen(oven = false) { this.sel = null; this.open({ id: 'kitchen', oven }); }
@@ -284,6 +287,9 @@ export class Menus {
     if (a === 'confess') { this.close(); return g.secret.confess(); }
     if (a === 'mute') { g.setMuted(!g.muted); g.klik('aan'); return this.draw(); }
     if (a === 'music') { g.music.on = !g.music.on; g.setMuted(g.muted); g.klik(g.music.on ? 'aan' : 'uit'); return this.draw(); }
+    if (a === 'feedback') return this.fb.open();
+    if (a === 'fbstuur') return this.fb.stuur();
+    if (a === 'fb') return this.fb.act(v);
     if (a === 'quit') { g.saver.now(); setTimeout(() => location.reload(), 180); }
     return undefined;
   }
