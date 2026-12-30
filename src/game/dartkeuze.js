@@ -1,6 +1,6 @@
 // Het beginscherm van het dartspel: wie gooien er mee, 301 of 501, hoeveel sets en legs, best of of eerste met, en hoe je uitgooit.
 import { DORP, KEUS, AANTAL, nodig } from './dartregels.js';
-import { KNOPPEN, toets } from './flippernaam.js';
+import { knoppen, klein, toets } from './flippernaam.js';
 import { T, KL, knop } from './dartspel.js';
 
 const VOL = 4, B = 484, H = 280;
@@ -16,8 +16,8 @@ export class Keuze {
   start() { this.bewaar(); this.D.begin(this.sp.filter(Boolean).map((q) => ({ n: this.naam(q), wie: q.wie })), this.opt); }
   tik(a, b) { const q = this.k.findLast((r) => a >= r.x - 1 && a <= r.x + r.w + 1 && b >= r.y - 1.5 && b <= r.y + r.h + 1.5); if (!q || !q.fn) return; this.neer = q.id; this.nt = 0.13; if (!q.stil) this.D.g.klik('tik'); q.fn(); }
   toets(e) { if (this.scherm === 'naam') { if (e.key === 'Enter') this.klaar(); else this.letter(e.key === 'Backspace' ? 'wis' : e.key.toUpperCase()); } else if (e.key === 'Enter' && this.scherm === 'begin' && !e.repeat) this.start(); }
-  letter(k) { const n = toets(this.tekst, k); if (n !== this.tekst) { this.tekst = n; this.D.g.klik('tik'); } this.neer = `t${k}`; this.nt = 0.12; }
-  typ(i) { this.i = i; const q = this.sp[i]; this.tekst = q && !q.wie ? q.n : ''; this.scherm = 'naam'; }
+  letter(k) { if (k === 'blad') { this.blad = this.blad ? 0 : 1; this.D.g.klik('tik'); this.neer = 'tblad'; this.nt = 0.12; return; } const n = toets(this.tekst, k); if (n !== this.tekst) { this.tekst = n; this.D.g.klik('tik'); } this.neer = `t${k}`; this.nt = 0.12; }
+  typ(i) { this.i = i; const q = this.sp[i]; this.tekst = q && !q.wie ? q.n : ''; this.blad = 0; this.scherm = 'naam'; }
   klaar() { const n = this.tekst.trim(); if (!n) return; this.D.g.klik('tik'); this.sp[this.i] = { n }; if (this.i === 0) this.s.flipnaam = n; this.scherm = 'begin'; this.bewaar(); }
   zet(i, q) { this.sp[i] = q; this.scherm = 'begin'; this.bewaar(); }
 
@@ -49,7 +49,7 @@ export class Keuze {
   }
   t_naam(x) {
     T(x, this.i ? `Wie is speler ${this.i + 1}?` : 'Hoe heet jij?', 242, 38, 30, '#ffe058', 'center', null); x.fillStyle = '#0c1418'; x.fillRect(132, 48, 220, 36); x.fillStyle = KL[this.i]; x.fillRect(132, 83, 220, 2); T(x, this.tekst, 242, 75, 30, '#ffffff'); if (Math.floor(this.D.t * 2.5) % 2 && this.tekst.length < 9) { x.font = '30px "Jersey 15"'; x.fillStyle = KL[this.i]; x.fillRect(Math.round(242 + x.measureText(this.tekst).width / 2 + 3), 55, 3, 21); }
-    for (const q of KNOPPEN) { const letter = q.k.length === 1; this.knop(x, `t${q.k}`, { s: q.t || q.k, x: 102 + (q.x - 8), y: q.y - 8, w: q.w, h: q.h, m: letter ? 22 : q.k === 'wis' ? 15 : 22, kl: q.k === 'wis' ? 'rood' : letter ? 'hout' : this.tekst.trim() ? 'groen' : 'uit', stil: true, fn: () => (q.k === 'speel' ? this.klaar() : this.letter(q.k)) , ...(q.k === 'speel' ? { s: 'Klaar' } : {}) }); }
+    for (const q of knoppen(this.blad)) { const letter = q.k.length === 1 || q.k === 'blad'; this.knop(x, `t${q.k}`, { s: q.t || q.k, x: 102 + (q.x - 8), y: q.y - 8, w: q.w, h: q.h, m: klein(q) ? 15 : 22, kl: q.k === 'wis' ? 'rood' : letter ? 'hout' : this.tekst.trim() ? 'groen' : 'uit', stil: true, fn: () => (q.k === 'speel' ? this.klaar() : this.letter(q.k)) , ...(q.k === 'speel' ? { s: 'Klaar' } : {}) }); }
     this.knop(x, 'terug', { s: 'Terug', x: 102, y: 238, w: 277, h: 28, fn: () => { this.scherm = 'begin'; } });
   }
 }

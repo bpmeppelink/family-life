@@ -32,7 +32,7 @@ export class Flipperkast {
     this.cv = el.querySelector('canvas'); this.x = this.cv.getContext('2d'); document.body.append(el); this.st = new Staand(el, () => this.maat()); el.addEventListener('contextmenu', (e) => e.preventDefault());
     const op = (q, fn) => el.querySelector(q).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
     op('.x', () => { g.klik('dicht'); this.dicht(); }); op('.duw', () => this.S && !this.kies && this.S.duw()); op('.weer', () => { g.klik('tik'); this.kiesnaam(); }); op('.weg', () => { g.klik('dicht'); this.dicht(); });
-    this.vingers = new Map(); el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const [ex, ey] = this.st.punt(e); if (this.kies) { const q = raakt((ex / this.st.w) * this.W - this.x0, (ey / this.st.h) * this.H - this.ny); if (q) this.tik(q.k); return; } const k = ex < this.st.w / 2 ? 0 : 1; this.vingers.set(e.pointerId, k); this.druk(k); });
+    this.vingers = new Map(); el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); const [ex, ey] = this.st.punt(e); if (this.kies) { const q = raakt((ex / this.st.w) * this.W - this.x0, (ey / this.st.h) * this.H - this.ny, this.blad); if (q) this.tik(q.k); return; } const k = ex < this.st.w / 2 ? 0 : 1; this.vingers.set(e.pointerId, k); this.druk(k); });
     for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, (e) => { if (!this.vingers.has(e.pointerId)) return; const k = this.vingers.get(e.pointerId); this.vingers.delete(e.pointerId); if (![...this.vingers.values()].includes(k)) this.laat(k); });
     const TOETS = { ArrowLeft: 0, KeyZ: 0, KeyA: 0, ShiftLeft: 0, ArrowRight: 1, KeyM: 1, KeyD: 1, ShiftRight: 1, Slash: 1, Space: 2, ArrowDown: 2, Enter: 2 };
     for (const n of ['keydown', 'keyup']) window.addEventListener(n, (e) => { if (!this.open) return; e.stopImmediatePropagation(); if (e.code === 'Escape' && n === 'keydown') { this.dicht(); return; } if (this.kies) { if (e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (n === 'keydown') { if (e.key === 'Enter') { if (!e.repeat) this.tik('speel'); } else if (e.key === 'Backspace') this.tik('wis'); else this.tik(e.key.toUpperCase()); } return; } if (e.code === 'ArrowUp' || e.code === 'KeyW') { if (n === 'keydown' && !e.repeat) this.S.duw(); e.preventDefault(); return; } const k = TOETS[e.code]; if (k === undefined) return; e.preventDefault(); if (n === 'keydown') { if (!e.repeat) this.druk(k); } else this.laat(k); }, true);
@@ -47,10 +47,11 @@ export class Flipperkast {
     const s = this.g.sound; s.resume(); this.G = new FlipGeluid(s.ctx, s.master, !this.g.music || this.g.music.on); this.G.laad(); this.dmd = new Scherm(this.B.los); this.el.classList.add('show'); this.maat(); this.kiesnaam();
     let l = performance.now(); const run = (nu) => { if (!this.open) return; this.raf = requestAnimationFrame(run); if (this.hand) return; const dt = Math.max(0, Math.min(0.05, (nu - l) / 1000)); l = nu; this.beeld(dt); }; this.raf = requestAnimationFrame(run);
   }
-  // eerst je naam; de vorige staat er al, dus opnieuw spelen is een tik
-  kiesnaam() { this.begin(); this.kies = true; this.naam = ''; this.el.classList.add('naam'); }
+  // eerst je naam, elke keer opnieuw leeg
+  kiesnaam() { this.begin(); this.kies = true; this.naam = ''; this.blad = 0; this.el.classList.add('naam'); }
   tik(k) {
     if (k === 'speel') { this.naam = this.naam.trim(); if (!this.naam) return; this.g.klik('tik'); this.begin(); return; }
+    if (k === 'blad') { this.blad = 1 - this.blad; this.g.klik('tik'); this.in = k; this.int = 0.12; return; }
     const n = toets(this.naam, k); if (n !== this.naam) { this.naam = n; this.g.klik('tik'); } this.in = k; this.int = 0.12;
   }
   begin(zaad = (Math.random() * 1e9) | 0) {
@@ -111,7 +112,7 @@ export class Flipperkast {
     this.schok = Math.max(0, this.schok - dt * 22); const sx = Math.round(Math.sin(this.t * 71) * this.schok * 0.5), sy = Math.round(Math.cos(this.t * 83) * this.schok * 0.5);
     x.setTransform(D, 0, 0, D, 0, 0); x.imageSmoothingEnabled = false; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(this.kast ||= this.maakKast(), 0, 0);
     x.save(); x.beginPath(); x.rect(this.x0, this.top, TW, this.tH); x.clip(); x.translate(this.x0 + sx, this.top - Math.round(this.cam) + sy); this.tafel(x, dt); x.restore(); if (!this.rechtop) this.zijkant(x, dt); if (this.uitslag) this.eind(x, dt);
-    if (this.kies) { x.fillStyle = 'rgba(14,16,8,0.72)'; x.fillRect(this.x0, this.top, TW, this.tH); if ((this.int = (this.int || 0) - dt) <= 0) this.in = null; x.save(); x.translate(this.x0, this.ny); tekenNaam(x, this.naam, this.t, this.in); x.restore(); }
+    if (this.kies) { x.fillStyle = 'rgba(14,16,8,0.72)'; x.fillRect(this.x0, this.top, TW, this.tH); if ((this.int = (this.int || 0) - dt) <= 0) this.in = null; x.save(); x.translate(this.x0, this.ny); tekenNaam(x, this.naam, this.t, this.in, this.blad); x.restore(); }
     if (this.rechtop) this.zijkant(x, dt);
   }
   maakKast() { // het donker om de tafel heen, met neonlicht langs de rand

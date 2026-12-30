@@ -1,19 +1,22 @@
 // Naam invullen en het highscorebord van de flipperkast. Het bord hoort bij het opgeslagen spel en begint leeg: alleen scores van de speler zelf.
 export const MAX = 9, PLEKKEN = 8, NW = 300;
-const RIJEN = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], TW = 26, TH = 27, X0 = 7, Y0 = 104; // volgorde van een gewoon toetsenbord
-export const KNOPPEN = [...RIJEN.flatMap((r, j) => [...r].map((t, i) => ({ k: t, t, x: X0 + j * 14 + i * (TW + 2), y: Y0 + j * (TH + 3), w: TW, h: TH }))), { k: ' ', t: '_', x: X0 + 224, y: Y0 + 2 * (TH + 3), w: 54, h: TH }, { k: 'wis', t: 'Wissen', x: X0, y: Y0 + 94, w: 84, h: 34 }, { k: 'speel', t: 'Spelen', x: X0 + 90, y: Y0 + 94, w: 187, h: 34 }];
+// twee bladen, zoals op een telefoon: letters in qwerty-volgorde, en cijfers met tekens; de knop linksonder wisselt
+const BLADEN = [['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'], ['1234567890', '-.,!?\'&+/', '@#*:()=']], TW = 26, TH = 27, X0 = 7, Y0 = 104;
+const TOETSEN = BLADEN.map((rijen, i) => [...rijen.flatMap((r, j) => [...r].map((t, n) => ({ k: t, t, x: X0 + j * 14 + n * (TW + 2), y: Y0 + j * (TH + 3), w: TW, h: TH }))), { k: 'blad', t: i ? 'ABC' : '123', x: X0, y: Y0 + 2 * (TH + 3), w: TW, h: TH }, { k: ' ', t: 'Spatie', x: X0 + 224, y: Y0 + 2 * (TH + 3), w: 54, h: TH }, { k: 'wis', t: 'Wissen', x: X0, y: Y0 + 94, w: 84, h: 34 }, { k: 'speel', t: 'Spelen', x: X0 + 90, y: Y0 + 94, w: 188, h: 34 }]);
+export const knoppen = (blad = 0) => TOETSEN[blad ? 1 : 0], klein = (q) => q.k === 'wis' || q.k === 'blad' || q.k === ' ';
+const MAG = new Set([...BLADEN.flat().join(''), ' ']);
 export const bord = (s) => (Array.isArray(s.flipbord) ? s.flipbord.filter((r) => !r.dorp) : []); // oudere spellen hebben nog dorpsgenoten (dorp) op het bord, die tellen niet mee
 // zet een score op het bord; geeft de plek (0 = bovenaan) of -1
 export function noteer(s, n, p) { if (!(p > 0)) return -1; const rij = { n, p }, l = [...bord(s), rij].sort((a, b) => b.p - a.p || (a === rij ? 1 : b === rij ? -1 : 0)).slice(0, PLEKKEN); s.flipbord = l; return l.indexOf(rij); }
-export function toets(naam, k) { if (k === 'wis') return naam.slice(0, -1); return /^[A-Z ]$/.test(k) && naam.length < MAX && !(k === ' ' && (!naam || naam.endsWith(' '))) ? naam + k : naam; }
-export const raakt = (x, y) => KNOPPEN.find((q) => x >= q.x - 1 && x <= q.x + q.w + 1 && y >= q.y - 1.5 && y <= q.y + q.h + 1.5);
+export function toets(naam, k) { if (k === 'wis') return naam.slice(0, -1); return MAG.has(k) && naam.length < MAX && !(k === ' ' && (!naam || naam.endsWith(' '))) ? naam + k : naam; }
+export const raakt = (x, y, blad) => knoppen(blad).find((q) => x >= q.x - 1 && x <= q.x + q.w + 1 && y >= q.y - 1.5 && y <= q.y + q.h + 1.5);
 
 const T = (x, s, a, b, m, kl, kant = 'center') => { x.font = `${m}px "Jersey 15"`; x.textAlign = kant; x.fillStyle = '#141008'; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]]) x.fillText(s, a + i, b + j); x.fillStyle = kl; x.fillText(s, a, b); };
 // het naamscherm over de tafel heen
-export function tekenNaam(x, naam, t, in_) {
+export function tekenNaam(x, naam, t, in_, blad) {
   T(x, 'Wie speelt er?', 146, 38, 30, '#ffe058'); x.fillStyle = '#0c0c06'; x.fillRect(38, 52, 216, 38); x.fillStyle = '#ffa830'; x.fillRect(38, 52, 216, 1); x.fillRect(38, 89, 216, 1); x.fillRect(38, 52, 1, 38); x.fillRect(253, 52, 1, 38);
   T(x, naam, 146, 81, 30, '#ffffff'); if (Math.floor(t * 2.5) % 2 && naam.length < MAX) { x.font = '30px "Jersey 15"'; x.fillStyle = '#ffa830'; x.fillRect(Math.round(146 + x.measureText(naam).width / 2 + 3), 60, 3, 22); }
-  for (const q of KNOPPEN) { const go = q.k === 'speel', uit = go && !naam, op = in_ === q.k; x.globalAlpha = uit ? 0.4 : 1; x.fillStyle = '#14160c'; x.fillRect(q.x, q.y, q.w, q.h); x.fillStyle = op ? '#ff9030' : go ? '#c43c18' : q.k === 'wis' ? '#54483c' : '#505c30'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, q.h - 4 + (op ? 2 : 0)); x.fillStyle = op ? '#fff0b0' : go ? '#ff9458' : q.k === 'wis' ? '#a09080' : '#98a860'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, 1); T(x, q.t || q.k, q.x + q.w / 2, q.y + q.h / 2 + (q.k === 'wis' ? 5 : 7), go ? 30 : q.k === 'wis' ? 15 : 22, '#ffffff'); x.globalAlpha = 1; }
+  for (const q of knoppen(blad)) { const go = q.k === 'speel', uit = go && !naam, op = in_ === q.k; x.globalAlpha = uit ? 0.4 : 1; x.fillStyle = '#14160c'; x.fillRect(q.x, q.y, q.w, q.h); x.fillStyle = op ? '#ff9030' : go ? '#c43c18' : klein(q) ? '#54483c' : '#505c30'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, q.h - 4 + (op ? 2 : 0)); x.fillStyle = op ? '#fff0b0' : go ? '#ff9458' : klein(q) ? '#a09080' : '#98a860'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, 1); T(x, q.t || q.k, q.x + q.w / 2, q.y + q.h / 2 + (klein(q) ? 5 : 7), go ? 30 : klein(q) ? 15 : 22, '#ffffff'); x.globalAlpha = 1; }
 }
 // het bord op de achterwand, 200 x 146; plek = de rij van dit potje
 export function tekenBord(x, a, y, s, plek, t) {
