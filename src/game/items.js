@@ -48,7 +48,7 @@ export const RECIPES = {
   pizzakip: { desc: 'Met rode ui en rooksaus. Niet aan de kippen vertellen.', name: 'Pizza kip', plural: 'pizza\'s kip', price: 38, need: { vlees: 1, tomaat: 1 }, energy: 100, happy: 16, level: 0, oven: true },
   pizzapompoen: { desc: 'Zoete pompoen met witte kaas. De herfst op een bord.', name: 'Pizza pompoen', plural: 'pizza\'s pompoen', price: 42, need: { pompoen: 1 }, energy: 90, happy: 20, level: 0, oven: true },
   pizzapeer: { desc: 'Peer, blauwe kaas en walnoten. Hans was de ananas vergeten.', name: 'Pizza peer', plural: 'pizza\'s peer', price: 22, need: { peer: 3 }, energy: 75, happy: 20, level: 0, oven: true },
-  pizzawinter: { desc: 'Boerenkool en spruitjes. Sabine neemt nog een punt, Hans ook.', name: 'Winterpizza', plural: 'winterpizza\'s', price: 38, need: { boerenkool: 1, spruitjes: 1 }, energy: 95, happy: 18, level: 0, oven: true },
+  pizzawinter: { desc: 'Boerenkool en spruitjes. Hans bewaart een punt voor Sabine, voor na haar dienst.', name: 'Winterpizza', plural: 'winterpizza\'s', price: 38, need: { boerenkool: 1, spruitjes: 1 }, energy: 95, happy: 18, level: 0, oven: true },
   pizzawiet: { desc: 'Bedacht door Manny. Hij weet niet meer wanneer.', name: 'Pizza Manny', plural: 'pizza\'s Manny', price: 44, need: { tomaat: 2, wiet: 1 }, energy: 40, happy: 24, level: 0, oven: true, high: 2 },
 };
 // eten van De Lachende Draak (wong.js): cost = wat Hans betaalt. Prijs 0: het gaat niet in de verkoopkist en de buren vragen er niet om
