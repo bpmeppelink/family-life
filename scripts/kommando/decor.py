@@ -1,6 +1,7 @@
 # De decors van Kommando Kip: per missie een lucht, twee lagen verte die zijwaarts aansluiten, en de voorgrond met alle gebouwen.
 import json, subprocess, sys
 from meer import *
+from leger import *
 KAART = json.loads(subprocess.run(['node', '--input-type=module', '-e', "import { MISSIES as M } from './src/game/kommandokaart.js'; console.log(JSON.stringify(M))"], capture_output=True, text=True, check=True).stdout)
 B = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16; H, BOVEN = 264, 40 # y = 0 van het spel ligt op rij 40
 def trap(v, cols, d=.6): h, w = v.shape; b = np.tile(B, (h // 4 + 1, w // 4 + 1))[:h, :w]; c = np.array([hx(q) for q in cols]); return c[np.clip(np.floor(np.clip(v, 0, 1) * (len(cols) - 1) + b * d + .5 - d / 2), 0, len(cols) - 1).astype(int)]
@@ -69,9 +70,51 @@ def windmolen(k): k.duw(0, 0, -30); k.buis((0, -26, 0), (0, 0, 0), 23, STEEN, 26
 def toren(k): k.doos(0, -80, -20, 26, 80, 16, BLOK, rond=.5); [k.doos(x, -166, -20, 6, 8, 17, BLOK) for x in (-22, 0, 22)]; k.doos(0, -156, -18, 30, 5, 19, BLOK); k.doos(0, -120, -3.4, 5, 10, 1, LAMP, rond=2); k.doos(0, -76, -3.4, 5, 10, 1, LAMP, rond=2); k.doos(12, -128, 1, 9, 22, .6, ROOD); k.stip(6, -134, ['o  o', 'oooo', ' oo '], {'o': '#ffd858'}, 3)
 def poort(k): k.doos(60, -90, -24, 78, 90, 14, BLOK, rond=.5); [k.doos(x, -186, -24, 9, 9, 15, BLOK) for x in range(-10, 140, 28)]; k.doos(60, -46, -9.6, 34, 46, 1, ZWART, rond=20); [k.buis((x, -88, -8), (x, 0, -8), 1.6, STAAL) for x in range(30, 96, 10)]; [k.buis((26, y, -7.4), (94, y, -7.4), 1.3, STAAL) for y in (-70, -46, -22)]; k.samen(1).pil((60, -122, -8), (60, -108, -4), 12, 4, VOS).apart(); [k.pil((60 + q * 7, -128, -8), (60 + q * 13, -146, -8), 5, 1, VOS) for q in (-1, 1)]; [k.bol(60 + q * 5, -121, 3, 2.4, 1.6, 1.6, GLOED, q * 20) for q in (-1, 1)]; [k.bol(x, -98, -6, 5, 5, 4, GLOED) for x in (4, 116)]
 def boot(k): L = LIG; k.samen(3).doos(0, -6, 4, 34, 7, 9, L, rond=5).pil((30, -9, 4), (46, -17, 4), 7, 2, L).pil((-30, -9, 4), (-42, -15, 4), 7, 3, L).apart(); k.buis((-4, -8, 2), (0, -66, 2), 1.6, HOUT); k.doos(9, -44, 1, 10, 13, .8, ZEIL, 8)
-ZET = {'boom': lambda k, q, M, z: boom(k, s=1.15, zaad=z), 'dood': lambda k, q, M, z: dodeboom(k, z, 1.25), 'hek': lambda k, *a: hek(k), 'hooi': lambda k, *a: hooi(k), 'bord': lambda k, *a: bord(k), 'kerk': lambda k, *a: kerk(k), 'molen': lambda k, *a: windmolen(k), 'wrak': lambda k, *a: wrak(k), 'toren': lambda k, *a: toren(k), 'poort': lambda k, *a: poort(k), 'boot': lambda k, *a: boot(k)}
-BREED = {'boerderij': (lambda k, b, t: boerderij(k, b, t), 190), 'boerderij2': (lambda k, b, t: boerderij(k, b, t, 2), 160), 'schuur': (schuur, 180), 'steiger': (steiger, 0), 'paal': (lambda k, b, t: steiger(k, b, t, 14), 0), 'hut': (hutje, 150), 'hutp': (lambda k, b, t: hutje(k, b, t, 14), 150), 'stalen': (stalen, 0), 'bunker': (bunker, 0), 'kar': (kar, 100)}
-GROND = {'dag': dict(gras=['#143418', '#24541c', '#3c7c24', '#64a430', '#9ccc48', '#d8f07c'], aarde=['#1c0f0c', '#301a10', '#4c2c18', '#6c4424', '#8c6034', '#b08450'], steen=['#28242c', '#443c44', '#686064', '#908888', '#bcb4ac', '#e4dccc']), 'moeras': dict(gras=['#141c10', '#243018', '#3c4c20', '#5c6c2c', '#848c40', '#b4b464'], aarde=['#100e0c', '#201a14', '#34291c', '#4c3c28', '#685438', '#8c744c'], steen=['#1c201c', '#303830', '#4c5648', '#6c7664', '#949c84', '#bcc0a4']), 'nacht': dict(gras=None, aarde=['#120c14', '#201822', '#342834', '#4c3c48', '#6c5860', '#94807c'], steen=['#1c1824', '#302a38', '#4c4450', '#6c626c', '#90868a', '#bcb2ac'])}
+# ---------- winterdecor van level 1 ----------
+SNEEUW = Stof('#5c70a4', '#8098c4', '#a8c0e0', '#d0e4f4', '#f0f8fc', '#ffffff', ruis=.1, schaal=(5, 3, 5)); DEN = Stof('#081c1c', '#103028', '#1c4834', '#30643c', '#548848', '#88b060', ruis=.4, schaal=(2.4, 2, 2.4)); KREM = Stof('#380c14', '#5c141c', '#882024', '#b03830', '#d46048', '#f09c78', patroon=baksteen); BALK = Stof('#1c100c', '#38200f', '#5c3818', '#845424', '#ac7a3c', '#d4a860', patroon=liggend(6)); PLAAT = Stof('#24222c', '#403e48', '#5e5c64', '#807e80', '#a6a49c', '#ccc8b8', ruis=.12, schaal=(6, 5, 6), patroon=lambda a, b, c, y: (y - .24 * ((np.mod(a + 300, 30) < 1) | (np.mod(b + 300, 34) < 1)), None))
+def kap(A, zaad=1, dik=3.4, st=('#a8c0e0', '#d0e4f4', '#f0f8fc', '#ffffff'), nis=10): # sneeuw op alles wat naar boven wijst en waar boven niets staat
+    m = A[..., 3] > 0; h, w = m.shape; r = ruis(w, h, 9, 9, zaad, 2); uit = A.copy(); vrij = np.zeros(m.shape, int)
+    for y in range(h): vrij[y] = np.where(m[y], 0, (vrij[y - 1] if y else 99) + 1)
+    top = m.copy(); top[1:] &= vrij[:-1] >= nis; top[0] = False
+    for y, x in zip(*np.nonzero(top)):
+        n = int(round(dik * (.35 + 1.3 * r[y, x])))
+        for q in range(-1, n):
+            if 0 <= y + q < h and (q < 0 or m[y + q, x]): uit[y + q, x] = [*hx(st[3 if q < 1 else 2 if q < n - 1 else 0]), 255]
+    return uit
+def den(k, s=1., zaad=1):
+    r = np.random.default_rng(zaad); k.buis((0, -22 * s, 0), (0, 2, 0), 4 * s, HOUT, 5.6 * s)
+    for i in range(5):
+        y, b = (-20 - i * 21) * s, (34 - i * 6.2) * s
+        for j in range(9): a = j * .7 + i; k.samen(2).pil((0, y - 15 * s, 0), (math.cos(a) * b, y + r.uniform(-3, 3) * s, math.sin(a) * b * .6), 5 * s, 2.4 * s, DEN).apart(); k.samen(1).pil((math.cos(a) * b * .35, y - 13 * s, math.sin(a) * b * .3 + 2), (math.cos(a) * b * .86, y - 3.6 * s, math.sin(a) * b * .55 + 2), 3.6 * s, 2 * s, SNEEUW).apart() if j % 2 else None
+    k.pil((0, -112 * s, 0), (0, -132 * s, 0), 6 * s, .6, DEN); k.pil((0, -120 * s, 3), (0, -132 * s, 2), 3 * s, .6, SNEEUW)
+def izba(k, b, top): # houten boerenhuis met sneeuw op het dak
+    k.duw(b / 2, 0, -20); k.doos(0, -top / 2, 0, b / 2 - 8, top / 2, 18, BALK, rond=.6); [k.buis((x, -4 - q * 6.6, 10), (x, -4 - q * 6.6, 21), 3, HOUT) for x in (-b / 2 + 7, b / 2 - 7) for q in range(int(top / 6.6))]
+    k.doos(0, -top - 20, -2, b / 2 - 4, 22, 3, SNEEUW, rx=28, rond=1.6); k.doos(0, -top + 1, 16, b / 2, 2.4, 5, SNEEUW, rond=1.6); [k.pil((x, -top + 3, 19), (x, -top + 3 + 4 + (x * 7 % 5), 19), 1.3, .3, GLAS) for x in np.arange(-b / 2 + 6, b / 2 - 4, 7)]; k.doos(-b / 3, -top - 46, -6, 5, 12, 5, STEEN); k.doos(-b / 3, -top - 58, -6, 6, 1.6, 6, SNEEUW, rond=1)
+    for x in (-62, -30, 34, 64): k.doos(x, -26, 18.4, 11, 13, .8, BLAUW, rond=.6); k.doos(x, -26, 19.2, 7, 9, .8, LAMP, rond=.3); k.doos(x, -26, 20, .8, 9, .5, WITH); k.doos(x, -26, 20, 7, .8, .5, WITH); k.pil((x - 9, -40, 19), (x, -45, 19), 1.6, 1.6, BLAUW); k.pil((x + 9, -40, 19), (x, -45, 19), 1.6, 1.6, BLAUW)
+    deur(k, 2, 0, 18.4, 10, 18, KRLROOD); raam(k, 0, -top - 20, 8, 9, 8, True); k.pop()
+def flat(k, b, top): # grauwe betonflat, bovenste verdiepingen eraf
+    k.duw(b / 2, 0, -20); k.doos(0, -top / 2, 0, b / 2 - 3, top / 2, 18, PLAAT, rond=.4); k.doos(0, -top + 1.6, 1, b / 2, 2.6, 20, BETON, rond=.6)
+    for i, x in enumerate(np.linspace(-b / 2 + 22, b / 2 - 22, 5)):
+        if i == 2: deur(k, x, 0, 18.4, 10, 17, KRLROOD); k.doos(x, -38, 21, 14, 1.6, 6, BETON); continue
+        raam(k, x, -33, 18.4, 9, 7, i in (0, 3)); raam(k, x, -13, 18.4, 9, 7, i == 4); k.doos(x, -23.4, 21, 12, 1.4, 4, BETON)
+    k.doos(-b / 2 + 30, -top - 12, -8, 1.2, 14, 1.2, STAAL); k.duw(-b / 2 + 30, -top - 24, -7, -30); k.samen(1).bol(0, 0, 0, 9, 3, 8, WITH).apart(); k.pop(); k.pop()
+def muur(k, b, top): # rode vestingmuur met kantelen
+    k.duw(b / 2, 0, -18); k.doos(0, -top / 2, 0, b / 2 - 4, top / 2, 15, KREM, rond=.4); k.doos(0, -top + 2, 1, b / 2, 3, 18, WITH, rond=.6); k.doos(0, -5, 1.6, b / 2 - 2, 5, 16, BETON, rond=.8); [(k.doos(x, -top - 9, -12, 6, 9, 3, KREM, rond=.4), k.doos(x - 4, -top - 20, -12, 2.2, 4, 3, KREM), k.doos(x + 4, -top - 20, -12, 2.2, 4, 3, KREM)) for x in np.arange(-b / 2 + 10, b / 2 - 4, 18)]
+    [(k.doos(x, -22, 15.4, 8, 14, .8, WITH, rond=6), k.doos(x, -22, 16.2, 6, 12, .8, ZWART, rond=5)) for x in np.linspace(-b / 2 + 26, b / 2 - 26, 3)]; ster_(k, 0, -top + 12, 17, 5, GOUD); k.pop()
+def egel(k): [k.pil(a, c, 2.6, 2.6, RSTAAL) for a, c in (((-17, 0, 4), (15, -28, -6)), ((17, 0, 4), (-15, -28, -6)), ((0, -30, 12), (2, 1, -8)))]; [k.bol(-30 + i * 9, -3, 9, 6, 3.6, 5, ZAKJES, i * 7 % 9) for i in range(3)]
+def paalbord(k): k.buis((0, 0, 0), (0, -40, 0), 2, HOUT); k.doos(1, -42, 2, 27, 8, 1.4, KRLROOD, -3, rond=.8); k.doos(1, -42, 1.4, 28.6, 9.6, 1.2, WITH, -3, rond=.8); k.doos(-2, -26, 2, 18, 5, 1.2, HOUT, 4, rond=.8)
+def standbeeld(k): # de beer als standbeeld, met medailles
+    k.duw(0, 0, -22); k.doos(0, -14, 0, 28, 14, 14, BLOK, rond=.6); k.doos(0, -29, 0, 31, 2.4, 16, BETON); k.doos(0, -15, 14.6, 16, 7, .8, GOUD, rond=.8); BR = Stof('#142420', '#244038', '#3c6454', '#5c8c74', '#90bc9c', '#c8e4c4', glans=.25, ruis=.1); k.duw(-4, -31, 0, m=1.15)
+    k.samen(4).bol(0, -26, 0, 15, 20, 13, BR).pil((-7, -14, 5), (-9, -3, 6), 7, 7, BR).pil((8, -14, 5), (10, -3, 6), 7, 7, BR).pil((8, -36, 6), (24, -54, 6), 6, 5, BR).pil((-8, -36, 4), (-15, -22, 8), 6, 5, BR).bol(3, -52, 0, 11, 10, 10, BR).pil((8, -50, 0), (17, -48, 0), 6, 4, BR).apart(); [k.bol(-2, -62, z, 4, 4, 3, BR) for z in (-7, 7)]; ster_(k, 27, -62, 7, 9, GOUD); [k.bol(-3 + i * 4, -34 + i, 13, 1.8, 1.8, 1, GOUD) for i in range(4)]; k.stip(9, -56, ['zz'], OOG, 14); k.pop().pop()
+def raketwagen(k): # paradewagen met een raket die te groot is
+    [wiel(k, x, -9, z, 9, 20, velg=LEGER, nop=10, dik=3) for z in (-10,) for x in (-48, -28, 14, 36)]; k.doos(-6, -19, 0, 58, 4, 11, LEGERD, rond=1); k.samen(1).doos(46, -30, 0, 13, 12, 11, LEGER, rond=2).apart(); k.doos(52, -34, 11, 5.6, 5, .8, GLAS); k.doos(38, -28, 11.4, .6, 9, .4, LEGERD); k.bol(59, -22, 7, 1.6, 2, 2, LAMP)
+    k.duw(-16, -34, 0, -7); k.buis((-52, 0, 0), (54, 0, 0), 11, WITH, rond=2); k.samen(1).pil((54, 0, 0), (82, 0, 0), 11, 1.4, KRLROOD).apart(); [k.buis((q, 0, 0), (q + 6, 0, 0), 11.6, KRLROOD) for q in (-40, 30)]; [k.doos(-50, q, 0, 10, 9, 1.4, KRLROOD, d, rond=1) for q, d in ((-14, 24), (14, -24))]; ster_(k, 4, 0, 11, 7, KRLROOD); k.pop(); [wiel(k, x, -9, 10, 9, 20, velg=LEGER, nop=10, dik=3) for x in (-48, -28, 14, 36)]
+def poortoren(k): # hoge toren met klok en ster
+    k.duw(0, 0, -26); k.doos(0, -50, 0, 34, 50, 20, KREM, rond=.4); k.doos(0, -102, 0, 37, 3, 23, WITH); k.doos(0, -122, 0, 23, 20, 15, KREM); k.doos(0, -143, 0, 26, 2.6, 18, WITH); k.samen(1).pil((0, -140, 0), (0, -196, 0), 22, 1.6, TREK).apart(); ster_(k, 0, -198, 2, 8, KRLROOD); k.buis((0, -122, 15), (0, -122, 18), 13, GOUD); k.buis((0, -122, 17), (0, -122, 19), 10.6, ZWART); k.doos(0, -127, 20, .9, 5, .5, GOUD); k.doos(3, -122, 20, 4, .9, .5, GOUD); [(k.doos(x, -36, 20.6, w, h, .8, WITH, rond=w), k.doos(x, -36 + 1, 21.4, w - 2, h - 2, .8, ZWART, rond=w - 2)) for x, w, h in ((0, 16, 36),)]; [k.doos(x, -78, 20.6, 4, 9, .8, LAMP, rond=3) for x in (-22, 0, 22)]
+    k.doos(92, -34, 0, 58, 34, 14, KREM, rond=.4); k.doos(92, -69, 1, 60, 2.6, 17, WITH); [(k.doos(x, -78, -6, 6, 8, 3, KREM), k.doos(x - 4, -88, -6, 2.2, 4, 3, KREM), k.doos(x + 4, -88, -6, 2.2, 4, 3, KREM)) for x in range(44, 150, 18)]; k.pop()
+ZET = {'boom': lambda k, q, M, z: boom(k, s=1.15, zaad=z), 'dood': lambda k, q, M, z: dodeboom(k, z, 1.25), 'hek': lambda k, *a: hek(k), 'hooi': lambda k, *a: hooi(k), 'bord': lambda k, *a: bord(k), 'kerk': lambda k, *a: kerk(k), 'molen': lambda k, *a: windmolen(k), 'wrak': lambda k, *a: wrak(k), 'toren': lambda k, *a: toren(k), 'poort': lambda k, *a: poort(k), 'boot': lambda k, *a: boot(k), 'den': lambda k, q, M, z: den(k, 1.2, z), 'egel': lambda k, *a: egel(k), 'paalbord': lambda k, *a: paalbord(k), 'beeld': lambda k, *a: standbeeld(k), 'raketwagen': lambda k, *a: raketwagen(k), 'poortoren': lambda k, *a: poortoren(k)}
+BREED = {'boerderij': (lambda k, b, t: boerderij(k, b, t), 190), 'boerderij2': (lambda k, b, t: boerderij(k, b, t, 2), 160), 'schuur': (schuur, 180), 'steiger': (steiger, 0), 'paal': (lambda k, b, t: steiger(k, b, t, 14), 0), 'hut': (hutje, 150), 'hutp': (lambda k, b, t: hutje(k, b, t, 14), 150), 'stalen': (stalen, 0), 'bunker': (bunker, 0), 'kar': (kar, 100), 'izba': (izba, 190), 'flat': (flat, 180), 'muur': (muur, 0)}
+GROND = {'sneeuw': dict(gras=['#5c70a4', '#8098c4', '#a8c0e0', '#d0e4f4', '#f0f8fc', '#ffffff'], aarde=['#14121c', '#242030', '#3a3444', '#544c5c', '#746c78', '#9c94a0'], steen=['#20243c', '#38405c', '#58648c', '#7c8cb0', '#a8b8d4', '#d8e8f4']), 'dag': dict(gras=['#143418', '#24541c', '#3c7c24', '#64a430', '#9ccc48', '#d8f07c'], aarde=['#1c0f0c', '#301a10', '#4c2c18', '#6c4424', '#8c6034', '#b08450'], steen=['#28242c', '#443c44', '#686064', '#908888', '#bcb4ac', '#e4dccc']), 'moeras': dict(gras=['#141c10', '#243018', '#3c4c20', '#5c6c2c', '#848c40', '#b4b464'], aarde=['#100e0c', '#201a14', '#34291c', '#4c3c28', '#685438', '#8c744c'], steen=['#1c201c', '#303830', '#4c5648', '#6c7664', '#949c84', '#bcc0a4']), 'nacht': dict(gras=None, aarde=['#120c14', '#201822', '#342834', '#4c3c48', '#6c5860', '#94807c'], steen=['#1c1824', '#302a38', '#4c4450', '#6c626c', '#90868a', '#bcb2ac'])}
 def grondlaag(M, x0, w, C): # aarde met keien, en gras dat over de rand hangt
     g = GROND[M['sfeer']]; X = np.arange(x0, x0 + w); G = np.interp(X, *zip(*M['grond'])) + BOVEN; Y = np.arange(H)[:, None]; d = Y - np.round(G)[None, :]; n = ruis(M['lang'], H, 26, 9, 4)[:, x0:x0 + w]; f = ruis(M['lang'], H, 5, 3, 9, 2)[:, x0:x0 + w]; m = d >= 0
     v = .5 - d / 150 + (n - .5) * 1.1 + (f - .5) * .5; kleur = trap(v, g['aarde'])
@@ -90,15 +133,16 @@ def grondlaag(M, x0, w, C): # aarde met keien, en gras dat over de rand hangt
             for q in np.random.default_rng(5).integers(0, M['lang'], M['lang'] // 26):
                 if x0 <= q < x0 + w - 2: y = int(np.interp(q, *zip(*M['grond']))) + BOVEN + 2 + q % 5; c = hx(('#ffffff', '#ffd848', '#f87898')[q % 3]); C[y, q - x0, :3] = c; C[y - 1, q - x0 + 1, :3] = c; C[y + 1, q - x0 + 1, :3] = c; C[y, q - x0 + 2, :3] = c; C[y, q - x0 + 1, :3] = hx('#c86818')
 def voorgrond(nr, M):
-    L = M['lang']; C = np.zeros((H, L, 4)); T = {'dag': None, 'moeras': ('#4c5c48', .16), 'nacht': ('#34182c', .2)}[M['sfeer']]
+    L = M['lang']; C = np.zeros((H, L, 4)); T = {'dag': None, 'sneeuw': None, 'moeras': ('#4c5c48', .16), 'nacht': ('#34182c', .2)}[M['sfeer']]
     for z, q in enumerate(M['bouw']):
         n, x = q[0], q[1]; gy = np.interp(x + (q[3] / 2 if len(q) > 3 else 0), *zip(*M['grond'])); k = Klei()
         if n in BREED: fn, b = BREED[n]; b = q[3] if len(q) > 3 else b; fn(k, b, gy - q[2]); w, ox = int(b + 80), 40
-        else: ZET[n](k, q, M, z); w, ox = (260, 90)
-        A = k.beeld(w, 250, ox, 236, diep=80); op(C, A, x - ox, gy + BOVEN - 236 + 1, *(T or (None, 0)))
+        else: ZET[n](k, q, M, z); w, ox = (330, 110)
+        A = k.beeld(w, 250, ox, 236, diep=80); A = kap(A, z) if M['sfeer'] == 'sneeuw' else A; op(C, A, x - ox, gy + BOVEN - 236 + 1, *(T or (None, 0)))
+        if n == 'paalbord': tekst(C, x - 14, int(gy + BOVEN - 44), 'BEREN')
         if n == 'bord': tekst(C, x - 22 + (nr > 0) * 0, int(gy + BOVEN - 38), ('EZINGE', 'MOERAS', 'FORT')[nr])
     grondlaag(M, 0, L, C); return C
-FONT = {'E': '111100110100111', 'Z': '111001010100111', 'I': '111010010010111', 'N': '101111111111101', 'G': '111100101101111', 'M': '101111111101101', 'O': '111101101101111', 'R': '110101110101101', 'A': '010101111101101', 'S': '111100111001111', 'F': '111100110100100', 'T': '111010010010010'}
+FONT = {'B': '110101110101110', 'E': '111100110100111', 'Z': '111001010100111', 'I': '111010010010111', 'N': '101111111111101', 'G': '111100101101111', 'M': '101111111101101', 'O': '111101101101111', 'R': '110101110101101', 'A': '010101111101101', 'S': '111100111001111', 'F': '111100110100100', 'T': '111010010010010'}
 def tekst(C, x, y, s):
     for i, l in enumerate(s):
         for p in range(15):
@@ -120,6 +164,21 @@ def verte(sf):
         kam(A, 0, ['#4c8c58', '#64a45c', '#80bc64', '#a4d078'], 188, 8, 120, 9, (30, 2)); Bm = np.zeros((H, 1200, 4)); kam(Bm, 0, ['#3c7834', '#549038', '#74ac44', '#a0c85c'], 206, 10, 200, 11, (40, 2))
         for i in range(15): k = Klei(); boom(k, s=r.uniform(.62, .86), zaad=40 + i); op(Bm, k.beeld(130, 140, 65, 124), i * 80 + r.uniform(-24, 24) - 65, 212 - 124 + r.uniform(-2, 8), '#74b0a8', .2, True)
         for i in range(60): k = Klei(); s = r.uniform(5, 9); [k.bol(q * s, r.uniform(-3, 0), 0, s, s * .8, 6, BLAD) for q in (-1, 0, 1)]; op(Bm, k.beeld(60, 30, 30, 20), i * 20 - 30, 214 - 20, '#5c9c78', .12, True)
+    if sf == 'sneeuw': # koude avond: roze gloed, uienkoepels en rode sterren in de verte
+        L = lucht(['#1c2c64', '#2c4484', '#4864a4', '#7488bc', '#a8a8c8', '#dcbcc4', '#fcd8b8']); wolken(L, ['#5468a0', '#7c88b8', '#a8a8c8', '#d8c4cc', '#fce4d4'], 14, 100, 5, 9, .42); A = np.zeros((H, 900, 4)); kam(A, 0, ['#8898c4', '#a0aed0', '#bcc4dc', '#dcdce8'], 172, 34, 150, 2); hz = '#a0a8cc'
+        for x, h, b, q in ((60, 70, 13, 0), (96, 96, 16, 1), (134, 62, 11, 0), (330, 60, 30, 2), (420, 88, 15, 1), (452, 64, 11, 0), (600, 74, 34, 2), (700, 100, 14, 3), (770, 76, 13, 1), (806, 58, 10, 0)):
+            k = Klei()
+            if q < 2: k.buis((0, -h, 0), (0, 4, 0), b * .8, WITH if q else KREM); k.buis((0, -h, 0), (0, -h + 4, 0), b, KREM); ui(k, 0, -h, 0, b, (GOUD, BLAUW)[q], (TREK, ROOD)[q])
+            if q == 2: k.doos(0, -h / 2, 0, b, h / 2, 10, PLAAT); [k.doos(a, c, 10.6, 2, 2.6, .6, LAMP if (int(a) * 3 + int(c)) % 5 < 2 else ZWART) for a in np.arange(-b + 5, b - 2, 8) for c in np.arange(-h + 8, -6, 10)]
+            if q == 3: k.doos(0, -h / 2, 0, b, h / 2, 10, KREM); k.pil((0, -h, 0), (0, -h - 42, 0), b, 1, TREK); ster_(k, 0, -h - 44, 1, 6, KRLROOD); k.buis((0, -h + 14, 10), (0, -h + 14, 12), 8, GOUD)
+            op(A, kap(k.beeld(90, 200, 45, 190, diep=60), 3, 1.6), x - 45, 196 - 190, hz, .38, True)
+        for i in range(44): k = Klei(); den(k, r.uniform(.24, .38), i); op(A, k.beeld(44, 60, 22, 54, rand=False), i * 20.5 + r.uniform(-8, 8) - 22, 198 - 54 + r.uniform(0, 4), hz, .4, True)
+        kam(A, 0, ['#8c9cc8', '#a8b8d8', '#c8d4e8', '#e8f0f8'], 192, 8, 120, 9, (30, 3)); Bm = np.zeros((H, 1200, 4)); kam(Bm, 0, ['#8094c4', '#a0b4d8', '#c4d4ec', '#e8f4fc'], 206, 12, 200, 11, (40, 2))
+        for i, x in enumerate((110, 380, 640, 960)):
+            k = Klei(); h = (92, 76, 104, 84)[i]; b = (46, 40, 36, 52)[i]; k.doos(0, -h / 2, -6, b, h / 2, 12, PLAAT, rond=.4); [(k.doos(a, c, 6.4, 5, 5, .7, WITH), k.doos(a, c, 7, 3.8, 3.8, .7, LAMP if (int(a) * 7 + int(c) * 3 + i) % 7 < 3 else RAAM)) for a in np.arange(-b + 9, b - 4, 15) for c in np.arange(-h + 12, -8, 18)]; [k.buis((q, -h, 0), (q, -h - 16, 0), .9, STAAL) for q in (-b + 10, b - 16)]
+            if i % 2 == 0: k.doos(-b + 24, -h - 9, 0, 15, 8, 1, KRLROOD, rond=.6); ster_(k, -b + 24, -h - 9, 2, 5, GOUD)
+            op(Bm, kap(k.beeld(130, 150, 65, 140, diep=60), 5, 2.4), x - 65, 212 - 140, '#8c98c4', .26, True)
+        for i in range(17): k = Klei(); den(k, r.uniform(.6, .82), 60 + i); op(Bm, k.beeld(90, 130, 45, 120), i * 70 + r.uniform(-22, 22) - 45, 214 - 120 + r.uniform(-2, 6), '#8ca0c8', .2, True)
     if sf == 'moeras':
         L = lucht(['#7c9490', '#94a89c', '#acb8a4', '#c4c8ac', '#d8d4b4']); A = np.zeros((H, 900, 4)); GR = Stof('#5c7468', '#6c8474', '#7c9480', '#90a48c', '#a4b49a', ruis=.3, schaal=(2, 16, 2)); GD = Stof('#24342c', '#34483a', '#4a604a', '#647a5c', '#889870', '#acb48c', ruis=.35, schaal=(2, 14, 2))
         for C_, n, st, s, hz, kk in ((A, 26, GR, .8, '#a0b0a0', .3),):

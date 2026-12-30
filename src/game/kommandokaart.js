@@ -1,12 +1,12 @@
-// De drie missies van Kommando Kip. Dit bestand wordt ook gelezen door scripts/kommando/decor.py, dat er de decors bij tekent: verander je de grond,
+// De missies van de shooter. Dit bestand wordt ook gelezen door scripts/kommando/decor.py, dat er de decors bij tekent: verander je de grond,
 // een platform of een gebouw, draai dan dat script opnieuw. Maten in beeldpunten; y loopt naar beneden, het beeld is 224 hoog.
 // grond: knikpunten [x, y]. vlak: [x0, x1, y] = platform waar je van onderen op springt. bouw: [soort, x, y?] = alleen tekening.
 // komt: [x, soort, instelling] verschijnt zodra dat punt in beeld schuift. slot: hier stopt het beeld tot alle golven verslagen zijn.
 export const MISSIES = [
-  { naam: 'De wierde van Ezinge', sfeer: 'dag', lang: 3500, stuk: 'mars', baas: 'dorser', baasnaam: 'De Dorser', tijd: 210,
+  { naam: 'Operatie Berenval', sfeer: 'sneeuw', lang: 3500, stuk: 'mars', baas: 'beer', baasnaam: 'De Berentank', tijd: 210,
     grond: [[0, 190], [420, 190], [500, 178], [760, 178], [840, 190], [1300, 190], [1380, 172], [1700, 172], [1790, 190], [3500, 190]], water: [],
     vlak: [[250, 350, 140], [600, 720, 128], [940, 1130, 132], [1010, 1085, 92], [1480, 1600, 124], [1900, 2080, 140], [2160, 2290, 126], [2560, 2720, 136]],
-    bouw: [['boom', 60], ['bord', 130], ['kar', 250, 140], ['hek', 380], ['boom', 470], ['steiger', 600, 128, 120], ['hooi', 800], ['boerderij', 940, 132], ['boom', 1200], ['hek', 1260], ['steiger', 1480, 124, 120], ['molen', 1690], ['schuur', 1900, 140], ['steiger', 2160, 126, 130], ['boom', 2350], ['hooi', 2440], ['boerderij2', 2560, 136], ['boom', 2850], ['kerk', 2990], ['hek', 3300], ['boom', 3440]],
+    bouw: [['den', 50], ['paalbord', 140], ['bunker', 250, 140, 100], ['egel', 400], ['den', 470], ['stalen', 600, 128, 120], ['egel', 800], ['izba', 940, 132], ['den', 1210], ['egel', 1290], ['muur', 1480, 124, 120], ['beeld', 1680], ['egel', 1810], ['flat', 1900, 140], ['stalen', 2160, 126, 130], ['den', 2360], ['raketwagen', 2450], ['muur', 2560, 136, 160], ['den', 2830], ['poortoren', 2980], ['egel', 3150], ['den', 3290], ['den', 3440]],
     komt: [[330, 'sol'], [420, 'sol'], [470, 'gev', ['manny', 'M']], [560, 'sol'], [640, 'sol', { y: 128, wacht: 1 }], [700, 'vat'], [720, 'gren'], [800, 'rat'], [860, 'rat'],
       [960, 'sol'], [1040, 'sol', { y: 132, wacht: 1 }], [1050, 'gev', ['anita', 'E'], 92], [1120, 'vat'], [1150, 'schild'], [1250, 'kraai'], [1300, 'kraai'],
       [1420, 'nest'], [1540, 'baz', { y: 124 }], [1600, 'sol'], [1650, 'gev', ['pastoor', 'H']], [1740, 'rat'], [1780, 'rat'], [1820, 'rat'],
