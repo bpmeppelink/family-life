@@ -114,7 +114,7 @@ export class KommandoKip {
   }
   // ---------- een beeldje ----------
   beeld(dt) {
-    const x = this.x; this.t += dt; this.zet(x); x.imageSmoothingEnabled = false; x.globalAlpha = 1; if (!this.S) { this.tekenMenu(x, dt); return; }
+    const x = this.x; this.t += dt; this.zet(x); x.imageSmoothingEnabled = false; x.globalAlpha = 1; if (!this.S) { this.tekenMenu(x, dt); if (this.rang) this.ranglijst(x, this.rang); return; }
     const S = this.S; let stap = dt; if (this.traag > 0) { this.traag -= dt; stap = dt * 0.35; } this.rest += Math.min(stap, 0.05); while (this.rest >= STAP - 1e-6) { this.rest -= STAP; S.stap(this.uitslag ? { x: 0, y: 0 } : this.invoer()); } this.zeker = Math.max(0, this.zeker - dt);
     if (S.einde && S.einde.win && !this.uitslag && (S.einde.w = (S.einde.w || 0) + dt) > 3.4) this.einde(true); this.stil += dt;
     this.schok = Math.max(0, this.schok - dt * 14); this.flits = Math.max(0, this.flits - dt * 2.4); this.rood = Math.max(0, this.rood - dt); const sx = Math.round(Math.sin(this.t * 71) * this.schok * 0.5), sy = Math.round(Math.cos(this.t * 83) * this.schok * 0.5), cx = Math.round(S.cx * Z) / Z;
@@ -249,6 +249,14 @@ export class KommandoKip {
     const L = (r) => (i) => { const u = klem((t - r - i * 0.06) / 0.2, 0, 1); return [0, Math.round(Math.sin(t * 3 - i * 0.5) * 1), u <= 0 ? 0 : 3 - 2 * u]; }; schrijf(x, 'STAALSTORM', W / 2, y + 14, 75, 'staal', 0.5, L(0)); x.fillStyle = '#a01c14'; x.fillRect(W / 2 - 92, y + 21, 184, 2);
     const r = this.g.score.rec('kip').pts; const kn = this.kiesnr || 0; schrijf(x, `Missie ${kn + 1}: ${MISSIES[kn].naam}`, W / 2, H * 0.61, 15, 'wit', 0.5); x.fillStyle = '#f8b830'; if (this.vrijTot) for (const [k, a] of [[-1, 14], [1, W - 14]]) if (kn + k >= 0 && kn + k <= this.vrijTot) for (let i = 0; i < 9; i++) x.fillRect(Math.round(a + k * (4 - i)), Math.round(H * 0.5) - i, 1, i * 2 + 1); if (r > 200) schrijf(x, `Beste score ${r}`, W / 2, H * 0.61 + 15, 15, 'goud', 0.5); for (const [i, q] of this.platen().entries()) { const aan = i === this.niveau, kl = ['#2c6a34', '#a86a14', '#a01c14'][i]; x.fillStyle = aan ? '#ffe078' : '#0c0e14'; x.fillRect(q.x - 2, q.y - 2, q.w + 4, q.h + 4); x.fillStyle = '#14161e'; x.fillRect(q.x, q.y, q.w, q.h); x.fillStyle = kl; x.fillRect(q.x + 1, q.y + 1, q.w - 2, q.h - 2); x.fillStyle = 'rgba(255,255,255,0.14)'; x.fillRect(q.x + 1, q.y + 1, q.w - 2, 8); x.fillStyle = 'rgba(0,0,0,0.28)'; x.fillRect(q.x + 1, q.y + q.h - 6, q.w - 2, 5); schrijf(x, q.n, q.x + q.w / 2, q.y + 18, 15, aan ? 'goud' : 'wit', 0.5); }
     if (Math.floor(t * 2) % 3) schrijf(x, this.duim ? 'Tik op een niveau om te beginnen' : 'Kies met de pijltjes, Enter begint', W / 2, H * 0.73 + 41, 15, 'goud', 0.5); if (!this.duim) schrijf(x, 'Pijltjes lopen en richten, Z schieten, X springen, C granaat gooien', W / 2, H - 6, 15, 'wit', 0.5);
+  }
+  // de ranglijst van alle spelers; l = [{ n, p, ik }]
+  ranglijst(x, l) {
+    const W = this.W, H = this.H, w = Math.min(280, W - 20), h = 196, px = Math.round((W - w) / 2), py = Math.round((H - h) / 2); x.fillStyle = 'rgba(6,8,14,0.66)'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#08090b'; x.fillRect(px - 3, py - 3, w + 6, h + 6); x.fillStyle = '#6c5c38'; x.fillRect(px - 2, py - 2, w + 4, h + 4); x.fillStyle = '#1c2126'; x.fillRect(px, py, w, h); x.fillStyle = '#242a30'; for (let i = 0; i < h; i += 4) x.fillRect(px, py + i, w, 1); for (const [q, r] of [[2, 2], [w - 5, 2], [2, h - 5], [w - 5, h - 5]]) { x.fillStyle = '#ffe878'; x.fillRect(px + q, py + r, 3, 3); }
+    schrijf(x, 'Beste commando\'s', W / 2, py + 25, 30, 'goud', 0.5); x.fillStyle = '#a01c14'; x.fillRect(px + 14, py + 31, w - 28, 2);
+    l.slice(0, 8).forEach((r, i) => { const y = py + 49 + i * 16; if (r.ik) { x.fillStyle = '#7c2414'; x.fillRect(px + 8, y - 12, w - 16, 15); } const st = i === 0 || r.ik ? 'goud' : 'wit'; schrijf(x, i + 1, px + 32, y, 15, st, 1); schrijf(x, r.n, px + 46, y, 15, st); schrijf(x, r.p.toLocaleString('nl-NL'), px + w - 18, y, 15, st, 1); });
+    schrijf(x, 'Alle spelers samen', W / 2, py + h - 7, 15, 'grijs', 0.5);
   }
   eindscherm(x, dt) {
     const u = this.uitslag, W = this.W, H = this.H; u.t += dt; const a = Math.min(1, u.t / 0.3), w = Math.min(340, W - 20), h = 164, px = Math.round((W - w) / 2), py = Math.round((H - h) / 2 - 18 - (1 - a) * 220); x.fillStyle = `rgba(12,4,16,${0.62 * a})`; x.fillRect(0, 0, W, H);

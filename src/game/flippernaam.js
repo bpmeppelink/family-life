@@ -18,6 +18,6 @@ export function tekenNaam(x, naam, t, in_) {
 }
 // het bord op de achterwand, 200 x 146; plek = de rij van dit potje
 export function tekenBord(x, a, y, s, plek, t) {
-  x.fillStyle = 'rgba(16,18,10,0.9)'; x.fillRect(a, y, 200, 146); T(x, 'HIGHSCORES', a + 100, y + 20, 22, '#ffe058'); x.fillStyle = '#e86820'; x.fillRect(a + 14, y + 25, 172, 1);
+  x.fillStyle = 'rgba(16,18,10,0.9)'; x.fillRect(a, y, 200, 146); T(x, s.fliponline ? 'ALLE SPELERS' : 'HIGHSCORES', a + 100, y + 20, 22, '#ffe058'); x.fillStyle = '#e86820'; x.fillRect(a + 14, y + 25, 172, 1);
   bord(s).forEach((r, i) => { const b = y + 39 + i * 14, ik = i === plek; if (ik) { x.fillStyle = Math.floor(t * 2.5) % 2 ? '#c04818' : '#7c2c10'; x.fillRect(a + 8, b - 11, 184, 14); } const kl = ik ? '#ffffff' : i === 0 ? '#ffe058' : r.dorp ? '#c0c8a0' : '#ffa830'; T(x, `${i + 1}`, a + 22, b, 15, kl, 'right'); T(x, r.n, a + 32, b, 15, kl, 'left'); T(x, r.p.toLocaleString('nl-NL'), a + 184, b, 15, kl, 'right'); });
 }
