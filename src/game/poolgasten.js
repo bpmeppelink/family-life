@@ -1,0 +1,29 @@
+// Wie er allemaal aan de pooltafel staan, van makkelijk naar moeilijk, met hun speelstijl en wat ze zeggen.
+// fout = hoeveel graden ze ernaast zitten, ziet = hoeveel kansen ze bekijken, plaats = letten op de volgende bal, effect, zoekt = slimme stoten over de band, tijd = seconden mikken
+// nog = zoveel ballen moet de ander nog op tafel hebben voor drie sterren
+export const GASTEN = [
+  { k: 'raadslid', naam: 'Dommelstra', stijl: 'Valt soms in slaap', laken: 'grijs', nog: 3, fout: 2.6, ziet: 2, plaats: 0, effect: 0, zoekt: 0, tijd: 1.5, kracht: [0.22, 0.34] },
+  { k: 'henk', naam: 'Boer Henk', stijl: 'Stoot zo hard hij kan', laken: 'rood', nog: 3, fout: 1.9, ziet: 2, plaats: 0, effect: 0, zoekt: 0, tijd: 0.5, kracht: [0.72, 0.9] },
+  { k: 'activist', naam: 'Robin', stijl: 'Vol vuur, zonder plan', laken: 'groen', nog: 3, fout: 1.5, ziet: 3, plaats: 0, effect: 0, zoekt: 4, tijd: 0.7 },
+  { k: 'pastoor', naam: 'Wijwater', stijl: 'Hoopt op een wonder', laken: 'paars', nog: 2, fout: 1.2, ziet: 3, plaats: 0, effect: 0, zoekt: 10, tijd: 1.2 },
+  { k: 'sabine', naam: 'Sabine', stijl: 'Beter dan ze zegt', laken: 'blauw', nog: 2, fout: 0.95, ziet: 4, plaats: 0.3, effect: 0, zoekt: 10, tijd: 0.9 },
+  { k: 'manny', naam: 'Manny', stijl: 'Rustig en op gevoel', laken: 'groen', nog: 2, fout: 0.75, ziet: 4, plaats: 0.4, effect: 2, zoekt: 16, tijd: 1.3 },
+  { k: 'kwame', naam: 'Kwame', stijl: 'Meet alles na', laken: 'blauw', nog: 1, fout: 0.62, ziet: 5, plaats: 0.6, effect: 2, zoekt: 24, tijd: 1.2 },
+  { k: 'wong', naam: 'Meneer Wong', stijl: 'Speelt over de band', laken: 'rood', nog: 1, fout: 0.5, ziet: 5, plaats: 0.7, effect: 4, zoekt: 70, tijd: 0.8 },
+  { k: 'patricia', naam: 'Patricia', stijl: 'Leidt je af', laken: 'paars', nog: 1, fout: 0.4, ziet: 6, plaats: 0.85, effect: 4, zoekt: 40, tijd: 0.9 },
+  { k: 'anita', naam: 'Anita', stijl: 'Kampioen van 1974', laken: 'nacht', nog: 1, fout: 0.3, ziet: 7, plaats: 1, effect: 4, zoekt: 70, tijd: 0.7 },
+];
+
+// wat ze roepen: begin, zelf raak, zelf mis, Hans raak, Hans maakt een fout, gewonnen, verloren
+export const PRAAT = {
+  raadslid: { begin: ['Ik heb een motie voorbereid.', 'Even het protocol doornemen.'], raak: ['Aangenomen!', 'Met algemene stemmen.'], mis: ['Dat nemen we mee.', 'Hier komt een onderzoek naar.', 'Zzz... wat? Mijn beurt?'], jij: ['Daar moet over gestemd worden.', 'Heeft u daar een vergunning voor?'], fout: ['Dat noteer ik.', 'Bezwaar gegrond.'], wint: ['Verandering! Ik win nooit.'], verliest: ['Ik ga in beroep.'] },
+  henk: { begin: ['Hard stoten, dat is eerlijk werk.', 'Vroeger was de tafel groener.'], raak: ['Zo doe je dat!', 'Met boerenkracht!'], mis: ['Die tafel staat scheef.', 'Dat komt door de wind.', 'Vroeger ging hij erin.'], jij: ['Geluk. Puur geluk.', 'Dat is stadse techniek.'], fout: ['Ha! Nieuwkomersfout.', 'Zie je nou wel!'], wint: ['Eigen keu eerst!'], verliest: ['Ik liet je winnen.'] },
+  activist: { begin: ['Deze keu is lokaal hout!', 'Pool voor de planeet!'], raak: ['Samen staan we sterk!', 'Actie werkt!'], mis: ['De bal is onderdrukt!', 'Dit pik ik niet!', 'Ik eis een herkansing!'], jij: ['Oké, die was mooi.', 'Solidair met die bal.'], fout: ['Ik plak me vast aan de tafel!', 'Onrecht! O nee, jouw fout.'], wint: ['De strijd is gewonnen!'], verliest: ['De strijd gaat door!'] },
+  pastoor: { begin: ['Laat ons stoten.', 'Een zegen voor elke bal.'], raak: ['Halleluja!', 'Een wonder!'], mis: ['Beproeving.', 'De wegen van de bal...', 'Vergeef mij die stoot.'], jij: ['Ere wie ere toekomt.', 'Je hebt vast gebeden.'], fout: ['Ik vergeef je.', 'Kom zondag biechten.'], wint: ['De laatsten zijn de eersten!'], verliest: ['Nederigheid siert de mens.'] },
+  sabine: { begin: ['Heb je de was al gedaan?', 'Verliezer doet de afwas.'], raak: ['Zo, die zit.', 'Kijk en leer, schat.'], mis: ['Ik was afgeleid.', 'Telde niet, hè?', 'Jij stond in mijn licht.'], jij: ['Netjes, lieverd!', 'Zo kun je ook stofzuigen.'], fout: ['O, wat jammer nou.', 'Haha! Sorry.'], wint: ['Jij doet de afwas!'], verliest: ['Goed dan, ik was af.'] },
+  manny: { begin: ['Rustig aan, man.', 'Voel het ritme van de tafel.'], raak: ['Lekker, man.', 'Precies op de tel.'], mis: ['Kan gebeuren.', 'Bal had geen zin.', 'Geeft niks, man.'], jij: ['Mooi, man!', 'Die had groove.'], fout: ['Relax. Adem in.', 'Oei, uit de maat.'], wint: ['Lekker gespeeld, man.'], verliest: ['Respect, man.'] },
+  kwame: { begin: ['Eerst meten, dan stoten.', 'Mooie tafel. Goed hout.'], raak: ['Haaks. Perfect.', 'Zoals op tekening.'], mis: ['Twee millimeter.', 'Meetfoutje.', 'De fundering trilde.'], jij: ['Vakwerk, Hans.', 'Dat zou ik niet slopen.'], fout: ['Dat moet je stutten.', 'Oei. Scheurtje.'], wint: ['Staat als een toren.'], verliest: ['Knap. Ik bouw terug.'] },
+  wong: { begin: ['Eerst pool, dan loempia.', 'De draak lacht al.'], raak: ['Goed gebakken!', 'Via de band, extra saus.'], mis: ['Iets te lang in de pan.', 'Die was nog rauw.', 'Zelfs koks morsen.'], jij: ['Smakelijk!', 'Dat proef ik.'], fout: ['Zoetzuur, hè?', 'Wie knoeit, dweilt.'], wint: ['Wie wint, betaalt niet!'], verliest: ['Jij krijgt een gelukskoekje.'] },
+  patricia: { begin: ['Zal ik je keu krijten, Hans?', 'Niet te hard, buurman.'], raak: ['Oeh, die gleed er zo in.', 'Ik win graag van je.'], mis: ['Ik keek naar jou.', 'Je maakt me nerveus.', 'Oeps, hand uitgeschoten.'], jij: ['Wat een techniek, Hans.', 'Jij hebt vaste handen.'], fout: ['Leid ik je af?', 'Ach, arme buurman.'], wint: ['Troostprijs nodig?'], verliest: ['Revanche, vanavond?'] },
+  anita: { begin: ['Ik doe maar wat, hoor.', 'Is dit het stokje?'], raak: ['O kijk, erin!', 'Net als in 1974.', 'Beginnersgeluk, jongen.'], mis: ['Ach, mijn bril.', 'Dat was voor de spanning.'], jij: ['Heel goed, jongen!', 'Wil je er een koekje bij?'], fout: ['Geeft niet, lieverd.', 'Rustig, neem een koekje.'], wint: ['Kopje thee erbij?'], verliest: ['Eindelijk een echte tegenstander!'] },
+};

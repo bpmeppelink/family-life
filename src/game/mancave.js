@@ -3,6 +3,7 @@ import { canvas, Pen, PPM } from './pix.js';
 import { cave } from './winkelart.js';
 import { Flipperkast } from './flipperkast.js';
 import { Dartspel } from './dartspel.js';
+import { Pooltafel } from './pooltafel.js';
 
 const STUDIO = 3;
 export const CAVE = {
@@ -12,7 +13,7 @@ export const CAVE = {
   jukebox: { name: 'Jukebox', price: 900, een: 'een jukebox', text: 'Gooi er een plaat op en dans mee. Je wordt er elke dag gelukkiger van.', done: 'De jukebox staat in de studio en gloeit in alle kleuren. Dansen maar!' },
   aquarium: { name: 'Aquarium', price: 1100, een: 'een aquarium', text: 'Met Bubbel, Citroen en Kapitein Rood. Voer ze elke dag, daar word je rustig van.', done: 'Het aquarium staat in de studio. Bubbel, Citroen en Kapitein Rood zwemmen al rond.' },
   massagestoel: { name: 'Massagestoel', price: 1200, een: 'een massagestoel', text: 'Trilt alle spierpijn weg. Eén keer per dag krijg je er veel energie van.', done: 'De massagestoel staat in de studio. Je rug zegt nu al dankjewel.' },
-  pooltafel: { name: 'Pooltafel', price: 1500, een: 'een pooltafel', text: 'Speel elke dag een potje. Zit de band in de studio, dan speelt Manny mee.', done: 'De pooltafel staat midden in de speelhoek. Krijt je keu!' },
+  pooltafel: { name: 'Pooltafel', price: 1500, een: 'een pooltafel', text: 'Daag het hele dorp uit. Versla tien tegenstanders en word poolkampioen van Ezinge.', done: 'De pooltafel staat midden in de speelhoek. Krijt je keu!' },
   motor: { name: 'Oude motor', price: 2400, een: 'een oude motor', text: 'Hij doet het nog niet. Sleutel er vijf dagen aan, dan brult hij weer.', done: 'De oude motor staat in de studio. Hij mist nog wat onderdelen, maar wat een schoonheid!' },
 };
 // plek (midden onder), wat er massief is (breedte, diepte), waar je staat en hoeveel beeldjes hij heeft
@@ -56,12 +57,10 @@ export class Mancave {
     on('jukebox', 'Plaat opzetten', () => { this.dans = 5.4; this.noot = 0; this.nt = 0; this._doe(5.4, 'pop', () => { this.dans = 0; g.player.dir = 'down'; this._fun('jukebox', 10); say(pick(['Je danst alsof niemand kijkt. Er kijkt ook niemand.', 'Wat een plaat! Je heup kraakt op de maat mee.', 'Nog één keer. En dan echt de laatste.'])); }); });
     on('aquarium', s.today['cave:aquarium'] ? 'Naar de vissen kijken' : 'Vissen voeren', () => g._work(1.2, 'plant', 'hand', () => { say(this._fun('aquarium', 8) ? 'Bubbel, Citroen en Kapitein Rood happen het voer van het water.' : pick(['Kapitein Rood kijkt je aan. Hij weet iets.', 'Blub.', 'Citroen heeft zich weer in de schatkist verstopt.'])); }));
     on('massagestoel', 'In de massagestoel', () => this._sit());
-    on('pooltafel', 'Potje poolen', () => {
-      const manny = this.g.band.here, win = Math.random() < 0.55; this._doe(3, 'type', () => {
-        g.sound.sfx(win ? 'done' : 'bad'); this._fun('pool', 7); if (manny) { s.pool = { ...s.pool, [win ? 'w' : 'v']: ((s.pool || {})[win ? 'w' : 'v'] || 0) + 1 }; say(`${win ? 'Gewonnen van Manny!' : 'Manny wint. Hij doet er een dansje bij.'} De stand is ${s.pool.w || 0} tegen ${s.pool.v || 0}.`); }
-        else say(win ? 'Je speelt de tafel in één beurt leeg. En niemand die het ziet.' : 'De witte bal rolt in het gat. En daarna onder de bank.');
-      }); this.klik = 0.5;
-    });
+    on('pooltafel', 'Potje poolen', () => (g.poolspel ||= new Pooltafel(g)).start((u) => {
+      if (!u) return; this._fun('pool', 7); if (u.kampioen) g._confetti();
+      say(u.oefen ? `Je speelde de tafel leeg in ${u.beurten} stoten. En niemand die het ziet.` : u.kampioen ? 'Je bent poolkampioen van Ezinge! Vanaf nu speel je met een gouden keu.' : u.win ? `Gewonnen van ${u.naam}! De stand is ${u.stand[0]} tegen ${u.stand[1]}.` : `${u.naam} wint. De stand is ${u.stand[0]} tegen ${u.stand[1]}.`);
+    }));
     const n = s.motor || 0;
     on('motor', n >= 5 ? 'Motor starten' : 'Aan de motor sleutelen', () => {
       if (n >= 5) { this._vroem(); this._doe(2.2, 'pop', () => { this._fun('motor', 10); say(pick(['VROEM! De kippen zijn even van slag.', 'Wat een geluid! In de keuken trillen de kopjes.', 'Hij loopt als een zonnetje. Een heel luid zonnetje.'])); }); return; }
@@ -96,7 +95,6 @@ export class Mancave {
       this.dans -= dt; this.nt -= dt; p.dir = ['down', 'left', 'down', 'right'][Math.floor(t * 4) % 4];
       if (this.nt <= 0) { this.nt += 0.165; const n = BOOGIE[this.noot++ % BOOGIE.length], hz = (k) => 130.81 * 2 ** (k / 12); g.sound.note('piano', hz(n + 12), '', 0.7); if (this.noot % 2) g.sound.note('drums', 0, this.noot % 4 === 1 ? 'k' : 's', 0.5); g.particles.push({ x: 20.75 * PPM + (Math.random() - 0.5) * 26, y: 1.9 * PPM, vx: (Math.random() - 0.5) * 16, vy: -14, t: 0.9, c: pick(['#ffa840', '#c468e0', '#f8d038', '#58a0e8']) }); }
     }
-    if (this.klik > 0 && g.busy > 0) { this.klik -= dt; if (this.klik <= 0) { this.klik = 0.35 + Math.random() * 0.4; g.sound.sfx('type'); } }
     if (this.tril > 0) { this.tril -= dt; p.x = SPOT.massagestoel.at[0] * PPM + (Math.floor(t * 22) % 2 ? 0.5 : -0.5); }
     if (this.rook > 0) { this.rook -= dt; this.e.motor.x = Math.round(SPOT.motor.at[0] * PPM - 27) + (Math.floor(t * 24) % 2); if (Math.random() < dt * 22) g.particles.push({ x: 17.4 * PPM, y: 9.6 * PPM, vx: -14 - Math.random() * 20, vy: -8 - Math.random() * 10, t: 1, c: pick(['#c8ccd4', '#9ca0ac', '#e8ecf0']) }); }
   }

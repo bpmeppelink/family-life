@@ -488,7 +488,7 @@ export class Game {
   get muted() { return localStorage.getItem('family-life-stil') === '1'; }
   setMuted(on) { localStorage.setItem('family-life-stil', on ? '1' : '0'); if (this.sound) this.sound.master.gain.value = on ? 0 : 0.9; if (this.music) this.music.sync(); }
   // binnen en buiten hebben elk hun eigen muziek; niet door de feestmuziek van de buren, de radio, de tv of je eigen instrument heen
-  get wantsMusic() { return !(this.flipper && this.flipper.open) && !this.nacht.stil && !(this.floorIdx === TUIN && (this.party.in || this.party.k > 0.05)) && !this.under && !this.rooms.radio && !(this.tvOn >= 0) && !(this.hud.mini.game && /^(piano|drums|dans|band)$/.test(this.hud.mini.key || '')) ? (this.floorIdx === TUIN ? 'buiten' : 'binnen') : ''; }
+  get wantsMusic() { return !(this.flipper && this.flipper.open) && !(this.poolspel && this.poolspel.open) && !this.nacht.stil && !(this.floorIdx === TUIN && (this.party.in || this.party.k > 0.05)) && !this.under && !this.rooms.radio && !(this.tvOn >= 0) && !(this.hud.mini.game && /^(piano|drums|dans|band)$/.test(this.hud.mini.key || '')) ? (this.floorIdx === TUIN ? 'buiten' : 'binnen') : ''; }
   // ---------- koken ----------
   _cook(k) {
     const s = this.state, q = RECIPES[k];

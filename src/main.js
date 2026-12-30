@@ -83,7 +83,7 @@ function frame(now) {
   last = now;
   if (!running) { title.t += Math.max(0, dt); title.render(); return; }
   game.update(dt); music.play(game.wantsMusic, dt);
-  if (!(game.flipper && game.flipper.open && game.flipper.S)) game.render(); // de flipperkast vult het hele scherm
+  if (!(game.flipper && game.flipper.open && game.flipper.S) && !(game.poolspel && game.poolspel.open && game.poolspel.fond)) game.render(); // de flipperkast en de pooltafel vullen het hele scherm
 }
 requestAnimationFrame(frame);
 
