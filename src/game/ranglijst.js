@@ -2,7 +2,7 @@
 // Delen staat standaard uit: zolang de speler het niet zelf aanzet (bij het invullen van de naam) wordt er geen verbinding gemaakt.
 // Online staan alleen: naam, score, welk spel, tijdstip en de openbare helft van de sleutel. Het opgeslagen spel blijft op het apparaat.
 import { MAX, toets } from './flippernaam.js';
-const SERVERS = (import.meta.env.VITE_SERVERS || 'wss://nos.lol,wss://relay.primal.net,wss://relay.damus.io,wss://nostr.mom,wss://offchain.pub').split(',');
+const SERVERS = (import.meta.env.VITE_SERVERS || 'wss://nos.lol,wss://relay.primal.net,wss://nostr.mom,wss://offchain.pub,wss://relay.snort.social').split(',');
 export const SOORT = 35742, PLEK = 8; // SOORT = ons eigen nummer voor vervangbare berichten: per naam blijft alleen de laatste staan
 const MERK = (spel) => `family-life-ezinge-${spel}`, SLEUTEL = 'family-life-speler', EIGEN = 'family-life-scores', DEEL = 'family-life-scores-online', KEUS = 'family-life-online', WACHT = 7000, TOP = 999999999;
 const hex = (b) => [...b].map((q) => q.toString(16).padStart(2, '0')).join(''), bytes = (h) => Uint8Array.from(h.match(/../g), (q) => parseInt(q, 16)), nu = () => Math.floor(Date.now() / 1000);
