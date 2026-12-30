@@ -45,9 +45,9 @@ const mengtafel = (f) => stuk('mengtafel', (p) => { p.rect(14, 6, 16, 7, '#10182
 // de lp draait: een glansje gaat rond
 const platenkast = (f) => stuk('platenkast', (p) => { const a = f * Math.PI / 4; for (const [r, c] of [[5.4, '#5c6478'], [3.8, '#444c60']]) for (const q of [0, Math.PI]) p.px(12.5 + Math.cos(a + q) * r - 0.5, 6.5 + Math.sin(a + q) * r * 0.45, c); p.px(12.5 + Math.cos(a) * 1.5, 6.5 + Math.sin(a) * 0.8, '#ffc8a0'); });
 // lampjes aan een snoer langs de balk
-const lampjes = (f) => makeSprite(392, 11, (p) => {
-  const N = 12, sag = (x) => Math.round(1 + 4 * (1 - (((x % 32) - 16) / 16) ** 2)); for (let x = 0; x < 392; x++) p.px(x, sag(x), '#14101a');
-  for (let i = 0; i < N * 4; i++) { const x = i * 8 + 4, y = sag(x) + 1, c = [['#ffd050', '#fff8d0'], ['#ff7858', '#ffe0c8'], ['#60c8ff', '#e0f8ff'], ['#90e060', '#f0ffd0']][i % 4], on = (i * 5 + f) % 7 !== 0; p.rect(x - 2, y, 5, 3, on ? 'rgba(255,220,130,0.20)' : 'rgba(0,0,0,0)'); p.rect(x - 1, y - 1, 3, 5, on ? 'rgba(255,220,130,0.20)' : 'rgba(0,0,0,0)'); p.px(x, y, '#14101a'); p.rect(x, y + 1, 1, 2, c[0]); p.px(x, y + 1, on ? c[1] : c[0]); }
+export const lampjes = (f, W = 392) => makeSprite(W, 11, (p) => {
+  const sag = (x) => Math.round(1 + 4 * (1 - (((x % 32) - 16) / 16) ** 2)); for (let x = 0; x < W; x++) p.px(x, sag(x), '#14101a');
+  for (let i = 0; i < W / 8 - 1; i++) { const x = i * 8 + 4, y = sag(x) + 1, c = [['#ffd050', '#fff8d0'], ['#ff7858', '#ffe0c8'], ['#60c8ff', '#e0f8ff'], ['#90e060', '#f0ffd0']][i % 4], on = (i * 5 + f) % 7 !== 0; p.rect(x - 2, y, 5, 3, on ? 'rgba(255,220,130,0.20)' : 'rgba(0,0,0,0)'); p.rect(x - 1, y - 1, 3, 5, on ? 'rgba(255,220,130,0.20)' : 'rgba(0,0,0,0)'); p.px(x, y, '#14101a'); p.rect(x, y + 1, 1, 2, c[0]); p.px(x, y + 1, on ? c[1] : c[0]); }
 }, { outline: false });
 
 export function buildStudio(f) {

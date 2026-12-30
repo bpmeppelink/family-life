@@ -28,7 +28,7 @@ export const TASKS = [
 // Sabine is de vriendin van Hans: lief, droog, en ze heeft Patricia allang door
 const THANKS = ['Dank je, schat! Daarom hou ik van je.', 'Mijn eigen klusheld! Kusje!', 'Wat lief! Bel je me vanavond nog even?', 'En ik hoefde het maar één keer te appen! Wie ben jij, en waar is Hans?', 'Heerlijk, lieverd. Ik zou zo weer voor je kiezen.', 'Zit Patricia weer voor het raam? Doe haar de groeten. Van een afstandje.'];
 const OWN = { vuilnis: 'Dank je, schat! Ik kon het hier bijna ruiken.', kippen: 'De dames zijn blij. En deze dame ook. Kusje!', afwas: 'Een man met afwashandschoenen... Stuur eens een foto!', bed: 'Netjes, hoor! Nu nog leren om er op tijd in te liggen.', kachel: 'Lekker warm, hè? Ik wou dat ik naast je zat.', bedden: 'Drie bedden! Zoek er vanavond wel eentje uit, hè?', vouwen: 'Op een nette stapel? Ik geloof het pas als ik een foto zie.', mail: 'Goed zo. En nu die laptop dicht, lieverd.', spiegel: 'En, zag je nog iets moois? Ik wel, elke dag.', wc: 'Een badeendje?! Dáár was hij dus gebleven!', speelgoed: 'Fijn! Nu trapt er niemand meer op een blokje.', boek: 'Nu weet ik eindelijk wie het gedaan heeft. De tuinman!', ramen: 'Mooi zo! Dan kun je tenminste weer naar buiten kijken.', planten: 'Leven ze nog? Ik ben trots op je, lieverd.' };
-const KORT = ['Oké.', 'Fijn. Tot later.', 'Ja. Dank je.', 'Mooi. Ik ga weer verder.']; // als Hans bijna geen hartjes meer heeft
+const KORT = ['Oké.', 'Fijn. Tot later.', 'Ja. Dank je.', 'Mooi. Ik ga weer verder.']; // als Sabine Hans een onvoldoende geeft
 const LATER = ['"Straks" is bij jou een rekbaar begrip, lieverd.', 'Straks. Ja hoor. Net als dat plankje in de gang.', 'Prima. Ik vraag het zo nog een keer. Reken maar.', 'Zucht. Dan zet ik vast een wekker voor je.'];
 const NO = ['Nee? O. Oké. Er is niks, hoor.', 'Goed om te weten. Dan bel ik vanavond mijn zus wel, in plaats van jou.', 'Prima. Dan vraag ik buurman Manny wel.', 'Nee?! Ik zit hier nu heel hard te zuchten, hoor.'];
 const MADE_UP = ['Vooruit, ik vergeef het je. Dikke kus!', 'Zie je wel dat je het kunt! Ik was ook niet echt boos. Een beetje maar.', 'Goedgemaakt! Maar dat plankje in de gang, hè...'];
@@ -57,7 +57,7 @@ export class Sabine {
     const g = this.g, s = g.state, r = s.regina, t = this.cur, gone = Math.max(0, s.time - (this._t ?? s.time)); this._t = s.time; if (!t || !r.by) return;
     if (g.bell.away || g.party.in) { r.by += gone; return; }
     if (!calm) return;
-    if (!r.late && s.time >= r.by) { r.late = true; r.nag = s.time + AGAIN; this._sulk(COST.later, [`${this._other(LATE)}\nDoe het alsnog, dan maak je het goed.`], 5); g.saver.soon(); }
+    if (!r.late && s.time >= r.by) { r.late = true; r.nag = s.time + AGAIN; g.karakter.noteer('laat'); this._sulk(COST.later, [`${this._other(LATE)}\nDoe het alsnog, dan maak je het goed.`], 5); g.saver.soon(); }
     else if (!r.late && !r.told && r.by - s.time <= WARN) { r.told = true; g.sound.sfx('app'); g.hud.msg(`Sabine appt: ${this._other(REMIND)}\n${t.short} voor ${clock(r.by)} uur.`, 4); }
     else if (r.late && r.nag && s.time >= r.nag) { r.nag = 0; g.sound.sfx('app'); g.hud.msg(`Sabine appt: ${this._other(STILL)}`, 3.5); }
   }
@@ -84,11 +84,11 @@ export class Sabine {
     g.sound.sfx('bad'); g.hud.ouch(); g.particles.push({ x: g.player.x, y: g.player.y - 36, vx: 0, vy: -12, t: 1.6, text: n > 10 ? '-1 ♥' : '-0,5 ♥', c: '#ff7088' });
     g.hud.msg(`Sabine appt: ${pick(lines)}`, sec);
   }
-  dismiss() { if (!this.offer) return; this.again = this.offer; this.offer = null; this.wait = PAUSE * 0.8; this._sulk(COST.later, LATER); }
-  refuse() { if (!this.offer) return; this.offer = null; this.wait = PAUSE * 0.7; this._sulk(COST.no, NO); }
+  dismiss() { if (!this.offer) return; this.again = this.offer; this.offer = null; this.wait = PAUSE * 0.8; this.g.karakter.noteer('straks'); this._sulk(COST.later, LATER); }
+  refuse() { if (!this.offer) return; this.offer = null; this.wait = PAUSE * 0.7; this.g.karakter.noteer('nee'); this._sulk(COST.no, NO); }
   drop() { // toch maar niet: wat Sabine extra klaarzette verdwijnt weer
     const t = this.cur, r = this.g.state.regina; if (!t) return;
-    if (r.made && t.undo) t.undo(this.g, this.g.state.chores); this.g.state.regina = null; this.wait = PAUSE * 0.7; this.g._applyVisuals(); this._sulk(COST.no, NO);
+    if (r.made && t.undo) t.undo(this.g, this.g.state.chores); this.g.state.regina = null; this.wait = PAUSE * 0.7; this.g._applyVisuals(); this.g.karakter.noteer('nee'); this._sulk(COST.no, NO);
   }
   // ging je slapen terwijl ze nog boos was? Dan slaap je slecht
   night() { const s = this.g.state, mad = s.sulk > 0; this.offer = this.again = null; s.regina = null; s.sulk = 0; return mad; }
@@ -100,8 +100,8 @@ export class Sabine {
     if (this.again && this.again.ev === kind) this.again = null;
     if (!t || t.ev !== kind) return;
     s.regina.have += n; if (s.regina.have < this.need(t)) return;
-    const late = !!s.regina.late, pay = late ? 2 : 5, low = g.score.mood === 0; s.regina = null; s.coins += pay; const back = s.sulk || 0; s.happy = Math.min(100, s.happy + 3 + back); s.sulk = 0; this.wait = PAUSE; s.helped = (s.helped || 0) + 1; g._applyVisuals();
+    const late = !!s.regina.late, pay = late ? 2 : 5, kort = g.karakter.kortaf; s.regina = null; if (!late) g.karakter.noteer('tijd'); s.coins += pay; const back = s.sulk || 0; s.happy = Math.min(100, s.happy + 3 + back); s.sulk = 0; this.wait = PAUSE; s.helped = (s.helped || 0) + 1; g._applyVisuals();
     const gift = GIFT[s.helped], next = Object.keys(GIFT).map(Number).find((n) => n > s.helped), what = { 3: 'mag je pianospelen', 5: 'mag je drummen', 7: 'mag je gamen' }[next];
-    g.hud.say(`Sabine appt: ${late ? pick(LATE_DONE) : low || g.secret.cross ? pick(KORT) : back ? pick(MADE_UP) : OWN[t.id] && Math.random() < 0.5 ? OWN[t.id] : pick(THANKS)}\nJe krijgt ${back ? 'je geluk terug en ' : ''}${pay} munten${late ? ', want je was te laat' : ''}.${next && !gift ? `\nNog ${next - s.helped === 1 ? 'één klusje' : `${next - s.helped} klusjes`} en je mag ${what.replace('mag je ', '')}.` : ''}`); if (gift) { g.hud.say(`Sabine appt: ${gift}`); g.sound.sfx('quest'); g._confetti(); } g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8); g.secret.made();
+    g.hud.say(`Sabine appt: ${late ? pick(LATE_DONE) : kort || g.secret.cross ? pick(KORT) : back ? pick(MADE_UP) : OWN[t.id] && Math.random() < 0.5 ? OWN[t.id] : pick(THANKS)}\nJe krijgt ${back ? 'je geluk terug en ' : ''}${pay} munten${late ? ', want je was te laat' : ''}.${next && !gift ? `\nNog ${next - s.helped === 1 ? 'één klusje' : `${next - s.helped} klusjes`} en je mag ${what.replace('mag je ', '')}.` : ''}`); if (gift) { g.hud.say(`Sabine appt: ${gift}`); g.sound.sfx('quest'); g._confetti(); } g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8); g.secret.made();
   }
 }

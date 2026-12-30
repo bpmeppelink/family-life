@@ -72,7 +72,7 @@ def vel(naam, delen, w): # losse delen onder elkaar in rijen; geeft de plek van 
         plek[n] = (x, y, d.w, d.h); x += d.w; rij = max(rij, d.h)
     v = Doek(w, y + rij)
     for n, (a, b, c, e) in plek.items(): v.a[b:b + e, a:a + c] = delen[n].a.clip(0, 255); v.al[b:b + e, a:a + c] = delen[n].al
-    v.bewaar(naam); print(naam, ', '.join(f"{n}: [{', '.join(map(str, p))}]" for n, p in plek.items()))
+    v.bewaar(naam); print(naam, ', '.join(f"{n}: [{', '.join(map(str, p))}]" for n, p in plek.items())); return plek
 def kip(n, WK=('#8c7c84', '#b8acac', '#dcd4cc', '#f8f4ea', '#ffffff')): # kip die naar rechts kijkt: rennen (0-2), springen (3), stilstaan (4), pikken (5)
     WK = list(WK); q = Doek(34, 34); sp = n == 3; pik = n == 5; po = [((13, 9), (20, 5)), ((15, 5), (18, 8)), ((18, 9), (14, 6)), ((11, 7), (17, 7)), ((13, 8), (18, 8)), ((13, 8), (18, 8))][n]; y0 = [0, -1, 0, -1, 0, 1][n]; hx_, hy_ = (5, 13) if pik else (0, 0)
     for x0, (dx, dy) in ((14, po[0]), (18, po[1])): x1, y1 = dx + 1, 23 + dy - (3 if sp else 0); q.lijn(x0, 23, x1, y1, '#f0a020', 2); q.rect(x1, y1, 5, 1, '#d87810'); q.rect(x1 + 3, y1 + 1, 1, 1, '#d87810')
