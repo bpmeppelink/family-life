@@ -91,8 +91,9 @@ if __name__ == '__main__':
                 vol.save(f'/tmp/eigen-{wie}.png'); s = Pak(f'/tmp/eigen-{wie}.png'); bandshirt(s); im = s.img(); im.alpha_composite(kop); im = af(im, True); im.save(f'{d}/bandshirt{sfx}-los.webp', quality=88, method=6); kaart(im, f'{d}/bandshirt{sfx}.webp')
                 if '--shirt' in ARG: continue
             lijf(h, kop).save(f'/tmp/basis-{wie}.png')
-            for n in ('cowboy', 'avontuur', 'kerst', 'ruimte'):
-                s = Pak(f'/tmp/basis-{wie}.png'); s.kop = (s.al > 0) & s.vlak(hoofd); PAKKEN[n](s); s.omlijn(); im = s.img()
-                if n in ('cowboy', 'avontuur'): a = np.array(kop); a[:105, :, 3] = 0; im.alpha_composite(Image.fromarray(a)) # kin en baard vallen over de kraag
-                im = af(im, n not in ('ruimte', 'cowboy', 'avontuur', 'kerst')) if n != 'kerst' else af(im, False); im.save(f'{d}/{n}{sfx}-los.webp', quality=84, method=6); kaart(im, f'{d}/{n}{sfx}.webp')
+            for n in ((() if '--grot' in ARG else ('cowboy', 'avontuur', 'kerst', 'ruimte')) + (('groen', 'groen-wapen') if '--groen' in ARG else ('grot', 'groen', 'grot-wapen', 'groen-wapen'))):
+                if sfx and 'wapen' in n: continue
+                s = Pak(f'/tmp/basis-{wie}.png'); s.smal = .92 if wie == 'bjorn' else .84; s.kop = (s.al > 0) & s.vlak(hoofd); PAKKEN[n](s); s.omlijn(); im = s.img()
+                if n in ('cowboy', 'avontuur') or n[0] == 'g': a = np.array(kop); a[:105, :, 3] = 0; a[..., 3][n.startswith('grot') & (np.hypot((s.xx - 118) / 44, (s.yy - 98) / 90) > 1)] = 0; im.alpha_composite(Image.fromarray(a)) # kin en baard vallen over de kraag
+                im = af(im, False); 'wapen' in n or im.save(f'{d}/{n}{sfx}-los.webp', quality=84, method=6); kaart(im, f'{d}/{n}{sfx}.webp')
         print(wie, sum(os.path.getsize(f'{d}/{f}') for f in os.listdir(d)) // 1024, 'kB')

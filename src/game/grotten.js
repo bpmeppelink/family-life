@@ -8,7 +8,8 @@ import { KAART, LAGEN, bouwLaag, wandBoven } from './grotkaart.js';
 import * as T from './grotart.js';
 import { Slag } from './grotslag.js';
 import { KROEG } from './pub.js';
-import { portrait } from './portraits.js';
+import { portrait, pakFace } from './portraits.js';
+import { OUTFITS } from './kleren.js';
 
 export const GROT = 5; // verdieping van de eerste laag; daarna 6 en 7
 const MAX = 100, MUNTEN = 40, TELT = 40; // MUNTEN en TELT: hoeveel munten en verslagen vijanden per dag iets opleveren
@@ -93,9 +94,19 @@ export class Caves {
 
   eet(n) { if (this.in) { const s = this.s; s.hp = Math.min(this.max, s.hp + Math.round(n * 0.6)); } } // eten uit de rugzak helpt ook
 
+  // ---------- de grottenpakken ----------
+  // bij de ladder hangen er twee; wat je aanhad ligt klaar als je weer boven komt (s.oud, zie boven())
+  omkleden(dan) {
+    const g = this.g, s = this.s, K = g.kast, aan = OUTFITS[K.cur].diep, kaart = (k, t) => `<img src="${pakFace(k)}" alt=""><span>${t}</span>`, trek = (k) => () => { if (!aan) s.oud = K.cur; s.pak = 1; K.wear(k); dan(); };
+    g.hud.menus.ask(s.pak ? 'De twee grottenpakken hangen klaar. Wat trek je aan?' : 'Naast de ladder hangen twee oude reispakken, met een schild erbij. Ze zijn precies jouw maat. Wat trek je aan?', [
+      { label: kaart('grot-wapen', 'Blauw'), fn: trek('grot') }, { label: kaart('groen-wapen', 'Groen'), fn: trek('groen') }, { label: kaart(K.cur, aan ? 'Zo blijven' : 'Eigen kleren'), fn: dan }], null, 'pakken');
+  }
+  boven() { const s = this.g.state.grot; if (!s || !s.oud || this.g.under) return; const o = s.oud; s.oud = null; if (OUTFITS[this.g.kast.cur].diep) this.g.kast.wear(o); } // weer boven de grond: je eigen kleren aan
+
   // ---------- wat kan de A-knop ----------
   hatch(via) { // via: 'studio' of 'tuin' (alleen in oude spellen); daar kom je ook weer boven
-    const g = this.g, s = this.s; s.via = via; const naar = (n) => () => { s.hp = this.max; this.daal(n); }, weg = { label: 'Toch niet' };
+    const g = this.g, s = this.s; s.via = via; const weg = { label: 'Toch niet' };
+    const naar = (n) => () => this.omkleden(() => { s.hp = this.max; this.daal(n); });
     if (s.klaar) { g.hud.menus.ask('Waar wil je heen?', [{ label: 'Naar de kroeg', fn: () => { g.sound.sfx('hoe'); g._goTo(KROEG, 9, 8.9, 'up', true); } }, { label: 'De grotten in', fn: () => { Object.assign(s, { open: {}, sleutel: false, baas: false, aan: {} }); naar(0)(); } }, weg]); return; }
     if (s.diep > 0) { g.hud.menus.ask('Er hangt een touw naast de ladder. Hoe diep ga je?', [...LAGEN.map((L, n) => ({ label: L.naam, fn: naar(n) })).slice(0, s.diep + 1).reverse(), weg]); return; }
     g.hud.menus.ask(g.state.gnome.pub ? 'Het trapje naar de kroeg is ingestort! Onder het luik gaapt een diep gat, met een oude ladder. Beneden beweegt iets.' : 'Een oude ladder verdwijnt in het donker. Heel in de verte hoor je een accordeon. Dichterbij hoor je iets anders.', [{ label: 'Afdalen', fn: naar(0) }, weg]);

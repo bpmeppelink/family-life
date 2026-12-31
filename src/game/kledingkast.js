@@ -15,8 +15,9 @@ export class Kledingkast {
     if (o.zwembroek) { const { zwembroek, ...rest } = o; s.outfits = rest; s.coins += 80; }
   }
   has(k) { return k === 'blauw' || mag(k, held.id) && (!OUTFITS[k].price || !!((this.s && this.s.outfits) || {})[k]); }
+  zie(k) { return !OUTFITS[k].diep || !!(this.s.gnome && this.s.gnome.pub); }
   get cur() { const k = this.s && this.s.outfit; return k && OUTFITS[k] && this.has(k) ? k : 'blauw'; }
-  sheet(messy) { const k = this.cur; if (k !== this.on) { this.on = k; setPak(k); } return this.sheets[held.id + k + messy] ||= charSheet(messy, k); }
+  sheet(messy) { const k = this.cur; if (k !== this.on) { this.on = k; setPak(k); } const w = OUTFITS[k].diep && this.g.caves && this.g.caves.in ? `${k}W` : k; return this.sheets[held.id + w + messy] ||= charSheet(messy, w); }
   hat(dir) { return hatOf(this.cur, dir); }
   doll(k, id = held.id) { // poppetje van dit karakter met hoed, voor op het kaartje in de winkel
     const nu = held.id; if (id !== nu) setHeld(id);

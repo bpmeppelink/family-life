@@ -77,7 +77,9 @@ export function zwaard(hoek, scherp = false) { // hoek in radialen: waar de punt
   const a = i / N * Math.PI * 2, c = canvas(60, 60), p = new Pen(c.getContext('2d')), ux = Math.cos(a), uy = Math.sin(a), at = (r, s) => [30 + ux * r - uy * s, 30 + uy * r + ux * s];
   for (let r = -4; r < 22; r += 0.4) for (let s = -5; s <= 5; s += 0.4) {
     const w = r > 18 ? (22 - r) * 0.5 : 2; let k = null;
-    if (r < 3) { if (Math.abs(s) < 1.1) k = r < -2.6 ? '#f8c830' : Math.floor(r) % 2 ? '#8c4c28' : '#5c2c18'; } else if (r < 5) { if (Math.abs(s) < 4.6) k = s < 0 ? '#ffe070' : '#d89020'; } else if (Math.abs(s) < w) k = scherp ? (s < -0.6 ? '#ffffff' : s < 0.7 ? '#98e8f8' : '#4890c8') : (s < -0.6 ? '#ffffff' : s < 0.7 ? '#c8d4e4' : '#7c8ca8');
+    if (r < 3) { if (Math.abs(s) < (r < -2.6 ? 1.6 : 1.1)) k = r < -2.6 ? '#8c70e4' : Math.floor(r) % 2 ? '#5038a4' : '#40c8a8'; } // paarse greep met groen koord
+    else if (r < 6 && Math.abs(s) < 5 && Math.abs(r - 3.6 - Math.abs(s) * 0.36) < 1.1) k = Math.abs(s) < 1 ? '#f8c830' : s < 0 ? '#8c70e4' : '#5038a4'; // gebogen stootplaat met een gouden steen
+    else if (r >= 4 && Math.abs(s) < w) k = scherp ? (s < -0.6 ? '#ffffff' : s < 0.7 ? '#70e0ff' : '#4878d8') : (s < -0.6 ? '#ffffff' : s < 0.7 ? '#a0c8f0' : '#7084b8');
     if (k) p.px(...at(r, s).map((v) => Math.floor(v)), k);
   }
   outlineCanvas(c); return zw[key] = c;

@@ -82,10 +82,60 @@ def ruimte(s):
     s.zet(s.el(118, 160, 74, 21), INKT); s.verf(s.el(118, 159, 72, 19), CHROOM[1:], np.interp((s.xx - 46) / 144, *METAAL) + .1); s.zet(s.el(118, 155, 62, 13), INKT); d = np.hypot((s.xx - 118) / 84, (s.yy - 86) / 84); bui = (s.al == 0) & (d < 1); boven = (d < 1) & (s.yy < 161); kop = s.kop
     bin = boven & s.el(118, 86, 84, 84); achter = bin & ~kop; s.verf(achter, ['#1c3054', '#2c4c7c', '#4c78ac', '#80b0d8'], .55 - (s.yy - 10) / 330 + (s.xx - 118) / 500); s.a[kop] = s.oud[kop]; s.al[kop] = 255
     s.zet(boven & (d > .955), INKT); s.zet(boven & (d > .90) & (d <= .955), s.trap(.95 - (s.xx - 34) / 260 - (s.yy) / 400, CHROOM[2:])); g = (d < .84) & (d > .70) & (s.xx < 84) & (s.yy < 78) & (s.yy > 26); s.zet(g, '#ffffff', .62); s.zet((d < .84) & (d > .74) & (s.xx > 178) & (s.yy > 104) & (s.yy < 128), '#ffffff', .4); s.zet((d < .9) & (s.yy < 160) & (np.abs(s.xx - s.yy * -.6 - 158) < 9), '#d8f0ff', .13)
-PAKKEN = dict(rood=rood, geel=geel, zwart=zwart, cowboy=cowboy, avontuur=avontuur, kerst=kerst, ruimte=ruimte)
+def wapens(s): # zwaard rechtop in de gloeiende handschoen, en een schild met een lichtzwam
+    x, y = s.xx, s.yy
+    ST = ['#486088', '#7c98bc', '#b4cce4', '#e8f4ff', '#ffffff']; PA = ['#1c1040', '#342070', '#5038a4', '#7c60d4', '#b098f4']; hx0, hy0 = 26, 258
+    s.vorm([(hx0 - 9, 226), (hx0 - 9, 40), (hx0, 16), (hx0 + 9, 40), (hx0 + 9, 226)], ST, np.where(x < hx0, .92, .45)); s.al[s.vlak([(hx0 - 10, 226), (hx0 - 10, 40), (hx0, 14), (hx0 + 10, 40), (hx0 + 10, 226)])] = 255; s.naad([(hx0, 44), (hx0, 214)], '#58b8f0', 2)
+    s.vorm([(hx0 - 24, 218), (hx0 - 20, 226), (hx0, 230), (hx0 + 20, 226), (hx0 + 24, 218), (hx0 + 26, 230), (hx0 + 12, 240), (hx0 - 12, 240), (hx0 - 26, 230)], PA, .9 - (x - hx0 + 26) / 80); s.bol(hx0, 233, 5, 5, ['#8c5418', '#f0b030', '#fff4b8'], INKT)
+    s.vorm([(hx0 - 5, 240), (hx0 + 5, 240), (hx0 + 5, 286), (hx0 - 5, 286)], PA, .7); s.bol(hx0, 288, 8, 7, PA[1:], INKT)
+    GL = ['#0c5048', '#1c9880', '#40dcb4', '#a0ffe4', '#ffffff']; s.vorm([(hx0 + 8, 244), (hx0 + 24, 250), (hx0 + 34, 272), (hx0 + 34, 299), (hx0 + 14, 299), (hx0 + 8, 282)], GL, .7 - (x - hx0) / 90)
+    for i in range(4): s.vorm([(hx0 - 11, 244 + i * 10), (hx0 + 10, 243 + i * 10), (hx0 + 12, 251 + i * 10), (hx0 - 9, 252 + i * 10)], GL, .95 - (x - hx0 + 11) / 40)
+    s.bol(hx0 + 21, 272, 6, 6, ['#8c5418', '#f0b030', '#fff4b8'], INKT)
+    # schild met een lichtzwam
+    c, d = 206, 244; sch = lambda k: [(c + a * k, d + b * k) for a, b in ((-36, -40), (-18, -46), (0, -50), (18, -46), (36, -40), (38, -8), (30, 24), (14, 46), (0, 56), (-14, 46), (-30, 24), (-38, -8))]
+    s.vorm(sch(1), CHROOM[1:], .95 - (x - c + 38) / 130 - (y - d + 50) / 260); s.vorm(sch(.8), ['#1c1448', '#2c2470', '#40389c', '#5c58c4'], .85 - (y - d + 40) / 130); [s.bol(c + a, d + b, 3, 3, CHROOM[3:], INKT) for a, b in ((-31, -34), (31, -34), (0, 50))]
+    s.vorm([(c - 5, d - 2), (c + 5, d - 2), (c + 8, d + 22), (c - 8, d + 22)], ['#8cbcb0', '#e0fff4', '#ffffff'], .8 - (x - c) / 20); s.vorm([(c - 23, d), (c - 20, d - 14), (c - 10, d - 25), (c, d - 28), (c + 10, d - 25), (c + 20, d - 14), (c + 23, d), (c, d + 4)], GL, .9 - (x - c + 23) / 80 - (y - d + 28) / 70); [s.bol(c + a, d + b, r_, r_, ['#ffffff', '#ffffff'], None) for a, b, r_ in ((-10, -10, 3.4), (3, -17, 4), (12, -7, 2.8))]
+    for a, b in ((-20, 16), (20, 16), (0, 34)): s.naad([(c + a - 4, d + b), (c + a + 4, d + b)], '#f0b030', 1); s.naad([(c + a, d + b - 4), (c + a, d + b + 4)], '#f0b030', 1)
+def grot(s, wapen=False): # het blauwe grottenpak: tuniek, leren riemen en een donkere mantel met kap. Alles eigen ontwerp; wapen = met zwaard en schild, zoals in de grotten
+    x, y = s.xx, s.yy; BL = ['#123058', '#1c5088', '#2c78bc', '#4ca0dc', '#90ccf4']; LEER = ['#28140c', '#4c2814', '#74421f', '#9c6232', '#c89050']; DO = ['#101018', '#1a1a26', '#262636', '#343448', '#4a4a62']; Z = '#d4dcec'; MAL = ['#343c48', '#68747f', '#a0acb8', '#dce4ec']
+    s.verf(s.lijf, BL, s.plooi() + .04); s.verf(s.lijf & (np.abs(x - 118) > 66), DO, s.plooi() * .9); s.mouwen(); s.naad([(92, 186), (104, 200), (118, 206), (132, 200), (144, 186)], Z, 2)
+    for q in (-1, 1): s.naad([(118 + q * a, b) for a, b in ((4, 214), (16, 222), (20, 236), (12, 244), (6, 236), (12, 230))], Z, 2) # krul
+    s.naad([(118, 212), (118, 250)], Z, 2); s.vorm([(98, 164), (138, 164), (128, 178), (118, 184), (108, 178)], MAL, .5 + ((x.astype(int) + y.astype(int)) % 4 < 2) * .35)
+    s.vorm([(60, 172), (74, 160), (184, 262), (174, 274)], LEER, .75 - (x - 60) / 300); s.naad([(68, 166), (179, 266)], '#d8a468', 1); s.vorm([(112, 210), (126, 202), (134, 216), (120, 224)], MESSING[1:], .9 - (y - 200) / 40); s.vorm([(118, 211), (124, 208), (128, 215), (122, 218)], LEER, .4)
+    s.vorm([(46, 268), (192, 268), (193, 292), (45, 292)], LEER, .8 - (y - 266) / 50); s.naad([(48, 272), (190, 272)], '#d8a468', 1); s.vorm([(102, 262), (136, 262), (136, 297), (102, 297)], MESSING[2:], .95 - (x - 100) / 80 - (y - 262) / 100); s.vorm([(110, 270), (128, 270), (128, 289), (110, 289)], LEER, .35)
+    # mantel over de schouders, open aan de voorkant, met een zilveren rand
+    for q in (-1, 1):
+        P = lambda p: [(118 + q * a, b) for a, b in p]; s.vorm(P([(14, 158), (48, 144), (80, 158), (104, 188), (114, 246), (116, 300), (78, 300), (74, 236), (52, 192), (12, 174)]), DO, s.plooi() * .9 + .08); s.naad(P([(17, 172), (50, 188), (70, 236), (74, 299)]), Z, 2)
+        s.naad(P([(66, 170), (82, 182), (90, 204), (84, 214), (76, 206), (80, 196)]), '#8c98b4', 2); s.naad(P([(98, 222), (100, 250), (92, 262)]), '#d89428', 2)
+    for q in (-1, 1): s.bol(118 + q * 15, 165, 6, 6, MESSING[2:], INKT)
+    s.naad([(106, 167), (118, 170), (130, 167)], MESSING[4], 2)
+    # kap om het hoofd: een brede rand met de binnenkant in de schaduw
+    gat = s.el(118, 98, 46, 66); bui = [(56, 160), (44, 128), (46, 84), (58, 42), (80, 14), (104, 3), (124, 0), (146, 8), (168, 30), (184, 66), (192, 104), (190, 134), (180, 160), (150, 166), (118, 170), (84, 166)]
+    s.zet(gat & ~s.kop, s.trap(.5 - np.hypot((x - 118) / 46, (y - 98) / 66) * .4, ['#08080e', '#12121c', '#1c1c2a'])); s.al[gat] = 255; m = s.vlak(bui) & ~gat; s.verf(m, DO, .86 - (x - 50) / 240 - (y - 10) / 420 + (s.ruis(30, 18, 4, 2) - .5) * .3); s.al[m] = 255
+    r = np.hypot((x - 118) / 46, (y - 98) / 66); s.zet(m & (r < 1.05), INKT); s.zet(m & (r > 1.07) & (r < 1.115), Z); g = m & ~(np.roll(m, 2, 0) & np.roll(m, -2, 0) & np.roll(m, 2, 1) & np.roll(m, -2, 1)) & (r > 1.16); s.zet(g, INKT)
+    for a in (-2.5, -2.05, -1.57, -1.09, -.64): u, v = 118 + math.cos(a) * 58, 98 + math.sin(a) * 83; s.naad([(u - 4, v), (u, v - 5), (u + 4, v), (u, v + 5), (u - 4, v)], '#8c98b4', 1)
+    if wapen: wapens(s)
+def groen(s, wapen=False): # het groene grottenpak: tuniek met een veter, linnen kraag, gekruiste riemen en een lange muts met een belletje. Eigen ontwerp
+    x, y = s.xx, s.yy; GR = ['#143818', '#205428', '#34783a', '#509a4c', '#88c474']; LEER = ['#28140c', '#4c2814', '#74421f', '#9c6232', '#c89050']; LIN = ['#94866c', '#c4b698', '#e8dec4', '#fffaea']; MAL = ['#343c48', '#68747f', '#a0acb8', '#dce4ec']
+    s.verf(s.lijf, GR, s.plooi() + .04); s.mouwen(); mal = .45 + ((x.astype(int) + y.astype(int)) % 4 < 2) * .35
+    for q in (-1, 1):
+        P = lambda p: [(118 + q * a, b) for a, b in p]; s.verf(s.vlak(P([(66, 238), (130, 230), (130, 246), (66, 254)])) & s.lijf, MAL, mal); s.naad(P([(68, 238), (98, 234)]), INKT, 2); s.verf(s.vlak(P([(66, 254), (130, 246), (130, 300), (66, 300)])) & s.lijf, LEER, s.plooi()); s.naad(P([(68, 255), (100, 249)]), INKT, 2); s.naad(P([(70, 274), (100, 269)]), '#d8a468', 2)
+    s.vorm([(92, 140), (106, 158), (118, 164), (131, 158), (146, 138), (156, 152), (144, 172), (124, 184), (118, 190), (112, 184), (94, 174), (82, 154)], LIN, .85 - (x - 80) / 200); s.vorm([(110, 180), (126, 180), (118, 214)], MAL, mal)
+    for i in range(3): s.naad([(108 + i * 2, 186 + i * 9), (128 - i * 2, 194 + i * 9)], '#d8c890', 1); s.naad([(128 - i * 2, 186 + i * 9), (108 + i * 2, 194 + i * 9)], '#d8c890', 1)
+    for P, l in (([(166, 152), (180, 164), (66, 262), (54, 250)], .62), ([(70, 158), (58, 170), (172, 264), (184, 250)], .8)): s.vorm(P, LEER, l - (y - 150) / 500)
+    for P in ([(176, 163), (63, 259)], [(62, 169), (174, 260)]): s.naad(P, '#d8a468', 1)
+    s.bol(119, 209, 7, 7, MESSING[2:], INKT); s.vorm([(46, 268), (192, 268), (193, 290), (45, 290)], LEER, .8 - (y - 266) / 50); s.naad([(48, 272), (190, 272)], '#d8a468', 1); s.vorm([(104, 263), (134, 263), (134, 295), (104, 295)], MESSING[2:], .95 - (x - 100) / 80 - (y - 262) / 100); s.vorm([(111, 270), (127, 270), (127, 288), (111, 288)], LEER, .35)
+    # lange muts die naar achteren valt, met een belletje aan de punt
+    k = getattr(s, 'smal', 1); T = lambda p: [(118 + (a - 118) * k, 62 - (62 - b) * k if b < 62 else b) for a, b in p] # smal = strak om een smaller hoofd dan dat van Frans
+    pl = np.sin((x - y * .5) / 9) * .06; s.vorm(T([(148, 22), (172, 30), (192, 52), (204, 84), (208, 116), (214, 138), (203, 142), (192, 120), (182, 94), (166, 66)]), GR, .52 - (x - 150) / 190 + pl); s.bol(118 + 91 * k, 146, 7, 7, MESSING[2:], INKT); s.rect(117 + 91 * k, 148, 3, 4, INKT)
+    s.vorm(T([(66, 58), (67, 38), (76, 20), (94, 8), (118, 4), (142, 7), (162, 18), (174, 36), (171, 60)]), GR, .9 - (x - 66) / 190 - (y - 4) / 200 + pl); s.naad(T([(120, 10), (146, 22), (164, 44)]), GR[0], 1)
+    s.vorm(T([(62, 48), (88, 40), (118, 37), (148, 40), (174, 48), (173, 66), (148, 58), (118, 55), (88, 58), (63, 66)]), GR, .98 - (x - 62) / 260 - (y - 36) / 90); s.naad(T([(65, 61), (88, 53), (118, 50), (148, 53), (171, 61)]), GR[4], 1); d = s.vlak([(66, 64), (88, 58), (118, 55), (148, 58), (170, 64), (166, 74), (118, 64), (70, 74)]) & (s.al > 0); s.a[d] *= .74
+    if wapen: wapens(s)
+PAKKEN = {'grot': grot, 'groen': groen, 'grot-wapen': lambda s: grot(s, True), 'groen-wapen': lambda s: groen(s, True), **dict(rood=rood, geel=geel, zwart=zwart, cowboy=cowboy, avontuur=avontuur, kerst=kerst, ruimte=ruimte)}
 if __name__ == '__main__':
     for n in sys.argv[1].split(',') if len(sys.argv) > 1 else PAKKEN:
         for kus, bron, kaart in (('', 'src/images/hans/los.webp', 'src/images/frans.webp'), ('-kus', 'src/images/hans/los-kus.webp', 'src/images/hans/portret-kus.webp')):
-            s = Pak(bron); s.kop = (s.al > 0) & s.vlak(hoofd); PAKKEN[n](s); s.omlijn(); im = s.img(); im.save(f'{UIT}/{n}{kus}-los.webp', quality=84, method=6)
+            if kus and 'wapen' in n: continue # die plaatjes staan alleen bij de keuze voor de ladder
+            s = Pak(bron); s.kop = (s.al > 0) & s.vlak(hoofd); PAKKEN[n](s); s.omlijn(); im = s.img(); 'wapen' in n or im.save(f'{UIT}/{n}{kus}-los.webp', quality=84, method=6)
             big = im.resize((round(W * K), round(H * K)), Image.LANCZOS); c = Image.open(kaart).convert('RGBA'); c.alpha_composite(big, ((c.width - big.width) // 2 + 4, c.height - big.height + 14), (0, 0)); c.convert('RGB').save(f'{UIT}/{n}{kus}.webp', quality=82, method=6)
     print(sum(os.path.getsize(f'{UIT}/{f}') for f in os.listdir(UIT)) // 1024, 'kB')

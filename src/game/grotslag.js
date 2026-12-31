@@ -2,6 +2,9 @@
 // Alleen beeld: wat een slag doet (schade, bereik, tempo) staat in grotten.js.
 import * as T from './grotart.js';
 import { canvas } from './pix.js';
+import { KITS } from './kleren.js';
+import { HOOFDEN } from './hoofden.js';
+import { held } from './held.js';
 
 const UIT = 0.05, ZWAAI = 0.12, NA = 0.26, TERUG = 0.36; // uithalen, zwaaien, nazwaaien en terug naar rust (s, vanaf het begin van de slag)
 const RUSTHOEK = { down: 2.1, up: -1.05, left: 2.6, right: 0.55 }, RUSTHAND = { down: [-7, -9], up: [7, -9], left: [-3, -8], right: [3, -8] };
@@ -59,9 +62,9 @@ export class Slag {
     const [a, x, y] = this.stand(dir), [sx, sy] = this.stap, X = Math.round(px + sx), Y = Math.round(py + sy), hx = Math.round(x), hy = Math.round(y); let im = T.zwaard(a, scherp);
     if (this.zwaait && this.ver > 0 && this.ver < 0.93) im = this.wit(im);
     c.drawImage(im, X + hx - 30, Y + hy - 30);
-    if (this.bezig) { // van schouder naar hand: geruite mouw, blote onderarm en vuist
-      const s = dir === 'left' ? 1 : dir === 'right' ? -1 : hx < 0 ? -4 : 4, n = 7; for (let i = 0; i <= n; i++) { const q = i / n, u = X + Math.round(s + (hx - s) * q), v = Y + Math.round(-16 + (hy + 16) * q); c.fillStyle = '#1c1830'; c.fillRect(u - 2, v - 2, 5, 5); }
-      for (let i = 0; i <= n; i++) { const q = i / n, u = X + Math.round(s + (hx - s) * q), v = Y + Math.round(-16 + (hy + 16) * q); c.fillStyle = q < 0.55 ? (i % 2 ? '#5078b8' : '#2c4470') : '#e8b088'; c.fillRect(u - 1, v - 1, 3, 3); } c.fillStyle = '#f4c49c'; c.fillRect(X + hx - 1, Y + hy - 1, 3, 3);
+    if (this.bezig) { // van schouder naar hand, in de kleren en de huidkleur van wie je bent
+      const s = dir === 'left' ? 1 : dir === 'right' ? -1 : hx < 0 ? -4 : 4, n = 7, pak = this.c.g.kast.cur, K = KITS[pak === 'blauw' && held.id !== 'frans' ? held.id : pak], [H, HD] = K.hand || (HOOFDEN[held.id] ? HOOFDEN[held.id].huid : ['#f4c49c', '#e8b088']), mouw = pak === 'blauw' && held.id === 'frans' ? ['#5078b8', '#2c4470'] : [K.stof[0], K.stof[1]]; for (let i = 0; i <= n; i++) { const q = i / n, u = X + Math.round(s + (hx - s) * q), v = Y + Math.round(-16 + (hy + 16) * q); c.fillStyle = '#1c1830'; c.fillRect(u - 2, v - 2, 5, 5); }
+      for (let i = 0; i <= n; i++) { const q = i / n, u = X + Math.round(s + (hx - s) * q), v = Y + Math.round(-16 + (hy + 16) * q); c.fillStyle = q < (K.lang ? 0.85 : 0.55) ? mouw[K.effen ? 0 : 1 - i % 2] : HD; c.fillRect(u - 1, v - 1, 3, 3); } c.fillStyle = H; c.fillRect(X + hx - 1, Y + hy - 1, 3, 3);
     }
   }
   wit(im) { const w = this._w ||= new Map(); if (!w.has(im)) { const c = canvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalAlpha = 0.6; x.drawImage(T.wit(im, '#ffffff'), 0, 0); w.set(im, c); } return w.get(im); }
@@ -76,7 +79,7 @@ export class Slag {
   // het lichtspoor, de inslag en de cijfers; na het donker, zodat het oplicht
   boven(c, cx, cy, px, py, scherp) {
     const nu = this.ver; if (this.zwaait && nu > 0) { // sikkel: breed en wit bij het zwaard, smal en gekleurd aan de staart
-      const [sx, sy] = this.stap, X = Math.round(px + sx + Math.cos(this.hoek) * 3), Y = Math.round(py + sy - 11 + Math.sin(this.hoek) * 3), tot = this.boog * nu, dooft = Math.max(0, (this.t - UIT - ZWAAI * 0.7) / (NA - UIT - ZWAAI * 0.7)), R = this.rond ? 31 : 29, rand = scherp ? '#48c8f8' : '#f8c850', midden = scherp ? '#c0f4ff' : '#fff0b0';
+      const [sx, sy] = this.stap, X = Math.round(px + sx + Math.cos(this.hoek) * 3), Y = Math.round(py + sy - 11 + Math.sin(this.hoek) * 3), tot = this.boog * nu, dooft = Math.max(0, (this.t - UIT - ZWAAI * 0.7) / (NA - UIT - ZWAAI * 0.7)), R = this.rond ? 31 : 29, rand = scherp ? '#40dcf8' : '#8068e8', midden = scherp ? '#c0f4ff' : '#d0d4ff';
       for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
         const r = Math.hypot(i, j * 1.12); if (r > R || r < 12) continue; let q = (Math.atan2(j * 1.12, i) - this.van) * this.kant; q = ((q % 6.2832) + 6.2832) % 6.2832; if (q > tot) continue; const kop = q / this.boog - dooft * 1.02; if (kop < 0 || q / tot < 0.12) continue; const z = Math.min(1, kop / (1 - dooft * 0.6)), b = 2 + 13 * z * (1 - dooft * 0.75); if (r < R - b) continue;
         if (z < 0.3 && (i + j) % 2) continue; const e = (R - r) / b; c.fillStyle = e < 0.14 || z < 0.35 ? rand : e < 0.5 && z > 0.6 ? '#ffffff' : midden; c.globalAlpha = e > 0.72 ? 0.45 : 0.92; c.fillRect(X + i, Y + j, 1, 1);
