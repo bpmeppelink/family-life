@@ -334,11 +334,15 @@ export function armchair() { // houten fauteuil met een schapenvacht
     const W = ['#988c80', '#b8aa98', '#d4c8b4', '#e8dfcc', '#f6f0e2', '#fffdf6']; leaves(p, [[10, 5, 7, 6], [10, 13, 7, 5], [10, 17, 6, 3]], W, 5, { density: 1.2 }); p.rect(5, 10, 11, 1, '#c4b8a4');
   });
 }
-export function wardrobe() { // witte kledingkast met spiegeldeur en een rieten koffer bovenop
-  return makeSprite(18, 42, (p) => {
-    vlak(p, 2, 0, 14, 5, (i, j) => tone('#b07c48', ((i + j) % 2 ? 0.8 : -0.8) + 0.6 - j * 0.3)); p.rect(5, 0, 1, 5, '#6c4024'); p.rect(12, 0, 1, 5, '#6c4024'); p.rect(8, 2, 2, 1, MESSING);
-    plaat(p, 0, 5, 18, 3, CREME, { k: 1 }); plaat(p, 1, 8, 16, 31, CREME, { d: 1 }); deurtje(p, 1, 8, 8, 25, CREME, { k: 0.4, glas: (x, y, w, h) => { p.rect(x, y, w, h, '#a89c88'); ruit(p, x + 1, y + 1, w - 1, h - 1, '#a8ccd0'); } }); deurtje(p, 9, 8, 8, 25, CREME, { knop: 'l', k: 0.3 }); p.rect(11, 20, 4, 1, tone(CREME, -1.6)); p.rect(11, 21, 4, 1, tone(CREME, 2));
-    lade(p, 1, 33, 16, 6, CREME, { k: 0.3 }); p.rect(0, 39, 18, 1, tone(CREME, -3)); for (const x of [1, 14]) p.rect(x, 40, 3, 2, tone(CREME, -1.6)); p.rect(4, 40, 10, 1, '#1c1218');
+export function wardrobe() { // grote notenhouten kledingkast: links een spiegeldeur, rechts open met gekleurde kleren aan de stang
+  return makeSprite(27, 46, (p) => {
+    const H = '#a8582c';
+    plaat(p, 0, 2, 27, 4, H, { k: 1.2 }); p.rect(9, 0, 9, 2, tone(H, 0.6)); p.rect(11, 0, 5, 1, tone(H, 2)); p.rect(12, 2, 3, 2, tone(MESSING, 1)); plaat(p, 1, 6, 25, 37, H, { d: 1 });
+    deurtje(p, 1, 6, 11, 28, H, { k: 0.4, glas: (x, y, w, h) => { p.rect(x, y, w, h, tone(MESSING, 0)); ruit(p, x + 1, y + 1, w - 1, h - 1, '#a8d4dc'); } });
+    p.rect(12, 7, 13, 27, '#2c1820'); p.rect(12, 7, 13, 1, '#180c14'); p.rect(12, 9, 13, 1, tone(MESSING, 1));
+    [['#d84038', 15], ['#3c74c8', 19], ['#f0b838', 13], ['#4c9c50', 17]].forEach(([c, l], n) => { const x = 13 + n * 3; p.px(x + 1, 9, '#e8ecf4'); p.px(x + 1, 10, '#b8c0cc'); p.rect(x, 11, 3, l, tone(c, 0)); p.rect(x, 11, 1, l, tone(c, 1.6)); p.rect(x + 2, 12, 1, l - 1, tone(c, -1.8)); p.rect(x, 10 + l, 3, 1, tone(c, -2.4)); });
+    p.rect(13, 32, 4, 2, '#7c4c30'); p.rect(19, 32, 4, 2, '#e8e0d0'); p.rect(13, 32, 4, 1, '#a8704c');
+    lade(p, 1, 35, 12, 8, H, { k: 0.3 }); lade(p, 14, 35, 12, 8, H, { k: 0.3 }); p.rect(0, 43, 27, 1, tone(H, -3)); for (const x of [1, 22]) p.rect(x, 44, 4, 2, tone(H, -1.8)); p.rect(5, 44, 17, 1, '#1c1218');
   });
 }
 export function shelfSide(hM, seed = 5) { // boekenkast tegen de zijmuur

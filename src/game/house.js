@@ -130,10 +130,10 @@ export function buildGround(f) {
   decal(U.persian(2.6, 1.7, '#8c3a3c', '#2c3454', '#d0a888', 10), 13.5, 6.4);
   put(U.desk(2.2, '#c48c50', '#44587c'), 14.9, 4.75, 2.2, 0.95);
   add(U.officeChair(), 14.9, 5.75, [14.5, 5.3, 15.3, 5.7]);
-  put(U.statue(), 12.95, 4.35, 1.0, 0.75);
+  put(U.wardrobe(), 12.87, 4.35, 1.65, 0.75); // pal naast de deur, zodat je hem meteen ziet (plek ook in kledingkast.js)
   put(U.birdcage(), 16.75, 4.35, 1.3, 0.75);
   put(U.shelfSide(2.0, 5), 17.15, 8.6, 0.65, 2.4);
-  put(U.wardrobe(), 12.75, 9.4, 1.2, 0.6); put(U.armchair(), 15.6, 9.3, 1.2, 0.7);
+  put(U.statue(), 12.75, 9.4, 1.0, 0.6); put(U.armchair(), 15.6, 9.3, 1.2, 0.7);
 
   // ---------- logeerkamer ----------
   decal(U.persian(2.0, 1.4, '#8c9a88', '#4c5c5c', '#dcd8c0', 9), 13.4, 15.2);

@@ -1,12 +1,12 @@
 // Wat Frans draagt: kopen in de winkel, omkleden in de winkel of bij de kledingkast in de werkkamer.
-import { canvas } from './pix.js';
+import { canvas, PPM } from './pix.js';
 import { charSheet } from './sprites.js';
 import { OUTFITS, hatOf, mag } from './kleren.js';
 import { held, setHeld, eigenPak, kiesHeld, hernoem, nietWisselen } from './held.js';
 import { setPak } from './portraits.js';
 
 const GEZIEN = ['Je zag er vanochtend anders uit. Of lag dat aan mij?', 'Ben je naar de kapper geweest? Er is iets.', 'Anita vraagt wie er bij ons woont. Ik zei: gewoon Frans.', 'Leuk, weer eens wat anders. Eet je wel gewoon mee?'];
-const HUIS = 2, KAST = [12.8, 8.5];
+const HUIS = 2, KAST = [12.87, 4.75]; // staat in house.js
 
 export class Kledingkast {
   constructor(game) { this.g = game; this.sheets = {}; }
@@ -27,7 +27,7 @@ export class Kledingkast {
   buy(k) {
     const g = this.g, s = this.s, o = eigenPak(k), price = g.score.price(o.price); if (!mag(k, held.id) || this.has(k) || s.level < (o.level || 1) || s.coins < price) return;
     s.coins -= price; s.outfits = { ...s.outfits, [k]: s.day }; s.outfit = k; g.sound.sfx('quest'); g.hud.menus.close(); g._confetti(); g._gain(10);
-    g.hud.say(`${o.name} gekocht! Je hebt het meteen aangetrokken.\nOmkleden kan in de Dorpswinkel op je telefoon, of thuis bij de kledingkast in de werkkamer.`); if (o.sabine) g.hud.say(`Ingrid appt: ${o.sabine}`); g.saver.soon();
+    g.hud.say(`${o.name} gekocht! Je hebt het meteen aangetrokken.\nOmkleden kan in de Dorpswinkel op je telefoon, of thuis bij de grote kledingkast in de werkkamer.`); if (o.sabine) g.hud.say(`Ingrid appt: ${o.sabine}`); g.saver.soon();
   }
   wear(k) {
     const g = this.g; if (!this.has(k) || k === this.cur) return; this.s.outfit = k; g.sound.sfx('dust'); g.saver.soon();
@@ -41,5 +41,13 @@ export class Kledingkast {
       g.sound.sfx('quest'); g._confetti(); g.saver.soon(); s.keer = (s.keer || 0) + 1; g.hud.say(`Ingrid appt: ${GEZIEN[(s.keer - 1) % GEZIEN.length]}`);
     }, true);
   }
-  actions(add) { add(HUIS, KAST, 1.1, 'Omkleden', () => this.g.hud.menus.wardrobe()); }
+  actions(add) { add(HUIS, KAST, 1.2, 'Omkleden of karakter wisselen', () => { this.s.kastOpen = 1; this.g.hud.menus.wardrobe(); }); }
+  // één keer vertellen waar de kast staat; tot je hem voor het eerst opent, wijst er een pijl naar
+  tip() {
+    const g = this.g, s = this.s; if (s.kastTip || s.kastOpen) return; s.kastTip = 1; g.sound.sfx('app');
+    g.hud.say('Ingrid appt: De grote kledingkast staat nu in de werkkamer, meteen links als je binnenkomt. Daar kun je je omkleden, en ook van karakter wisselen!');
+  }
+  get wijs() { return this.g.floorIdx === HUIS && this.g._zone !== 'werk' && this.s.kastTip && !this.s.kastOpen ? KAST : null; }
+  // het bordje boven de kast, zodra je in de werkkamer bent; nooit achter de knoppen bovenin
+  bord(ctx, cx, cy) { this.g._plate(ctx, 'Kleren en karakter', KAST[0] * PPM - cx, Math.max(1.05 * PPM - cy, 37), 1, true); }
 }
