@@ -199,7 +199,7 @@ export class Menus {
   }
   shopTabs() { return [['seeds', 'Zaadjes', this.seed.wortel], ['decor', 'Voor de tuin', this.decor.kabouter], ['plans', 'Grote plannen', this.plans().hottub], ['cave', 'Mancave', this.plans().pooltafel], ['outfits', 'Outfits', this.pop('rood')], ['land', 'Grond', winkel('koe')]]; }
   plans() { return this._plans ||= Object.fromEntries(ALL_KEYS.map((k) => [k, winkel(k)])); }
-  pop(k) { return (this._pop ||= {})[k] ||= url(this.g.kast.doll(k)); } // Frans zoals hij er in dit pak bij loopt
+  pop(k) { return (this._pop ||= {})[held.id + k] ||= url(this.g.kast.doll(k)); } // Frans zoals hij er in dit pak bij loopt
   v_plans(tab) { // grote dingen om voor te sparen, met een balk die laat zien hoe ver je bent
     const KEYS = tab === 'cave' ? CAVE_KEYS : PLAN_KEYS, s = this.s, im = this.plans(), has = (k) => this.g.projects.has(k), cost = (k) => this.g.score.price(PLANS[k].price); if (!KEYS.includes(this.sel)) this.sel = KEYS.find((k) => !has(k)) || KEYS[0];
     const k = this.sel, q = PLANS[k], price = cost(k), own = has(k), left = price - s.coins, P = this.g.projects, op = P.opSlot(k), e = EIS[k];
