@@ -805,6 +805,7 @@ export class Game {
     this._low = this.phase === 'play' ? Math.max(0, (this._low || 0) - dt * 1.2) : 1;
     this._gesprek = Math.max(0, Math.min(1, (this._gesprek || 0) + (this.hud.menus.praat.v ? dt * 5 : -dt * 7))); // tijdens een gesprek staat Frans boven het venster
     this._snapCam();
+    if (s.tel !== undefined && !s.kastTip && s.day > 1 && !this.under && this.phase === 'play' && !this.hud._queue.length && this.regina._calm()) this.kast.tip();
     if (s.tel === undefined && s.day > 1 && !this.under && this.phase === 'play' && this.regina._calm()) { s.tel = 0; this.sound.sfx('app'); this.hud.say('Ingrid appt: De Dorpswinkel zit nu op je telefoon! De knop zit linksboven, naast je rugzak. Bestel je iets, dan brengt Sem het meteen langs.'); }
     if (this.phase === 'play' && s.chores) { this.weather.update(dt); if (!this.under) this.bell.update(dt); } this.tipsy = Math.max(0, (this.tipsy || 0) - dt);
     this.rooms.update(dt); if (this.phase === 'play') { this.score.update(); this.pub.update(dt); this.caves.update(dt); }
@@ -1024,6 +1025,7 @@ export class Game {
       ctx.fillStyle = '#ffffff'; ctx.fillRect(ax - 4, ay - 8, 9, 1);
     };
     if (this.party.open && this.state.today.asked) { const d = this._where(/^Naar het feestje/); if (d) arrow(d[0], d[1] - 1.9, '#ff3c7c'); }
+    if (this.kast.wijs) arrow(this.kast.wijs[0], Math.max(0.95, (cy + 40) / PPM), '#ffd84c');
     if (this.bell.waiting) { const d = this._where(/^Opendoen/); if (d) arrow(d[0], d[1] - 2, '#ff3c7c'); }
     if (this.high.on && this.gnome.owned && !this.gnome.hide && !this.state.high.gnome) { const d = this._where(/^Praten met (Bertus|de kabouter)/); if (d) arrow(d[0], d[1] - 1.5, '#c888ff'); }
     { const n = this.state.gnome, d = (n.luik || n.open || n.map >= 5) && !(this.state.grot && this.state.grot.klaar) && this._where(/^Geheim luik|^Onder het kleedje/); if (d && (this.floorIdx === TUIN || this.floorIdx === STUDIO || !n.pub)) arrow(d[0], d[1] - 1.2, '#c888ff'); }
@@ -1060,6 +1062,7 @@ export class Game {
       ctx.fillStyle = `rgba(22,14,30,${0.68 * z.a})`; ctx.fillRect(x, y, w, h);
       if (z.name) this._plate(ctx, z.name, x + w / 2, y + 42 + (h - 42) / 2, z.a);
     }
+    if (z0 && z0.name === 'Werkkamer') this.kast.bord(ctx, cx, cy);
     for (const l of f.labels) this._plate(ctx, l.text, l.x - cx, l.y - cy, 1, true);
   }
   _plate(ctx, text, x, y, a, exit = false) {
