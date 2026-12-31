@@ -32,8 +32,8 @@ const tv = (k, f) => makeSprite(52, 30, (p, w, h, c) => {
   if (k < 0) { for (let y = 0; y < 25; y++) p.rect(0, y, 48, 1, mix([22, 26, 38], [44, 52, 74], y / 25)); p.poly([[10, 0], [20, 0], [6, 25], [-4, 25]], '#3a445c'); p.poly([[24, 0], [27, 0], [13, 25], [10, 25]], '#343e54'); } else tvPic(p, k, f, 48, 25);
   c.restore(); p.rect(23, 28, 6, 1, '#50566a'); p.px(48, 28, k < 0 ? '#f04038' : '#58f078');
 });
-// speelkast met Staalstorm: knipperende lichtbak, en op het scherm rent de commando met zijn blauwe baret schietend op een tank af
-const STAAL = ['11 111 111 111 1 ', '1   1  1 1 1 1 1 ', ' 1  1  111 111 1 ', '11  1  1 1 1 1 11'];
+// speelkast met Steel Storm: knipperende lichtbak, en op het scherm rent de commando met zijn blauwe baret schietend op een tank af
+const STAAL = [' 11 111 11 11 1 ', '1    1  1  1  1 ', ' 1   1  11 11 1 ', '11   1  11 11 11'];
 const arcade = (f) => stuk('speelkast', (p) => {
   p.rect(4, 3, 17, 6, f % 2 ? '#c82818' : '#a01c14'); p.rect(4, 3, 17, 1, f % 2 ? '#ff8858' : '#e05838'); p.rect(4, 8, 17, 1, '#5c0c0c'); STAAL.forEach((r, y) => [...r].forEach((q, x) => { if (q === '1') p.px(4 + x, 4 + y, y < 2 ? '#ffffff' : '#c8d8ec'); }));
   p.rect(5, 10, 15, 13, '#241440'); p.rect(5, 13, 15, 3, '#4c1c50'); p.rect(5, 16, 15, 2, '#8c2c4c'); p.rect(5, 18, 15, 1, '#e87838'); // avondlucht

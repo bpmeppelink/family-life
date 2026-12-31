@@ -5,14 +5,14 @@ import { BAZEN } from './kommandobazen.js';
 
 export const HB = 224, STAP = 1 / 60;
 export const WAPEN = { // n = hoeveel schoten je krijgt, r = schoten per seconde
-  K: { naam: 'Geweer', n: Infinity, r: 6 }, M: { naam: 'Mitrailleur', n: 200, r: 14 }, H: { naam: 'Hagelgeweer', n: 24, r: 1.9 }, V: { naam: 'Raketwerper', n: 30, r: 3.2 }, P: { naam: 'Vlammenwerper', n: 160, r: 20 },
+  K: { naam: 'Rifle', n: Infinity, r: 6 }, M: { naam: 'Machine gun', n: 200, r: 14 }, H: { naam: 'Shotgun', n: 24, r: 1.9 }, V: { naam: 'Rocket launcher', n: 30, r: 3.2 }, P: { naam: 'Flamethrower', n: 160, r: 20 },
 };
 const klem = (v, a, b) => Math.max(a, Math.min(b, v)), GR = Math.PI / 180;
 const HP = { sol: 1, gren: 1, baz: 2, schild: 1, rat: 1, kraai: 1, para: 1, nest: 8, tank: 55, vat: 3, mijn: 1, snip: 1, motor: 3, vlam: 3, jeep: 11 }, PUNT = { sol: 100, gren: 150, baz: 200, schild: 250, rat: 80, kraai: 120, para: 150, nest: 500, tank: 3000, vat: 50, mijn: 100, snip: 300, motor: 250, vlam: 300, jeep: 1500 };
 const VAK = { sol: [8, 34], gren: [8, 34], baz: [9, 28], schild: [9, 34], rat: [12, 14], kraai: [10, 10], para: [8, 34], nest: [18, 30], tank: [32, 34], vat: [9, 24], mijn: [6, 6], snip: [10, 27], motor: [23, 34], vlam: [9, 35], jeep: [42, 40] }; // halve breedte en hoogte
 export const LEUK = ['mais', 'peer', 'munt', 'bier'];
 
-export const NIVEAU = [{ naam: 'Makkelijk', levens: 5, zwaar: 0.72, kogel: 0.78, punten: 0.5 }, { naam: 'Normaal', levens: 3, zwaar: 1, kogel: 1, punten: 1 }, { naam: 'Moeilijk', levens: 3, zwaar: 1.3, kogel: 1.18, punten: 1.5, extra: 1 }]; // zwaar: hoe snel vijanden richten en hoeveel een eindbaas kan hebben; extra: meer man per golf
+export const NIVEAU = [{ naam: 'Easy', levens: 5, zwaar: 0.72, kogel: 0.78, punten: 0.5 }, { naam: 'Normal', levens: 3, zwaar: 1, kogel: 1, punten: 1 }, { naam: 'Hard', levens: 3, zwaar: 1.3, kogel: 1.18, punten: 1.5, extra: 1 }]; // zwaar: hoe snel vijanden richten en hoeveel een eindbaas kan hebben; extra: meer man per golf
 
 export class Spel {
   constructor(uit, nr = 0, { W = 440, zaad = 1, lvl = 0, niveau = 1 } = {}) {
@@ -211,7 +211,7 @@ export class Spel {
       if (g.st === 'vast' && !p.dood && !p.val && Math.abs(p.x - g.x) < (p.wagen ? 36 : 20) && Math.abs(p.y - g.y) < 26) { g.st = 'vrij'; g.t = 0; this.vrij.push(g.wie); this.punten(1000, g.x, g.y - 40); this.meld('vrij', { wie: g.wie, n: this.vrij.length, x: g.x, y: g.y }); if (this.vrij.length === 4) { this.levens++; this.meld('leven', { x: g.x, y: g.y - 50 }); } }
       if (g.st === 'vrij' && g.t > 0.9) { g.st = 'groet'; g.t = 0; this.items.push({ s: 'kist', w: g.geeft, x: g.x + 14, y: g.y - 22, vx: 26, vy: -120, t: 0 }); } if (g.st === 'groet' && g.t > 0.9) { g.st = 'ren'; g.t = 0; } if (g.st === 'ren') { g.x -= 120 * dt; const y1 = g.y + 4, h = this.vloer(g.x, g.y - 8, g.y + 5); g.vy = h > g.y + 5 ? (g.vy || 0) + 700 * dt : 0; g.y = h > g.y + 5 ? Math.min(h, g.y + g.vy * dt) : h; } } this.gev = this.gev.filter((g) => !g.weg);
     for (const i of this.items) { i.t += dt; i.vy = Math.min(300, i.vy + 520 * dt); i.x = klem(i.x + (i.vx || 0) * dt, this.cx + 8, this.cx + this.W - 8); const y1 = i.y + i.vy * dt, h = this.vloer(i.x, i.y, y1); if (i.vy > 0 && y1 >= h) { i.y = h; i.vy = 0; i.vx = 0; } else i.y = y1; if (i.t > 14) i.weg = true;
-      if (i.t > 0.35 && !p.dood && !p.val && Math.abs(i.x - p.x) < (p.wagen ? 34 : 17) && i.y > p.y - 42 && i.y < p.y + 14) { i.weg = true; if (i.s !== 'kist') { this.punten({ mais: 200, peer: 300, munt: 500, bier: 700 }[i.s] || 200, i.x, i.y - 18); this.meld('lekker', { s: i.s, x: i.x, y: i.y - 8 }); } else if (i.w === 'E') { p.ei += 10; if (p.wagen) p.wagen.ammo += 6; this.meld('wapen', { w: 'E', naam: 'Granaten', x: i.x, y: i.y }); } else { const w = WAPEN[i.w]; p.ammo = p.wapen === i.w ? Math.min(w.n * 2, p.ammo + w.n) : w.n; p.wapen = i.w; this.meld('wapen', { w: i.w, naam: w.naam, x: i.x, y: i.y }); } } } this.items = this.items.filter((i) => !i.weg);
+      if (i.t > 0.35 && !p.dood && !p.val && Math.abs(i.x - p.x) < (p.wagen ? 34 : 17) && i.y > p.y - 42 && i.y < p.y + 14) { i.weg = true; if (i.s !== 'kist') { this.punten({ mais: 200, peer: 300, munt: 500, bier: 700 }[i.s] || 200, i.x, i.y - 18); this.meld('lekker', { s: i.s, x: i.x, y: i.y - 8 }); } else if (i.w === 'E') { p.ei += 10; if (p.wagen) p.wagen.ammo += 6; this.meld('wapen', { w: 'E', naam: 'Grenades', x: i.x, y: i.y }); } else { const w = WAPEN[i.w]; p.ammo = p.wapen === i.w ? Math.min(w.n * 2, p.ammo + w.n) : w.n; p.wapen = i.w; this.meld('wapen', { w: i.w, naam: w.naam, x: i.x, y: i.y }); } } } this.items = this.items.filter((i) => !i.weg);
     for (const w of this.wag) { w.uit = Math.max(0, (w.uit || 0) - dt); if (w.stuk || w.x < this.cx - 60) w.weg = true; } this.wag = this.wag.filter((w) => !w.weg);
   }
   gewonnen() { this.einde = { win: true, t: 0 }; this.kg = this.kg.filter((q) => !q.van); this.gr = []; for (const v of this.V) if (!v.dood) { v.hp = 0; v.dood = 0.001; v.vy = -200; v.vx = 40; v.hoe = 'knal'; } const p = this.p; if (p.wagen) this.uitstap(false); this.meld('gewonnen', {}); }
