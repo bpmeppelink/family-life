@@ -79,7 +79,7 @@ function newState() {
     seeds: { wortel: 6, sla: 6, tomaat: 3, aardbei: 0, pompoen: 0 },
     bag: {}, crate: {}, farm: [], chickens: [true, true], fed: false, eggs: 2, layAt: null, petted: [false, false],
     chores: null, layout: LAYOUT,
-    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0, stars: {}, high: null, baked: false, plan: {}, held: 'frans', outfit: 'blauw', outfits: {}, gnome: {}, band: null, secret: newSecret(), lente: 1, land: nieuwLand(),
+    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0, stars: {}, high: null, baked: false, plan: {}, held: 'frans', outfit: 'blauw', outfits: {}, gnome: {}, band: null, secret: newSecret(), lente: 1, land: nieuwLand(), sproeiLand: 1,
   };
 }
 
@@ -185,7 +185,7 @@ export class Game {
     this.reus.laad(); this.saver.claim(); this.sound.startWind();
     this.input.onTap = () => { this._wakeTap(); this.caves.tik(); };
     if (!(this.state.kaal > this.state.day)) fillWeedBed(this); if (!this.state.moes) { this.state.moes = true; this.farm.starter(BEDS); } // eenmalig
-    this._applyVisuals(); this.season.hello(); if (this._newCalendar) { this._newCalendar = false; this.hud.say('Het is lente in Ezinge! Vanaf nu is het elke week een ander seizoen, met eigen groente, weer en feestdagen. In je rugzak, bij Opdrachten, zie je welke feestdag eraan komt.'); }
+    this._applyVisuals(); this.season.hello(); if (this._sproeierTerug) { this._sproeierTerug = false; this.hud.say('De tuinsproeier hoort voortaan bij een moestuin op gekochte grond. Die heb je nog niet, dus je krijgt je 150 munten terug.'); } if (this._newCalendar) { this._newCalendar = false; this.hud.say('Het is lente in Ezinge! Vanaf nu is het elke week een ander seizoen, met eigen groente, weer en feestdagen. In je rugzak, bij Opdrachten, zie je welke feestdag eraan komt.'); }
     this._snapCam();
   }
 
@@ -208,6 +208,7 @@ export class Game {
       const s = JSON.parse(raw.replaceAll('Hans', 'Frans').replace(/Regina|Sabin[ea]/g, 'Ingrid').replace(/SABIN[EA]/g, 'INGRID')); if (!s || !s.day) return false; // eerst heetten ze Frans en Regina, daarna even Hans en Sabine, en nu Frans en Ingrid: ook bewaarde namen en berichten gaan mee
       this.state = Object.assign(newState(), s); if (!s.moes && s.eggs === 0 && !s.bag.ei) this.state.eggs = 2; if (s.helped === undefined) this.state.helped = s.quest.i >= 13 ? UNLOCK.game : s.quest.i >= 6 ? UNLOCK.piano : 0;
       this.kast.load();
+      if (!s.sproeiLand) { this.state.sproeiLand = 1; const p = this.state.plan; if (p && p.sproeier && !this.land.akker) { delete p.sproeier; this.state.coins += 150; this._sproeierTerug = true; } } // eerst stond de sproeier in het gras; hij hoort alleen bij een moestuin op gekochte grond, dus zonder zo'n moestuin krijg je je geld terug
       this.farm.load(s.farm); this.land.sync(); // de gekochte grond moet er liggen voor Frans zijn plek terugkrijgt
       if (!s.lente) { this.state.lente = s.day; for (const t of this.farm.tiles.values()) if (t.crop) t.free = true; this._newCalendar = true; } // oud spel: de eerste lente begint vandaag, en wat er al staat groeit gewoon door
       setCalendar(this.state.lente, s.day);

@@ -52,6 +52,15 @@ const lintV = (h) => makeSprite(3, h + 14, (p) => { for (let y = 4; y < h + 4; y
 const zand = (x, y) => { const n = vnoise(x, y, 9, 401), h = hash(x, y, 402), c = n < 0.4 ? [186, 146, 96] : n < 0.72 ? [200, 162, 110] : [212, 176, 124]; return h < 0.03 ? [150, 112, 72] : h > 0.975 ? [232, 204, 156] : c; };
 const wolk = () => makeSprite(23, 23, (p) => { p.rect(1, 0, 20, 18, '#fffdf4'); p.rect(0, 1, 22, 16, '#fffdf4'); p.rect(9, 18, 4, 2, '#fffdf4'); p.rect(10, 20, 2, 1, '#fffdf4'); });
 
+// de sproeier: op een hoge paal, zodat hij boven de planten uitkomt; de arm draait in vier standen rond
+const ZWAAR = 120, STAAL = '#a8b4c8', MESSING = '#e0a030', sproeier = (n) => makeSprite(18, 32, (p) => {
+  p.line(8, 22, 3, 30, shade(STAAL, -0.35)); p.line(9, 22, 14, 30, shade(STAAL, -0.35)); p.rect(2, 30, 3, 1, '#2858b0'); p.rect(13, 30, 3, 1, '#2858b0');
+  p.rect(7, 8, 4, 23, STAAL); p.rect(7, 8, 1, 23, shade(STAAL, 0.4)); p.rect(10, 8, 1, 23, shade(STAAL, -0.35)); p.rect(6, 19, 6, 4, '#3878d8'); p.rect(6, 19, 6, 1, '#80b8f8'); p.rect(6, 22, 6, 1, '#2050a0');
+  const b = [8, 6, 2, 6][n]; p.rect(9 - b, 4, b * 2, 3, MESSING); p.rect(9 - b, 4, b * 2, 1, shade(MESSING, 0.5)); p.rect(9 - b, 6, b * 2, 1, shade(MESSING, -0.35));
+  for (const x of [9 - b, 7 + b]) { p.rect(x, 1, 2, 3, '#e04838'); p.rect(x, 1, 1, 3, '#ff9080'); } p.rect(7, 3, 4, 5, MESSING); p.rect(7, 3, 2, 2, '#fff0a0');
+});
+const sproeiPlek = ([x, y, w, h], i) => (i % 2 ? [x + w + 0.45, y + h / 2] : [x + w / 2, y - 0.12]); // naast of achter het bed, nooit erop
+
 export class Land {
   constructor(game) {
     this.g = game; const f = this.f = game.floors[TUIN], add = (img, x, y, o = {}) => f.add(img, x, y, { alpha: 0, ...o });
@@ -73,6 +82,7 @@ export class Land {
     // stukken hek die alleen nodig zijn als weien samen één geheel worden: tussen twee weien boven elkaar, en dwars over het zandpad
     this.tussen = [0, 1].map((k) => { const [x0, , x1] = STUK[k].r; return (k ? [x1, x0] : [x0, x1]).map((x) => add(zij(), x, 33.76)); }); // per kant: buitenkant, padkant
     this.dwars = [[28.3, 1.75], [33.2, 0], [33.7, 1.75]].map(([y, d]) => ({ y, poort: [add(poortOpen(false), 26.86, y + 0.1), add(poortDicht(), 26.42, y + d)] })); this.dicht = add(FLORA.logFence(1), 26.86, 38.7);
+    this.sproeiers = [0, 1, 2, 3].map(sproeier); this.sproei = this.stuk.map((q, i) => add(this.sproeiers[0], ...sproeiPlek(q.bed, i)));
     this.wolkje = wolk(); this.loop = new WeakMap();
   }
   get s() { return this.g.state; }
@@ -89,9 +99,14 @@ export class Land {
   bak(i) { return i > 1 && this.l.use[i - 2] === 'hek' ? i - 2 : i; } // weien boven elkaar delen de bovenste voerbak
   bed(tx, ty) { return this.l.use.some((u, i) => { const [x, y, w, h] = STUK[i].bed; return u === 'moestuin' && tx >= x && tx < x + w && ty >= y && ty < y + h; }); }
 
+  // de sproeier hoort alleen bij een moestuin op gekochte grond; l.sproei = bij welke. Is die moestuin weg, dan gaat hij naar een andere
+  get sproeier() { const l = this.l; if (!(this.s.plan || {}).sproeier) return -1; return l.use[l.sproei] === 'moestuin' ? l.sproei : l.use.indexOf('moestuin'); }
+  besproeid(tx, ty) { const i = this.sproeier; if (i < 0) return false; const [x, y, w, h] = STUK[i].bed; return tx >= x && tx < x + w && ty >= y && ty < y + h; }
+  zetSproeier(i = this.sproeier) { this.l.sproei = i; for (const t of this.g.farm.tiles.values()) if (this.besproeid(t.tx, t.ty)) t.wet = true; this.spuit = 8; }
+
   // ---------- de kaart bijwerken: wat is grond, waar kun je lopen, wat staat er ----------
   sync() {
-    const f = this.f, l = this.l, S = l.own.join() + l.use.join(); if (S === this.key) return; this.key = S; this.over = null; const on = this.any;
+    const f = this.f, l = this.l, S = l.own.join() + l.use.join() + this.sproeier; if (S === this.key) return; this.key = S; this.over = null; const on = this.any;
     const stof = (r, naam) => { let m = f.matNames.indexOf(naam); if (m < 0) { f.matNames.push(naam); m = f.matNames.length - 1; } f._cells(...r, (i) => { f.cells[i] = C.FLOOR; f.mat[i] = m; f.room[i] = 0; }); };
     if (on) { stof(PAD, 'zand'); stof(BOVEN, 'zand'); stof(MIDDEN, 'zand'); f.block([22.2, 25, 23.1, 26.05]); f.sideFence.alpha = 0; }
     for (const e of this.wild) e.alpha = on ? 0 : 1; for (const e of this.open) e.alpha = on ? 1 : 0; this.bordje.alpha = on ? 0 : 1;
@@ -103,6 +118,7 @@ export class Land {
       if (u === 'bijen') for (const d of [-0.85, 0.85]) f.block([q.mx + d - 0.55, q.my, q.mx + d + 0.55, q.my + 0.4]);
       if (u === 'vijver') { f.block([q.mx - 1.75, q.my - 1.2, q.mx + 1.75, q.my + 0.4]); f.block([q.mx - 1.3, q.my + 0.5, q.mx - 0.45, q.my + 1.1]); f.block([q.mx + 0.45, q.my + 0.5, q.mx + 1.3, q.my + 1.1]); }
     });
+    this.sproei.forEach((e, i) => { const v = i === this.sproeier, [x, y] = sproeiPlek(STUK[i].bed, i); e.alpha = v ? 1 : 0; if (v) f.block([x - 0.2, y - 0.2, x + 0.2, y]); });
     for (const k of [0, 1]) if (l.own[k] && l.own[k + 2]) { const [x0, , x1] = STUK[k].r; stof([x0, 33.1, x1, 33.8], 'wei'); }
     this._hek();
   }
@@ -206,7 +222,7 @@ export class Land {
     if (this.peer && this.any) { const x = p.x / PPM, y = p.y / PPM, onder = g.floorIdx === TUIN && x > 18.4 && x < 23.2 && y > 21 && y < 26.9; this.peer.alpha += ((onder ? 0.55 : 1) - this.peer.alpha) * Math.min(1, dt * 8); }
     if (g.floorIdx !== TUIN) return;
     for (const q of this.poorten || []) { const near = Math.hypot(p.x / PPM - q.at[0], p.y / PPM - q.at[1]) < 1.5; q.poort[0].alpha = near ? 0 : 1; q.poort[1].alpha = near ? 1 : 0; }
-    this.nacht = h >= 20.5 || h < 6;
+    this.nacht = h >= 20.5 || h < 6; this._sproei(dt, h);
     for (const d of l.dieren) {
       const a = this.plek(d), w = DIER[d.k].w; a.t += dt; a.gaat = false; if (this.nacht || (this.bezig && this.bezig.d === d)) { a.eet = 0; continue; }
       if (Math.hypot(p.x - a.x, p.y - a.y) < 30) { a.eet = 0; a.wait = Math.max(a.wait, 0.6); continue; } // Frans is vlakbij: even blijven staan
@@ -215,6 +231,12 @@ export class Land {
       const dx = a.tx - a.x, dy = a.ty - a.y, m = Math.hypot(dx, dy); if (m < 2) { a.tx = 0; a.wait = 1.5 + Math.random() * 4; continue; } a.x += (dx / m) * 9 * dt; a.y += (dy / m) * 9 * dt; a.u += dt; a.gaat = true; if (Math.abs(dx) > 3) a.om = dx < 0;
     }
     if (this.bezig && this.bezig.melk && g.busy > 0) { const a = this.plek(this.bezig.d); this.tik = (this.tik || 0) - dt; if (this.tik <= 0) { this.tik = 0.42; g.sound.sfx('melk'); for (let i = 0; i < 3; i++) g.particles.push({ x: a.x - 3 + i, y: a.y - 8, vx: 0, vy: 26, t: 0.14, c: '#ffffff' }); } }
+  }
+  // 's ochtends, en als hij net is neergezet: de arm draait en het water valt over het hele bed
+  _sproei(dt, h) {
+    const i = this.sproeier, g = this.g; this.spuit = Math.max(0, (this.spuit || 0) - dt); if (i < 0) return; const e = this.sproei[i], aan = this.spuit > 0 || (h >= 6 && h < 10 && !g.weather.raining);
+    e.img = this.sproeiers[aan ? Math.floor(g.t * 9) % 4 : 0]; this.nat = aan ? (this.nat || 0) + dt * 55 : 0;
+    for (; this.nat >= 1; this.nat--) { const [x, y, w, d] = STUK[i].bed, T = 0.75, sx = e.x + 10, sy = e.y + 4, tx = (x + Math.random() * w) * PPM, ty = (y + Math.random() * d) * PPM; g.particles.push({ x: sx, y: sy, vx: (tx - sx) / T, vy: (ty - sy) / T - ZWAAR * T / 2, t: T, c: Math.random() < 0.5 ? '#d0f0ff' : '#8ac8ff' }); }
   }
   // een nieuw plekje om heen te lopen: in dit stuk wei of in een stuk dat ertegenaan ligt, en liever niet bovenop een ander dier
   _doel(d, a, w) {
@@ -268,11 +290,12 @@ export class Land {
     if (k) { kop = L[k].name; pic = winkel(k); tekst = k === 'hek' && naast ? `Het hek van de wei ernaast schuift op. Samen wordt het één grote wei.` : L[k].text; knop = !own ? '<small>Hiervoor heb je eerst een stukje grond met een houten hekje nodig.</small>' : wei && hier.length >= plek ? '<small>Deze wei is vol.</small>' : spaar(prijs(L[k]), 'Kopen', 'land:koop'); }
     else if (!own) { tekst = !this.mag ? 'Boer Henk verkoopt pas als je op het buurtfeest was.' : kan ? 'Voor groente en graan, dieren, bijen of een vijver.' : `Dit grenst nog niet aan jouw grond. Koop eerst ${BUREN[i].filter((n) => this.kan(n)).map((n) => NAMEN[n].toLowerCase()).join(' of ')}.`; knop = this.mag && !kan ? '' : this.mag ? spaar(this.prijs, 'Kopen', 'land:koop') : `<div class="row" style="align-self:stretch"><div class="bar"><i style="width:${(s.quest.i / OPEN_NA) * 100}%"></i><span>Verhaal ${Math.min(s.quest.i, OPEN_NA)} / ${OPEN_NA}</span></div></div><small>Het eerste stukje kost ${this.prijs} munten.</small>`; }
     else if (!u) { tekst = 'Dit stukje is van jou. Kies hiernaast wat erop komt.'; }
-    else { kop = u === 'hek' && groep.length > 1 ? `Grote wei` : DOEL[u].name; const namen = hier.map((d) => d.n); tekst = u === 'hek' ? (hier.length ? `Hier ${hier.length > 1 ? 'wonen' : 'woont'} ${namen.length > 1 ? `${namen.slice(0, -1).join(', ')} en ${namen.at(-1)}` : namen[0]}.` : 'De wei is nog leeg. Kies hiernaast een dier.') : DOEL[u].text; knop = m.btn('Weghalen', 'land:leeg'); }
+    else { kop = u === 'hek' && groep.length > 1 ? `Grote wei` : DOEL[u].name; const namen = hier.map((d) => d.n); tekst = u === 'moestuin' && i === this.sproeier ? 'De sproeier staat hier. Deze moestuin krijgt elke ochtend vanzelf water.' : u === 'hek' ? (hier.length ? `Hier ${hier.length > 1 ? 'wonen' : 'woont'} ${namen.length > 1 ? `${namen.slice(0, -1).join(', ')} en ${namen.at(-1)}` : namen[0]}.` : 'De wei is nog leeg. Kies hiernaast een dier.') : DOEL[u].text; knop = `${u === 'moestuin' && this.sproeier >= 0 && i !== this.sproeier ? m.btn('Sproeier hier zetten', 'land:sproei', { go: true }) : ''}${m.btn('Weghalen', 'land:leeg')}`; }
     return m.frame(`<div class="body"><div><small>Het weiland naast je tuin</small>${grid(top)}<small style="margin-top:calc(var(--u)*2)">${!opts.length ? '&nbsp;' : !own ? 'Dieren voor later' : wei ? `Dieren voor in de wei (${hier.length} van ${plek})` : 'Wat komt er op dit stukje?'}</small>${opts.length ? grid(onder) : ''}</div><div class="side" style="gap:calc(var(--u)*2);padding-top:0"><div style="display:flex;align-items:center;gap:calc(var(--u)*4)"><div class="sl" style="width:calc(var(--u)*90);height:calc(var(--u)*70);padding:0;overflow:hidden"><img style="width:100%;height:100%" src="${this.kaart(i)}"></div>${pic ? `<div class="sl pic"><img src="${pic}"></div>` : ''}</div><h3>${kop}</h3><p class="grow">${tekst}</p>${knop}</div></div>`, { tabs: m.shopTabs(), on: 'land' });
   }
   klik(a, m) {
     const v = m.view, i = v.plot || 0; if (/^p\d$/.test(a)) { v.plot = +a[1]; m.sel = null; return m.draw(); } if (a === 'leeg') return this.leeg(i);
+    if (a === 'sproei') { this.zetSproeier(i); const g = this.g; g._applyVisuals(); this._pasOp(); g.sound.sfx('water'); m.close(); g.hud.say('De sproeier staat nu bij deze moestuin.'); g.saver.soon(); return; }
     if (a === 'koop') { if (!this.l.own[i]) this.koop(i); else if (this.l.use[i] === 'hek') this.dier(i, m.sel); else this.bouw(i, m.sel); return m.view && m.draw(); }
     m.sel = m.sel === a ? null : a; return m.draw();
   }
