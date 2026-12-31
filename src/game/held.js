@@ -16,6 +16,9 @@ export const HELDEN = [
 ];
 const zoek = (id) => HELDEN.find((h) => h.id === id) || HELDEN[0];
 export let held = HELDEN[0]; // wie er nu speelt
+// Wisselen mag nu altijd. Krijgen de karakters straks een talent, zet dat dan bij hun regel in HELDEN en begrens het wisselen hier,
+// bijvoorbeeld met s.gewisseld !== s.day (de dag van de laatste keer). Geeft de reden terug als het niet mag, anders ''.
+export const nietWisselen = (s) => ''; // eslint-disable-line no-unused-vars
 export function setHeld(id) { held = zoek(id); setHeldFace(held.id); setHoofd(held.id); }
 // de naam en tekst op het kaartje: ieders eigen kleren staan op de plek van de blauwe ruit van Frans
 export const eigenPak = (k) => (k === 'blauw' && held.id !== 'frans' ? { ...OUTFITS.blauw, name: held.kleren, text: 'Je eigen vertrouwde kleren. Zitten als gegoten.' } : k === 'kerst' && held.id === 'jordy' ? { ...OUTFITS.kerst, sabine: 'Frans, je hebt ineens een baard. Ho ho ho.' } : OUTFITS[k]);
@@ -26,13 +29,19 @@ export const vul = (t) => (held.id === 'frans' || typeof t !== 'string' ? t : t.
 // Vangnet voor alles wat op de pagina of op een canvas komt, zodat geen enkele tekst wordt overgeslagen. Wat letter voor letter
 // verschijnt (hud.js, gesprek.js, telefoon.js) gaat zelf al door vul(), anders zie je de naam halverwege veranderen.
 export function volgNamen() {
-  const doe = (n) => { if (n.nodeType === 3) { const v = vul(n.data); if (v !== n.data) n.data = v; } else if (n.nodeType === 1 && n.tagName !== 'STYLE' && n.tagName !== 'SCRIPT') n.childNodes.forEach(doe); };
+  const doe = (n) => { const e = n.nodeType === 1 ? n : n.parentElement; if (e && e.closest('.held')) return; // op het keuzescherm heet Frans gewoon Frans
+    if (n.nodeType === 3) { const v = vul(n.data); if (v !== n.data) n.data = v; } else if (n.nodeType === 1 && n.tagName !== 'STYLE' && n.tagName !== 'SCRIPT') n.childNodes.forEach(doe); };
   new MutationObserver((l) => { if (held.id !== 'frans') for (const m of l) { if (m.type === 'characterData') doe(m.target); else m.addedNodes.forEach(doe); } }).observe(document.body, { childList: true, characterData: true, subtree: true });
   const C = CanvasRenderingContext2D.prototype; for (const k of ['fillText', 'strokeText', 'measureText']) { const echt = C[k]; C[k] = function (t, ...r) { return echt.call(this, vul(t), ...r); }; }
 }
 
+// na het wisselen: wat al op het scherm stond met de oude naam
+export function hernoem(oud) {
+  if (oud === held.name) return; const r = new RegExp(`\\b${oud}\\b`, 'g'), doe = (n) => { if (n.nodeType === 3) { if (r.test(n.data)) n.data = n.data.replace(r, held.name); r.lastIndex = 0; } else if (n.nodeType === 1 && n.tagName !== 'STYLE' && n.tagName !== 'SCRIPT') n.childNodes.forEach(doe); }; doe(document.body);
+}
+
 export const heldCss = () => `
-#fstart .held { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: #140c28b0; animation: pop 0.14s ease-out; }
+.held { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; background: #140c28b0; animation: pop 0.14s ease-out; }
 .held .kader { box-sizing: border-box; width: min(97vw, calc(var(--u) * 400)); max-height: 98vh; padding: calc(var(--u) * 4) calc(var(--u) * 7) calc(var(--u) * 6); color: #5a2410; font-size: calc(var(--u) * 11.5); line-height: 1.1; }
 .held h2 { margin: 0 0 calc(var(--u) * 4); font-weight: 400; font-size: calc(var(--u) * 16); text-align: center; line-height: 1; }
 .held .rij { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * 4); }
@@ -50,15 +59,16 @@ export const heldCss = () => `
 
 const petje = (k) => { const c = document.createElement('canvas'); c.width = 18; c.height = 11; c.getContext('2d').drawImage(hatOf(k, 'down').img, -3, -5); return c; }; // alleen de pet, voor op de knop
 const KEUZE = { jordy: ['blauw', ...PET_KEYS], maarten: ['blauw', 'bandshirt'] }; // kleren die alleen van dit karakter zijn
-// het keuzescherm op het startscherm. klaar(id, kleren) = begin met dit karakter
-export function kiesHeld(el, game, klaar) {
-  const box = document.createElement('div'); box.className = 'held'; let cur = HELDEN[0], kleren = {}; // Jordy kiest er een pet bij of geen, Maarten zijn jas of zijn bandshirt
+// het keuzescherm, op het startscherm of thuis bij de kledingkast (wissel). klaar(id, kleren) = speel met dit karakter
+export function kiesHeld(el, game, klaar, wissel = false) {
+  const box = document.createElement('div'); box.className = 'held'; let cur = wissel ? held : HELDEN[0]; const kleren = wissel ? { [held.id]: game.kast.cur } : {}; // Jordy kiest er een pet bij of geen, Maarten zijn jas of zijn bandshirt
   const pak = () => kleren[cur.id] || 'blauw';
+  const uitleg = () => (!wissel ? `${cur.name} gaat in Ezinge wonen, in een huis met een moestuin, twee kippen en een zwarte schuur.` : cur === held ? `Je speelt nu als ${cur.name}.` : 'Alleen je uiterlijk en je naam veranderen. Je huis, je munten en je missies blijven zoals ze zijn.');
   const naam = (k) => (k !== 'blauw' ? OUTFITS[k].name : cur.id === 'jordy' ? 'Geen<br>pet' : cur.kleren);
   const weg = () => box.remove();
   const teken = () => {
     box.innerHTML = `<div class="kader wood"><h2>Wie wil je zijn?</h2><div class="rij">${HELDEN.map((h, i) => `<button class="krt ${h === cur ? 'aan' : ''}" data-i="${i}"><img src="${heldFace(h.id, kleren[h.id] || 'blauw')}" alt="">${h.name}</button>`).join('')}</div>
-      <div class="onder">${KEUZE[cur.id] ? `<div class="petten">${KEUZE[cur.id].map((k) => `<button class="${k === pak() ? 'aan' : ''}" data-p="${k}" aria-label="${naam(k).replace("<br>", " ")}">${/^pet/.test(k) ? '' : naam(k)}</button>`).join('')}</div>` : `<p>${cur.name} gaat in Ezinge wonen, in een huis met een moestuin, twee kippen en een zwarte schuur.</p>`}<button class="wbtn" data-a="terug">Terug</button><button class="wbtn go" data-a="ja">Speel als ${cur.name}</button></div></div>`;
+      <div class="onder">${KEUZE[cur.id] ? `<div class="petten">${KEUZE[cur.id].map((k) => `<button class="${k === pak() ? 'aan' : ''}" data-p="${k}" aria-label="${naam(k).replace("<br>", " ")}">${/^pet/.test(k) ? '' : naam(k)}</button>`).join('')}</div>` : `<p>${uitleg()}</p>`}<button class="wbtn" data-a="terug">Terug</button><button class="wbtn go" data-a="ja">Speel als ${cur.name}</button></div></div>`;
     box.querySelector('.onder').prepend(game.kast.doll(pak(), cur.id));
     for (const b of box.querySelectorAll('[data-p^=pet]')) b.append(petje(b.dataset.p));
   };

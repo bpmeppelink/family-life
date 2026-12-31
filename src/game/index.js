@@ -825,7 +825,7 @@ export class Game {
   _enterFloor() {
     const inn = this.floorIdx !== TUIN;
     if (inn !== !!this.indoors || this.caves.in !== !!this._diep) { this.indoors = inn; this._diep = this.caves.in; this.resize(); }
-    this._zone = null; this._snapCam(); this.caves.enter();
+    this._zone = null; this._snapCam(); this.caves.enter(); this.caves.boven();
   }
 
   _fits(f, x, y) { return f.isWalk(x - 4, y - 3) && f.isWalk(x + 4, y - 3) && f.isWalk(x - 4, y) && f.isWalk(x + 4, y) && f.isWalk(x, y - 3) && f.isWalk(x, y); }
