@@ -214,7 +214,7 @@ export class Menus {
     const cards = keys.map((q) => `<button class="sl ${q === k ? 'on' : ''}" style="width:calc(var(--u)*${B});height:calc(var(--u)*60);flex-direction:column;justify-content:space-evenly" data-a="pick:${q}"><img style="width:calc(var(--u)*28);height:calc(var(--u)*42);${K.has(q) || s.level >= (OUTFITS[q].level || 1) ? '' : 'filter:grayscale(1) opacity(0.5)'}" src="${this.pop(q)}">${!K.has(q) && s.level < (OUTFITS[q].level || 1) ? this.slotje() : ''}${K.cur === q ? '<span class="good">Aan</span>' : K.has(q) ? '<span class="good">Van jou</span>' : s.level < (OUTFITS[q].level || 1) ? `<span style="white-space:nowrap">Niv. ${OUTFITS[q].level}</span>` : this.coin(cost(q))}</button>`).join('');
     const knop = K.cur === k ? '<p class="good">Dit heb je nu aan</p>' : own ? this.btn('Aantrekken', `wear:${k}`, { go: true }) : low ? `<p>Te koop vanaf niveau ${o.level}. Jij bent nu niveau ${s.level}.</p>` : this.btn(left > 0 ? `Nog ${left} sparen` : `Kopen ${this.coin(cost(k))}`, `buy:${k}`, { go: true, off: left > 0 });
     const side = `<img style="width:calc(var(--u)*52);height:calc(var(--u)*56);object-fit:cover;object-position:top;flex:none;border:calc(var(--u)*1.5) solid #6a3a1c" src="${pakFace(k)}"><h3>${o.name}</h3><p class="grow">${o.text}</p>${knop}${own ? '' : `<div class="row">Je hebt ${this.coin(s.coins)}</div>`}`;
-    return this.frame(`<div class="body"><div class="grid" style="grid-template-columns:repeat(${B < 37 ? 6 : B < 49 ? 5 : 4}, calc(var(--u)*${B}));gap:calc(var(--u)*3)">${cards}</div><div class="side" style="padding-top:0">${side}</div></div>`, home ? {} : { tabs: this.shopTabs(), on: 'outfits' });
+    return this.frame(`<div class="body"><div class="grid" style="grid-template-columns:repeat(${B < 37 ? 6 : B < 49 ? 5 : 4}, calc(var(--u)*${B}));gap:calc(var(--u)*3)">${cards}${home ? `<button class="wbtn" style="grid-column:1/-1;justify-self:start;margin-top:calc(var(--u)*3)" data-a="held">Van karakter wisselen</button>` : ''}</div><div class="side" style="padding-top:0">${side}</div></div>`, home ? {} : { tabs: this.shopTabs(), on: 'outfits' });
   }
   wardrobe() { this.sel = null; this.open({ id: 'kast' }); }
   v_kast() { return this.v_outfits(true); }
@@ -276,6 +276,7 @@ export class Menus {
     if (a === 'kruisen') { this.close(); return g.reus.kruis(...v.split('+')); }
     if (a === 'gnome') return g.gnome.showMap();
     if (a === 'seed') { g.seedKind = v; g.tool = 'seeds'; return this.close(); }
+    if (a === 'held') { g.kast.wissel(); return; }
     if (a === 'buy') { if (view.tab === 'plans' || view.tab === 'cave') g.projects.buy(v); else if (view.tab === 'outfits') g.kast.buy(v); else if (view.tab === 'seeds') g.buySeed(v); else g.buyDecor(v); return this.view && this.draw(); }
     if (a === 'wear') { g.kast.wear(v); return this.draw(); }
     if (a === 'land') return g.land.klik(v, this);

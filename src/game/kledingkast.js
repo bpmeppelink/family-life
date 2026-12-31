@@ -2,9 +2,10 @@
 import { canvas } from './pix.js';
 import { charSheet } from './sprites.js';
 import { OUTFITS, hatOf, mag } from './kleren.js';
-import { held, setHeld, eigenPak } from './held.js';
+import { held, setHeld, eigenPak, kiesHeld, hernoem, nietWisselen } from './held.js';
 import { setPak } from './portraits.js';
 
+const GEZIEN = ['Je zag er vanochtend anders uit. Of lag dat aan mij?', 'Ben je naar de kapper geweest? Er is iets.', 'Anita vraagt wie er bij ons woont. Ik zei: gewoon Frans.', 'Leuk, weer eens wat anders. Eet je wel gewoon mee?'];
 const HUIS = 2, KAST = [12.8, 8.5];
 
 export class Kledingkast {
@@ -30,6 +31,15 @@ export class Kledingkast {
   }
   wear(k) {
     const g = this.g; if (!this.has(k) || k === this.cur) return; this.s.outfit = k; g.sound.sfx('dust'); g.saver.soon();
+  }
+  // iemand anders worden: alleen uiterlijk en naam. Kleren die van één karakter zijn, blijven bij dat karakter; pakken en overhemden blijven gekocht
+  wissel() {
+    const g = this.g, s = this.s, nee = nietWisselen(s); if (nee) { g.hud.menus.close(); g.hud.say(nee); return; }
+    kiesHeld(g.hud.menus.el, g, (id, kleren) => {
+      g.hud.menus.close(); if (id === held.id) { if (mag(kleren, id)) this.wear(kleren); return; }
+      const oud = held.name; setHeld(id); s.held = id; s.outfit = kleren; s.gewisseld = s.day; this.on = null; this.sheet(false); hernoem(oud);
+      g.sound.sfx('quest'); g._confetti(); g.saver.soon(); s.keer = (s.keer || 0) + 1; g.hud.say(`Ingrid appt: ${GEZIEN[(s.keer - 1) % GEZIEN.length]}`);
+    }, true);
   }
   actions(add) { add(HUIS, KAST, 1.1, 'Omkleden', () => this.g.hud.menus.wardrobe()); }
 }
