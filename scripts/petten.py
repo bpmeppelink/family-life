@@ -10,7 +10,7 @@ PETTEN = {
     'petgeel': dict(kleur=['#4c2c08', '#7c4c0c', '#b07818', '#d49c2c', '#f0c45c'], stip=['#ffffff', '#d02c28']),
 }
 B, N, Z = 44, 40, 12 # maat van het embleem in pixels, getekend op Z keer zo groot
-def embleem(k):
+def embleem(k, breed=B, hoog=N):
     im = Image.new('RGBA', (B * Z, N * Z)); d = ImageDraw.Draw(im); s = lambda p: [(x * Z, y * Z) for x, y in p]
     P = lambda p, c: d.polygon(s(p), fill=c); L = lambda p, c, w: (d.line(s(p), fill=c, width=int(w * Z), joint='curve'), [d.ellipse(((x - w / 2) * Z, (y - w / 2) * Z, (x + w / 2) * Z, (y + w / 2) * Z), fill=c) for x, y in p]); E = lambda x, y, a, b, c: d.ellipse(((x - a) * Z, (y - b) * Z, (x + a) * Z, (y + b) * Z), fill=c)
     if k == 'pet': # doodshoofd met hoofddoek en ooglapje, twee sabels erachter
@@ -41,4 +41,4 @@ def embleem(k):
         W, I, R = '#fffaf0', '#4c2c08', '#d02c28'
         def lijf(o, c): P([(7 - o, 12 - o), (13, 18 - o), (20, 20 - o), (25, 10 - o), (30, 7 - o), (35 + o, 11), (34 + o, 18), (34 + o, 25), (28 + o, 32 + o), (18, 33 + o), (10 - o, 27 + o), (6 - o, 19)], c)
         [E(x, y, 2.8, 2.8, I) for x, y in ((27, 6), (30.6, 4.6), (34, 6.6))]; [E(x, y, 1.9, 1.9, R) for x, y in ((27, 6), (30.6, 4.6), (34, 6.6))]; lijf(1.3, I); [L([(x, 31), (x, 37), (x + 4, 38)], I, 1.8) for x in (18, 25)]; lijf(0, W); P([(34, 12), (40.5, 14.6), (34, 16.8)], '#f08018'); E(34.4, 19, 1.7, 2.5, R); E(31, 12, 1.4, 1.5, I); L([(14, 21), (18, 27), (25, 25)], '#c89c5c', 1.6)
-    return im.resize((B, N), Image.BOX)
+    return im.resize((breed, hoog), Image.BOX)

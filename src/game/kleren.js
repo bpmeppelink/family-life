@@ -106,9 +106,9 @@ export const PET_KEYS = Object.keys(PETTEN);
 for (const k of PET_KEYS) {
   const [A, B, L, R, M] = PETTEN[k]; KITS[k] = KITS.jordy;
   HOED[k] = (P, dir) => {
-    if (dir === 'left') { P(4, -1, 9, 5, A); P(5, -2, 7, 1, A); P(3, 1, 11, 4, A); P(5, -2, 3, 1, L); P(4, -1, 2, 1, L); P(12, 0, 2, 5, B); P(8, -3, 2, 1, L); P(0, 4, 6, 1, L); P(-1, 5, 7, 1, B); P(3, 1, 2, 2, R); P(12, 5, 2, 1, B); return; }
-    P(4, -2, 8, 1, A); P(3, -1, 10, 2, A); P(2, 1, 12, 4, A); P(4, -2, 3, 1, L); P(3, -1, 2, 1, L); P(2, 1, 1, 2, L); P(12, 0, 2, 5, B); P(7, -3, 2, 1, L);
-    if (dir === 'down') { P(6, 0, 4, 3, R); P(7, 1, 2, 1, M); P(1, 4, 14, 1, L); P(1, 5, 14, 1, B); } else { P(8, -1, 1, 5, B); P(2, 5, 12, 1, B); P(6, 4, 4, 1, '#94703c'); }
+    if (dir === 'left') { P(5, -1, 7, 1, A); P(4, 0, 9, 1, A); P(3, 1, 11, 4, A); P(5, -1, 3, 1, L); P(4, 0, 2, 1, L); P(12, 1, 2, 4, B); P(0, 4, 6, 1, L); P(0, 5, 6, 1, B); P(3, 1, 2, 2, R); return; }
+    P(5, -1, 6, 1, A); P(4, 0, 8, 1, A); P(3, 1, 10, 2, A); P(2, 3, 12, 2, A); P(5, -1, 2, 1, L); P(4, 0, 1, 1, L); P(3, 1, 1, 2, L); P(12, 1, 1, 2, B); P(13, 3, 1, 2, B);
+    if (dir === 'down') { P(6, 0, 4, 3, R); P(7, 1, 2, 1, M); P(2, 4, 12, 1, L); P(2, 5, 12, 1, B); } else { P(8, -1, 1, 5, B); P(3, 5, 10, 1, B); P(6, 4, 4, 1, '#94703c'); }
   };
 }
 const bolHelm = (dir) => { // glazen bol: half doorzichtig, met een ring om de hals en een glimlicht

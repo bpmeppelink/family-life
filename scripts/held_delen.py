@@ -29,9 +29,9 @@ def jordy(v, x, y):
 def metpet(k): # Jordy met een pet uit petten.py: van voren en van achteren
     C, (R, M) = PETTEN[k]['kleur'], PETTEN[k]['stip']
     def voor(v, x, y):
-        jordy(v, x, y); m = el(v, x, y - 5, 8.9, 8.8) & (v.yy < y - 3.6); v.leg(m, C[2], v.bolling(m, 1.6) + .08); v.leg(el(v, x, y - 8.8, 3.2, 3), R); v.leg(el(v, x, y - 8.4, 1.6, 1.5), M if M != R else C[1]); p = el(v, x, y - 3.4, 9.8, 1.9); v.leg(p, C[1], .1); v.leg(p & (v.yy < y - 4.2), C[4])
+        jordy(v, x, y); m = el(v, x, y - 4.4, 8.3, 7.4) & (v.yy < y - 3.6); v.leg(m, C[2], v.bolling(m, 1.6) + .08); v.leg(el(v, x, y - 8, 2.8, 2.5), R); v.leg(el(v, x, y - 7.8, 1.4, 1.3), M if M != R else C[1]); p = el(v, x, y - 3.4, 8.7, 1.6); v.leg(p, C[1], .1); v.leg(p & (v.yy < y - 4.2), C[4])
     def achter(v, x, y):
-        a_jordy(v, x, y); m = el(v, x, y - 3, 9.4, 9.6) & (v.yy < y + 1.6); v.leg(m, C[2], v.bolling(m, 2.4) * .9 + .06); v.leg(m & (np.abs(v.xx - x) < .4), C[0]); v.leg(m & (v.yy > y + .4), C[1]); v.leg(el(v, x, y + 1.4, 3.4, 2.2) & (v.yy < y + 1.8), '#8c6838'); v.leg(el(v, x, y - 12.4, 1.3, .8), C[4])
+        a_jordy(v, x, y); m = el(v, x, y - 2.2, 8.9, 8.9) & (v.yy < y + 1.6); v.leg(m, C[2], v.bolling(m, 2.4) * .9 + .06); v.leg(m & (np.abs(v.xx - x) < .4), C[0]); v.leg(m & (v.yy > y + .4), C[1]); v.leg(el(v, x, y + 1.4, 3.4, 2.2) & (v.yy < y + 1.8), '#8c6838'); v.leg(el(v, x, y - 10.8, 1.2, .7), C[4])
     return dict(voor=voor, achter=achter)
 def maarten(v, x, y):
     H = '#e8a47c'; oren(v, x, y, H); gezicht(v, x, y, 7.6, 9, H); kap(v, x, y, '#a8a298', '#e4e0d8', strepen=True)

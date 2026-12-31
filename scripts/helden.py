@@ -60,14 +60,14 @@ def bandshirt(s): # Maarten zonder jas: zwart shirt met versleten letters (een v
     for t, yy, b in (('NICK GROT', 182, 92), ('& DE', 201, 38), ('SLECHTE ZADEN', 220, 124)):
         g = Image.new('L', (2400, 300)); ImageDraw.Draw(g).text((20, 20), t, font=ImageFont.truetype(f, 200), fill=255); g = np.array(g.crop(g.getbbox()).resize((b, 15), Image.LANCZOS)); m = np.zeros((H, W), bool); m[yy:yy + 15, 117 - b // 2:117 - b // 2 + b] = g > 120
         s.a[m] = hx('#ecebe6'); s.a[m & (s.ruis(3, 3, 11) > .74)] = hx('#6c6c74'); s.a[m & (r.random((H, W)) > .985)] = hx(Z[1])
-def pet(s, k): # pet recht van voren, met het embleem uit petten.py op de voorkant geborduurd
-    x, y = s.xx, s.yy; C = PETTEN[k]['kleur']; bol = [(70, 74), (69, 50), (74, 30), (86, 15), (102, 8), (117, 6), (132, 8), (148, 15), (160, 30), (165, 50), (164, 74)]
-    s.vorm(bol, C, .86 - (x - 70) / 190 - (y - 8) / 180 + (s.ruis(7, 9, 8) - .5) * .14); s.bol(117, 6, 5, 3, C[1:], INKT)
-    for q in (-1, 1): s.naad([(117 + q * 4, 8), (117 + q * 22, 20), (117 + q * 31, 58)], C[0], 1); s.naad([(117 + q * 6, 8), (117 + q * 25, 20), (117 + q * 34, 58)], C[4], 1); s.bol(117 + q * 37, 28, 1.8, 1.8, C[:2], C[4])
-    e = np.array(embleem(k)).astype(float); m = np.zeros((H, W), bool); m[16:16 + e.shape[0], 95:95 + e.shape[1]] = e[..., 3] > 110; v = np.zeros((H, W, 3)); v[16:16 + e.shape[0], 95:95 + e.shape[1]] = e[..., :3]; s.a[m] = v[m]
-    klep = [(66, 66), (84, 60), (117, 57), (150, 60), (168, 66), (174, 74), (168, 80), (146, 75), (117, 73), (88, 75), (66, 80), (60, 74)]; s.vorm(klep, C, .92 - (y - 57) / 34 - (x - 60) / 420)
-    for d in (5, 9): s.naad([(66, 66 + d), (88, 60 + d), (117, 57 + d), (146, 60 + d), (168, 66 + d)], C[4] if d == 5 else C[0], 1)
-    q = s.vlak([(68, 78), (88, 75), (117, 73), (146, 75), (166, 78), (162, 84), (72, 84)]) & (s.al > 0) & ~s.vlak(klep); s.a[q] *= .72
+def pet(s, k): # pet recht van voren, strak om het hoofd, met het embleem uit petten.py op de voorkant geborduurd
+    x, y = s.xx, s.yy; C = PETTEN[k]['kleur']; T = lambda p: [(117 + (a - 117) * .83, 20 + (b - 6) * .74) for a, b in p]; naad = lambda p, c: s.naad(T(p), c, 1)
+    s.vorm(T([(70, 74), (69, 50), (74, 30), (86, 15), (102, 8), (117, 6), (132, 8), (148, 15), (160, 30), (165, 50), (164, 74)]), C, .86 - (x - 78) / 160 - (y - 20) / 135 + (s.ruis(7, 9, 8) - .5) * .14); s.bol(117, 20, 4, 2.4, C[1:], INKT)
+    for q in (-1, 1): naad([(117 + q * 4, 8), (117 + q * 24, 20), (117 + q * 33, 58)], C[0]); naad([(117 + q * 6, 8), (117 + q * 27, 20), (117 + q * 36, 58)], C[4]); s.bol(117 + q * 32, 37, 1.5, 1.5, C[:2], C[4])
+    e = np.array(embleem(k, 36, 33)).astype(float); m = np.zeros((H, W), bool); m[24:57, 99:135] = e[..., 3] > 110; v = np.zeros((H, W, 3)); v[24:57, 99:135] = e[..., :3]; s.a[m] = v[m]
+    klep = T([(66, 67), (84, 62), (117, 59), (150, 62), (168, 67), (173, 75), (167, 82), (146, 77), (117, 75), (88, 77), (67, 82), (61, 75)]); s.vorm(klep, C, .92 - (y - 58) / 28 - (x - 68) / 350)
+    for d in (5, 10): naad([(67, 67 + d), (88, 61 + d), (117, 59 + d), (146, 61 + d), (167, 67 + d)], C[4] if d == 5 else C[0])
+    q = s.vlak([(80, 74), (117, 70), (154, 74), (152, 79), (82, 79)]) & (s.al > 0) & ~s.vlak(klep); s.a[q] *= .74
 def tuin():
     import ast; src = open('scripts/hans.py').read(); f = src[src.index('def garden()'):src.index("os.makedirs")]; ns = dict(Image=Image, ImageDraw=ImageDraw, math=math, W=W2, H=H2); exec(f, ns); return ns['garden']()
 def lijf(h, kop): # het lijf van Frans, een hals in de eigen huidkleur en het eigen hoofd: daar tekent outfits.py de pakken overheen
