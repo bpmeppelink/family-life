@@ -59,12 +59,12 @@ export class Chickens {
   }
   egg() { return (this.eggImg ||= makeSprite(17, 17, (p) => { p.rect(1, 0, 14, 12, '#fffdf4'); p.rect(0, 1, 16, 10, '#fffdf4'); p.rect(6, 12, 4, 2, '#fffdf4'); p.rect(7, 14, 2, 1, '#fffdf4'); p.ellipse(8, 6, 3, 4, '#c88850'); p.ellipse(8, 6, 2, 3, '#f4c898'); p.rect(7, 4, 1, 2, '#fff4e0'); })); }
   setState(fed, eggs) { this.coopE.img = this.coopImgs[eggs > 0 ? 1 : 0]; this.feederE.img = this.feederImgs[fed ? 1 : 0]; }
-  // Hans strooit voer: wie wakker is en in de buurt loopt, komt erop af
+  // Frans strooit voer: wie wakker is en in de buurt loopt, komt erop af
   strew(x, y) {
     this.grain = { x, y, t: 9, bits: Array.from({ length: 16 }, () => [Math.round((Math.random() - 0.5) * 22), Math.round((Math.random() - 0.5) * 11)]) };
     this.list.forEach((c, i) => { if (c.alive && !c.hidden && Math.hypot(c.x - x, c.y - y) < 160) { c.eat = [x + [-9, 9, 0][i], y + [1, 2, 7][i]]; c.wait = c.peck = c.flee = 0; } });
   }
-  // aaien: de kip blijft even stil zitten en kijkt naar Hans
+  // aaien: de kip blijft even stil zitten en kijkt naar Frans
   pet(c, player) { c.calm = 2; c.peck = c.flee = 0; c.wait = 1; c.flip = player.x < c.x; }
   // een stapje; langs een hek of muur schuift ze verder
   _step(c, ax, ay, d) {
@@ -91,7 +91,7 @@ export class Chickens {
         else { if (this._step(c, ex / l, ey / l, Math.min(l, 44 * dt))) c.go = true; else c.eat = null; continue; }
       }
       const dp = Math.hypot(player.x - c.x, player.y - c.y);
-      // loopt Hans tegen haar aan, dan kiest ze een kant en stapt ze door; staat hij stil, dan blijft zij ook staan. Niet per beeldje kiezen, dan gaat ze trillen
+      // loopt Frans tegen haar aan, dan kiest ze een kant en stapt ze door; staat hij stil, dan blijft zij ook staan. Niet per beeldje kiezen, dan gaat ze trillen
       if (loopt && dp < 14 && !(c.flee > 0)) { const h = dp > 1 ? Math.atan2(c.y - player.y, c.x - player.x) : Math.random() * 6.28; c.flee = 0.7; c.fx = Math.cos(h); c.fy = Math.sin(h); c.peck = c.wait = 0; c.tx = 0; }
       if (c.flee > 0) { c.flee -= dt; if (!loopt || !this._step(c, c.fx, c.fy, 22 * dt)) { c.flee = 0; c.wait = 0.6; } else c.go = true; continue; }
       if (c.peck > 0) { c.peck -= dt; continue; }

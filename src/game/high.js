@@ -1,4 +1,4 @@
-// Gegeten van iets met wiet erin, of een joint gerookt (joint.js): eerst merkt Hans niks, dan golft de wereld, krijgt hij diepe gedachten en trek, en daarna is hij gaar.
+// Gegeten van iets met wiet erin, of een joint gerookt (joint.js): eerst merkt Frans niks, dan golft de wereld, krijgt hij diepe gedachten en trek, en daarna is hij gaar.
 import { canvas } from './pix.js';
 import { denk, plek } from './gedachten.js';
 
@@ -13,14 +13,14 @@ export class High {
   get munchies() { return this.on ? 1.5 : 1; }
   eat(n) {
     const g = this.g, s = g.state;
-    if (s.high) { s.high.t = Math.min(90, s.high.t + 15); s.high.n = Math.min(3, s.high.n + 1); s.energy = Math.max(5, s.energy - 12); g.hud.msg('Nog eentje? Hans wordt ineens heel stil. Dat was er misschien een te veel.', 4); return; }
-    s.high = { n, wait: WAIT, t: LEN + EXTRA * n, food: 0 }; g.hud.msg('Best lekker! Hans merkt er alleen niks van...', 3.5);
+    if (s.high) { s.high.t = Math.min(90, s.high.t + 15); s.high.n = Math.min(3, s.high.n + 1); s.energy = Math.max(5, s.energy - 12); g.hud.msg('Nog eentje? Frans wordt ineens heel stil. Dat was er misschien een te veel.', 4); return; }
+    s.high = { n, wait: WAIT, t: LEN + EXTRA * n, food: 0 }; g.hud.msg('Best lekker! Frans merkt er alleen niks van...', 3.5);
   }
   // een joint werkt sneller dan eten
   smoke(n) {
     const g = this.g, s = g.state;
-    if (s.high) { s.high.t = Math.min(90, s.high.t + 15); s.high.n = Math.min(3, s.high.n + 1); s.high.rook = 1; s.energy = Math.max(5, s.energy - 12); g.hud.msg('Nog een joint? Hans kijkt heel lang naar zijn schoenen. Mooie schoenen.', 4); return; }
-    s.high = { n, wait: 2.5, t: LEN + EXTRA * n, food: 0, rook: 1 }; g.hud.msg('Lekker, van eigen bodem. Hans blaast de laatste wolk uit...', 2.5);
+    if (s.high) { s.high.t = Math.min(90, s.high.t + 15); s.high.n = Math.min(3, s.high.n + 1); s.high.rook = 1; s.energy = Math.max(5, s.energy - 12); g.hud.msg('Nog een joint? Frans kijkt heel lang naar zijn schoenen. Mooie schoenen.', 4); return; }
+    s.high = { n, wait: 2.5, t: LEN + EXTRA * n, food: 0, rook: 1 }; g.hud.msg('Lekker, van eigen bodem. Frans blaast de laatste wolk uit...', 2.5);
   }
   snack() { const h = this.g.state.high; if (h) h.food++; }
   night() { this.g.state.high = null; this.k = 0; this.wordT = 0; }
@@ -31,11 +31,11 @@ export class High {
     if (!h || !calm || g.under) return; // in de kroeg staat de klok stil
     if (h.wait > 0) { h.wait -= dt; if (h.wait <= 0) { this.say(denk(s, ['start'])); this.next = 7; this.hint = 3.5; g.sound.sfx('app'); } return; }
     if (!g.gnome.hide) { h.t -= dt; this.next -= dt; } // tijdens verstoppertje raakt het niet uitgewerkt
-    if (this.hint > 0) { this.hint -= dt; if (this.hint <= 0) g.hud.say('Hans is zo stoned als een garnaal. Hij loopt traag, maar heeft enorme trek. Gewoon eten geeft nu veel meer energie en hartjes.'); if (this.hint <= 0 && g.gnome.owned) g.hud.say('Hoorde je dat? Er fluisterde iemand. Het leek wel... de tuinkabouter?'); }
+    if (this.hint > 0) { this.hint -= dt; if (this.hint <= 0) g.hud.say('Frans is zo stoned als een garnaal. Hij loopt traag, maar heeft enorme trek. Gewoon eten geeft nu veel meer energie en hartjes.'); if (this.hint <= 0 && g.gnome.owned) g.hud.say('Hoorde je dat? Er fluisterde iemand. Het leek wel... de tuinkabouter?'); }
     if (this.next <= 0 && h.t > 5 && !(g.gnome.wordT > 0)) { this.next = 9 + Math.random() * 4; this.say(denk(s, plek(g))); }
     if (h.t <= 0) {
       const hungry = !h.food, l = h.rook ? 'gerookt' : 'gegeten'; s.high = null; if (hungry) s.energy = Math.max(5, s.energy - 10);
-      g.hud.say(hungry ? 'Het is uitgewerkt. Hans rammelt van de honger en is gaar.' : 'Het is uitgewerkt. Gelukkig heeft Hans goed gegeten!'); if (s.today.high !== s.day && !g.under) { s.today.high = s.day; g.hud.say(denk(s, [l])); }
+      g.hud.say(hungry ? 'Het is uitgewerkt. Frans rammelt van de honger en is gaar.' : 'Het is uitgewerkt. Gelukkig heeft Frans goed gegeten!'); if (s.today.high !== s.day && !g.under) { s.today.high = s.day; g.hud.say(denk(s, [l])); }
     }
   }
   // over het beeld: golvende stroken, zachte wisselende kleuren en een denkwolkje

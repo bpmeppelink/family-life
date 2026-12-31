@@ -10,7 +10,7 @@ export class Feedback {
   constructor(menus) {
     this.m = menus; this.tekst = lees(); this.stand = 'typ'; const el = menus.el; // het bericht blijft bewaard, ook als de telefoon het spel sluit tijdens het delen
     el.addEventListener('input', (e) => { if (e.target.id !== 'fbtekst') return; this.zet(e.target.value); this.knop(); });
-    for (const n of ['keydown', 'keyup']) el.addEventListener(n, (e) => { if (e.target.id === 'fbtekst') e.stopPropagation(); }); // anders loopt Hans mee met wat je typt
+    for (const n of ['keydown', 'keyup']) el.addEventListener(n, (e) => { if (e.target.id === 'fbtekst') e.stopPropagation(); }); // anders loopt Frans mee met wat je typt
     el.addEventListener('focusin', () => this.maat()); el.addEventListener('focusout', () => this.maat());
     el.addEventListener('mousedown', (e) => { if (e.target.closest('.fbdicht')) e.preventDefault(); }); // eerst de tik, dan pas het toetsenbord weg
     const vv = window.visualViewport; if (vv) for (const n of ['resize', 'scroll']) vv.addEventListener(n, () => this.maat());

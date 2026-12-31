@@ -83,7 +83,7 @@ export class Menus {
     else if (cur) {
       const [t, k, im, n] = cur, it = ITEMS[k], food = RECIPES[k] || TAKEOUT[k] || VERS[k]; this.sel = t + k;
       const name = t === 'z' ? CROPS[k].seeds[0].toUpperCase() + CROPS[k].seeds.slice(1) : t === 'w' ? 'Brandhout' : t === 'm' ? (k === 'muts' ? 'Gouden puntmuts' : 'Schatkaart') : it.name;
-      const desc = t === 'z' ? `Oogst na ${CROPS[k].days} dagen water. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : t === 'm' ? (k === 'muts' ? 'Hans draagt hem alleen in de kroeg. Zolang je hem hebt, versta je Bertus ook als je nuchter bent.' : 'Van Bertus. Elke keer dat je stoned bent, vertelt hij je er een stukje bij.') : k === 'wiet' ? (this.g.pub.deal.open ? `Manny geeft ${mannyPrijs(k)} munten, Toon ${this.g.pub.deal.munt}.` : `Manny geeft ${mannyPrijs(k)} munten per zakje.`) : it.desc;
+      const desc = t === 'z' ? `Oogst na ${CROPS[k].days} dagen water. ${this.when(k)}` : t === 'w' ? 'Voor de kachel in de woonkamer.' : t === 'm' ? (k === 'muts' ? 'Frans draagt hem alleen in de kroeg. Zolang je hem hebt, versta je Bertus ook als je nuchter bent.' : 'Van Bertus. Elke keer dat je stoned bent, vertelt hij je er een stukje bij.') : k === 'wiet' ? (this.g.pub.deal.open ? `Manny geeft ${mannyPrijs(k)} munten, Toon ${this.g.pub.deal.munt}.` : `Manny geeft ${mannyPrijs(k)} munten per zakje.`) : it.desc;
       side = `<div class="sl pic ${t === 'i' && GROOT[k] ? 'eten' : ''}" ${food || (t === 'i' && k === 'wiet') ? 'style="height:calc(var(--u)*36);margin-top:calc(var(--u)*-6)"' : ''}><img src="${(t === 'i' && GROOT[k]) || im}"></div><h3>${name}</h3><small>${n === 1 ? '1 stuk' : `${n} stuks`}</small><p class="grow">${desc}</p>`
         + (food ? `<div class="row good">+${food.energy} energie <img class="ic" src="${this.ic.heart}">+${food.happy}</div>` : '') + (t === 'i' && it.price && k !== 'wiet' ? `<div class="row">${isWiet(k) ? 'Manny geeft' : 'Waarde'} ${this.coin(isWiet(k) ? mannyPrijs(k) : it.price)}</div>` : '')
         + (t === 'i' && isWiet(k) ? '<div class="row" style="justify-content:center;gap:calc(var(--u)*3)">' : '') + (food ? this.btn(k === 'melk' ? 'Opdrinken' : 'Opeten', `eat:${k}`, { go: true }) : t === 'z' ? this.btn('Zaaien', `seed:${k}`, { go: true }) : t === 'm' ? (k === 'kaart' ? this.btn('Bekijken', 'gnome:kaart', { go: true }) : '') : k === 'wiet' ? this.btn('Roken', 'joint', { go: true }) : k === 'schuurbier' ? `<div class="row" style="justify-content:center;gap:calc(var(--u)*3)">${this.btn('Drinken', 'drink', { go: true })}${this.btn('Verkopen', 'bier', { go: true })}</div>` : '') + (t === 'i' && isWiet(k) ? this.btn('Verkopen', `manny:${k}`, { go: true }) + '</div>' : '') + (t === 'i' && this.g.reus.kruisbaar(k) ? this.btn('Kruisen', `kruis:${k}`, { go: true }) : '');
@@ -182,7 +182,7 @@ export class Menus {
   v_takeout() { return this.g.wong.card(this); }
 
   // ---------- winkel ----------
-  // de Dorpswinkel op de telefoon van Hans: overal te openen met de knop naast de rugzak. De buitenkant staat in telefoon.js (winkelCss)
+  // de Dorpswinkel op de telefoon van Frans: overal te openen met de knop naast de rugzak. De buitenkant staat in telefoon.js (winkelCss)
   shop(tab = 'seeds', sel = null) { this.sel = sel; this.s.tel = 1; this.open({ id: 'shop', tab }); }
   winkelbalk() { this.el.querySelector('.win').insertAdjacentHTML('beforeend', `<div class="balk"><span>Dorpswinkel<small>Sem brengt het meteen</small></span><b>${this.coin(this.s.coins)}</b></div>`); this.passend(); }
   passend() { const e = this.el.querySelector('.side'); for (let k = 1; e && k > 0.5 && (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1); k -= 0.04) e.style.setProperty('--k', k); } // past de uitleg rechts niet, dan alles daar een slagje kleiner
@@ -198,7 +198,7 @@ export class Menus {
   }
   shopTabs() { return [['seeds', 'Zaadjes', this.seed.wortel], ['decor', 'Voor de tuin', this.decor.kabouter], ['plans', 'Grote plannen', this.plans().hottub], ['cave', 'Mancave', this.plans().pooltafel], ['outfits', 'Outfits', this.pop('rood')], ['land', 'Grond', winkel('koe')]]; }
   plans() { return this._plans ||= Object.fromEntries(ALL_KEYS.map((k) => [k, winkel(k)])); }
-  pop(k) { return (this._pop ||= {})[k] ||= url(this.g.kast.doll(k)); } // Hans zoals hij er in dit pak bij loopt
+  pop(k) { return (this._pop ||= {})[k] ||= url(this.g.kast.doll(k)); } // Frans zoals hij er in dit pak bij loopt
   v_plans(tab) { // grote dingen om voor te sparen, met een balk die laat zien hoe ver je bent
     const KEYS = tab === 'cave' ? CAVE_KEYS : PLAN_KEYS, s = this.s, im = this.plans(), has = (k) => this.g.projects.has(k), cost = (k) => this.g.score.price(PLANS[k].price); if (!KEYS.includes(this.sel)) this.sel = KEYS.find((k) => !has(k)) || KEYS[0];
     const k = this.sel, q = PLANS[k], price = cost(k), own = has(k), left = price - s.coins, P = this.g.projects, op = P.opSlot(k), e = EIS[k];

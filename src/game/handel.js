@@ -26,15 +26,15 @@ export class Handel {
     const g = this.g, s = g.state, m = this.s, was = m.opval; n = Math.min(n, this.over, s.bag[k] || 0); if (n <= 0) return;
     s.bag[k] -= n; if (!s.bag[k]) delete s.bag[k]; const geld = n * mannyPrijs(k); s.coins += geld; s.today.manny = (s.today.manny || 0) + n; m.opval = Math.min(MAX, m.opval + n);
     g.sound.sfx('coin'); g._gain(3 * n); g.hud.say(`Manny: ${n === 1 ? 'Relaxed, man.' : 'Topspul, man. Je bent een kunstenaar.'}\nJe krijgt ${geld} munten voor ${amount(n, k)}.`);
-    if (was < GEVAAR && m.opval >= GEVAAR) g.hud.say('Sem: Hans! Iedereen heeft het over jouw tuin. Agent Wiersma vroeg al waar je woont. Verkoop maar even niks!');
-    else if (was < LET_OP && m.opval >= LET_OP) g.hud.say('Anita: Het ruikt zo bijzonder bij jullie in de straat, Hans. Ik ben niet de enige die het merkt, hoor.');
+    if (was < GEVAAR && m.opval >= GEVAAR) g.hud.say('Sem: Frans! Iedereen heeft het over jouw tuin. Agent Wiersma vroeg al waar je woont. Verkoop maar even niks!');
+    else if (was < LET_OP && m.opval >= LET_OP) g.hud.say('Anita: Het ruikt zo bijzonder bij jullie in de straat, Frans. Ik ben niet de enige die het merkt, hoor.');
     g.saver.soon();
   }
-  // elke nacht zakt de aandacht wat, behalve als Hans een rugzak vol wiet bewaart voor de kabouters (kroegdeal.js). Is het te veel geweest, dan krijgt de politie misschien een tip
+  // elke nacht zakt de aandacht wat, behalve als Frans een rugzak vol wiet bewaart voor de kabouters (kroegdeal.js). Is het te veel geweest, dan krijgt de politie misschien een tip
   night() {
     const s = this.g.state, m = this.s, was = m.opval, geur = this.g.pub.deal.geur(); m.tip = m.opval >= GEVAAR && s.day >= m.vrij && Math.random() < 0.1 * (m.opval - GEVAAR + 2) ? s.day : 0; m.opval = Math.max(0, Math.min(MAX, m.opval - 1 + geur));
-    if (!geur) return []; if (was < GEVAAR && m.opval >= GEVAAR) return ['Sem appt: Hans, ik ruik je rugzak tot in de klas! Agent Wiersma vroeg waar het vandaan kwam. Doe er snel iets mee!'];
-    return was < LET_OP && m.opval >= LET_OP ? ['Anita appt: Het ruikt zo sterk bij jullie, Hans. Heb je soms iets in je rugzak zitten?'] : [];
+    if (!geur) return []; if (was < GEVAAR && m.opval >= GEVAAR) return ['Sem appt: Frans, ik ruik je rugzak tot in de klas! Agent Wiersma vroeg waar het vandaan kwam. Doe er snel iets mee!'];
+    return was < LET_OP && m.opval >= LET_OP ? ['Anita appt: Het ruikt zo sterk bij jullie, Frans. Heb je soms iets in je rugzak zitten?'] : [];
   }
   get inval() { return this.s.tip === this.g.state.day; }
   naInval() { const m = this.s; m.opval = 0; m.tip = 0; m.vrij = this.g.state.day + RUST; }

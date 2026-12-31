@@ -1,4 +1,4 @@
-// De Gouden Puntmuts: een geheim bruin café onder de tuin, voor kabouters en voor Hans.
+// De Gouden Puntmuts: een geheim bruin café onder de tuin, voor kabouters en voor Frans.
 // De ingang is een luik onder een kleedje in de studio. In oude spellen is er ook nog het luik onder de perenboom; dat blijft gewoon werken.
 // Hier staat de klok stil en is er geen bereik. Bier en wiet zijn gratis, onbeperkt en zonder gevolgen.
 import { PPM, makeSprite, mix, hex, hash, canvas } from './pix.js';
@@ -21,7 +21,7 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 // ---------- tekst ----------
 const TALK = {
   Toon: [
-    ['Hier beneden hoef je niks, Hans. Hoogstens een beetje rechtop blijven. En zelfs dat hoeft niet.', [['Heerlijk', 'Dat zei ik ook, driehonderd jaar geleden. Ik ben nooit meer weggegaan.'], ['Wat kost een biertje?', 'Niks. Dat kost het al sinds 1723. We hebben de prijs nooit verhoogd.']]],
+    ['Hier beneden hoef je niks, Frans. Hoogstens een beetje rechtop blijven. En zelfs dat hoeft niet.', [['Heerlijk', 'Dat zei ik ook, driehonderd jaar geleden. Ik ben nooit meer weggegaan.'], ['Wat kost een biertje?', 'Niks. Dat kost het al sinds 1723. We hebben de prijs nooit verhoogd.']]],
     ['Van dit bier krijg je geen kater. We brouwen het van dauw en van goede bedoelingen.', [['En van hop?', 'Een beetje. Maar vooral van goede bedoelingen.'], ['Dat proef je', 'Dan heb je een fijne tong. Nog eentje?']]],
     ['Wij hebben maar één huisregel: wie hier binnenkomt, mag zijn buik laten hangen.', [['Eindelijk!', 'Zie je wel. Hij was al die tijd al van plan.'], ['Welke buik?', 'Mooi zo. Dat is ook regel twee.']]],
   ],
@@ -32,24 +32,24 @@ const TALK = {
   ],
   Sjaan: [
     ['Ik ken maar één liedje, maar dat ken ik dan ook heel goed.', [['Speel het nog eens', 'Dat doe ik al, schat. De hele avond.'], ['Leer er eentje bij', 'Waarom? Iedereen kent dit nu net een beetje.']]],
-    ['Jij zingt vals, Hans. Maar wel met je hele lijf. Dat zie je bijna niet meer.', [['Dank je!', 'Graag gedaan. Zing nog eens, dan doe ik mijn ogen dicht.'], ['Vals? Ik?', 'Heel vals. De mollen klappen ervoor.']]],
+    ['Jij zingt vals, Frans. Maar wel met je hele lijf. Dat zie je bijna niet meer.', [['Dank je!', 'Graag gedaan. Zing nog eens, dan doe ik mijn ogen dicht.'], ['Vals? Ik?', 'Heel vals. De mollen klappen ervoor.']]],
     ['Patricia heeft hier een keer door het luik gegluurd. Ze dacht dat het een kelder was.', [['Heeft ze iets gezien?', 'Alleen Kees zijn blote voeten. Ze is nooit meer teruggekomen.'], ['Zeg niks tegen haar!', 'Rustig maar. Ze past niet eens door de deur, met dat kapsel.']]],
   ],
   Kees: [
     ['Ik heb gewonnen met schaken. Van mezelf. Hij kon er niet goed tegen.', [['Gefeliciteerd', 'Dank je. Zeg het maar niet te hard, hij zit hier ook.'], ['Een potje met mij?', 'Graag! De stukken heb ik zelf gesneden. De zwarte zijn van drop, dus niet snoepen.', 'schaak']]],
     ['Ik was laatst boven. Wat zijn jullie wasmachines toch gezellig! Al die sokken in de rondte.', [['Dus jij hebt mijn sokken!', 'Alleen de linker. Die zitten lekkerder.'], ['Kom eens langs', 'Dat doe ik elke dinsdag al. Jij kijkt nooit naar beneden.']]],
-    ['Weet je wat ik zo leuk vind aan jou, Hans? Jij bent hier gewoon Hans.', [['Boven niet?', 'Boven ben je Hans met een dweil.'], ['Proost, Kees', 'Proost, grote vriend. Pas op je hoofd bij het opstaan.']]],
+    ['Weet je wat ik zo leuk vind aan jou, Frans? Jij bent hier gewoon Frans.', [['Boven niet?', 'Boven ben je Frans met een dweil.'], ['Proost, Kees', 'Proost, grote vriend. Pas op je hoofd bij het opstaan.']]],
   ],
   Bertus: [
     ['Boven sta ik de hele dag stil. Dus hier zit ik. Dat is mijn sport.', [['Hoe kom jij hier zo snel?', 'Er is een gangetje onder de klimop. Voor jou is het een muizenhol.'], ['Proost, Bertus', 'Proost! Op steen, op bier en op jou.']]],
     ['Zie je die muts van jou? Die krijg je alleen als je goed bent voor kippen. En voor oude mannetjes.', [['Ik ben ontroerd', 'Huil maar in je bier. Dat wordt er lekkerder van.'], ['Zit hij recht?', 'Nee. En dat moet je zo laten.']]],
   ],
 };
-const BEER = ['Een schuimkraag als een wolkje. Hans zucht van geluk.', 'En nog eentje. Niemand telt mee. Nou ja, de lei telt mee.', 'Hans legt Toon uit hoe het leven zit. Toon knikt en tapt.', 'Proost! De hele kroeg heft het glas.', 'Dit biertje smaakt nog beter dan het vorige. Hoe doen ze dat?', 'Hans zijn riem gaat een gaatje losser. Niemand kijkt ervan op.', 'Hans heeft een schuimsnor. Hij staat hem goed.'];
-const SMOKE = ['Knor geeft door. Hans blaast een kringetje. Knor blaast er een kabouter doorheen.', 'De lampen zingen zacht. Of is dat Sjaan?', 'Hans zakt achterover en is het met alles eens.', 'Lekker hoor. Sabina kan het hier niet ruiken. Alleen de mollen.', 'Hans kijkt heel lang naar het tafelkleed. Er staat een heel dorp op.'];
-const SING = ['Hans zingt uit volle borst. Hij kent de woorden niet, maar dat geldt voor iedereen.', 'De hele kroeg haakt in. Hans moet wel bukken.', 'Daar in dat kleine café onder de boom! Er wordt gestampt en geklapt.', 'Hans zingt zo hard dat boven een peer uit de boom valt.'];
-const SNACK = ['Bitterballen! Ze zijn zo groot als een knikker, dus Hans neemt er twintig.', 'Nog een handje bitterballen. Er komen er vanzelf nieuwe bij.'];
-const IDLE = ['Proost!', 'Hé, Hans!', 'Haha!', 'Nog een rondje!', 'Gezellig hè?', 'Lalala...', 'Bukken, Hans!', 'Hik!'];
+const BEER = ['Een schuimkraag als een wolkje. Frans zucht van geluk.', 'En nog eentje. Niemand telt mee. Nou ja, de lei telt mee.', 'Frans legt Toon uit hoe het leven zit. Toon knikt en tapt.', 'Proost! De hele kroeg heft het glas.', 'Dit biertje smaakt nog beter dan het vorige. Hoe doen ze dat?', 'Frans zijn riem gaat een gaatje losser. Niemand kijkt ervan op.', 'Frans heeft een schuimsnor. Hij staat hem goed.'];
+const SMOKE = ['Knor geeft door. Frans blaast een kringetje. Knor blaast er een kabouter doorheen.', 'De lampen zingen zacht. Of is dat Sjaan?', 'Frans zakt achterover en is het met alles eens.', 'Lekker hoor. Sabina kan het hier niet ruiken. Alleen de mollen.', 'Frans kijkt heel lang naar het tafelkleed. Er staat een heel dorp op.'];
+const SING = ['Frans zingt uit volle borst. Hij kent de woorden niet, maar dat geldt voor iedereen.', 'De hele kroeg haakt in. Frans moet wel bukken.', 'Daar in dat kleine café onder de boom! Er wordt gestampt en geklapt.', 'Frans zingt zo hard dat boven een peer uit de boom valt.'];
+const SNACK = ['Bitterballen! Ze zijn zo groot als een knikker, dus Frans neemt er twintig.', 'Nog een handje bitterballen. Er komen er vanzelf nieuwe bij.'];
+const IDLE = ['Proost!', 'Hé, Frans!', 'Haha!', 'Nog een rondje!', 'Gezellig hè?', 'Lalala...', 'Bukken, Frans!', 'Hik!'];
 // ---------- tekeningen ----------
 // Alles in de kroeg is getekend door scripts/kroeg.py en staat samen op een vel. Een canvas is leeg tot het vel geladen is en wordt dan vanzelf gevuld.
 const VEL = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src: vel }), wacht = [], klaar = {};
@@ -139,7 +139,7 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
     });
   }
   welcome() {
-    const g = this.g, m = this.s; m.pub = true; this.ask('Toon', 'Daar is hij! Welkom in De Gouden Puntmuts, Hans. Hier staat de klok stil, heb je geen bereik en is alles gratis.', [{ label: 'Droom ik?', fn: () => this.gift('Nee joh. Dromen zijn boven. Hier kun je gewoon jezelf zijn.') }, { label: 'Doe mij een biertje', fn: () => this.gift('Kijk, die hoort hier. Neem er zoveel als je wilt, je krijgt er nergens last van.') }]);
+    const g = this.g, m = this.s; m.pub = true; this.ask('Toon', 'Daar is hij! Welkom in De Gouden Puntmuts, Frans. Hier staat de klok stil, heb je geen bereik en is alles gratis.', [{ label: 'Droom ik?', fn: () => this.gift('Nee joh. Dromen zijn boven. Hier kun je gewoon jezelf zijn.') }, { label: 'Doe mij een biertje', fn: () => this.gift('Kijk, die hoort hier. Neem er zoveel als je wilt, je krijgt er nergens last van.') }]);
   }
   gift(t) {
     const g = this.g, m = this.s; this.ask('Toon', `${t}\nEn deze is voor jou: de gouden puntmuts. Zolang je hem hebt, versta je Bertus altijd.`, [{ label: 'Opzetten!', fn: () => { m.muts = true; g.sound.sfx('quest'); g._confetti(); g._gain(20); g.saver.soon(); g.hud.say('Toon: Hij staat je goed! Boven gaat hij in je rugzak, en hier gaat hij vanzelf weer op. En kom straks even bij me aan de bar, ik wil je iets vragen.'); } }]);
@@ -159,9 +159,9 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
   }
   snack() { const g = this.g, s = g.state, first = !s.today.bal; g._work(1, 'eat', 'hand', () => { s.today.bal = 1; if (first) s.energy = Math.min(100, s.energy + 25); this.fun('hap'); g.hud.msg(first ? `${SNACK[0]}\nJe krijgt er 25 energie van.` : SNACK[1], 3.5); }); }
   talk(n) {
-    const g = this.g; g.sound.giggle(0.7); if (n === 'Kees') { this.ask(n, 'Hé, Hans! Kom zitten. Ik heb een heel schaakspel gesneden, met mutsen en al.', [{ label: 'Potje schaken!', fn: () => this.schaak() }, { label: 'Even kletsen', fn: () => this.chat(n) }, { label: 'Straks, Kees' }]); return; }
+    const g = this.g; g.sound.giggle(0.7); if (n === 'Kees') { this.ask(n, 'Hé, Frans! Kom zitten. Ik heb een heel schaakspel gesneden, met mutsen en al.', [{ label: 'Potje schaken!', fn: () => this.schaak() }, { label: 'Even kletsen', fn: () => this.chat(n) }, { label: 'Straks, Kees' }]); return; }
     if (n !== 'Toon' || this.deal.klaar) { this.chat(n); return; } if (!this.deal.open) { this.deal.begin(); return; }
-    this.ask(n, 'Zeg het eens, Hans.', [{ label: 'Even kletsen', fn: () => this.chat(n) }, { label: 'Over mijn wiet', fn: () => this.deal.keus() }, { label: 'Dag, Toon' }]);
+    this.ask(n, 'Zeg het eens, Frans.', [{ label: 'Even kletsen', fn: () => this.chat(n) }, { label: 'Over mijn wiet', fn: () => this.deal.keus() }, { label: 'Dag, Toon' }]);
   }
   praat(n) { return this.deal.klaar && NA[n] ? [...TALK[n], ...NA[n]] : TALK[n]; }
   volgende(n) { this.turn[n] = TALK[n].length; } // hebben ze genoeg wiet, dan begint hij daar het eerst over
@@ -170,7 +170,7 @@ leave() { const g = this.g; this.haze = 0; this.dance = 0; this.wordT = 0; this.
   schaak() {
     const g = this.g; (g.schaakspel ||= new Schaakspel(g)).start((u) => {
       if (!u) { if (g.state.schaakpartij) g.hud.msg('Kees laat de stukken staan. Je kunt later verder.', 3.5); return; } this.fun('schaak'); if (u.win) this.dance = 4;
-      g.hud.msg(u.kampioen ? 'De hele kroeg klapt. Hans is schaakkampioen van onder de grond!' : u.win ? `Gewonnen van ${u.naam}! Toon schrijft het op de lei.` : u.gelijk ? `Gelijkspel met ${u.naam}. Dat vraagt om een biertje.` : `${u.naam} wint. Geeft niks, hier kun je niet echt verliezen.`, 4);
+      g.hud.msg(u.kampioen ? 'De hele kroeg klapt. Frans is schaakkampioen van onder de grond!' : u.win ? `Gewonnen van ${u.naam}! Toon schrijft het op de lei.` : u.gelijk ? `Gelijkspel met ${u.naam}. Dat vraagt om een biertje.` : `${u.naam} wint. Geeft niks, hier kun je niet echt verliezen.`, 4);
     });
   }
   night() { this.haze = 0; return [this.henk.night()].filter(Boolean); }

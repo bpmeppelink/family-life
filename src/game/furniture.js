@@ -22,7 +22,7 @@ export function persian(wM, dM, base, dark, light, seed = 1) { // geknoopt tapij
         else if (q < 0.2) c = (Math.round(u) + Math.round(v)) % 2 ? L : H; else if (q < 0.3) c = D; else if (q < 0.52) c = (Math.round(u) + Math.round(v)) % 3 === 0 ? H : G; else if (q < 0.6) c = L; // medaillon
         else { const a = (Math.round(u) * 2 + Math.round(v) * 3) % 12, b = (Math.round(u) * 3 + 40 - Math.round(v) * 2) % 13; if (a === 0 && b < 7) c = H; else if (b === 0) c = G; else if (a === 5 && b === 4) c = L; }
       }
-      if (e > 0) c = mix(c, B, 0.38);        // zacht, zodat Hans en de meubels eruit springen
+      if (e > 0) c = mix(c, B, 0.38);        // zacht, zodat Frans en de meubels eruit springen
       const n = hash(x, y, seed); if (n < 0.14) c = mix(c, L, 0.12); else if (n > 0.9) c = mix(c, D, 0.12);
       if (y % 2) c = mix(c, D, 0.05); p.px(x, y, c);
     }

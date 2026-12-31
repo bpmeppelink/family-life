@@ -57,7 +57,7 @@ def peren():
 TORSO = [(50, 34), (90, 34), (92, 106), (48, 106)]
 def stof(v, m, kl, kreuk, dik=3.4, zaad=1): # stof met plooien
     n = korrel(v, 9, 9, zaad); p = np.sin(v.xx * .34 + v.yy * .16 + n * 9) * np.clip(korrel(v, 6, 6, zaad + 1) * 2 + .5, 0, 1); v.leg(m, kl, np.clip(v.bolling(m, dik) * .75 + p * kreuk + n * kreuk, -1, .8))
-def ruit(u, w): # de blauwe ruit van Hans
+def ruit(u, w): # de blauwe ruit van Frans
     a, b = (u % 15) < 5.4, (w % 15) < 5.4; r, q = np.abs(u % 15 - 10.2) < .7, np.abs(w % 15 - 10.2) < .7; k = np.zeros(u.shape + (3,)); k[:] = hx('#3454a0'); k[a ^ b] = hx('#7c8cc8'); k[a & b] = hx('#f0e8f0'); k[r | q] = hx('#cc4454'); return k
 def kleed(soort):
     v = Verf(140, 140); X, Y = v.xx, v.yy

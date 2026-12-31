@@ -1,4 +1,4 @@
-# Tekent de kleren uit de winkel over het grote plaatje van Hans: hetzelfde hoofd, andere kleren (src/game/kleren.js heeft het kleine poppetje).
+# Tekent de kleren uit de winkel over het grote plaatje van Frans: hetzelfde hoofd, andere kleren (src/game/kleren.js heeft het kleine poppetje).
 # Per pak in src/images/hans/pak: <pak>.webp = portret, <pak>-los.webp = zonder achtergrond, en van allebei een -kus na een bezoek aan Patricia.
 # Gebruik: python3 scripts/outfits.py [pak,pak]
 import os, sys
@@ -85,7 +85,7 @@ def ruimte(s):
 PAKKEN = dict(rood=rood, geel=geel, zwart=zwart, cowboy=cowboy, avontuur=avontuur, kerst=kerst, ruimte=ruimte)
 if __name__ == '__main__':
     for n in sys.argv[1].split(',') if len(sys.argv) > 1 else PAKKEN:
-        for kus, bron, kaart in (('', 'src/images/hans/los.webp', 'src/images/hans.webp'), ('-kus', 'src/images/hans/los-kus.webp', 'src/images/hans/portret-kus.webp')):
+        for kus, bron, kaart in (('', 'src/images/hans/los.webp', 'src/images/frans.webp'), ('-kus', 'src/images/hans/los-kus.webp', 'src/images/hans/portret-kus.webp')):
             s = Pak(bron); s.kop = (s.al > 0) & s.vlak(hoofd); PAKKEN[n](s); s.omlijn(); im = s.img(); im.save(f'{UIT}/{n}{kus}-los.webp', quality=84, method=6)
             big = im.resize((round(W * K), round(H * K)), Image.LANCZOS); c = Image.open(kaart).convert('RGBA'); c.alpha_composite(big, ((c.width - big.width) // 2 + 4, c.height - big.height + 14), (0, 0)); c.convert('RGB').save(f'{UIT}/{n}{kus}.webp', quality=82, method=6)
     print(sum(os.path.getsize(f'{UIT}/{f}') for f in os.listdir(UIT)) // 1024, 'kB')

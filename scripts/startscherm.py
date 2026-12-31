@@ -1,4 +1,4 @@
-# Het startscherm: zomeravond bij het huis, met de kerk en de molen van het dorp, de moestuin en Hans bij het hek.
+# Het startscherm: zomeravond bij het huis, met de kerk en de molen van het dorp, de moestuin en Frans bij het hek.
 # Gebruik: python3 scripts/startscherm.py. Het logo komt uit scripts/logo.py. Het eerste argument (vroeger het lettertype) wordt niet meer gebruikt.
 import sys
 from kunst import *
@@ -45,7 +45,7 @@ GR = ['#143428', '#1f4c2c', '#34692f', '#568838', '#86a43c', '#c4bc4c', '#f8dc78
 d.zet(m, d.trap(.34 + zl * .52 - dp * .12 + (d.ruis(60, 5, 8, 3) - .5) * .35 + (d.ruis(2.4, 2, 9) - .5) * (.12 + dp * .32), GR, .8))
 def sloot(y0, dik, buig):
     c = y0 + np.sin(xx / 90 + buig) * 3 + (xx - 300) * .012 * buig; m = (yy >= c) & (yy < c + dik); d.zet(m, d.trap(.3 + np.clip(1 - np.abs(xx - ZON[0] - (yy - c) * 3) / 150, 0, 1) * .75 + (d.ruis(14, 1, 5) - .5) * .4, ['#50408c', '#94589c', '#e07c88', '#fcac78', '#ffdc90', '#fffbdc'])); d.zet((yy >= c - 2) & (yy < c), '#28502c'); d.zet((yy >= c + dik) & (yy < c + dik + 1), '#e4cc68')
-sloot(HZ + 14, 3, .4); sloot(HZ + 34, 6, -.7); br = np.clip((xx - 425) / 60, 0, 1); br = br * br * (3 - 2 * br); sloot(HZ + 74 + br * 15, 10 + br * 19, .5) # de voorste wordt rechts breed: de zon spiegelt er goud in, achter Hans en Sabina
+sloot(HZ + 14, 3, .4); sloot(HZ + 34, 6, -.7); br = np.clip((xx - 425) / 60, 0, 1); br = br * br * (3 - 2 * br); sloot(HZ + 74 + br * 15, 10 + br * 19, .5) # de voorste wordt rechts breed: de zon spiegelt er goud in, achter Frans en Sabina
 c = HZ + 74 + br * 15 + np.sin(xx / 90 + .5) * 3 + (xx - 300) * .006; water = (yy >= c) & (yy < c + 10 + br * 19); g = np.random.default_rng(6)
 for i in range(46): # rimpels, naar voren toe langer
     x, k = 452 + g.random() * 110, g.random(); y = 322 + k * 30; q = water & (np.abs(yy - round(y)) < .5) & (np.abs(xx - x) < 3 + k * 8); d.zet(q, ['#e88c70', '#f4b078', '#b8709c'][i % 3], .85)
@@ -165,7 +165,7 @@ for i in range(30):
     leg(loof(48, 34, kroon(24, 19, 21, 13, 6, i, .5), i + 40, bloei=[['#f8788c', '#ffc0b8'], ['#ffffff', '#fff0b0'], ['#a88cf0', '#dcc8ff'], ['#ffb040', '#ffe080']][i % 4], bl=.16), x, H - 21 + (i % 3) * 3)
 # avondkleur: iets warmer bij de zon, donkerder in de hoeken
 v = np.clip(np.hypot((xx - 480) / 620, (yy - 230) / 330) - .55, 0, 1); d.a *= (1 - np.floor(v * 9 + d.b * .8)[..., None] / 9 * .55); d.gloed(*ZON, 260, '#3c1c08', .55, 7)
-# Hans en Sabina, hele figuren op schaal met de deuren (startpaar.py)
+# Frans en Sabina, hele figuren op schaal met de deuren (startpaar.py)
 wie = sys.argv[2] if len(sys.argv) > 2 else 'rug'; q = startpaar.PAAR[wie]()
 if wie == 'rug': # vooraan in de tuin, dichter bij ons dan de gevel en dus een kwart groter
     d.gloed(518, 372, 96, '#6c4418', .62, 6); d.zet(d.el(522, 415, 66, 6), '#0c2420', .55); leg(q, 519 - q.w / 2, 422 - q.h)

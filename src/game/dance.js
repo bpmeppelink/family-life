@@ -1,4 +1,4 @@
-// Dansen bij buurvrouw Patricia: schuif Hans met je vinger heen en weer en blijf in het licht van de spot, dat op de maat over de vloer zwaait.
+// Dansen bij buurvrouw Patricia: schuif Frans met je vinger heen en weer en blijf in het licht van de spot, dat op de maat over de vloer zwaait.
 import { canvas, Pen, rng } from './pix.js';
 import { MiniGames } from './minigames.js';
 import { lights, discoBall, dither, GLOW } from './partyart.js';
@@ -35,7 +35,7 @@ Object.assign(MiniGames.prototype, {
       if (bt !== G.bt && bt >= -4 && t < end) {
         G.bt = bt; const n = ((bt % 4) + 4) % 4; if (snd) { snd.note('drums', 0, 'k', 0.5); if (n % 2) snd.note('drums', 0, 's', hit ? 0.5 : 0.25); snd.note('gitaar', [110, 110, 130.8, 98][((bt >> 2) % 4 + 4) % 4] * (n % 2 ? 2 : 1), 'bas', 0.55); }
         G.half = t + beat / 2; if (play && hit) this.puff(G.x, FEET - 2, [GLOW[b % 5][0], '#ffffff'], 6, 60, 50, 2);
-        if (play && G.run > beat * 7.5) { G.run = 0; G.spin = 0.7; G.word = ['Lekker bezig!', 'Heupen los!', 'Wat een ritme!', 'Swingen, Hans!'][(b >> 3) % 4]; G.wordT = 1.1; this.sfx('pop'); }
+        if (play && G.run > beat * 7.5) { G.run = 0; G.spin = 0.7; G.word = ['Lekker bezig!', 'Heupen los!', 'Wat een ritme!', 'Swingen, Frans!'][(b >> 3) % 4]; G.wordT = 1.1; this.sfx('pop'); }
       }
       if (G.half && t > G.half) { G.half = 0; if (snd && t < end) snd.note('drums', 0, 'h', 0.7); }
       x.drawImage(ZAAL, 0, 0);
@@ -46,7 +46,7 @@ Object.assign(MiniGames.prototype, {
       // de spot, en een pijl naar waar hij heen gaat
       x.globalCompositeOperation = 'screen'; x.globalAlpha = hit ? 0.5 : 0.36; x.drawImage(cones[hit ? 1 : 0], Math.round(spot) - 48, 14); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
       P.rect(131, 12, 1, 14, '#241c2c'); x.drawImage(balls[Math.floor(t * 2) % 4], 123, 25);
-      // Patricia danst naast de spot mee, Hans waar je vinger is
+      // Patricia danst naast de spot mee, Frans waar je vinger is
       G.gx ??= spot + 36; const gx = G.gx += (Math.min(W - 18, spot + 36) - G.gx) * Math.min(1, dt * 7), pose = [1, 0, 2, 0, 3, 4, 5, 0][b % 8];
       G.spin = Math.max(0, G.spin - dt); const moving = Math.abs(G.v) > 26, him = G.spin ? 5 : moving ? (G.v < 0 ? 4 : 3) : hit ? [0, 1, 0, 2, 3, 4, 1, 2][b % 8] : 0, hop = !moving && hit && (t - lead) / beat % 1 < 0.3 ? 3 : 0;
       for (const a of [gx, G.x]) { x.globalAlpha = 0.45; P.ellipse(Math.round(a), FEET, 15, 3, '#1c1020'); x.globalAlpha = 1; }

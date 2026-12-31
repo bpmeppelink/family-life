@@ -37,7 +37,7 @@ Object.assign(PLANS, CAVE); // de spullen voor de mancave sta je ook voor te spa
 export const CAVE_KEYS = Object.keys(CAVE), ALL_KEYS = Object.keys(PLANS);
 export const OVEN = [8.8, 44.2], TUB = [11.7, 9.7];
 const GLASS = BEDS[1], inGlass = (x, y) => x >= GLASS[0] && x < GLASS[0] + 2 && y >= GLASS[1] && y < GLASS[1] + 2;
-const TUB_SAY = ['Aaah. Bubbels op precies de goede plek.', 'Hans sluit zijn ogen. Heel even bestaat er geen afwas.', 'Dit is het leven. Alleen een biertje ontbreekt nog.', 'Je vingers worden rimpelig. Dat hoort erbij.'];
+const TUB_SAY = ['Aaah. Bubbels op precies de goede plek.', 'Frans sluit zijn ogen. Heel even bestaat er geen afwas.', 'Dit is het leven. Alleen een biertje ontbreekt nog.', 'Je vingers worden rimpelig. Dat hoort erbij.'];
 
 const NAAM = { sproeier: 'een tuinsproeier', truus: 'een derde kip', maaier: 'een robotmaaier', disco: 'een lichtshow in de studio', oven: 'een pizzaoven', kas: 'een kas', keuken: 'een nieuwe keuken', hottub: 'een hottub' };
 
@@ -99,11 +99,11 @@ export class Projects {
       if (first) { s.energy = 100; s.happy = Math.min(100, s.happy + 20); g._gain(5); g.hud.msg('Je bent weer helemaal fit en je krijgt er een hartje bij.', 3); } else { s.happy = Math.min(100, s.happy + 2); g.hud.msg('Nog even nagenieten.', 2); }
     };
   }
-  // Hans in bad: alleen zijn hoofd en schouders komen boven het water uit
+  // Frans in bad: alleen zijn hoofd en schouders komen boven het water uit
   bather(sheet) {
     this.baths ||= new Map(); if (!this.baths.has(sheet)) this.baths.set(sheet, (() => { const c = canvas(18, 32), g = c.getContext('2d'); g.drawImage(sheet.downIdle, 0, 0, 18, 14, 0, 0, 18, 14); const r = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(x, y, w, h); }; r(5, 14, 8, 1, '#c88460'); r(2, 15, 14, 1, '#3c2418'); r(1, 16, 16, 14, '#3c2418'); r(3, 15, 12, 1, '#f4c09a'); r(2, 16, 14, 14, '#f0b48c'); r(3, 16, 4, 2, '#ffd8b8'); r(4, 21, 4, 1, '#d08c68'); r(10, 21, 4, 1, '#d08c68'); return c; })()); return this.baths.get(sheet);
   }
-  _busyWeeds() { // ligt er een klusje om onkruid te wieden, dan laat de maaier dat voor Hans staan
+  _busyWeeds() { // ligt er een klusje om onkruid te wieden, dan laat de maaier dat voor Frans staan
     const g = this.g, s = this.s, w = (t) => t && t.ev === 'weed'; return w(g.regina.cur) || w(g.regina.offer) || w(g.pat.cur) || w(g.pat.offer) || s.orders.some((o) => o.ev === 'weed' && o.have < o.n);
   }
   update(dt) {
@@ -133,7 +133,7 @@ export class Projects {
     }
     const dx = m.tx - m.x, dy = m.ty - m.y, d = Math.hypot(dx, dy), v = 13 * dt, p = g.player;
     if (d < 3) { if (m.w && !skip && s.chores.weeds.includes(m.w)) { const w = m.w; s.chores.weeds = s.chores.weeds.filter((q) => q !== w); for (let i = 0; i < 8; i++) g.particles.push({ x: w[0], y: w[1] - 3, vx: (Math.random() - 0.5) * 50, vy: -20 - Math.random() * 30, t: 0.5, c: i % 2 ? '#7a9a28' : '#a8c840' }); g.saver.soon(); } m.tx = 0; return; }
-    if (g.floorIdx === TUIN && Math.hypot(p.x - m.x, p.y - m.y) < 15 && (p.x - m.x) * dx + (p.y - m.y) * dy > 0) return; // even wachten tot Hans weg is
+    if (g.floorIdx === TUIN && Math.hypot(p.x - m.x, p.y - m.y) < 15 && (p.x - m.x) * dx + (p.y - m.y) * dy > 0) return; // even wachten tot Frans weg is
     const free = (x, y) => !inPlot(Math.floor(x / PPM), Math.floor((y - 2) / PPM)) && [-6, 0, 6].every((q) => g.floors[TUIN].isWalk(x + q, y));
     const nx = m.x + (dx / d) * v, ny = m.y + (dy / d) * v, sx = Math.sign(dx) * v, sy = Math.sign(dy) * v;
     if (free(nx, ny)) { m.x = nx; m.y = ny; } else if (free(m.x + sx, m.y)) m.x += sx; else if (free(m.x, m.y + sy)) m.y += sy; else { m.no = m.w; m.tx = 0; }

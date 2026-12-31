@@ -1,4 +1,4 @@
-// De telefoon van Hans: appjes, inkomende oproepen en videobellen. Alleen het uiterlijk; de gesprekken staan bij de personen zelf.
+// De telefoon van Frans: appjes, inkomende oproepen en videobellen. Alleen het uiterlijk; de gesprekken staan bij de personen zelf.
 import { portrait, hansFace } from './portraits.js';
 
 // pictogrammen uit kleine rasters: # = kleur, . = leeg

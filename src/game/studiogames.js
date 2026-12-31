@@ -59,7 +59,7 @@ Object.assign(MiniGames.prototype, {
       G.bob = Math.max(0, (G.bob || 0) - dt); const up = G.bob > 0 ? 3 : 0;
       x.save(); x.beginPath(); x.rect(0, 0, LX - 6, H); x.clip();
       for (let i = 0; i < 3; i++) { const a = Math.sin(t * (0.8 + i * 0.3) + i * 2) * 26; x.globalAlpha = 0.11; for (const w of [22, 14]) P.poly([[12 + i * 28, 0], [18 + i * 28, 0], [16 + w + i * 28 + a, 170], [14 - w + i * 28 + a, 170]], ['#ff60b0', '#60b0ff', '#ffe060'][i]); x.globalAlpha = 1; }
-      // Hans achter zijn instrument; hij veert mee op elke noot die je raakt
+      // Frans achter zijn instrument; hij veert mee op elke noot die je raakt
       const im = hansLoose(this.g.sheet === this.g.messy), iw = 88, ih = Math.round(iw * im.naturalHeight / im.naturalWidth) || 0, pit = Math.round(Math.sin(((t - lead) / beat) * Math.PI) * 1), hy = 164 - ih - up + pit, a = G.hit % 2, slag = G.bob > 0; x.globalAlpha = 0.35; P.ellipse(42, 168, 36, 6, '#000000'); x.globalAlpha = 1;
       x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; if (ih) x.drawImage(im, 42 - iw / 2, hy, iw, ih); x.restore();
       speel(x, 'piano', 2, 128); if (slag) P.rect(6 + (G.hit * 15) % 65, 137, 4, 13, '#ffe060'); speel(x, 'vuist', 14 + (G.hit * 5) % 12, 134 + (slag && a ? 2 : 0)); speel(x, 'vuist', 50 + (G.hit * 7) % 12, 134 + (slag && !a ? 2 : 0));

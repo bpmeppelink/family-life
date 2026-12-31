@@ -1,4 +1,4 @@
-# Hans, Patricia en de feestgasten van top tot teen, voor het dansen (dance.js) en het sluipen (dramagames.js).
+# Frans, Patricia en de feestgasten van top tot teen, voor het dansen (dance.js) en het sluipen (dramagames.js).
 # De hoofden zijn getekend (hoofden.py), in dezelfde streek als de rest. Gebruik: python3 scripts/spel_figuren.py
 from multiprocessing import Pool
 import hoofden

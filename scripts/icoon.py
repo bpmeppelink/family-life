@@ -60,7 +60,7 @@ def huisje(): # los huis van 94 breed, midden op x = 66
     for a in (x + 1, x + 13): d.rect(a, y + 9, 11, B - y - 9, '#2c7864'); d.rect(a, y + 9, 1, B - y - 9, '#74bc9c'); d.rect(a, y + 9, 11, 1, '#74bc9c'); m = (X >= a + 2) & (X < a + 9) & (Y >= y + 12) & (Y < y + 24); d.zet(m, d.trap(1 - (Y - y - 12) / 22, WARM)); d.rect(a + 2, y + 27, 7, 7, '#174c44')
     d.rect(x + 10, y + 24, 1, 4, '#ffe080'); d.rect(x + 14, y + 24, 1, 4, '#ffe080')
     return d
-def avond(): # Hans en Sabina op het bankje voor de zon, de titel in de avondlucht
+def avond(): # Frans en Sabina op het bankje voor de zon, de titel in de avondlucht
     d = Doek(N, N, '#000000'); X, Y = d.xx, d.yy; hz = 214; stralen(d, 144, 204, 15, ['#1c1f58', '#2c2c74', '#4c3890', '#7c4898', '#b85494', '#ec7484', '#fc9c70', '#fcc474', '#ffe49c'], .1)
     d.bol(144, 206, 46, 46, ['#ffd060', '#ffe890', '#fffbe0', '#ffffff'], None, 1.35); d.zet((Y > hz - 5 - d.ruis(14, 300, 8) * 8) & (Y < hz) & (np.abs(X - 144) > 46 - Y * 0), '#8c4870')
     d.zet(Y >= hz, d.trap(1.08 - np.abs(X - 144) / 135 + (d.ruis(22, 1.4, 5) - .5) * .5, ['#50408c', '#94589c', '#e07c88', '#fcac78', '#ffdc90', '#fffbdc'], .7)); d.zet(Y >= 244 + np.sin(X / 22) * 2, d.trap(.56 - np.abs(X - 144) / 330 + (d.ruis(3, 2, 9) - .5) * .7, GRAS, .7))

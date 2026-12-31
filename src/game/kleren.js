@@ -1,4 +1,4 @@
-// De kledingkast van Hans: wat hij kan dragen, hoe het er op het poppetje uitziet en wat het in de winkel kost.
+// De kledingkast van Frans: wat hij kan dragen, hoe het er op het poppetje uitziet en wat het in de winkel kost.
 import { makeSprite, canvas, Pen } from './pix.js';
 
 const SK = '#f4c09a', SKD = '#d4906e', SKL = '#ffd8b8';
@@ -95,9 +95,9 @@ export const OUTFITS = {
   rood: { name: 'Rood-zwarte ruit', price: 60, text: 'Stoer genoeg om een boom om te hakken. Dat hoeft niet, maar het kan.', sabine: 'Anita zegt dat er een houthakker in onze tuin staat. Een knappe.' },
   geel: { name: 'Geel-zwarte ruit', price: 60, text: 'Niemand loopt je meer voorbij. Bijen ook niet.', sabine: 'Is dat overhemd nieuw? Ik zie je hiervandaan bijna.' },
   zwart: { name: 'Zwarte blouse', price: 90, text: 'Voor als je er een beetje mysterieus uit wilt zien.', sabine: 'Een zwarte blouse? Gaan we uit, of is er iemand overleden?' },
-  cowboy: { name: 'Cowboypak', price: 300, level: 3, text: 'Met hoed, laarzen en een echte sheriffster. Zonder paard.', sabine: 'Howdy, Hans. De kippen zijn geen vee, dat weet je toch?' },
+  cowboy: { name: 'Cowboypak', price: 300, level: 3, text: 'Met hoed, laarzen en een echte sheriffster. Zonder paard.', sabine: 'Howdy, Frans. De kippen zijn geen vee, dat weet je toch?' },
   avontuur: { name: 'Avonturierspak', price: 450, level: 4, text: 'Leren jack, deukhoed en een schoudertas. Zonder slangen.', sabine: 'Als je toch op zoek bent naar verloren schatten: mijn oorbel ligt onder de bank.' },
-  kerst: { name: 'Kerstmanpak', price: 600, level: 5, text: 'Het hele jaar te dragen. Alleen in december kijkt niemand ervan op.', sabine: 'Hans, je hebt een baard OVER je baard. Ho ho ho.' },
+  kerst: { name: 'Kerstmanpak', price: 600, level: 5, text: 'Het hele jaar te dragen. Alleen in december kijkt niemand ervan op.', sabine: 'Frans, je hebt een baard OVER je baard. Ho ho ho.' },
   ruimte: { name: 'Ruimtepak', price: 1200, level: 6, text: 'Echt getest in de ruimte. Nou ja, in de bijkeuken.', sabine: 'Houston, we hebben een probleem. Mijn vriend wiedt onkruid in een ruimtepak.' },
 };
 export const OUTFIT_KEYS = Object.keys(OUTFITS);

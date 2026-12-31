@@ -1,5 +1,5 @@
-# Maakt de grote plaatjes van Hans uit het aangeleverde plaatje met zijn vijf aanzichten (doorzichtige achtergrond).
-# src/images/hans.webp = portret met de tuin erachter; hans/portret-kus.webp = hetzelfde na een bezoek aan Patricia;
+# Maakt de grote plaatjes van Frans uit het aangeleverde plaatje met zijn vijf aanzichten (doorzichtige achtergrond).
+# src/images/frans.webp = portret met de tuin erachter; hans/portret-kus.webp = hetzelfde na een bezoek aan Patricia;
 # hans/los.webp en hans/los-kus.webp = zonder achtergrond, voor in de spiegel. Het poppetje in sprites.js is met de hand nagetekend.
 # Gebruik: python3 scripts/hans.py <plaatje van 1344x756>
 import math, os, sys
@@ -34,7 +34,7 @@ def garden(): # tuin bij daglicht, in blokjes van 3
     return g.resize((W, H), Image.NEAREST)
 
 os.makedirs('src/images/hans', exist_ok=True)
-for im, card, loose in [(man, 'src/images/hans.webp', 'los'), (mess(man), 'src/images/hans/portret-kus.webp', 'los-kus')]:
+for im, card, loose in [(man, 'src/images/frans.webp', 'los'), (mess(man), 'src/images/hans/portret-kus.webp', 'los-kus')]:
     big = im.resize((round(im.width * K), round(im.height * K)), Image.LANCZOS); c = garden()
     c.alpha_composite(big, ((W - big.width) // 2 + 4, H - big.height + 14), (0, 0)) if big.height <= H + 14 else None
     c.convert('RGB').save(card, quality=90); im.save(f'src/images/hans/{loose}.webp', quality=90)

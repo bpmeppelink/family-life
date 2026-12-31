@@ -1,4 +1,4 @@
-// Het mailscherm: links de lijst, rechts het bericht met een groot portret. Je kiest een antwoord, Hans typt het en je krijgt meteen reactie.
+// Het mailscherm: links de lijst, rechts het bericht met een groot portret. Je kiest een antwoord, Frans typt het en je krijgt meteen reactie.
 // Draait binnen het venster van de minigames (minigames.js), zodat sterren, records en pauzeren vanzelf meedoen. Teksten: mailpost.js.
 import { MiniGames } from './minigames.js';
 import { POST, WIE } from './mailpost.js';
@@ -32,7 +32,7 @@ MiniGames.prototype.mail = function () {
   const teller = () => { const n = list.filter((q) => !q.klaar).length; return n ? `${n} ongelezen` : 'Alles gelezen'; };
   const teken = () => {
     const m = list[G.n];
-    el.innerHTML = `<div class="sch" style="background-image:url(${weiland})"><div class="ven"><div class="bar">${BRIEF}<span>Postvak van Hans</span><em>${teller()}</em><u></u><u></u><u class="r"></u></div>
+    el.innerHTML = `<div class="sch" style="background-image:url(${weiland})"><div class="ven"><div class="bar">${BRIEF}<span>Postvak van Frans</span><em>${teller()}</em><u></u><u></u><u class="r"></u></div>
       <div class="twee"><div class="lijst">${list.map(rij).join('')}</div><div class="blad">
         <div class="boven"><div class="kiek"><img src="${foto(m)}"></div><div class="tekst"><div class="kop"><b>${m.van}</b><small>${m.adres}</small></div><h4>${m.sub}</h4><p>${m.t}</p></div></div>
         <div class="onder"><div class="jij"><img src="${hansFace(g.sheet === g.messy)}"><b>Jij</b></div><div class="ant">${m.mix.map((q, i) => `<button data-o="${i}" ${q.uit ? 'disabled' : ''}>${q.l}</button>`).join('')}</div><button class="gooi" data-o="weg">${BAK}<span>Weg&shy;gooien</span></button></div>
@@ -56,7 +56,7 @@ MiniGames.prototype.mail = function () {
     }
     const q = m.mix[+k]; if (!q || q.uit) return; G.fase = 'typ'; G.snel = false; m.klaar = 'ja'; if (!m.kerk) G.pt += q.p; if (q.doe) q.doe(g); this.g.klik('kies', 2);
     const zeg = (t, x = '') => `<div class="jij"><img src="${hansFace(g.sheet === g.messy)}"><b>Jij</b></div><div class="zeg ${x}">${t}</div>`; $('.onder').innerHTML = `${zeg('')}<span class="pen"></span>`; let n = 0;
-    clearInterval(typ); typ = setInterval(() => { // Hans typt
+    clearInterval(typ); typ = setInterval(() => { // Frans typt
       if (this.game !== G) { clearInterval(typ); return; } n = G.snel ? q.l.length : n + 1; $('.zeg').textContent = q.l.slice(0, n); if (n % 2) this.sfx('type'); if (n < q.l.length) return;
       clearInterval(typ); G.fase = 'vlieg'; na(260, () => { $('.onder').dataset.zeg = zeg(q.l, 'weg'); $('.zeg').classList.add('weg'); $('.ven').insertAdjacentHTML('beforeend', `<div class="vlucht">${BRIEF}</div>`); this.sfx('dust'); na(620, () => { const f = $('.vlucht'); if (f) f.remove(); reactie(m, q.r, q.m || 'gewoon', m.soort === 'nep' ? 'OEI!' : ''); }); });
     }, 26);

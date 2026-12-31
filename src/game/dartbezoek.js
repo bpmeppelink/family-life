@@ -8,11 +8,11 @@ import { ST } from './studio.js';
 const STUDIO = 3, VAN = 20.25 * 60, TOT = 21.7 * 60, OM = 4;                // hoe laat hij kan komen (de band is dan weg), en om de hoeveel dagen
 const BIN = [9.3, 9.6], TAP = [3.4, 6.6], BORD = [19.6, 4.9], RS = 4, SPEED = 2.4; // de deur, de biertap, zijn plek bij het bord (m)
 const VRAAG = [
-  'Goedenavond, Hans. Ik hoorde dat jij een dartbord hebt gekocht. Op het gemeentehuis hing er ook een, tot ik de wethouder in zijn hoed gooide. Heb je zin in een potje?',
-  'Goedenavond, Hans. De vergadering was vanavond al na drie uur klaar. Nu heb ik ineens tijd over. Zullen we een potje darten?',
-  'Dag Hans. Ik heb thuis geoefend op de deur van de schuur. Mijn vrouw vroeg of ik dat voortaan bij jou wilde doen. Mag dat?',
+  'Goedenavond, Frans. Ik hoorde dat jij een dartbord hebt gekocht. Op het gemeentehuis hing er ook een, tot ik de wethouder in zijn hoed gooide. Heb je zin in een potje?',
+  'Goedenavond, Frans. De vergadering was vanavond al na drie uur klaar. Nu heb ik ineens tijd over. Zullen we een potje darten?',
+  'Dag Frans. Ik heb thuis geoefend op de deur van de schuur. Mijn vrouw vroeg of ik dat voortaan bij jou wilde doen. Mag dat?',
   'Goedenavond. Ik was op weg naar huis, maar mijn voeten gingen vanzelf naar jouw dartbord. Heb je even?',
-  'Dag Hans. Ik heb nieuwe pijlen gekocht. Ze zijn precies hetzelfde als de oude, want die bevielen goed. Zullen we ze proberen?',
+  'Dag Frans. Ik heb nieuwe pijlen gekocht. Ze zijn precies hetzelfde als de oude, want die bevielen goed. Zullen we ze proberen?',
 ];
 const JA = ['Kom maar mee', 'Gezellig, kom erin'], NEE = 'Vanavond niet';
 const BIER = [
@@ -21,9 +21,9 @@ const BIER = [
   'Zou ik weer een biertje mogen tappen? Ik weet nu waar de glazen staan.',
 ];
 const NA = {
-  wint: ['Ik heb gewonnen. Dat is me sinds de verkiezingen niet meer gebeurd. Dank je wel voor de gezellige avond, Hans.', 'Gewonnen! Ik vertel het morgen in de raad. Dan luisteren ze misschien eens naar me.'],
-  verliest: ['Je was te sterk voor me, Hans. Maar ik ben de hele partij wakker gebleven, en daar ben ik best trots op.', 'Goed gegooid, Hans. Ik ga thuis weer oefenen op de schuurdeur. Tot de volgende keer.'],
-  stop: ['Je hebt gelijk, het is mooi geweest. Mijn ogen vielen ook al een beetje dicht. Tot de volgende keer, Hans.'],
+  wint: ['Ik heb gewonnen. Dat is me sinds de verkiezingen niet meer gebeurd. Dank je wel voor de gezellige avond, Frans.', 'Gewonnen! Ik vertel het morgen in de raad. Dan luisteren ze misschien eens naar me.'],
+  verliest: ['Je was te sterk voor me, Frans. Maar ik ben de hele partij wakker gebleven, en daar ben ik best trots op.', 'Goed gegooid, Frans. Ik ga thuis weer oefenen op de schuurdeur. Tot de volgende keer.'],
+  stop: ['Je hebt gelijk, het is mooi geweest. Mijn ogen vielen ook al een beetje dicht. Tot de volgende keer, Frans.'],
 };
 const KLAAR = ['Ik sta klaar, hoor!', 'Neem de tijd.', 'Zzz... o, mijn beurt?', 'Wat een mooi bord.'];
 const om = (l, n) => l[n % l.length];
@@ -52,7 +52,7 @@ export class DartAvond {
   }
   binnen(n) {
     const g = this.g; this.r.mode = 'weg'; this.st = { doet: 'wacht', at: [...BIN], weg: [], bier: false, w: 0, back: true, zeg: 2 }; g.saver.soon(); g._goTo(STUDIO, 8.2, 9.0, 'up');
-    setTimeout(() => { if (!this.st) return; vertel(g, SHORT, this.m, [this.dorst || om(BIER, Math.min(n, 1) + (n > 1 ? 1 : 0)), { k: [['Ga je gang', ['Dank je wel, Hans. Eerst even schuin houden, en dan recht. Dat heb ik in een folder gelezen.'], { zet: ['bier', n + 1], weet: n ? null : 'Je liet hem in je studio zelf een biertje tappen.' }], ['Liever niet', ['Dat begrijp ik heel goed. Dan neem ik een slokje uit mijn thermoskan.']]] }], () => [{ label: 'Tot zo bij het bord', fn: () => { const ja = (this.m.keus || {}).bier === n + 1; this.ga(ja ? TAP : BORD, ja ? 'tap' : 'klaar'); } }]); }, 1500);
+    setTimeout(() => { if (!this.st) return; vertel(g, SHORT, this.m, [this.dorst || om(BIER, Math.min(n, 1) + (n > 1 ? 1 : 0)), { k: [['Ga je gang', ['Dank je wel, Frans. Eerst even schuin houden, en dan recht. Dat heb ik in een folder gelezen.'], { zet: ['bier', n + 1], weet: n ? null : 'Je liet hem in je studio zelf een biertje tappen.' }], ['Liever niet', ['Dat begrijp ik heel goed. Dan neem ik een slokje uit mijn thermoskan.']]] }], () => [{ label: 'Tot zo bij het bord', fn: () => { const ja = (this.m.keus || {}).bier === n + 1; this.ga(ja ? TAP : BORD, ja ? 'tap' : 'klaar'); } }]); }, 1500);
   }
   // hoe ver het met zijn drinken is (bierhandel.js)
   get dorst() { const b = this.g.bier; return b.st.minder ? 'Eén biertje per avond, dat heb ik met mezelf afgesproken. Mag dat ene uit jouw tap komen?' : b.fase > 1 ? 'Ik had er thuis al een paar, maar van darten krijg je zo\'n dorst. Mag ik er zelf eentje tappen? Of twee?' : null; }
@@ -63,12 +63,12 @@ export class DartAvond {
       vertel(g, SHORT, this.m, [om(NA[k], n), ...(q.bier && !n ? ['En bedankt voor het biertje. Ik heb het glas netjes omgespoeld.'] : [])], () => this.slot(q));
     });
   }
-  slot(q) { const g = this.g; return [...g.bier.knop('d', () => vertel(g, SHORT, this.m, ['Dan ga ik nu echt naar huis, Hans.'], () => this.slot(q))), { label: `Welterusten, ${SHORT}`, fn: () => { q.bier = false; this.ga(BIN, 'uit'); g.saver.soon(); } }]; }
+  slot(q) { const g = this.g; return [...g.bier.knop('d', () => vertel(g, SHORT, this.m, ['Dan ga ik nu echt naar huis, Frans.'], () => this.slot(q))), { label: `Welterusten, ${SHORT}`, fn: () => { q.bier = false; this.ga(BIN, 'uit'); g.saver.soon(); } }]; }
   actions(add) { if (this.st && this.st.doet === 'klaar') { const f = () => this.spelen(); add(STUDIO, BORD, 1.5, `Darten met ${SHORT}`, f, 'hand', true); add(STUDIO, [18.35, 4.6], 1.1, `Darten met ${SHORT}`, f, 'hand', true); } }
   update(dt) {
     const q = this.st, g = this.g; if (!q) return; if (g.state.time > 23.5 * 60 && q.doet === 'klaar') { this.st = null; return; } q.w -= dt;
     if (q.doet === 'loopt') { let d = SPEED * dt; while (d > 0 && q.weg.length) { const [a, b] = q.weg[0], dx = a - q.at[0], dy = b - q.at[1], l = Math.hypot(dx, dy); if (l <= d) { q.at = [a, b]; q.weg.shift(); d -= l; } else { q.at = [q.at[0] + (dx / l) * d, q.at[1] + (dy / l) * d]; q.back = Math.abs(dy) > Math.abs(dx) ? dy < 0 : q.back && false; d = 0; } } if (!q.weg.length) { q.doet = q.dan; if (q.doet === 'uit') { this.st = null; return; } if (q.doet === 'tap') { q.tapt = 2.8; q.klok = 0; } } }
-    else if (q.doet === 'tap') { q.tapt -= dt; q.klok -= dt; if (q.klok <= 0 && g.floorIdx === STUDIO) { q.klok = 0.5; g.sound.sfx('water'); g.particles.push({ x: TAP[0] * PPM - 6, y: (TAP[1] - 1.2) * PPM, vx: -4, vy: -12, t: 0.5, c: '#ffe8a0' }); } if (q.tapt <= 0) { q.bier = true; if (g.floorIdx === STUDIO) g.sound.sfx('pop'); this.zeg('Proost, Hans!'); this.ga(BORD, 'klaar'); } }
+    else if (q.doet === 'tap') { q.tapt -= dt; q.klok -= dt; if (q.klok <= 0 && g.floorIdx === STUDIO) { q.klok = 0.5; g.sound.sfx('water'); g.particles.push({ x: TAP[0] * PPM - 6, y: (TAP[1] - 1.2) * PPM, vx: -4, vy: -12, t: 0.5, c: '#ffe8a0' }); } if (q.tapt <= 0) { q.bier = true; if (g.floorIdx === STUDIO) g.sound.sfx('pop'); this.zeg('Proost, Frans!'); this.ga(BORD, 'klaar'); } }
     else if (q.doet === 'klaar' && q.w < -4) this.zeg(om(KLAAR, q.i = (q.i ?? -1) + 1));
   }
   zeg(t) { this.st.word = t; this.st.w = 2.6; }

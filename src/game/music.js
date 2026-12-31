@@ -1,4 +1,4 @@
-// Muziek: het rustige stuk op het startscherm en als Hans binnen is (huis, zolder, studio), het vrolijke stuk buiten.
+// Muziek: het rustige stuk op het startscherm en als Frans binnen is (huis, zolder, studio), het vrolijke stuk buiten.
 // Beide stukken zijn voor dit spel geschreven. Ergens toch geen muziek? Zet BINNEN of BUITEN op false.
 export const BINNEN = true, BUITEN = true;
 const TRACKS = { binnen: new URL('../music/binnen.m4a', import.meta.url).href, buiten: new URL('../music/buiten.m4a', import.meta.url).href };

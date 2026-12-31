@@ -59,8 +59,8 @@ class Verf:
         return im.convert('RGB')
 def losportret(naam, punten, dr=62): # figuur uit een eigen portret, zonder achtergrond
     i = Image.open(f'src/images/{naam}.webp').convert('RGB'); m = i.copy(); [ImageDraw.floodfill(m, p, (255, 0, 255), thresh=dr) for p in punten]; q = np.array(m); al = ~((q[..., 0] == 255) & (q[..., 1] == 0) & (q[..., 2] == 255)); al = Image.fromarray((al * 255).astype('uint8')).filter(ImageFilter.MinFilter(13)).filter(ImageFilter.MaxFilter(11)); return i, al
-def hansuit(): # Hans: hoofd en hemd, uitgesneden met een vorm
-    i = Image.open('src/images/hans.webp').convert('RGB'); m = Image.new('L', i.size); d = ImageDraw.Draw(m); d.polygon(glad([(183, 42), (225, 50), (252, 88), (258, 130), (246, 172), (232, 205), (290, 232), (330, 262), (350, 330), (356, 440), (0, 440), (26, 330), (50, 258), (98, 226), (138, 208), (122, 172), (100, 136), (98, 98), (112, 66), (146, 46)], True), fill=255); return i, m
+def hansuit(): # Frans: hoofd en hemd, uitgesneden met een vorm
+    i = Image.open('src/images/frans.webp').convert('RGB'); m = Image.new('L', i.size); d = ImageDraw.Draw(m); d.polygon(glad([(183, 42), (225, 50), (252, 88), (258, 130), (246, 172), (232, 205), (290, 232), (330, 262), (350, 330), (356, 440), (0, 440), (26, 330), (50, 258), (98, 226), (138, 208), (122, 172), (100, 136), (98, 98), (112, 66), (146, 46)], True), fill=255); return i, m
 def inktrand(i, al, dik=5, kl=(22, 10, 30), pad=8): # zwarte omtrek, zoals op een echte speelplaat
     a = Image.new('L', (i.width + 2 * pad, i.height + pad)); a.paste(al, (pad, pad)); o = a.filter(ImageFilter.MaxFilter(2 * dik + 1)); q = Image.new('RGBA', a.size, (*kl, 0)); q.putalpha(o); b = Image.new('RGBA', a.size); b.paste(i.convert('RGB'), (pad, pad)); b.putalpha(a); q.alpha_composite(b); return q
 def wolk(v, x, y, r, vuur=True, zaad=0): # ontploffing of rook in strakke bollen

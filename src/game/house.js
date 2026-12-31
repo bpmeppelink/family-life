@@ -166,7 +166,7 @@ export function buildGround(f) {
   plant(houseplant('tall', 11, 0.95), 16.9, 31.7);
 
   // ---------- keuken: alles langs de muur, vrije vloer ervoor ----------
-  // e.nieuw = hoe het eruitziet als Hans de nieuwe keuken heeft gekocht (projects.js)
+  // e.nieuw = hoe het eruitziet als Frans de nieuwe keuken heeft gekocht (projects.js)
   const N = U.NIEUW, keuken = (e, nieuw) => { e.nieuw = nieuw; e.oud = e.img; };
   keuken(add(U.kitchenRun(4.6, 0.75, 12), 3.3, 28.6, [1, 27.6, 5.6, 28.55]), U.kitchenRun(4.6, 0.75, 12, N));
   keuken(add(U.cooker(), 2.9, 28.65, null, { base: 28.61 }), U.cooker(N));

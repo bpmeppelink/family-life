@@ -21,7 +21,7 @@ export class Brouwen {
     const g = this.g, b = this.b; if (b && b.n && g.floorIdx === STUDIO) this.e.img = BEELD[1 + (Math.floor(g.t * 2.2) % 2)];
     if ((b && !b.meld) || (!b && !g.land.akker) || !g.regina._calm()) return;
     if (b) { delete b.meld; g.hud.msg('Je bier is klaar! De flesjes staan bij de ketel in de studio.', 4); return; }
-    g.state.brouw = { n: 0, fles: 0 }; this.visuals(); g.saver.soon(); g.hud.say('Manny: Nu jij een echte akker hebt, Hans, heb ik iets voor je. Mijn oude brouwketel! Hij staat in je studio.\nMet gerst en hop brouw je er je eigen bier in. Het eerste flesje is voor mij, toch?');
+    g.state.brouw = { n: 0, fles: 0 }; this.visuals(); g.saver.soon(); g.hud.say('Manny: Nu jij een echte akker hebt, Frans, heb ik iets voor je. Mijn oude brouwketel! Hij staat in je studio.\nMet gerst en hop brouw je er je eigen bier in. Het eerste flesje is voor mij, toch?');
   }
   actions(add) {
     const b = this.b, g = this.g, s = g.state; if (!b) return;

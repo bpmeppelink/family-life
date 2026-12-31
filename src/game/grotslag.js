@@ -23,9 +23,9 @@ export class Slag {
     const a = this.t < UIT ? this.van - k * 0.4 * uit3(this.t / UIT) : tussen(this.van - k * 0.4, this.van + k * this.boog, this.ver) + k * 0.12 * Math.max(0, (this.t - UIT - ZWAAI) / 0.1 > 1 ? 1 : (this.t - UIT - ZWAAI) / 0.1), hx = Math.cos(a) * 6 + Math.cos(h) * 3, hy = -11 + Math.sin(a) * 4 + Math.sin(h) * 3;
     if (this.t < NA) return [a, hx, hy]; const q = (this.t - NA) / (TERUG - NA), e = q * q * (3 - 2 * q); return [draai(a, r, e), tussen(hx, rx, e), tussen(hy, ry, e)];
   }
-  // Hans stapt in de slag: even naar achteren en dan naar voren; alleen het plaatje schuift
+  // Frans stapt in de slag: even naar achteren en dan naar voren; alleen het plaatje schuift
   get stap() { if (!this.zwaait) return [0, 0]; const d = this.t < UIT ? -1.5 * this.t / UIT : tussen(-1.5, 4, this.ver) * (1 - Math.max(0, (this.t - 0.18) / (NA - 0.18))); return [Math.round(Math.cos(this.hoek) * d), Math.round(Math.sin(this.hoek) * d * 0.7)]; }
-  // bij de draai kijkt Hans even alle kanten op
+  // bij de draai kijkt Frans even alle kanten op
   kijk(dir) { if (!this.rond || !this.zwaait || this.ver <= 0 || this.ver > 0.97) return dir; const a = this.van + this.kant * this.boog * this.ver, x = Math.cos(a), y = Math.sin(a); return Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up'; }
 
   // ---------- de klap ----------
@@ -54,7 +54,7 @@ export class Slag {
   }
 
   // ---------- tekenen ----------
-  // Hans zijn arm en zwaard; px en py is de plek van zijn voeten op het scherm
+  // Frans zijn arm en zwaard; px en py is de plek van zijn voeten op het scherm
   arm(c, px, py, dir, scherp) {
     const [a, x, y] = this.stand(dir), [sx, sy] = this.stap, X = Math.round(px + sx), Y = Math.round(py + sy), hx = Math.round(x), hy = Math.round(y); let im = T.zwaard(a, scherp);
     if (this.zwaait && this.ver > 0 && this.ver < 0.93) im = this.wit(im);

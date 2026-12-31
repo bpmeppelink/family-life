@@ -83,7 +83,7 @@ export class Pooltafel {
     if (n === 'terug8') this.roep('De 8 komt terug op tafel', 1.6);
     if (n === 'einde') this.einde(d);
   }
-  // Hans draait zich alvast naar de makkelijkste bal toe
+  // Frans draait zich alvast naar de makkelijkste bal toe
   richtop() { const w = this.S.T.get(0); let b = null, m = 1e9; for (const q of this.S.T.ballen) if (q.op && q.n && this.S.mag(HANS, q.n)) { const d = Math.hypot(q.x - w.x, q.y - w.y); if (d < m) { m = d; b = q; } } if (b && w.op) this.hoek = Math.atan2(b.y - w.y, b.x - w.x) + 0.05; }
   einde({ wie, hoe }) {
     const S = this.S, q = this.g.score, s = this.s, win = wie === HANS; this.muziek(''); this.tekst = null;
@@ -188,7 +188,7 @@ export class Pooltafel {
   }
   rand(x, dt) {
     const S = this.S, k = this.ky, t = this.t, bh = S.klaar ? S.wint === HANS : S.beurt === HANS, st = this.gast ? poolstand(this.s, this.gast.k) : null;
-    this.kader(x, 'hans', this.li, k + 43, bh, dt, HANS); this.T(x, 'Hans', this.li, k + 136, 18, bh ? '#ffe058' : '#d8b890'); if (st) this.T(x, `${st[0]} - ${st[1]}`, this.li, k + 29, 22, '#ffffff');
+    this.kader(x, 'hans', this.li, k + 43, bh, dt, HANS); this.T(x, 'Frans', this.li, k + 136, 18, bh ? '#ffe058' : '#d8b890'); if (st) this.T(x, `${st[0]} - ${st[1]}`, this.li, k + 29, 22, '#ffffff');
     if (this.gast) { this.kader(x, this.gast.k, this.re, k + 43, !bh, dt, ANDER); this.T(x, this.gast.naam, this.re, k + 136, 18, !bh ? '#ffe058' : '#d8b890'); } else { this.plaat(x, this.re - 36, k + 40, 72, 62); this.T(x, `${S.beurten}`, this.re, k + 74, 30, '#ffffff'); this.T(x, S.beurten === 1 ? 'stoot' : 'stoten', this.re, k + 92, 15, '#d8b890'); }
     this.bak(x, HANS, this.bx + 4, k + 10); if (this.gast) this.bak(x, ANDER, this.bx + BW - 132, k + 10); this.krachtmeter(x); this.effect(x); this.wolk(x, dt);
     // midden boven: wat moet je doen

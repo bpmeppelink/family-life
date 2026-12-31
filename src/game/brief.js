@@ -25,7 +25,7 @@ function paste(text, z = 1) { // z = maat van de snippers; past de tekst niet, d
   }
   const url = c.toDataURL('image/jpeg', 0.92); if (ready) made[text] = url; return url;
 }
-// b = de brief uit het spel: n munten, pat = over Patricia, second = de tweede brief, weg = Hans heeft de afperser laten ontsnappen
+// b = de brief uit het spel: n munten, pat = over Patricia, second = de tweede brief, weg = Frans heeft de afperser laten ontsnappen
 export function letterPic(b) {
   if (!b.weg && !b.second && !b.pat && b.n === PRIJS) return echt; if (!paper.naturalWidth) return leeg;
   if (b.weg) return paste(`IK ZAG JE WEL ZITTEN. NU ${b.n} MUNTEN. ZELFDE BOOM. MORGEN VOOR MIDDERNACHT. EN BLIJF BINNEN.`);

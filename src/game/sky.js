@@ -36,7 +36,7 @@ const OUT = [[HOUSE_X + 28, FOOT - 6, 42, WARM], [HOUSE_X + 128, FOOT - 6, 42, W
 const IN_HOUSE = [[3.05, 3.4, 34, WARM], [5.95, 3.4, 34, WARM], [14.1, 4.0, 40, WARM], [15.3, 3.9, 26, [130, 180, 255]], [13.6, 27.6, 74, WARM], [16.7, 23.2, 50, WARM], [9.3, 7, 60, WARM], [9.2, 15, 60, WARM], [15, 15, 58, WARM], [2.9, 22, 56, WARM], [7.2, 17.6, 36, WHITE], [2.8, 14, 50, WHITE], [3.4, 28.6, 62, WARM], [7.2, 29.6, 56, WARM], [7.6, 22.6, 46, WARM], [14.4, 7.4, 40, WARM]];
 const IN_LOFT = [[4.2, 6, 62, WARM], [11.2, 6, 62, WARM], [7.8, 14, 58, WARM], [11, 12.4, 34, AMBER], [6.4, 21.4, 46, WARM], [8.2, 24, 56, WARM]];
 
-// verlichte ruiten van de achtergevel, als los object zodat Hans er gewoon voor kan staan
+// verlichte ruiten van de achtergevel, als los object zodat Frans er gewoon voor kan staan
 const litWindows = () => makeSprite(144, 66, (p) => {
   const pane = (x, y, w, h, cols, rows) => { const cw = w / cols, ch = h / rows; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) { const a = Math.round(x + i * cw) + 1, b = Math.round(y + j * ch) + 1, ww = Math.round(cw) - 2, hh = Math.round(ch) - 2; p.rect(a, b, ww, hh, '#f0a040'); p.rect(a, b, ww, Math.max(1, hh - 3), '#ffcc68'); p.rect(a + 1, b, Math.max(1, ww - 3), Math.max(1, hh >> 1), '#ffe8a0'); } };
   pane(20, 35, 16, 18, 2, 2); pane(119, 35, 16, 18, 2, 2); pane(68, 5, 11, 12, 2, 2); pane(87, 2, 17, 15, 2, 2);

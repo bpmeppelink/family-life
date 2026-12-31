@@ -1,6 +1,6 @@
 // Praten met dorpsgenoten: een houten venster onderin met links de tekst, letter voor letter en met een eigen stemgeluidje,
 // en rechts het portret met een naambordje. Staan er keuzes, dan verschijnen die onder de tekst zodra iemand is uitgepraat:
-// een blauw vak (zijn overhemd) met het gezicht van Hans en zijn antwoorden als tekstballonnetjes, zodat je ziet dat jij aan de beurt bent.
+// een blauw vak (zijn overhemd) met het gezicht van Frans en zijn antwoorden als tekstballonnetjes, zodat je ziet dat jij aan de beurt bent.
 // Elke tekst met het gezicht van iemand uit het Dorpsboek komt vanzelf in dit venster (zie ask() in menus.js en msg() in hud.js).
 import { makeSprite, canvas } from './pix.js';
 import { portrait, speaker, hansFace } from './portraits.js';
@@ -8,12 +8,12 @@ import { FOLK } from './dorpsboek.js';
 
 const TEMPO = 24; // milliseconden per letter
 // toonhoogte van de stem, per naam in het Dorpsboek (Hz)
-const STEM = { Hans: 210, Sabina: 390, Patricia: 340, Anita: 420, Manny: 150, 'Boer Henk': 125, 'Vader Wijwater': 165, 'Meneer Wong': 235, 'Agent Wiersma': 140, Bertus: 520, Sem: 560, 'Bakker Joost': 190, 'Juf Marloes': 440, 'Henny en Kakel': 760, Toon: 480, Knor: 300, Sjaan: 610, Kees: 500, Fenna: 580, Trui: 430, Noor: 520 };
+const STEM = { Frans: 210, Sabina: 390, Patricia: 340, Anita: 420, Manny: 150, 'Boer Henk': 125, 'Vader Wijwater': 165, 'Meneer Wong': 235, 'Agent Wiersma': 140, Bertus: 520, Sem: 560, 'Bakker Joost': 190, 'Juf Marloes': 440, 'Henny en Kakel': 760, Toon: 480, Knor: 300, Sjaan: 610, Kees: 500, Fenna: 580, Trui: 430, Noor: 520 };
 export const stem = (name) => STEM[name] || (/Dommelstra/.test(name) ? 135 : /Mensah/.test(name) ? 175 : /Robin/.test(name) ? 270 : 260);
 
 // bij welk plaatje hoort welke naam? null = geen persoon (eten, een brief, een kaart)
 const LOS = [hansFace(false), hansFace(true)];
-export function nameOf(src) { if (!src) return null; if (LOS.includes(src)) return 'Hans'; const f = FOLK.find((q) => portrait(q.id) === src); return f ? f.name : null; }
+export function nameOf(src) { if (!src) return null; if (LOS.includes(src)) return 'Frans'; const f = FOLK.find((q) => portrait(q.id) === src); return f ? f.name : null; }
 
 const VOOR = /^[A-Z][A-Za-z ]{1,30}?(?: (appt|belt))?: */; // "Patricia: ", "Sabina appt: "
 const VERTEL = /^(Je krijgt|Je wordt|Je hebt|Je haalt|En hij|[A-Z][a-z]+ (verslikt|knikt|mompelt))/;
@@ -26,12 +26,12 @@ export function pages(text, img = null) {
   }
   return out;
 }
-// hetzelfde voor berichten in de wachtrij: knip "Patricia: ...\nHans: ..." in losse berichten, de rest blijft zoals het was
+// hetzelfde voor berichten in de wachtrij: knip "Patricia: ...\nFrans: ..." in losse berichten, de rest blijft zoals het was
 export function split(text) {
   const out = []; let main = '';
   for (const line of String(text).split('\n')) {
-    const face = speaker(line), hans = out.length && /^Hans:/.test(out[out.length - 1]);
-    if (!out.length) { out.push(line); if (face && !/^Hans:/.test(line)) main = (VOOR.exec(line) || [''])[0].replace(/ (appt|belt)/, ''); } else if (face) out.push(line); else if (hans && main && !VERTEL.test(line)) out.push(`${main}${line}`); else out[out.length - 1] += `\n${line}`;
+    const face = speaker(line), hans = out.length && /^Frans:/.test(out[out.length - 1]);
+    if (!out.length) { out.push(line); if (face && !/^Frans:/.test(line)) main = (VOOR.exec(line) || [''])[0].replace(/ (appt|belt)/, ''); } else if (face) out.push(line); else if (hans && main && !VERTEL.test(line)) out.push(`${main}${line}`); else out[out.length - 1] += `\n${line}`;
   }
   return out;
 }

@@ -69,7 +69,7 @@ export class Reus {
     const g = this.g, s = g.state, k = t.crop, n = this.stuks(t), m = this.maat(t), nm = this.naam(t);
     g._work(0.8, 'pop', 'hand', () => {
       delete t.reus; g.farm.harvest(t.tx, t.ty); s.bag[k] = (s.bag[k] || 0) + n; g.drama.happy(2 + n * 2); for (let i = 0; i < n; i++) g._pop(t.tx, t.ty, k); g._gain(4 + n * 3); g._applyVisuals(); g.prog.ev('harvest', 1, k); this.s.top = Math.max(this.s.top || 0, m);
-      g.hud.msg(`Hans tilt met twee armen. De ${nm} was ${m} keer zo groot als normaal!\nJe krijgt ${amount(n, k)}.`, 4); this.oogst(k);
+      g.hud.msg(`Frans tilt met twee armen. De ${nm} was ${m} keer zo groot als normaal!\nJe krijgt ${amount(n, k)}.`, 4); this.oogst(k);
     });
   }
   // na elke oogst: van een eigen ras houd je zaad over, en de eerste keer ontdek je wat het kan
@@ -84,7 +84,7 @@ export class Reus {
     const t = this.tile; if (!t || t.reus.res !== 'wacht' || t.reus.uit !== undefined) return false;
     this.g.hud.mini.play('wacht', (n) => { t.reus.uit = n; done(); }, { plan: t.reus.plan || '', t }); return true;
   }
-  night() { // vlak voor de planten groeien; geeft terug wat Hans 's ochtends ziet
+  night() { // vlak voor de planten groeien; geeft terug wat Frans 's ochtends ziet
     const g = this.g, s = g.state, T = this.s, out = []; if (T.vlag > s.day) g.drama.happy(-3); this.moe = false; let t = this.tile;
     if (!t) {
       if (this.ster < 3) return out; t = [...g.farm.tiles.values()].filter((q) => q.crop && this.kan(q)).sort((a, b) => CROPS[b.crop].price - CROPS[a.crop].price)[0]; if (!t) return out;
@@ -120,29 +120,29 @@ export class Reus {
   // ================= de wedstrijd tegen boer Henk =================
   uitdaging() {
     const g = this.g, T = this.s, s = g.state, keer = T.keer || 0, d = g.drama; g.sound.sfx('bel');
-    d.scene(keer ? [['Henk', T.wint ? 'Zo, Hans. Die beker staat nog steeds in de verkeerde tuin. Ik wil hem terug.' : 'Zo, Hans. Durf je nog een keer tegen mij? Ik heb nieuwe mest. Je ruikt het vast al.'], ['Henk', `Over ${WACHT} dagen, bij jou in de tuin. De grootste groente wint.`]]
-      : [['Henk', 'Hans! Jij denkt dat je kunt tuinieren, hè? Ik win al elf jaar de prijs voor de grootste groente van Ezinge.'], ['Henk', 'Weet je hoe dat komt? Er doet nooit iemand anders mee. Dat noem ik respect.'], ['Henk', `Over ${WACHT} dagen komt Juf Marloes meten. Mijn pompoen tegen jouw grootste reus. Of durf je niet?`]],
+    d.scene(keer ? [['Henk', T.wint ? 'Zo, Frans. Die beker staat nog steeds in de verkeerde tuin. Ik wil hem terug.' : 'Zo, Frans. Durf je nog een keer tegen mij? Ik heb nieuwe mest. Je ruikt het vast al.'], ['Henk', `Over ${WACHT} dagen, bij jou in de tuin. De grootste groente wint.`]]
+      : [['Henk', 'Frans! Jij denkt dat je kunt tuinieren, hè? Ik win al elf jaar de prijs voor de grootste groente van Ezinge.'], ['Henk', 'Weet je hoe dat komt? Er doet nooit iemand anders mee. Dat noem ik respect.'], ['Henk', `Over ${WACHT} dagen komt Juf Marloes meten. Mijn pompoen tegen jouw grootste reus. Of durf je niet?`]],
     [{ label: 'Kom maar op!', fn: () => { T.keer = keer + 1; T.wed = { day: s.day + WACHT, henk: Math.min(20, 12 + 3 * (T.wint || 0)), vals: Math.random() < 0.6 ? 1 : 0 }; g.hud.say(`De wedstrijd is over ${WACHT} dagen. Zorg dat er dan een reuzengroente in je tuin staat.\nEn kijk uit voor laarzen, maat 46.`); g.saver.soon(); } }, { label: 'Nu even niet', fn: () => { T.vraag = s.day + 7; g.hud.say('Henk loopt lachend weg. Je hoort hem drie straten verder nog.'); g.saver.soon(); } }]);
   }
   betrapt() {
     const g = this.g, T = this.s, w = T.wed, d = g.drama, r = this.tile ? this.naam(this.tile) : 'reuzengroente', bier = w.betrapt === 'bier', klaar = (tekst) => { delete w.betrapt; g.hud.say(tekst); g.saver.soon(); };
-    d.scene([[bier ? 'Hans' : 'Henk', bier ? `Hé! Naast mijn ${r} ligt boer Henk te slapen, met takken in zijn haar en een zaag in zijn hand. Het bakje bier is leeg.` : 'Zet die lamp uit! Ik ben een struik. Ik sta hier al jaren.'], ['Henk', bier ? 'Hè? Waar ben ik? Dit is... slaapwandelen. Met een zaag. Dat komt voor in de familie.' : 'Goed. Ik ben geen struik. Dit is een zaag, ja. Zeg het alsjeblieft tegen niemand, Hans.']], [
-      { label: 'Ik houd mijn mond', fn: () => { w.schuld = 1; d.weet('Henk', 'Hans betrapte me met een zaag in zijn tuin. Hij zei niets. Ik sta bij hem in het krijt.'); klaar('Henk knikt en kijkt naar zijn laarzen.\nHenk: Dat vergeet ik niet. En dat komt van iemand die alles vergeet.'); } },
-      { label: 'Ik vertel het iedereen', fn: () => { w.vals = 0; w.henk -= 3; d.weet('Henk', 'Hans vertelde het hele dorp dat ik een struik was.'); klaar('Binnen een uur weet heel Ezinge het. Anita heeft er al een lied over.\nHenk durft nu niet meer vals te spelen.'); } },
+    d.scene([[bier ? 'Frans' : 'Henk', bier ? `Hé! Naast mijn ${r} ligt boer Henk te slapen, met takken in zijn haar en een zaag in zijn hand. Het bakje bier is leeg.` : 'Zet die lamp uit! Ik ben een struik. Ik sta hier al jaren.'], ['Henk', bier ? 'Hè? Waar ben ik? Dit is... slaapwandelen. Met een zaag. Dat komt voor in de familie.' : 'Goed. Ik ben geen struik. Dit is een zaag, ja. Zeg het alsjeblieft tegen niemand, Frans.']], [
+      { label: 'Ik houd mijn mond', fn: () => { w.schuld = 1; d.weet('Henk', 'Frans betrapte me met een zaag in zijn tuin. Hij zei niets. Ik sta bij hem in het krijt.'); klaar('Henk knikt en kijkt naar zijn laarzen.\nHenk: Dat vergeet ik niet. En dat komt van iemand die alles vergeet.'); } },
+      { label: 'Ik vertel het iedereen', fn: () => { w.vals = 0; w.henk -= 3; d.weet('Henk', 'Frans vertelde het hele dorp dat ik een struik was.'); klaar('Binnen een uur weet heel Ezinge het. Anita heeft er al een lied over.\nHenk durft nu niet meer vals te spelen.'); } },
       { label: 'Ik pak hem terug', fn: () => { w.terug = 1; w.henk -= 6; klaar(`Je sluipt naar de boerderij en neemt een flinke hap uit de pompoen van Henk. Hij smaakt naar mest.\nAls dat maar niet uitkomt.`); } }]);
   }
   keuring() {
     const g = this.g, T = this.s, w = T.wed, d = g.drama, t = this.tile, M = 'Marloes', zaagt = w.terug && Math.random() < 0.4, ik = t ? Math.max(1, this.maat(t) - (zaagt ? 3 : 0)) : 0, hij = Math.max(4, w.henk) + (w.vals ? 6 : 0);
-    if (!t) { d.scene([[M, 'Goedemiddag, Hans! Ik kom meten voor de wedstrijd. Waar staat jouw reus?'], [M, 'O. Je hebt er geen. Dan heeft Henk gewonnen, en dat ligt niet aan zijn pompoen.']], [{ label: 'Volgende keer beter', fn: () => this.verloren(w) }]); return; }
+    if (!t) { d.scene([[M, 'Goedemiddag, Frans! Ik kom meten voor de wedstrijd. Waar staat jouw reus?'], [M, 'O. Je hebt er geen. Dan heeft Henk gewonnen, en dat ligt niet aan zijn pompoen.']], [{ label: 'Volgende keer beter', fn: () => this.verloren(w) }]); return; }
     const raar = w.vals ? pick(['Gek. De pompoen van Henk piept zachtjes als de wind erlangs waait.', 'Gek. Ik tilde de pompoen van Henk met één hand op. Hij woog bijna niets.', 'Gek. Toen een kip tegen de pompoen van Henk aan liep, stuiterde ze terug.']) : pick(['Gek. De pompoen van Henk kraakt als je hem optilt. En Henk ook.', 'Gek. Er woont een worm in de pompoen van Henk. Ze groetten elkaar.', 'Gek. De pompoen van Henk ruikt naar scheerschuim. Henk zegt dat dat mest is.']);
-    const eind = (win, extra) => { g.hud.menus.ask(`${extra ? `${extra}\n` : ''}${win ? 'De beker voor de grootste groente van Ezinge gaat naar Hans!' : 'De winnaar is boer Henk. Hij huilt een beetje, maar dat is hooikoorts, zegt hij.'}`, [{ label: win ? 'Ja!' : 'Gefeliciteerd dan', fn: () => (win ? this.gewonnen(w) : this.verloren(w)) }], d.g.hud.menus.plaatje(`wie:${M}`)); };
-    d.scene([[M, 'Goedemiddag, Hans! Ik heb het meetlint van school bij me. Iedereen is er. Zelfs de burgemeester belde af.'], ...(zaagt ? [[M, 'Eerst iets vervelends. In de pompoen van Henk zit een hap, en ernaast lag jouw klomp. Dat kost je drie punten.']] : []), [M, `Jouw ${this.naam(t)} is ${ik} keer zo groot als normaal. De pompoen van Henk ${hij} keer.`], [M, raar]], [
-      { label: 'Henk speelt vals!', fn: () => { if (w.vals) { d.weet('Henk', 'Mijn pompoen was een skippybal. Hans zag het als enige.'); eind(true, 'Juf Marloes prikt met haar speld. PANG! De pompoen van Henk was een oranje geverfde skippybal.'); } else { d.weet('Henk', 'Hans noemde me een valsspeler, en deze keer was het eerlijk. Dat deed zeer.'); eind(ik - 3 >= hij, 'Juf Marloes prikt met haar speld. Er komt sap uit. De pompoen is echt! Voor die beschuldiging gaan er drie punten van jou af.'); } } },
+    const eind = (win, extra) => { g.hud.menus.ask(`${extra ? `${extra}\n` : ''}${win ? 'De beker voor de grootste groente van Ezinge gaat naar Frans!' : 'De winnaar is boer Henk. Hij huilt een beetje, maar dat is hooikoorts, zegt hij.'}`, [{ label: win ? 'Ja!' : 'Gefeliciteerd dan', fn: () => (win ? this.gewonnen(w) : this.verloren(w)) }], d.g.hud.menus.plaatje(`wie:${M}`)); };
+    d.scene([[M, 'Goedemiddag, Frans! Ik heb het meetlint van school bij me. Iedereen is er. Zelfs de burgemeester belde af.'], ...(zaagt ? [[M, 'Eerst iets vervelends. In de pompoen van Henk zit een hap, en ernaast lag jouw klomp. Dat kost je drie punten.']] : []), [M, `Jouw ${this.naam(t)} is ${ik} keer zo groot als normaal. De pompoen van Henk ${hij} keer.`], [M, raar]], [
+      { label: 'Henk speelt vals!', fn: () => { if (w.vals) { d.weet('Henk', 'Mijn pompoen was een skippybal. Frans zag het als enige.'); eind(true, 'Juf Marloes prikt met haar speld. PANG! De pompoen van Henk was een oranje geverfde skippybal.'); } else { d.weet('Henk', 'Frans noemde me een valsspeler, en deze keer was het eerlijk. Dat deed zeer.'); eind(ik - 3 >= hij, 'Juf Marloes prikt met haar speld. Er komt sap uit. De pompoen is echt! Voor die beschuldiging gaan er drie punten van jou af.'); } } },
       { label: 'Geef de uitslag maar', fn: () => eind(ik >= hij, w.vals && ik < hij ? 'Achter de rug van juf Marloes stopt Henk snel een fietspomp in zijn broekzak.' : '') }]);
   }
   slot() { const T = this.s; T.wed = null; T.vraag = this.g.state.day + RUST; this.g.saver.soon(); }
   gewonnen(w) {
-    const g = this.g, T = this.s; T.wint = (T.wint || 0) + 1; T.vlag = 0; T.wiedt = g.state.day + 7; this.slot(); g.drama.pay(PRIJS); g.drama.happy(20); g._confetti(); g.sound.sfx('quest'); g.drama.weet('Marloes', 'Hans had de grootste groente van Ezinge. De kinderen willen er nu ook een.');
+    const g = this.g, T = this.s; T.wint = (T.wint || 0) + 1; T.vlag = 0; T.wiedt = g.state.day + 7; this.slot(); g.drama.pay(PRIJS); g.drama.happy(20); g._confetti(); g.sound.sfx('quest'); g.drama.weet('Marloes', 'Frans had de grootste groente van Ezinge. De kinderen willen er nu ook een.');
     g.hud.say(`Je wint ${PRIJS} munten en de beker. Hij staat op je terras te blinken.\nHenk: Een man een man, een woord een woord. Ik wied een week lang jouw onkruid.${w.schuld ? ' En over die zaag hebben we het nooit meer.' : ''}`);
   }
   verloren(w) {

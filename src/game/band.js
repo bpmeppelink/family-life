@@ -1,4 +1,4 @@
-// Het bandje: Hans op gitaar, buurman Manny op drums en buurvrouw Anita op de piano. Elke middag oefenen ze in de studio.
+// Het bandje: Frans op gitaar, buurman Manny op drums en buurvrouw Anita op de piano. Elke middag oefenen ze in de studio.
 // Met genoeg sterren zijn ze klaar voor een optreden op het feest van Patricia. Loopt dat goed, dan hangt er een gouden plaat.
 import { PPM, makeSprite } from './pix.js';
 import { away } from './bezoek.js';
@@ -28,7 +28,7 @@ const extra = (p, id, pose, wear) => {
     R(2, 9, 2, 8, '#7c4428'); R(12, 9, 2, 8, '#54301c'); for (const [a, b] of [[2, 10], [3, 13], [2, 16], [12, 11], [13, 14]]) R(a, b, 1, 1, '#a8623c');
     R(3, -1, 10, 3, '#80848c'); R(2, 1, 12, 2, '#686c74'); R(4, -1, 6, 1, '#b4b8c0'); R(1, 2, 7, 1, '#4c5058'); R(6, 10, 4, 2, '#a87050'); R(7, 10, 2, 1, '#b05c48');
   } else { R(3, 0, 10, 2, '#eeeef4'); R(2, 1, 2, 6, '#dcdce4'); R(12, 1, 2, 6, '#b4b4c4'); }
-  if (wear === 'ruit') { for (const a of [5, 9]) R(a, 13, 1, 7, '#b8465c'); for (const b of [14, 18]) { R(4, b, 8, 1, '#b8465c'); R(5, b, 1, 1, '#f4dce4'); R(9, b, 1, 1, '#f4dce4'); } } // net zo'n blauwe ruit als Hans
+  if (wear === 'ruit') { for (const a of [5, 9]) R(a, 13, 1, 7, '#b8465c'); for (const b of [14, 18]) { R(4, b, 8, 1, '#b8465c'); R(5, b, 1, 1, '#f4dce4'); R(9, b, 1, 1, '#f4dce4'); } } // net zo'n blauwe ruit als Frans
   if (wear === 'trui') { R(4, 15, 8, 1, '#d84838'); R(4, 17, 8, 1, '#3c70b0'); }
   if (wear === 'glitter') for (const [a, b] of [[5, 13], [9, 14], [6, 16], [10, 17], [4, 18], [8, 19]]) R(a, b, 1, 1, '#ffffff');
   if (wear === 'gewoon' && id === 'anita') for (const [a, b] of [[5, 14], [9, 13], [7, 17], [10, 18], [5, 19]]) R(a, b, 1, 1, '#ecc864');
@@ -40,7 +40,7 @@ export const mate = (id, wear = 'gewoon') => cache[id + wear] ||= [0, 1, 2, 3].m
 const goldRecord = () => makeSprite(13, 17, (p) => { p.rect(0, 0, 13, 17, '#5a3018'); p.rect(1, 1, 11, 15, '#241828'); p.ellipse(6, 6, 5, 5, '#c88818'); p.ellipse(6, 6, 4, 4, '#ffd848'); p.ellipse(6, 6, 1, 1, '#a02828'); p.rect(3, 3, 2, 1, '#fffbd0'); p.rect(3, 13, 7, 2, '#f4ecd8'); p.rect(4, 14, 5, 1, '#8c7c60'); });
 
 // ---------- gesprekken ----------
-const NAMES = ['De Schuurdeuren', 'Hans en de Kippen', 'Puur Medicinaal'];
+const NAMES = ['De Schuurdeuren', 'Frans en de Kippen', 'Puur Medicinaal'];
 const STYLES = [{ label: 'Rock', say: 'Manny: Yes! Dan mag ik heel hard op dat grote ding slaan.' }, { label: 'Een smartlap', say: 'Anita: Heerlijk! Ik heb vast zakdoeken meegenomen.' }, { label: 'Disco', say: 'Anita: Disco! Daar heb ik mijn eerste man nog mee versierd. En mijn tweede.' }];
 const CLOTHES = [{ id: 'ruit', label: 'Ruitjeshemden', say: 'Manny: Nu zijn we net een drieling, man.' }, { id: 'trui', label: 'Gebreide truien', say: 'Anita: Ik heb ze al af! Ze kriebelen alleen een beetje.' }, { id: 'glitter', label: 'Glitters', say: 'Manny: Als ik beweeg, zie ik overal sterretjes. Of komt dat ergens anders van?' }];
 const AFTER = [
@@ -54,12 +54,12 @@ const CHAT = {
   anita: ['Ik heb vijftig jaar in het kerkkoor gezongen. Dit is veel leuker!', 'Neem een plakje cake, lieverd. Op een lege maag kun je geen gitaar spelen.', 'Let jij een beetje op Manny? Hij knikte net weg op de maat.', 'Mijn vingers zijn wat stijf, maar ze weten de weg nog.'],
 };
 const READY = ['Vanavond', 'Morgenavond', 'Overmorgen'], when = (n) => READY[n] || `Over ${n} dagen`;
-const INVITE = (n) => `Vanavond treedt ${n} op in mijn woonkamer! Ik zit op de eerste rij, Hans. Of op je schoot, als het vol is.`;
+const INVITE = (n) => `Vanavond treedt ${n} op in mijn woonkamer! Ik zit op de eerste rij, Frans. Of op je schoot, als het vol is.`;
 const SHOW = [
-  'Oei, Hans. Mijn man is er wakker van geworden, en die slaapt overal doorheen. Oefen nog een keer, dan mag je terugkomen.',
+  'Oei, Frans. Mijn man is er wakker van geworden, en die slaapt overal doorheen. Oefen nog een keer, dan mag je terugkomen.',
   'Het was een beetje rommelig, maar ik hou van een man die durft. Oefen nog een keer en maak het volgende keer af.',
   'Wat een optreden! Mijn gasten willen allemaal je handtekening. Ik weet al waar ik hem wil.',
-  'Ze gillen, ze huilen, ze zwaaien met hun sokken! Hans, ik tril nog helemaal na. Dat heeft mijn man nog nooit voor elkaar gekregen.',
+  'Ze gillen, ze huilen, ze zwaaien met hun sokken! Frans, ik tril nog helemaal na. Dat heeft mijn man nog nooit voor elkaar gekregen.',
 ];
 
 export class Band {
@@ -117,7 +117,7 @@ export class Band {
       const k = Object.keys(RECIPES).find((r) => s.bag[r]) || null, no = { label: 'Eerst spelen', fn: () => { this.sleepy = true; then('Manny: Oké, man. Maar als ik omval, was het de honger.'); } };
       return ask('Manny', 'Ik kan niet drummen met een lege maag, man. Heb je iets te eten voor me?', k ? [{ label: `Geef ${ITEMS[k].name.toLowerCase()}`, fn: () => { s.bag[k]--; if (!s.bag[k]) delete s.bag[k]; this.bonus = 1; plus(s, 3); then('Manny: Man, jij kunt koken! Nu ben ik wakker. Bijna.'); } }, no] : [no]);
     }
-    if (b.n === 4) return ask('Anita', 'Ik word een beetje zenuwachtig, Hans. Straks zit de hele buurt naar mijn vingers te kijken!', [{ label: 'Jij bent de beste van ons', fn: () => { plus(s, 3); then('Anita: Ach, lieverd. Dat zei mijn man ook altijd. Kom, we gaan ervoor!'); } }, { label: 'Kijk maar naar Manny', fn: () => then('Anita: Je hebt gelijk. Die merkt niet eens dat er publiek is.') }]);
+    if (b.n === 4) return ask('Anita', 'Ik word een beetje zenuwachtig, Frans. Straks zit de hele buurt naar mijn vingers te kijken!', [{ label: 'Jij bent de beste van ons', fn: () => { plus(s, 3); then('Anita: Ach, lieverd. Dat zei mijn man ook altijd. Kom, we gaan ervoor!'); } }, { label: 'Kijk maar naar Manny', fn: () => then('Anita: Je hebt gelijk. Die merkt niet eens dat er publiek is.') }]);
     return go();
   }
   play(fun) {

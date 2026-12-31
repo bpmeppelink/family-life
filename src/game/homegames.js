@@ -21,7 +21,7 @@ const layer = (draw) => { const c = canvas(W, H); draw(new Pen(c.getContext('2d'
 const text = (x, s, a, b, size, c, align = 'left') => { x.font = `${size}px "Jersey 15"`; x.textAlign = align; x.fillStyle = c; x.fillText(s, a, b); };
 
 // ---------- kledingstukken, plat op tafel (140 x 140, midden op 70,70) ----------
-const S = 140, CLOTHES = [{ k: 'hemd' }, { k: 'shirt' }, { k: 'broek', broek: true }]; // het ruitjeshemd van Hans, een T-shirt met een kip en een spijkerbroek
+const S = 140, CLOTHES = [{ k: 'hemd' }, { k: 'shirt' }, { k: 'broek', broek: true }]; // het ruitjeshemd van Frans, een T-shirt met een kip en een spijkerbroek
 const kleed = (k) => { const c = canvas(S, S); los(c.getContext('2d'), VLOS, VD[k], 0, 0); return c; };
 const FOLDS = [{ ax: 'x', at: 56, d: 1 }, { ax: 'x', at: 84, d: -1 }, { ax: 'y', at: 70, d: -1 }], FOLDS2 = [{ ax: 'x', at: 70, d: -1 }, { ax: 'y', at: 74, d: -1 }];
 

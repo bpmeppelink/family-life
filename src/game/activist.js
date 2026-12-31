@@ -18,9 +18,9 @@ const FIRST_DAY = 2, SPEED = 1.9, REST = 3, JOIN = 3, MARCH = 45, COINS = 2; // 
 const SIGN = [12.25, 28.9];
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
-// wat de demonstrant zegt, per antwoord van Hans wat hij terugzegt, en soms een reactie van iemand anders
+// wat de demonstrant zegt, per antwoord van Frans wat hij terugzegt, en soms een reactie van iemand anders
 const HELLO = [`Ik heb me nog niet eens voorgesteld! Ik ben ${P}, ik woon ook in het dorp. Je ziet me vaak met een bord of een vlag, want er is hier genoeg om voor op te komen.`, [
-  ['Aangenaam, ik ben Hans', 'Leuk je te ontmoeten, Hans! Als je iets wilt weten over bijen of over je afval, dan moet je bij mij zijn.'],
+  ['Aangenaam, ik ben Frans', 'Leuk je te ontmoeten, Frans! Als je iets wilt weten over bijen of over je afval, dan moet je bij mij zijn.'],
   ['Waar demonstreer je voor?', 'Voor het klimaat, voor de bijen en voor de bus. Vooral die bus is belangrijk, want zonder bus komen veel ouderen het dorp niet meer uit.']],
 `Sabina appt: Heb je ${P} ontmoet? Leuk mens! Hij heeft vorig jaar in zijn eentje het bushokje gered. Zet je wel de bakken goed?`];
 const TALKS = [
@@ -47,7 +47,7 @@ const TALKS = [
   ['Ik maak me zorgen over de bus. Hij rijdt nog maar twee keer per dag, en Anita moet er straks mee naar het ziekenhuis.', [
     ['Daar heb je gelijk in', 'Fijn dat je dat zegt. Ik ben het niet gewend dat iemand het meteen met me eens is. Ik had nog een hele uitleg klaar.'],
     ['Ik breng haar wel', 'Dat is lief van je, en dat zal ze fijn vinden. Maar er zijn nog meer mensen zonder auto, en die kun je niet allemaal brengen.']],
-  'Buurvrouw Anita: We hebben al driehonderd handtekeningen voor de bus, Hans! Bijna het hele dorp heeft getekend.'],
+  'Buurvrouw Anita: We hebben al driehonderd handtekeningen voor de bus, Frans! Bijna het hele dorp heeft getekend.'],
   ['Ik probeer een week te leven zonder plastic. Het is lastiger dan ik dacht, want in de winkel zit overal een zakje omheen.', [
     ['En brood dan?', 'Dat haal ik bij bakker Joost, met mijn eigen tas. Hij vindt het prima, want het scheelt hem ook weer zakken.'],
     ['Wil je wat eieren van mij?', 'Dat is aardig, maar ik eet geen eieren. Geef ze maar aan Anita, die bakt er weer een cake van.']]],
@@ -62,32 +62,32 @@ const TALKS = [
     ['Wat vind jij mooi?', 'Ik wil graag geel, maar een van mijn huisgenoten krijgt daar hoofdpijn van. Dus nu kijken we naar heel licht geel.'],
     ['Kun je niet stemmen?', 'Dat kan, maar dan is er altijd iemand die verliest. Wij praten liever door tot iedereen het een goed idee vindt.']]],
   ['Soms twijfel ik wel, hoor. Dan sta ik daar met mijn bord en dan vraag ik me af of het wel helpt.', [
-    ['Je hebt het bushokje gered', 'Ja, dat is waar. Als ik eraan twijfel, moet ik gewoon even langs dat bushokje lopen. Dank je, Hans.'],
+    ['Je hebt het bushokje gered', 'Ja, dat is waar. Als ik eraan twijfel, moet ik gewoon even langs dat bushokje lopen. Dank je, Frans.'],
     ['Waarom ga je dan door?', 'Omdat ik me nog slechter voel als ik niets doe. En ik kom op deze manier wel met iedereen aan de praat.']]],
   ['Ik heb Henk verteld dat hij Kwame met rust moet laten. Dat gemopper moet maar eens afgelopen zijn, vind ik.', [
     ['Wat vond Kwame daarvan?', 'Eerlijk gezegd ben ik vergeten dat aan hem te vragen. Dat had ik natuurlijk eerst moeten doen. Ik ga straks even langs.'],
     ['Goed dat je hem helpt', 'Dat wil ik graag, want hij hoort er gewoon bij. Al zegt hij zelf dat hij het prima alleen afkan met Henk.']],
   `Kwame: ${P} bedoelt het goed. Ik heb gezegd dat ik zelf wel met Henk praat, en toen hebben we samen een boterham gegeten.`],
 ];
-// ruzie met de pastoor: wat de demonstrant zegt, wat hij zegt, en de antwoorden als Hans kiest voor de demonstrant, voor hem of voor koffie
+// ruzie met de pastoor: wat de demonstrant zegt, wat hij zegt, en de antwoorden als Frans kiest voor de demonstrant, voor hem of voor koffie
 const CHURCH = [
-  ['Die kerk staat bijna de hele week leeg, en toch staat de verwarming aan. Leg er dan tenminste zonnepanelen op!', 'Wij krijgen ons licht al van boven, mijn kind.', ['Zie je wel, Hans snapt het! Als het licht toch van boven komt, dan kunnen we het net zo goed opvangen.', 'Ik snap best dat zo\'n oude kerk mooi moet blijven. Maar ik blijf erover beginnen, dat weet hij.', 'Goed idee, koffie. Ik zei net tegen hem dat we ook met de verwarming kunnen beginnen. Daar gaat hij over nadenken.']],
-  ['Jullie doen het wijwater in plastic flesjes. Dat is toch zonde van al dat plastic?', 'Over wat zonde is ga ik hier, en dit is er geen.', ['Dank je, Hans! Met glazen flesjes kan het ook, en die kun je gewoon weer vullen.', 'Vooruit, het zijn er ook niet zo veel. Maar ik ga ze na de dienst wel ophalen, voor de plasticbak.', 'Onder de koffie zei hij dat hij nog een kast vol glazen flesjes heeft. Die gaat hij weer gebruiken!']],
+  ['Die kerk staat bijna de hele week leeg, en toch staat de verwarming aan. Leg er dan tenminste zonnepanelen op!', 'Wij krijgen ons licht al van boven, mijn kind.', ['Zie je wel, Frans snapt het! Als het licht toch van boven komt, dan kunnen we het net zo goed opvangen.', 'Ik snap best dat zo\'n oude kerk mooi moet blijven. Maar ik blijf erover beginnen, dat weet hij.', 'Goed idee, koffie. Ik zei net tegen hem dat we ook met de verwarming kunnen beginnen. Daar gaat hij over nadenken.']],
+  ['Jullie doen het wijwater in plastic flesjes. Dat is toch zonde van al dat plastic?', 'Over wat zonde is ga ik hier, en dit is er geen.', ['Dank je, Frans! Met glazen flesjes kan het ook, en die kun je gewoon weer vullen.', 'Vooruit, het zijn er ook niet zo veel. Maar ik ga ze na de dienst wel ophalen, voor de plasticbak.', 'Onder de koffie zei hij dat hij nog een kast vol glazen flesjes heeft. Die gaat hij weer gebruiken!']],
   ['Iedereen moet erbij horen in dit dorp. Dat roep ik nu al jaren!', 'Heb je naaste lief. Dat roep ik al meer dan dertig jaar!', ['Wacht eens even. Als ik goed luister, dan zegt hij eigenlijk hetzelfde als ik.', 'Als ik goed luister, dan zeg ik eigenlijk hetzelfde als hij. Alleen gebruikt hij er een orgel bij.', 'We kwamen er bij de koffie achter dat we precies hetzelfde willen. Dat was even schrikken voor ons allebei.']],
-  ['Die klokken beginnen al om acht uur \'s ochtends te luiden. Mensen willen ook weleens uitslapen!', 'En jouw megafoon dan? Die hoor ik tot in de sacristie.', ['Dank je, Hans. Ik vraag niet of ze stoppen, alleen of het een uurtje later kan.', 'Daar heeft hij wel een punt. Ik zal de megafoon wat zachter zetten, dan mag hij zijn klokken houden.', 'We hebben iets afgesproken. Hij luidt op zaterdag wat later, en ik laat op zondag de megafoon thuis.']],
+  ['Die klokken beginnen al om acht uur \'s ochtends te luiden. Mensen willen ook weleens uitslapen!', 'En jouw megafoon dan? Die hoor ik tot in de sacristie.', ['Dank je, Frans. Ik vraag niet of ze stoppen, alleen of het een uurtje later kan.', 'Daar heeft hij wel een punt. Ik zal de megafoon wat zachter zetten, dan mag hij zijn klokken houden.', 'We hebben iets afgesproken. Hij luidt op zaterdag wat later, en ik laat op zondag de megafoon thuis.']],
 ];
 // ruzie met de politicus, op dezelfde manier; hij slaapt er half doorheen
 const COUNCIL = [
-  ['Ik wil dat het klimaat bovenaan de agenda komt te staan!', 'De agenda is al vol. We beginnen altijd met de opening, en die duurt een uur.', ['Hoor je dat? Hans is het met me eens. Dan zijn we al met zijn tweeën, en zo begint het altijd.', 'Een uur voor de opening! Dan begrijp ik wel waarom ze nooit aan het klimaat toekomen.', 'Hij is met het kopje in zijn hand weer in slaap gevallen. Maar hij heeft wel beloofd dat hij erover nadenkt.']],
+  ['Ik wil dat het klimaat bovenaan de agenda komt te staan!', 'De agenda is al vol. We beginnen altijd met de opening, en die duurt een uur.', ['Hoor je dat? Frans is het met me eens. Dan zijn we al met zijn tweeën, en zo begint het altijd.', 'Een uur voor de opening! Dan begrijp ik wel waarom ze nooit aan het klimaat toekomen.', 'Hij is met het kopje in zijn hand weer in slaap gevallen. Maar hij heeft wel beloofd dat hij erover nadenkt.']],
   ['Jullie heten Partij voor VERANDERING. Noem dan eens één ding dat je hebt veranderd!', 'Ik heb een keer een andere stropdas omgedaan.', ['Precies, dat bedoel ik nou. Een stropdas is geen verandering, daar heeft de bus niets aan.', 'Nou ja, je moet ergens beginnen. Dan vraag ik de volgende keer om een groene stropdas.', 'Bij de koffie zei hij dat hij de bus eigenlijk ook wel handig vindt. Dat had ik niet verwacht!']],
-  ['Hij wil dat alle heggen precies even hoog worden. Maar waar moeten de egels dan door?', 'Een egel kan daar een formulier voor invullen.', ['Dank je, Hans. Een egel heeft gewoon een gat onder in de heg nodig, geen formulier.', 'Goed, laat die heggen dan maar even hoog worden. Als er maar een gat onder zit voor de egels.', 'We zijn eruit! De heggen worden even hoog, en in elke heg komt onderaan een gat voor de egels.']],
-  ['Ik heb driehonderd handtekeningen opgehaald voor de bus. Daar moet je iets mee doen!', 'Dat heb ik ook gedaan. Ik heb ze op een nette stapel gelegd.', ['Dat helpt Anita niet als ze naar het ziekenhuis moet. Ik ben blij dat jij dat ook ziet, Hans.', 'Het is een nette stapel, dat moet ik toegeven. Maar je kunt er niet mee naar de stad.', 'Hij is de namen gaan lezen, en hij zag dat zijn eigen buurvrouw ook heeft getekend. Nu neemt hij de stapel mee naar de raad.']],
+  ['Hij wil dat alle heggen precies even hoog worden. Maar waar moeten de egels dan door?', 'Een egel kan daar een formulier voor invullen.', ['Dank je, Frans. Een egel heeft gewoon een gat onder in de heg nodig, geen formulier.', 'Goed, laat die heggen dan maar even hoog worden. Als er maar een gat onder zit voor de egels.', 'We zijn eruit! De heggen worden even hoog, en in elke heg komt onderaan een gat voor de egels.']],
+  ['Ik heb driehonderd handtekeningen opgehaald voor de bus. Daar moet je iets mee doen!', 'Dat heb ik ook gedaan. Ik heb ze op een nette stapel gelegd.', ['Dat helpt Anita niet als ze naar het ziekenhuis moet. Ik ben blij dat jij dat ook ziet, Frans.', 'Het is een nette stapel, dat moet ik toegeven. Maar je kunt er niet mee naar de stad.', 'Hij is de namen gaan lezen, en hij zag dat zijn eigen buurvrouw ook heeft getekend. Nu neemt hij de stapel mee naar de raad.']],
 ];
 // geroep over en weer als ze tegenover elkaar staan: [de demonstrant, pastoor]
 const SHOUT_CHURCH = [['Zonnepanelen op de kerk!', 'Eerst een nieuw dak!'], ['De aarde warmt op!', 'De koffie ook. Kom binnen!'], ['Weg met die klokken!', 'Weg met die megafoon!'], ['Kaarsen zijn fijnstof!', 'Kaarsen zijn sfeer!'], ['Ik bid niet!', 'Dan doe ik het voor je!']];
 const SHOUT_COUNCIL = [['Wakker worden! De aarde warmt op!', 'Zzz... lekker warm...'], ['Wij eisen actie!', 'Zzz... na de rondvraag...'], ['Red de bus!', 'Zzz... volgende halte...'], ['Weg met alle tegels!', 'Zzz... wie zijn regels?'], ['Verandering! Het staat op je bord!', 'Zzz... aanbieding...']];
-const SHOUT = ['Wat willen we? Compost!', 'Red de bij!', 'Wanneer willen we het? Nu!', 'Handen af van de bus!', 'Geen planeet B!', 'Meer bloemen, minder tegels!', 'Doppen erop laten, Hans!'];
-const BYE = ['Hou vol, Hans!', 'Vergeet je bakken niet!', 'Ik moet door, er is nog zoveel mis!', 'Samen sterk! Ook met z\'n tweeën!'];
+const SHOUT = ['Wat willen we? Compost!', 'Red de bij!', 'Wanneer willen we het? Nu!', 'Handen af van de bus!', 'Geen planeet B!', 'Meer bloemen, minder tegels!', 'Doppen erop laten, Frans!'];
+const BYE = ['Hou vol, Frans!', 'Vergeet je bakken niet!', 'Ik moet door, er is nog zoveel mis!', 'Samen sterk! Ook met z\'n tweeën!'];
 
 // afvalcontrole: wat het is, in welke bak het hoort, en wat de demonstrant erover zegt
 const BINS = ['Groenbak', 'Papier', 'Plastic', 'Restafval'];
@@ -99,7 +99,7 @@ const WASTE = [
 ];
 // samen demonstreren: wat er die middag gebeurde
 const DEMO = [
-  'Hans droeg het bord en NAAM droeg de megafoon. Jullie waren met z\'n tweeën. Dat is een verdubbeling, zei NAAM.',
+  'Frans droeg het bord en NAAM droeg de megafoon. Jullie waren met z\'n tweeën. Dat is een verdubbeling, zei NAAM.',
   'Het ging over de bus. De buschauffeur toeterde, Anita deelde krentenbollen uit en Sem riep heel hard: pizza!',
   'Jullie bord stond ondersteboven. Drie toeristen dachten dat het moderne kunst was en gaven twee euro.',
   'Halverwege begon het te waaien. De vlag won. Jullie zijn teruggevonden in het weiland van Henk, die thee inschonk en mopperde.',
@@ -108,8 +108,8 @@ const DEMO = [
 const JOINED = 'Echt waar? Nu zijn we een beweging! Jij wordt penningmeester. In de kas zit een knoop. En ik heb een bord met een bij voor in je tuin!';
 // De demonstrant merkt dingen op; [hoe de tekst begint, wat hij zegt]
 const NOTICE = {
-  stove: ['Er plakt een briefje op het raam. De lijm houdt niet.', ['Ik zie rook! Hout stoken is fijnstof, Hans.\nHans: Het is ook fijn.\nDat staat er anders niet voor!', 'Weer die kachel? Trek een trui aan! Ik heb er nog een, hij was vroeger een gordijn.', 'Mag ik heel even bij je kachel komen zitten? Alleen om te controleren. Ik heb koude voeten.']],
-  trash: ['Er gaat een deksel van de container open. Er zit een muts onder.', ['Netjes buiten gezet, Hans! Maar er zat een theezakje bij het papier.\nHans: Zit je daar al lang?\nSinds het ontbijt.', 'Ik heb je afval een cijfer gegeven: een acht min. Die min is voor het rietje.', 'Prachtig gescheiden! Ik heb er een foto van gemaakt voor mijn huisgenoten.']],
+  stove: ['Er plakt een briefje op het raam. De lijm houdt niet.', ['Ik zie rook! Hout stoken is fijnstof, Frans.\nFrans: Het is ook fijn.\nDat staat er anders niet voor!', 'Weer die kachel? Trek een trui aan! Ik heb er nog een, hij was vroeger een gordijn.', 'Mag ik heel even bij je kachel komen zitten? Alleen om te controleren. Ik heb koude voeten.']],
+  trash: ['Er gaat een deksel van de container open. Er zit een muts onder.', ['Netjes buiten gezet, Frans! Maar er zat een theezakje bij het papier.\nFrans: Zit je daar al lang?\nSinds het ontbijt.', 'Ik heb je afval een cijfer gegeven: een acht min. Die min is voor het rietje.', 'Prachtig gescheiden! Ik heb er een foto van gemaakt voor mijn huisgenoten.']],
 };
 
 export class Activist extends Bezoeker {
@@ -169,7 +169,7 @@ export class Activist extends Bezoeker {
     const go = (i, happy) => () => { m[f.key] = n + 1; m.ruzie = (m.ruzie || 0) + 1; this.done(happy); if (i === 2) g._hearts(g.player.x, g.player.y - 34); this.menu(r[i]); };
     this.ask(`${P}: ${a}\n${f.name}: ${b}`, [{ label: `${P} heeft gelijk`, fn: go(0, 3) }, { label: `${f.label} heeft gelijk`, fn: go(1, 3) }, { label: 'Ik zet koffie voor jullie', fn: go(2, 5) }]);
   }
-  // één ding tegelijk: de ene keer vraagt hij Hans mee naar de demonstratie, de andere keer helpt hij met het afval
+  // één ding tegelijk: de ene keer vraagt hij Frans mee naar de demonstratie, de andere keer helpt hij met het afval
   keuzes() {
     const s = this.g.state, m = this.s, demo = (m.n || 0) + (m.ruzie || 0) + (m.hfst || 0) > 0 && s.day - (m.demo || -9) >= REST;
     if (!m.bod || m.bod[0] !== s.day) m.bod = [s.day, demo && !(m.bod && m.bod[1] === 'demo') ? 'demo' : 'afval'];
@@ -204,7 +204,7 @@ export class Activist extends Bezoeker {
   }
   join() {
     const g = this.g, m = this.s;
-    this.ask(`Je liep nu al ${m.demos} keer mee, Hans. Kom je bij Ezinge Kan Groener? We zijn nu met één lid en een vlag.`, [
+    this.ask(`Je liep nu al ${m.demos} keer mee, Frans. Kom je bij Ezinge Kan Groener? We zijn nu met één lid en een vlag.`, [
       { label: 'Ik doe mee', fn: () => { m.lid = true; g.sound.sfx('quest'); g._confetti(); g.state.happy = Math.min(100, g.state.happy + 20); g.prog.xp(20); g.saver.soon(); g.hud.say(`${P}: ${JOINED}`); g.hud.say('Sabina appt: Penningmeester! Van een knoop! Ik ben trots op je, schat.\nJe krijgt een hartje.'); } },
       { label: 'Ik loop liever los mee', fn: () => g.hud.say(`${P}: Snap ik. Druk van bovenaf werkt niet. Ik vraag het je gewoon de volgende keer weer!`) }]);
   }

@@ -203,8 +203,8 @@ export class Farm {
       if (t.watered || t.wet) { ctx.fillStyle = 'rgba(160,200,255,0.35)'; ctx.fillRect(x + 3, y + 3, 2, 1); ctx.fillRect(x + 10, y + 9, 2, 1); }
     }
   }
-  // aim = het vak waar Hans naar kijkt: dat gewas krijgt een rand en komt voor de planten onder hem, zodat je ziet voor welke je staat.
-  // Staat Hans er zelf onder (onder = true), dan blijft hij voor de plant staan en loopt alleen de rand over hem heen. Zaadjes zijn te klein voor een rand, die houden het vierkante kader.
+  // aim = het vak waar Frans naar kijkt: dat gewas krijgt een rand en komt voor de planten onder hem, zodat je ziet voor welke je staat.
+  // Staat Frans er zelf onder (onder = true), dan blijft hij voor de plant staan en loopt alleen de rand over hem heen. Zaadjes zijn te klein voor een rand, die houden het vierkante kader.
   // dorst(t) = heeft deze plant water nodig? Dan licht hij zachtjes blauw op (gloed = hoe fel, 0 tot 1). De druppel erboven tekent index.js.
   actors(cx, cy, vw, vh, aim = null, rand = '#ffffff', onder = false, dorst = null, gloed = 0) {
     const out = [];

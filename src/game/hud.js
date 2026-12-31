@@ -247,7 +247,7 @@ export class Hud {
     this.wie = face ? nameOf(face) : null;
     if (name) { // iemand aan het woord: hetzelfde houten venster als bij een gesprek
       const m = /^[A-Z][A-Za-z ]{1,30}?(?: (appt|belt))?: */.exec(text), via = m && m[1]; text = m ? text.slice(m[0].length) : text; hz = stem(name); el.className = 'pr wood show';
-      el.innerHTML = `<div class="tx">${viaLine(via)}<span></span><span class="rest"></span></div>${wie(face === portrait('Hans') ? this.menus.portrait() : face, name)}`; [a, b] = el.querySelectorAll('.tx > span:not(.via)');
+      el.innerHTML = `<div class="tx">${viaLine(via)}<span></span><span class="rest"></span></div>${wie(face === portrait('Frans') ? this.menus.portrait() : face, name)}`; [a, b] = el.querySelectorAll('.tx > span:not(.via)');
     } else { a = document.createElement('span'); b = document.createElement('span'); b.className = 'rest'; el.replaceChildren(a, b); }
     let n = 0; this._skip = false; this._step = () => { this._skip = true; step(); };
     const step = () => {

@@ -21,23 +21,23 @@ const SLIPS = [
 ];
 // na een briefje van Patricia: er hoeft niks gebeurd te zijn, maar Sabina vraagt het toch even
 const RUMOURS = [
-  { q: 'Patricia stuurde me drie hartjes. Per ongeluk, zei ze. Weet jij daar iets van?', a: [['Dat doet ze bij iedereen', 'Dat is waar. Zelfs bij de postbode.', -4], ['Nee, hoezo?', 'Zomaar. Ik vraag het maar.', 3], ['Maar drie?', 'Hans!', 8]] },
-  { q: 'Anita zag Patricia naar je zwaaien. In haar badjas. Om drie uur \'s middags.', a: [['Ik zwaaide niet terug', 'Goed zo. Brave Hans.', -4], ['Het was ook warm', 'Het was twaalf graden.', 3], ['Die roze badjas?', 'Jij weet welke kleur hij heeft?', 8]] },
+  { q: 'Patricia stuurde me drie hartjes. Per ongeluk, zei ze. Weet jij daar iets van?', a: [['Dat doet ze bij iedereen', 'Dat is waar. Zelfs bij de postbode.', -4], ['Nee, hoezo?', 'Zomaar. Ik vraag het maar.', 3], ['Maar drie?', 'Frans!', 8]] },
+  { q: 'Anita zag Patricia naar je zwaaien. In haar badjas. Om drie uur \'s middags.', a: [['Ik zwaaide niet terug', 'Goed zo. Brave Frans.', -4], ['Het was ook warm', 'Het was twaalf graden.', 3], ['Die roze badjas?', 'Jij weet welke kleur hij heeft?', 8]] },
   { q: 'Je was wel erg lang bij Patricia, hoor ik. Moest ze soms ook gestofzuigd worden?', a: [['Ik bracht alleen iets langs', 'Ja, dat is ook zo. Jij helpt iedereen.', -4], ['Haar man was er ook bij', 'Haar man? Die zou toch gaan vissen?', 3], ['Ze heeft een dik tapijt', 'Daar wil ik niks over horen.', 8]] },
 ];
 const ANITA = { q: 'Dag lieverd. Ik zag Patricia bij je naar binnen gaan. Ze kwam zeker suiker lenen?', a: [['Wil je het stilhouden?', 'Ik zat te breien, ik heb niks gezien. Kom je gauw eens koffie drinken?', -12], ['Ze hielp met een klusje', 'Wat gezellig, samen klussen. Doe haar de groeten.', 0], ['Ja, suiker!', 'O, dan vraag ik Sabina wel even waar jullie de suiker hebben staan.', 8]] };
-const VIDEO = 'Ik wil je even zien, Hans. Zet je camera eens aan. Nu meteen.';
-const CLEAN = 'Daar ben je! En nog fris gewassen ook. Zie je wel, ik maak me druk om niks.', DIRTY = 'Hans... is dat lippenstift? En waarom zit je overhemd scheef dicht?', DARK = 'O. Nou, dan niet.';
-const SILENT = ['Je hebt mijn bericht gelezen, hoor. Ik zie twee blauwe vinkjes.', 'Geen antwoord is ook een antwoord, Hans.', 'Hallo? Is daar iemand? Of is daar juist te veel iemand?'];
+const VIDEO = 'Ik wil je even zien, Frans. Zet je camera eens aan. Nu meteen.';
+const CLEAN = 'Daar ben je! En nog fris gewassen ook. Zie je wel, ik maak me druk om niks.', DIRTY = 'Frans... is dat lippenstift? En waarom zit je overhemd scheef dicht?', DARK = 'O. Nou, dan niet.';
+const SILENT = ['Je hebt mijn bericht gelezen, hoor. Ik zie twee blauwe vinkjes.', 'Geen antwoord is ook een antwoord, Frans.', 'Hallo? Is daar iemand? Of is daar juist te veel iemand?'];
 const RIGHTS = ['Ja, dat was het. Ik geloof je.', 'O ja! Dat had je verteld.'];
 
 export const ENDS = {
-  trouw: { name: 'Trouwe Hans', hint: 'Zeg vijf keer achter elkaar nee tegen Patricia.', who: 'Sabina', text: 'Patricia heeft Sabina zelf geappt: "Vijf keer heb ik het geprobeerd en vijf keer zei hij nee. Hou die man goed vast." Sabina leest het bericht drie keer voor aan haar zus. Zo trots is ze nog nooit geweest.', happy: 50, quiet: 2 },
-  biecht: { name: 'Eerlijk duurt het langst', hint: 'Biecht het op voordat Sabina erachter komt.', who: 'Sabina', text: 'Hans vertelt alles, ook over de sokken. Het blijft heel lang stil. "Tien minuten?" vraagt Sabina dan. "Meer niet?" Ze is boos, maar ze moet ook een beetje lachen. Je krijgt nog een kans.', happy: -30, sorry: 2, quiet: 1, arg: 15 },
-  betrapt: { name: 'Op heterdaad betrapt', hint: 'Laat de argwaan helemaal vollopen en geef dan toe.', who: 'Sabina', text: 'Sabina had alles opgeschreven, met de tijden erbij. "Fijn dat je het toegeeft, Hans. Jammer dat het nu pas is." Patricia mag voorlopig niet meer langskomen en jij hebt heel wat goed te maken.', happy: -40, sorry: 4, quiet: 3, arg: 25 },
-  neus: { name: 'De langste neus van Ezinge', hint: 'Laat de argwaan helemaal vollopen en blijf dan liegen.', who: 'Sabina', text: '"De kat? Wij hebben geen kat, Hans." Sabina belt Patricia en samen nemen ze al je smoezen door. Daar zijn ze een uur mee bezig. Nu zijn ze allebei boos. Alleen de kippen praten nog met je.', happy: -60, sorry: 6, quiet: 4, arg: 35 },
+  trouw: { name: 'Trouwe Frans', hint: 'Zeg vijf keer achter elkaar nee tegen Patricia.', who: 'Sabina', text: 'Patricia heeft Sabina zelf geappt: "Vijf keer heb ik het geprobeerd en vijf keer zei hij nee. Hou die man goed vast." Sabina leest het bericht drie keer voor aan haar zus. Zo trots is ze nog nooit geweest.', happy: 50, quiet: 2 },
+  biecht: { name: 'Eerlijk duurt het langst', hint: 'Biecht het op voordat Sabina erachter komt.', who: 'Sabina', text: 'Frans vertelt alles, ook over de sokken. Het blijft heel lang stil. "Tien minuten?" vraagt Sabina dan. "Meer niet?" Ze is boos, maar ze moet ook een beetje lachen. Je krijgt nog een kans.', happy: -30, sorry: 2, quiet: 1, arg: 15 },
+  betrapt: { name: 'Op heterdaad betrapt', hint: 'Laat de argwaan helemaal vollopen en geef dan toe.', who: 'Sabina', text: 'Sabina had alles opgeschreven, met de tijden erbij. "Fijn dat je het toegeeft, Frans. Jammer dat het nu pas is." Patricia mag voorlopig niet meer langskomen en jij hebt heel wat goed te maken.', happy: -40, sorry: 4, quiet: 3, arg: 25 },
+  neus: { name: 'De langste neus van Ezinge', hint: 'Laat de argwaan helemaal vollopen en blijf dan liegen.', who: 'Sabina', text: '"De kat? Wij hebben geen kat, Frans." Sabina belt Patricia en samen nemen ze al je smoezen door. Daar zijn ze een uur mee bezig. Nu zijn ze allebei boos. Alleen de kippen praten nog met je.', happy: -60, sorry: 6, quiet: 4, arg: 35 },
   scheen: { name: 'Een blauwtje', hint: 'Kies voor Patricia als ze je laat kiezen.', who: 'Patricia', text: 'Patricia schrikt zich rot. "Bij mij wonen? Schat, ik heb al een man die op de bank ligt. Ik zocht iemand voor tien minuten!" De deur gaat dicht. Daar sta je, met je koffer en je tandenborstel.', happy: -30, quiet: 3 },
-  groepsapp: { name: 'De groepsapp', hint: 'Kies voor allebei als Patricia je laat kiezen.', who: 'Patricia', text: 'Patricia begint hard te lachen en laat haar telefoon zien. Er is een groepsapp: "Wat doet Hans nu weer?" Sabina zit erin, en Anita ook. Ze wisten alles al vanaf de eerste keer. Je krijgt strafklusjes.', happy: -10, sorry: 3, quiet: 1 },
+  groepsapp: { name: 'De groepsapp', hint: 'Kies voor allebei als Patricia je laat kiezen.', who: 'Patricia', text: 'Patricia begint hard te lachen en laat haar telefoon zien. Er is een groepsapp: "Wat doet Frans nu weer?" Sabina zit erin, en Anita ook. Ze wisten alles al vanaf de eerste keer. Je krijgt strafklusjes.', happy: -10, sorry: 3, quiet: 1 },
   geheim: { name: 'Zwijgen is goud', hint: 'Kies voor Sabina als Patricia je laat kiezen.', who: 'Patricia', text: '"Eerlijk is eerlijk, je hebt smaak," zegt Patricia. Ze geeft je een laatste kus op je wang en doet de deur zachtjes dicht. Sabina weet van niks. Ze vraagt zich alleen af waarom je ineens zo lief voor haar bent.', happy: 20, quiet: 2 },
 };
 export const END_KEYS = Object.keys(ENDS);
@@ -120,18 +120,18 @@ export class Secrets {
   made() {
     const s = this.s, g = this.g; if (!s.sorry) return; s.sorry--;
     if (s.sorry) { g.hud.say(`Sabina is nog steeds boos. Nog ${s.sorry === 1 ? 'één klusje' : `${s.sorry} klusjes`} en je hebt het goedgemaakt.`); return; }
-    g.state.happy = Math.min(100, g.state.happy + 40); g.sound.sfx('quest'); g._confetti(); g.hud.say('Sabina belt: Goed, Hans. Zand erover. Maar ik hou je in de gaten, hoor!\nJe hebt het goedgemaakt en krijgt twee hartjes.');
+    g.state.happy = Math.min(100, g.state.happy + 40); g.sound.sfx('quest'); g._confetti(); g.hud.say('Sabina belt: Goed, Frans. Zand erover. Maar ik hou je in de gaten, hoor!\nJe hebt het goedgemaakt en krijgt twee hartjes.');
   }
 
   // ---------- beslissende momenten ----------
   caught() {
     const g = this.g; g.sound.sfx('app'); const end = (id) => () => { this.s.next = id; };
-    g.hud.menus.ask('Sabina belt: Hans, we moeten praten. Ik heb al je smoezen naast elkaar gelegd en er klopt niks van. Is er iets tussen jou en Patricia?', [{ label: 'Ja. Het spijt me.', fn: end('betrapt') }, { label: 'Nee! Dat was de kat!', fn: end('neus') }], portrait('Sabina'));
+    g.hud.menus.ask('Sabina belt: Frans, we moeten praten. Ik heb al je smoezen naast elkaar gelegd en er klopt niks van. Is er iets tussen jou en Patricia?', [{ label: 'Ja. Het spijt me.', fn: end('betrapt') }, { label: 'Nee! Dat was de kat!', fn: end('neus') }], portrait('Sabina'));
     this.s.q = null;
   }
   choose() { // Patricia staat voor de deur en wil weten waar ze aan toe is
     const end = (id) => () => { this.s.next = id; };
-    this.g.hud.menus.ask('Patricia: Steeds maar tien minuten, Hans, en dan ren je weer naar huis. Ik wil het nu weten. Wordt het Sabina of ik?', [{ label: 'Ik kies Sabina', fn: end('geheim') }, { label: 'Ik kies jou', fn: end('scheen') }, { label: 'Jullie allebei?', fn: end('groepsapp') }], portrait('Patricia'));
+    this.g.hud.menus.ask('Patricia: Steeds maar tien minuten, Frans, en dan ren je weer naar huis. Ik wil het nu weten. Wordt het Sabina of ik?', [{ label: 'Ik kies Sabina', fn: end('geheim') }, { label: 'Ik kies jou', fn: end('scheen') }, { label: 'Jullie allebei?', fn: end('groepsapp') }], portrait('Patricia'));
   }
   confess() { this.g.hud.menus.ask('Wil je Sabina bellen en alles vertellen? Ze wordt vast boos, maar je hoeft dan niet meer te liegen.', [{ label: 'Ja, ik vertel alles', fn: () => { this.s.next = 'biecht'; } }, { label: 'Nog niet' }], portrait('Sabina')); }
   end(id) {

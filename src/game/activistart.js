@@ -23,5 +23,5 @@ export const activistSprite = ({ back = false, step = 0, talk = false, blink = f
   }
   R(5, 0, 7, 1, RAINBOW[0]); R(4, 1, 9, 1, RAINBOW[1]); R(4, 2, 9, 1, RAINBOW[2]); R(3, 3, 11, 1, RAINBOW[3]); R(3, 4, 11, 1, RAINBOW[4]); if (back) R(3, 5, 11, 1, RAINBOW[5]);
 });
-// het bordje dat Hans in zijn tuin krijgt als hij meedoet
+// het bordje dat Frans in zijn tuin krijgt als hij meedoet
 export const beeSign = () => makeSprite(17, 21, (p) => { p.rect(8, 11, 2, 10, '#a87440'); p.rect(0, 0, 17, 12, '#f8f0d8'); p.rect(0, 11, 17, 1, '#c8b890'); p.rect(5, 4, 7, 5, '#fcc830'); p.rect(7, 4, 1, 5, INK); p.rect(10, 4, 1, 5, INK); p.rect(6, 1, 3, 3, '#a8d8f0'); p.rect(9, 2, 3, 2, '#d0ecf8'); p.rect(4, 5, 1, 2, INK); });

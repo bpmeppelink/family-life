@@ -1,5 +1,5 @@
 // De agenda van het dorp: wie komt er vandaag langs? Hooguit drie bezoekers per dag, en nooit meer dan één tegelijk (bezoeker.js).
-// Een ritme van zes dagen. Meneer Wong staat er niet bij: die komt alleen als Hans iets bestelt.
+// Een ritme van zes dagen. Meneer Wong staat er niet bij: die komt alleen als Frans iets bestelt.
 const PLAN = [
   { pastoor: 1, activist: 'gras', buur: 1 },
   { pastoor: 1, henk: 1, kwame: 1 },
@@ -8,7 +8,7 @@ const PLAN = [
   { politicus: 1, henk: 1, buur: 1 },          // buur = een van de anderen (buren.js)
   { henk: 1, kwame: 1, activist: 'gras' },
 ];
-const START = { 1: { henk: 1 }, 2: { pastoor: 1, politicus: 1 }, 3: { activist: 'gras', henk: 1 }, 4: { pastoor: 1, politicus: 1, buur: 1 }, 5: { henk: 1, kwame: 1 } }; // de eerste week leert Hans iedereen rustig kennen
+const START = { 1: { henk: 1 }, 2: { pastoor: 1, politicus: 1 }, 3: { activist: 'gras', henk: 1 }, 4: { pastoor: 1, politicus: 1, buur: 1 }, 5: { henk: 1, kwame: 1 } }; // de eerste week leert Frans iedereen rustig kennen
 export const agenda = (day) => START[day] || PLAN[day % 6];
 // who komt vandaag, tenzij diegene even wegblijft (boos, ziek, in het ziekenhuis...). s.weg = { naam: eerste dag dat hij weer komt }
 export const away = (s, who) => (s.weg || {})[who] > s.day;

@@ -1,4 +1,4 @@
-// Wat Hans denkt als hij stoned is, per plek. Een gedachte komt pas terug als hij alle andere van die plek heeft gehad; dat wordt bewaard in state.gedacht.
+// Wat Frans denkt als hij stoned is, per plek. Een gedachte komt pas terug als hij alle andere van die plek heeft gehad; dat wordt bewaard in state.gedacht.
 // Hou ze kort (tot ongeveer 45 letters), anders past het wolkje niet. Nieuwe altijd achteraan een lijst zetten: de plek in de lijst is de sleutel.
 import { isWinter } from './kalender.js';
 
@@ -26,19 +26,19 @@ const L = {
   Zolderkamer: ['Ik sta nu op het hoofd van het huis.', 'Dit dak is een hoed voor ons allemaal.', 'De vogels lopen boven mijn gedachten.'],
   Studio: ['De stilte tussen de noten is ook van mij.', 'Een trommel is een tafel die terugpraat.', 'Een piano is een kast vol liedjes.', 'Zes snaren, en ik heb maar tien vingers.', 'Het bier luistert ook mee. Mooi publiek.'],
   start: ['Hé... de vloer ademt.', 'O. Daar is het.', 'Wauw. Kleuren.', 'Zo. Nu ben ik van fluweel.', 'Ho. Wie zette de wereld zachter?', 'Hihi. Ik voel mijn wenkbrauwen.', 'Daar gaan we. Heel... langzaam.', 'Alles heeft ineens een randje.'],
-  kroeg: ['Ik ben gewoon... Hans.', 'Een tafel is een vloer voor bier.', 'Wat zijn mijn handen groot hier.', 'Boven bestaat even niet.', 'Kabouters snappen het.', 'Hier ben ik eindelijk lang.', 'Een puntmuts is een hoed met een doel.', 'De klok staat stil. Ik ook. Wij snappen elkaar.', 'De haard vertelt een heel lang verhaal.', 'Onder de grond is ook gewoon ergens.', 'Eén bitterbal bevat alle bitterballen.'],
-  gegeten: ['Sabina appt: Waarom stuur jij mij een foto van een wortel?\nHans: Kijk dan hoe oranje hij is.', 'Sabina belt: Je praat zo langzaam. Gaat het wel?\nHans: Ik... heb... een kip geaaid.', 'Sabina appt: Je hebt me net elf hartjes en een pompoen gestuurd.\nHans: Zo voel ik me.', 'Sabina belt: Waar lach je zo om?\nHans: Zeg het woord "lepel" nog eens.', 'Sabina appt: Je stuurde net een spraakbericht van vier minuten. Ik hoor alleen kauwen.\nHans: Luister het af. Het einde is mooi.', 'Sabina belt: Waarom fluister je?\nHans: De kaas slaapt.'],
-  gerookt: ['Sabina appt: Ik zie op je foto alleen maar mist. Is het zo koud daar?\nHans: Nee hoor. Heel... zacht weer.', 'Sabina belt: Je hoest. Word je ziek?\nHans: Nee schat. Ik was de tuin aan het... inademen.', 'Sabina appt: Waarom heb je me een foto van een wolk gestuurd?\nHans: Die heb ik zelf gemaakt.', 'Sabina belt: Wat klink je ontspannen. Heb je gerust?\nHans: Ik heb heel hard naar een tegel gekeken.', 'Sabina appt: Je schrijft al een uur "aan het typen".\nHans: Ik zocht de h.', 'Sabina belt: Wat ruik ik toch steeds aan je truien?\nHans: Natuur, schat.'],
+  kroeg: ['Ik ben gewoon... Frans.', 'Een tafel is een vloer voor bier.', 'Wat zijn mijn handen groot hier.', 'Boven bestaat even niet.', 'Kabouters snappen het.', 'Hier ben ik eindelijk lang.', 'Een puntmuts is een hoed met een doel.', 'De klok staat stil. Ik ook. Wij snappen elkaar.', 'De haard vertelt een heel lang verhaal.', 'Onder de grond is ook gewoon ergens.', 'Eén bitterbal bevat alle bitterballen.'],
+  gegeten: ['Sabina appt: Waarom stuur jij mij een foto van een wortel?\nFrans: Kijk dan hoe oranje hij is.', 'Sabina belt: Je praat zo langzaam. Gaat het wel?\nFrans: Ik... heb... een kip geaaid.', 'Sabina appt: Je hebt me net elf hartjes en een pompoen gestuurd.\nFrans: Zo voel ik me.', 'Sabina belt: Waar lach je zo om?\nFrans: Zeg het woord "lepel" nog eens.', 'Sabina appt: Je stuurde net een spraakbericht van vier minuten. Ik hoor alleen kauwen.\nFrans: Luister het af. Het einde is mooi.', 'Sabina belt: Waarom fluister je?\nFrans: De kaas slaapt.'],
+  gerookt: ['Sabina appt: Ik zie op je foto alleen maar mist. Is het zo koud daar?\nFrans: Nee hoor. Heel... zacht weer.', 'Sabina belt: Je hoest. Word je ziek?\nFrans: Nee schat. Ik was de tuin aan het... inademen.', 'Sabina appt: Waarom heb je me een foto van een wolk gestuurd?\nFrans: Die heb ik zelf gemaakt.', 'Sabina belt: Wat klink je ontspannen. Heb je gerust?\nFrans: Ik heb heel hard naar een tegel gekeken.', 'Sabina appt: Je schrijft al een uur "aan het typen".\nFrans: Ik zocht de h.', 'Sabina belt: Wat ruik ik toch steeds aan je truien?\nFrans: Natuur, schat.'],
 };
 
-// kies uit deze lijsten iets wat Hans nog niet heeft gedacht, met de eerste lijsten vaker; is alles geweest, dan wat het langst geleden is
+// kies uit deze lijsten iets wat Frans nog niet heeft gedacht, met de eerste lijsten vaker; is alles geweest, dan wat het langst geleden is
 export function denk(s, lijsten) {
   const al = (s.gedacht ||= []), sleutels = (n) => (L[n] || []).map((_, i) => `${n}:${i}`), nieuw = lijsten.map((n) => sleutels(n).filter((k) => !al.includes(k))).filter((l) => l.length);
   let k; if (nieuw.length) { let i = 0; while (i < nieuw.length - 1 && Math.random() > 0.6) i++; k = nieuw[i][Math.floor(Math.random() * nieuw[i].length)]; }
   else { const oud = lijsten.flatMap(sleutels).sort((a, b) => al.indexOf(a) - al.indexOf(b)).slice(0, 3); k = oud[Math.floor(Math.random() * oud.length)]; al.splice(al.indexOf(k), 1); }
   al.push(k); const [n, i] = k.split(':'); return L[n][+i];
 }
-// de lijsten die passen bij waar Hans nu is, de meest eigen plek voorop
+// de lijsten die passen bij waar Frans nu is, de meest eigen plek voorop
 export function plek(g) {
   const s = g.state, h = s.time / 60;
   if (g.floorIdx === 0) return [...(g.weather.raining ? ['regen'] : []), ...(h >= 21 || h < 6 ? ['avond'] : []), 'buiten', ...(s.chickens.some(Boolean) ? ['kippen'] : []), ...(isWinter() ? ['winter'] : []), 'overal'];

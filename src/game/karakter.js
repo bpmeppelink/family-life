@@ -1,6 +1,6 @@
-// Twee oordelen over Hans, allebei af te leiden uit wat je doet:
+// Twee oordelen over Frans, allebei af te leiden uit wat je doet:
 // - het cijfer van Sabina: alleen wat zíj weet of vermoedt (klusjes, te laat, argwaan). Te zien in de rugzak, tabblad Sabina.
-// - de bijnaam in het dorp: wat Hans écht doet. Te zien bij Hans in het Dorpsboek, en dorpsgenoten beginnen er zelf over.
+// - de bijnaam in het dorp: wat Frans écht doet. Te zien bij Frans in het Dorpsboek, en dorpsgenoten beginnen er zelf over.
 // Een goede leugenaar kan dus een acht hebben. Het cijfer is geen aparte meter: het volgt uit de argwaan, het goedmaken en de klusjes.
 import { portrait, ACTIVIST, PASTOOR } from './portraits.js';
 import { SHORT as POL } from './politicusart.js';
@@ -24,27 +24,27 @@ const GOED = 8, ONVOLDOENDE = 5.5;
 const ZEGT = [ // vanaf dit cijfer
   [9.5, 'Een tien met een griffel, lieverd. Zelfs mijn moeder is om.'], [GOED, 'Ik ben trots op je. Maar dat plankje in de gang hangt er nog steeds niet.'],
   [6.5, 'Het gaat goed met ons. En het kan altijd nog een beetje beter.'], [ONVOLDOENDE, 'Net voldoende. Je doet je best, maar ik moet er wel om vragen.'],
-  [3.5, 'Dit is een onvoldoende, Hans. Ik mis je hulp, en ik mis jou.'], [0, 'Ik weet even niet wat ik met jou aan moet.'],
+  [3.5, 'Dit is een onvoldoende, Frans. Ik mis je hulp, en ik mis jou.'], [0, 'Ik weet even niet wat ik met jou aan moet.'],
 ];
 
 // ---------- de bijnaam ----------
-// soort: wat Hans het meest is. Het bijvoeglijk naamwoord gaat over de liefde en de eerlijkheid.
+// soort: wat Frans het meest is. Het bijvoeglijk naamwoord gaat over de liefde en de eerlijkheid.
 const NAMEN = { leugenaar: 'leugenaar', slof: 'sloddervos', klusser: 'klusser', held: 'dorpsheld', flap: 'flapuit', genieter: 'levensgenieter', buur: 'buurman' };
 const DREMPEL = 2.5;
 
 // dorpsgenoten beginnen er zelf over, één keer per bijnaam. n = "de trouwe sloddervos"
 const PRAAT = {
   henk: [(n) => `Weet je hoe ze jou in het dorp noemen? ${hoofd(n)}. Ik heb het niet bedacht, maar ik heb het ook niet tegengesproken.`, [['Wie zegt dat dan?', 'Iedereen. Bij de bakker, bij de kerk en op de brug. Ik sta daar toevallig vaak.'], ['Daar kan ik mee leven', 'Mooi. Mij noemen ze al dertig jaar een mopperkont, en dat went ook.']]],
-  kwame: [(n) => `Vanaf de toren hoor je alles, Hans. Ze noemen je beneden ${n}. Ik vond dat je dat moest weten.`, [['Vind jij dat ook?', 'Ik kijk liever zelf. En ik zie iemand die er is als ik met hem wil praten.'], ['Dank je dat je het zegt', 'Graag gedaan. Een vriend zegt het tegen je, een ander zegt het over je.']]],
+  kwame: [(n) => `Vanaf de toren hoor je alles, Frans. Ze noemen je beneden ${n}. Ik vond dat je dat moest weten.`, [['Vind jij dat ook?', 'Ik kijk liever zelf. En ik zie iemand die er is als ik met hem wil praten.'], ['Dank je dat je het zegt', 'Graag gedaan. Een vriend zegt het tegen je, een ander zegt het over je.']]],
   politicus: [(n) => `Ik hoorde in de raadszaal dat men u ${n} noemt. Het stond niet op de agenda, maar iedereen had er een mening over.`, [['Wat vond u ervan?', 'Ik heb mij onthouden van stemming. Dat doe ik eigenlijk altijd.'], ['Kunt u dat verbieden?', 'Een bijnaam verbieden duurt vier jaar. Tegen die tijd heeft u alweer een andere.']]],
   pastoor: [(n) => `Na de dienst hoorde ik jouw naam, mijn zoon. Ze noemen je ${n}. Wat vind je daar zelf van?`, [['Er zit wel wat in', 'Dat is een eerlijk antwoord. Wie zichzelf kent, kan altijd nog veranderen.'], ['Het klopt niet', 'Laat het ze dan zien. Mensen onthouden wat je doet, niet wat je zegt.']]],
-  activist: [(n) => `Hé Hans, wist je dat iedereen je ${n} noemt? Ik hoorde het vandaag al drie keer.`, [['Vind je dat erg?', 'Nee hoor. Ze praten tenminste over je. Over mijn vorige actie zei niemand iets.'], ['Hoe noemen ze jou?', 'Die met de vlag. Terwijl ik er elf heb.']]],
+  activist: [(n) => `Hé Frans, wist je dat iedereen je ${n} noemt? Ik hoorde het vandaag al drie keer.`, [['Vind je dat erg?', 'Nee hoor. Ze praten tenminste over je. Over mijn vorige actie zei niemand iets.'], ['Hoe noemen ze jou?', 'Die met de vlag. Terwijl ik er elf heb.']]],
   anita: [(n) => `Lieverd, bij de bakker noemen ze je tegenwoordig ${n}. Ik dacht, dat hoor je liever van mij.`, [['Heb jij dat verteld?', 'Ik? Ik vertel nooit iets door. Ik vertel het alleen aan mensen die ik vertrouw, en dat zijn er veel.'], ['Lief dat je het zegt', 'Natuurlijk. En wat ze ook zeggen, voor jou staat er altijd koffie.']]],
-  manny: [(n) => `Ze noemen jou ${n}, man. Ik moest er even over nadenken, en toen was het alweer avond.`, [['En, klopt het?', 'Ik ken je vooral als Hans. Dat vind ik ook een prima naam.'], ['Heb jij een bijnaam?', 'Vast wel. Maar niemand heeft hem mij ooit verteld, en dat zegt genoeg.']]],
-  sem: [(n) => `Hans, mijn moeder noemt jou ${n}! Ik mocht het eigenlijk niet zeggen.`, [['Dan zeg ik niks', 'Oké! Dan heb jij het ook niet van mij gehoord.'], ['Wat vind jij?', 'Ik vind je gewoon Hans. En je hebt de beste boom van het dorp.']]],
+  manny: [(n) => `Ze noemen jou ${n}, man. Ik moest er even over nadenken, en toen was het alweer avond.`, [['En, klopt het?', 'Ik ken je vooral als Frans. Dat vind ik ook een prima naam.'], ['Heb jij een bijnaam?', 'Vast wel. Maar niemand heeft hem mij ooit verteld, en dat zegt genoeg.']]],
+  sem: [(n) => `Frans, mijn moeder noemt jou ${n}! Ik mocht het eigenlijk niet zeggen.`, [['Dan zeg ik niks', 'Oké! Dan heb jij het ook niet van mij gehoord.'], ['Wat vind jij?', 'Ik vind je gewoon Frans. En je hebt de beste boom van het dorp.']]],
   patricia: [(n) => `Weet je dat het hele dorp jou ${n} noemt, buurman? Ik heb ook een naam voor je, maar die hou ik voor mezelf.`, [['Hou die maar voor je', 'Dat zeg ik toch? Maar je wordt wel rood, en dat staat je goed.'], ['Wie begon ermee?', 'Anita. Of ik. Na het tweede glas weet ik dat nooit meer precies.']]],
-  joost: [(n) => `Wie brood koopt, praat over jou, Hans. Ze noemen je ${n}. Ik hoor het vanaf zes uur 's ochtends.`, [['Zo vroeg al?', 'Dan zijn de mensen het eerlijkst. Ze zijn nog te moe om te liegen.'], ['Koop jij het?', 'Ik verkoop alleen brood. Maar ik luister wel mee, want dat is gratis.']]],
-  marloes: [(n) => `De kinderen hebben het in de klas over jou, Hans. Je heet daar ${n}. Ze weten het van hun ouders.`, [['Is dat een goed teken?', 'Ze hebben je in elk geval onthouden. Dat lukt mij met de tafel van zeven niet.'], ['Zeg maar dat het meevalt', 'Dat laat ik ze liever zelf ontdekken. Kom gerust eens langs in de klas.']]],
+  joost: [(n) => `Wie brood koopt, praat over jou, Frans. Ze noemen je ${n}. Ik hoor het vanaf zes uur 's ochtends.`, [['Zo vroeg al?', 'Dan zijn de mensen het eerlijkst. Ze zijn nog te moe om te liegen.'], ['Koop jij het?', 'Ik verkoop alleen brood. Maar ik luister wel mee, want dat is gratis.']]],
+  marloes: [(n) => `De kinderen hebben het in de klas over jou, Frans. Je heet daar ${n}. Ze weten het van hun ouders.`, [['Is dat een goed teken?', 'Ze hebben je in elk geval onthouden. Dat lukt mij met de tafel van zeven niet.'], ['Zeg maar dat het meevalt', 'Dat laat ik ze liever zelf ontdekken. Kom gerust eens langs in de klas.']]],
 };
 const hoofd = (t) => t[0].toUpperCase() + t.slice(1);
 
@@ -70,8 +70,8 @@ export class Karakter {
   }
   get kortaf() { return this.cijfer < ONVOLDOENDE; }
   get zegt() {
-    const q = this.g.state.secret; if (q.sorry > 0) return 'Ik ben nog boos. En je weet heel goed waarom.'; if (q.arg >= 65) return 'Er klopt iets niet, Hans. En ik lees veel detectives.';
-    const c = this.cijfer; if (q.arg >= 35 && c < GOED) return 'Je bent lief, Hans. Maar er klopt iets niet.'; return ZEGT.find(([n]) => c >= n)[1];
+    const q = this.g.state.secret; if (q.sorry > 0) return 'Ik ben nog boos. En je weet heel goed waarom.'; if (q.arg >= 65) return 'Er klopt iets niet, Frans. En ik lees veel detectives.';
+    const c = this.cijfer; if (q.arg >= 35 && c < GOED) return 'Je bent lief, Frans. Maar er klopt iets niet.'; return ZEGT.find(([n]) => c >= n)[1];
   }
   // waarom dit cijfer: [goed of niet, tekst], het zwaarste eerst, hooguit vier
   get redenen() {
@@ -112,7 +112,7 @@ export class Karakter {
     if (k.eind === 'biecht' || k.eind === 'betrapt') zeg(/eerlijke/, 'Sabina', 'Hij heeft het toegegeven. Dat telt ook.', 3); else if (k.eind === 'neus') zeg(/brutale|leugenaar/, 'Sabina', 'Wij hebben geen kat. Dat weet hij best.', 3);
     if (this.tel('laat') + this.tel('straks') >= 2) zeg(/sloddervos/, 'Sabina', '"Straks" is bij hem een rekbaar begrip.', 2);
     if (k.werk < 0.45) zeg(/sloddervos/, 'Marloes', 'Zijn huiswerk is zelden af. Zijn afwas ook niet.', 2); if (k.werk > 0.75) zeg(/klusser/, 'Joost', 'Die man zit nooit stil. Alles is altijd gedaan.', 2);
-    if (k.fun >= 2.5) zeg(/levensgenieter/, 'Manny', 'Hans weet hoe je een dag rustig doorkomt, man.', 2);
+    if (k.fun >= 2.5) zeg(/levensgenieter/, 'Manny', 'Frans weet hoe je een dag rustig doorkomt, man.', 2);
     if (f.henk === 'vriend') zeg(/dorpsheld|behulpzame/, 'Henk', 'Hij haalde me uit de sloot. Midden in de nacht.', 3); else if (f.henk === 'fruit') zeg(/dorpsheld|behulpzame/, 'Henk', 'Hij kwam op bezoek. Met een banaan, maar toch.', 2); else if (f.henk === 'laten liggen') zeg(/sloddervos|levensgenieter/, 'Henk', 'Ik lag in de sloot en hij heeft me niet gevonden.', 2);
     if (f.anita === 'vriend') zeg(/dorpsheld|leugenaar|behulpzame/, 'Anita', 'Hij hield mijn geheim voor zich. Zo lief.', 2); else if (f.anita === 'vijand') zeg(/flapuit/, 'Anita', 'Hij vertelde het hele dorp van mijn brieven.', 3);
     if (weet('Sem', /verklapte hem niet/)) zeg(/dorpsheld|leugenaar|behulpzame/, 'Sem', 'Hij heeft mij nooit verklapt van die ruit.', 1.5); else if (weet('Sem', /aan zijn moeder/)) zeg(/flapuit/, 'Sem', 'Hij vertelde mijn moeder van de ruit!', 2.5);

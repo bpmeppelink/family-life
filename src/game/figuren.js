@@ -1,4 +1,4 @@
-// Hans, Patricia en de feestgasten van top tot teen (scripts/spel_figuren.py): h = Hans danst, p = Patricia danst, l = Hans sluipt, g = gasten.
+// Frans, Patricia en de feestgasten van top tot teen (scripts/spel_figuren.py): h = Frans danst, p = Patricia danst, l = Frans sluipt, g = gasten.
 import src from '../images/spel/figuren.webp';
 const VEL = typeof Image === 'undefined' ? null : Object.assign(new Image(), { src });
 const BR = 76, HO = 98, GB = 48, GH = 62, plek = {};

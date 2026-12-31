@@ -202,7 +202,7 @@ Object.assign(MiniGames.prototype, {
         const n = 12, los = r.los > 0 || weg, pts = []; for (let k = 0; k <= n; k++) { const q = k / n; pts.push(los ? [ax + (R[i].u < 0.5 ? -1 : 1) * q * 12 + Math.sin(t * 15 + q * 6 + i) * q * 7, ay + q * 10 - Math.cos(t * 12 + q * 5) * q * 9] : [ax + (mx - ax) * q, ay + (my - ay) * q + Math.sin(q * Math.PI) * Math.sin(t * 30 + i) * 0.7 * rust]); }
         if (away < 0.5) { for (let k = 1; k <= n; k++) { const [a, b] = pts[k - 1], [c, d] = pts[k]; for (const [o, col] of [[-1, '#14101c'], [2, '#14101c'], [0, k % 2 ? '#f0dca8' : '#c8a468'], [1, k % 2 ? '#b89058' : '#8c683c']]) P.line(a, b + o, c, d + o, col); } P.ellipse(ax, ay, 3, 3, '#14101c'); P.ellipse(ax, ay, 2, 2, '#f0c860'); P.rect(ax, ay, 1, 1, '#3c2818'); }
       });
-      // Hans en Kwame op de steiger; ze trekken mee
+      // Frans en Kwame op de steiger; ze trekken mee
       const pull = (k) => (G.trek > 0 && G.kant === k ? Math.round(Math.sin(G.trek * 20)) : 0); x.drawImage(G.trek > 0 && G.kant === 0 ? hans.rightUse : hans.rightIdle, 1 + pull(0), 171 - hans.rightIdle.height); x.drawImage(go && t % 3 < 0.7 ? roept : kwame, 238 - pull(1), 171 - kwame.height);
       // regen in twee lagen, met spatjes
       for (const [n, v, l, c, s] of [[60, 260, 5, '#5c7498', 5], [34, 390, 10, '#b8cce8', 6]]) for (let i = 0; i < n * (0.35 + rust * 0.65); i++) { const y = (hash(i, 1, s) * H + t * v) % (H + 20) - 14, q = ((hash(i, 2, s) * W - t * v * 0.55) % (W + 20) + W + 20) % (W + 20) - 6; P.line(q, y, q - l * 0.5, y + l, c); }

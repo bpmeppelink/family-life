@@ -24,7 +24,7 @@ const PER = {
 const SLOT = ['Dat ging mis', 'Net gelukt!', 'Dat ruikt heerlijk!', 'Perfect gekookt!'];
 const TEMPO = [0.42, 0.48, 0.54], GOED = 0.085, PERFECT = 0.028, PUNTEN = ['mis', 'goed', 'perfect'];
 
-// wat Hans zegt als het klaar is
+// wat Frans zegt als het klaar is
 export const smaak = (k, score, n) => [SOORT(k) === 'kom' ? 'Niet je mooiste salade, maar je kunt hem eten.' : 'Een beetje mislukt, maar nog te eten.', 'Dat ruikt heerlijk!', `Heerlijk! Je hebt genoeg voor ${n === 3 ? 'drie' : 'twee'} porties.`][score];
 export const sterren = (punten) => (punten >= 5 ? 3 : punten >= 3 ? 2 : punten >= 1 ? 1 : 0);
 

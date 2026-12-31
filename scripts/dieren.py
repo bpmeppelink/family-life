@@ -130,7 +130,7 @@ def groot(naam, d, gras=False):
     if gras: t = Doek(G, G); r = np.random.default_rng(3); [Doek.lijn(t, x, min(71, y + h + 1), x + r.integers(-1, 2), y + h - 2 - r.integers(1, 5), GRAS[1 + i % 4]) for i, x in enumerate(range(3, 69))]; [Doek.rect(t, 2, y + h - 1, 68, 3, GRAS[1])]; v.paste(im, ((G - w) // 2, y)); v.alpha_composite(t.img())
     else: v.paste(im, ((G - w) // 2, y))
     v.save(f'{UIT}/{naam}.webp', lossless=True)
-# grootte in de wei naast Hans (31 beeldpunten, 1,85 m): een koe komt tot zijn schouders, een geit, schaap en varken tot zijn middel of heup
+# grootte in de wei naast Frans (31 beeldpunten, 1,85 m): een koe komt tot zijn schouders, een geit, schaap en varken tot zijn middel of heup
 MAAT = {'koe': .78, 'geit': .68, 'schaap': .68, 'varken': .66}
 def passend(q): # aanvullen tot hele beeldpunten, met de poten precies op de onderrand
     w, h = -(-q.w // K) * K, -(-q.h // K) * K; n = Doek(w, h); n.a[h - q.h:, :q.w] = q.a; n.al[h - q.h:, :q.w] = q.al; return n

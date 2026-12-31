@@ -1,4 +1,4 @@
-// Wat Hans draagt: kopen in de winkel, omkleden in de winkel of bij de kledingkast in de werkkamer.
+// Wat Frans draagt: kopen in de winkel, omkleden in de winkel of bij de kledingkast in de werkkamer.
 import { canvas } from './pix.js';
 import { charSheet } from './sprites.js';
 import { OUTFITS, hatOf } from './kleren.js';

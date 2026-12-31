@@ -1,4 +1,4 @@
-# Hans en Sabina voor het startscherm, hele figuren op schaal met de deuren. deur() = arm in arm op het pad, bank() = op een bankje, van achteren, kijkend naar de zon.
+# Frans en Sabina voor het startscherm, hele figuren op schaal met de deuren. deur() = arm in arm op het pad, bank() = op een bankje, van achteren, kijkend naar de zon.
 import hoofden
 from spel_figuren import lid, ruit, schoen, HUID
 from hoofden import el
@@ -13,7 +13,7 @@ def deur():
     hoofden.sabine(v, sx, 25)
     for a, b, l in ((sx + 4, sx + 5.5, -.2), (sx - 4, sx - 4.5, 0)): lid(v, [(a, 62), (a + .6, 76), (b, 90)], (9, 7, 5.4), '#34406c', 1.8, l); schoen(v, b, 94, 1 if a > sx else -1, '#8c5030')
     m = v.m([(sx - 10, 40), (sx - 4, 37), (sx + 4, 37), (sx + 10, 40), (sx + 9.4, 52), (sx + 10, 65), (sx - 10, 65), (sx - 9, 52)]); trui(v, m, v.bolling(m, 3)); v.leg(m & (Y > 62), '#1f6c6c', v.bolling(m, 2)); k = v.m([(sx - 4.4, 33.5), (sx + 4.4, 33.5), (sx + 5, 39), (sx - 5, 39)]); v.leg(k, '#3c9c94', v.bolling(k, 1.4))
-    # Hans, met zijn arm om haar heen
+    # Frans, met zijn arm om haar heen
     s, h = (hx_, 36), (hx_, 60)
     for a, b, l in ((h[0] + 4.6, h[0] + 6, -.2), (h[0] - 4.6, h[0] - 6, 0)): lid(v, [(a, 63), (a + .4, 77), (b, 90)], (10.4, 8.4, 6.8), '#4470a4', 2, l); schoen(v, b, 94, 1 if a > h[0] else -1, '#7c4c2c')
     m = v.m([(s[0] - 11.5, 38.5), (s[0] - 5, 34), (s[0] + 5, 34), (s[0] + 11.5, 38.5), (s[0] + 10.6, 50), (s[0] + 10, 65), (s[0] - 10, 65), (s[0] - 10.6, 50)]); L = v.bolling(m, 3.4); v.leg(m, ruit(v), L + .04); v.leg(v.m([(s[0] - 4, 33), (s[0] + 4, 33), (s[0] + 1.8, 65), (s[0] - 1.4, 65)], False) & m, '#201c26', L * .6); [v.leg(v.m([(s[0] + q * 3.4, 33.4), (s[0] + q * 7, 35), (s[0] + q * 3, 43)], False), '#4c6cb4', .1) for q in (-1, 1)]
@@ -55,7 +55,7 @@ def rug(): # op het bankje van achteren, kijkend naar de zon; het bankje is hetz
     for x in (20, 88): m = v.m([(x - 2, 43), (x + 2, 43), (x + 2.6, F), (x - 2.6, F)], False); v.leg(m, '#6c4028', v.bolling(m, 1.4))
     for y in (47, 55, 63): m = v.m([(14, y), (94, y), (94, y + 5.6), (14, y + 5.6)], False); g = np.sin(Y * 3 + np.sin(X / 9 + y) * 1.4) * .12; v.leg(m, '#b87844', v.bolling(m, 1.4) + g); [v.leg(el(v, x, y + 2.8, .8, .8), '#3c2018') for x in (20, 88)]
     m = v.m([(12, 71), (96, 71), (96, 75), (12, 75)], False); v.leg(m, '#8c5430', v.bolling(m, 1.2))
-    # hoofd van Hans: krullen, grijs bij de slapen, oren en een randje baard
+    # hoofd van Frans: krullen, grijs bij de slapen, oren en een randje baard
     lid(v, [(hx_, 30), (hx_, 36)], (8.4, 9), HUID, 1.4, -.12); x, y = hx_, 22
     m = el(v, x, y + 3, 8, 7.4); v.leg(m, '#8c7464', v.bolling(m, 1.6)); [v.leg(q, HUID, v.bolling(q, 1) + .1) for q in (el(v, x - 8.6, y + 2, 1.7, 2.6), el(v, x + 8.6, y + 2, 1.7, 2.6))]
     m = el(v, x, y + 9.6, 4.4, 2.6); v.leg(m, HUID, -.16)

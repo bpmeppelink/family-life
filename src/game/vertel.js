@@ -1,7 +1,7 @@
 // Een gesprek afspelen. Een gesprek is een lijst met:
-//   'tekst'                      degene met wie Hans praat zegt iets (een functie (m, g) => tekst mag ook)
+//   'tekst'                      degene met wie Frans praat zegt iets (een functie (m, g) => tekst mag ook)
 //   ['Henk', 'tekst']            iemand anders zegt iets (naam zoals in portraits.js)
-//   { k: [[keuze, [...], gevolg]] }   Hans kiest een antwoord; daarna gaat het gesprek verder. Staat altijd na een tekst
+//   { k: [[keuze, [...], gevolg]] }   Frans kiest een antwoord; daarna gaat het gesprek verder. Staat altijd na een tekst
 //   { als: (m, g) => ..., dan: [...], anders: [...] }   hangt af van wat er eerder gebeurde
 // gevolg = { zet: [naam, waarde], weet: wat diegene onthoudt (Dorpsboek), blij: n, munt: n, hout: n, geef: [ding, n], zeg: bericht na afloop }
 // De keuzes staan per persoon in de stand (m.keus), zodat een later gesprek erop terug kan komen.
@@ -17,7 +17,7 @@ export function gevolg(g, wie, m, e) {
 
 // wie = naam van degene die praat, m = zijn stand, einde = functie die de laatste keuzes geeft
 export function vertel(g, wie, m, lijst, einde) {
-  const gezicht = (n) => (n === 'Hans' ? g.hud.menus.portrait() : portrait(n));
+  const gezicht = (n) => (n === 'Frans' ? g.hud.menus.portrait() : portrait(n));
   const stap = (rest) => {
     rest = [...rest]; while (rest[0] && rest[0].als) { const q = rest.shift(); rest.unshift(...((q.als(m, g) ? q.dan : q.anders) || [])); }
     const q = rest.shift(), wat = Array.isArray(q) ? q[1] : q, tekst = typeof wat === 'function' ? wat(m, g) : wat;

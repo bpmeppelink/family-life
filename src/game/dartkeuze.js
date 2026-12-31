@@ -8,7 +8,7 @@ export class Keuze {
   constructor(D) { this.D = D; }
   get s() { return this.D.g.state; }
   open() {
-    const k = this.s.dartkeus || {}; this.opt = { ...KEUS, ...k.opt }; this.sp = (k.sp || [{ n: this.s.flipnaam || 'HANS' }, { wie: 'raadslid' }]).slice(0, VOL).map((q) => (q ? { ...q } : null)); while (this.sp.length < VOL) this.sp.push(null); if (!this.sp[0] || this.sp[0].wie) this.sp[0] = { n: this.s.flipnaam || 'HANS' };
+    const k = this.s.dartkeus || {}; this.opt = { ...KEUS, ...k.opt }; this.sp = (k.sp || [{ n: this.s.flipnaam || 'FRANS' }, { wie: 'raadslid' }]).slice(0, VOL).map((q) => (q ? { ...q } : null)); while (this.sp.length < VOL) this.sp.push(null); if (!this.sp[0] || this.sp[0].wie) this.sp[0] = { n: this.s.flipnaam || 'FRANS' };
     if (this.D.gast) { this.sp = [this.sp[0], { wie: this.D.gast.wie }, null, null]; } this.scherm = 'begin'; this.k = []; this.lei = null;
   }
   naam(q) { return q.wie ? DORP.find((d) => d.id === q.wie).n : q.n; }

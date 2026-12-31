@@ -84,9 +84,9 @@ function newState() {
 
 // de stem waarmee een nieuw spel begint
 const WAKE = [
-  'Word wakker, Hans...\nHans? Word wákker!',
+  'Word wakker, Frans...\nFrans? Word wákker!',
   'Nee, je droomt niet. Je bent in Ezinge, het mooiste dorpje van Groningen.',
-  'En dit is echt je eigen tuin, Hans. Prachtig, hè?\nMaar het onkruid wiedt zichzelf niet.',
+  'En dit is echt je eigen tuin, Frans. Prachtig, hè?\nMaar het onkruid wiedt zichzelf niet.',
   'Sta op, luiwammes! Sabina is al uren aan het werk, en jij bent de huisman.\nDe kippen kijken je al een kwartier aan.',
 ];
 
@@ -173,7 +173,7 @@ export class Game {
     if (saved) {
       this.phase = 'play'; this.hud.setPlaying(true);
       const m = Math.floor(this.state.time / 10) * 10, at = `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`;
-      if (this.saver.restore()) this.hud.msg(`Welkom terug, Hans! Het is dag ${this.state.day}, ${at} uur.`, 3);
+      if (this.saver.restore()) this.hud.msg(`Welkom terug, Frans! Het is dag ${this.state.day}, ${at} uur.`, 3);
       else { this._placeInBed(); this.hud.msg(`Goedemorgen! Dag ${this.state.day}.`, 3); }
     } else {
       if (!fresh) keepGame(); this.state = newState(); // een spel dat niet te openen is, wordt niet overschreven setCalendar(1, 1);
@@ -188,7 +188,7 @@ export class Game {
     this._snapCam();
   }
 
-  get tidy() { return this.kast.sheet(false); } // Hans in de kleren die hij nu draagt, netjes of net bij Patricia vandaan
+  get tidy() { return this.kast.sheet(false); } // Frans in de kleren die hij nu draagt, netjes of net bij Patricia vandaan
   get messy() { return this.kast.sheet(true); }
   // het geluid begint bij de eerste tik, ook als dat een knop op het startscherm is
   _sound() { this.sound ||= new Sound(); this.sound.master.gain.value = this.muted ? 0 : 0.9; this.sound.resume(); return this.sound; }
@@ -204,10 +204,10 @@ export class Game {
   _load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
-      const s = JSON.parse(raw.replaceAll('Frans', 'Hans').replaceAll('Regina', 'Sabina').replaceAll('Sabine', 'Sabina').replaceAll('SABINE', 'SABINA')); if (!s || !s.day) return false; // vroeger heetten ze Frans en Regina, daarna Sabine: ook bewaarde namen en berichten gaan mee
+      const s = JSON.parse(raw.replaceAll('Hans', 'Frans').replaceAll('Regina', 'Sabina').replaceAll('Sabine', 'Sabina').replaceAll('SABINE', 'SABINA')); if (!s || !s.day) return false; // eerst heetten ze Frans en Regina, daarna even Hans en Sabine, en nu weer Frans en Sabina: ook bewaarde namen en berichten gaan mee
       this.state = Object.assign(newState(), s); if (!s.moes && s.eggs === 0 && !s.bag.ei) this.state.eggs = 2; if (s.helped === undefined) this.state.helped = s.quest.i >= 13 ? UNLOCK.game : s.quest.i >= 6 ? UNLOCK.piano : 0;
       this.kast.load();
-      this.farm.load(s.farm); this.land.sync(); // de gekochte grond moet er liggen voor Hans zijn plek terugkrijgt
+      this.farm.load(s.farm); this.land.sync(); // de gekochte grond moet er liggen voor Frans zijn plek terugkrijgt
       if (!s.lente) { this.state.lente = s.day; for (const t of this.farm.tiles.values()) if (t.crop) t.free = true; this._newCalendar = true; } // oud spel: de eerste lente begint vandaag, en wat er al staat groeit gewoon door
       setCalendar(this.state.lente, s.day);
       if (s.layout !== LAYOUT) this._moveIn(s.layout);
@@ -389,7 +389,7 @@ export class Game {
       const lines = [passedOut ? 'Je viel om van de slaap…' : 'Goedemorgen!', `Dag ${s.day}.`];
       if (couch) lines.push('Sabina was nog boos en nam niet op tijdens haar dienst. Je hebt de halve nacht liggen piekeren.');
       if (low) lines.push('Je bent somber en moe wakker geworden. Vandaag iets leuks doen?');
-      if (late) { lines.push('Je hoofd bonkt nog na van het feest.'); if (!slip) this.hud.say(`Sabina belt: Waar was je gisteravond? Je nam niet op.\nHans: Ik heb Patricia nog geholpen met opruimen.\nSabina: ${s.secret.arg >= 35 || s.secret.sorry > 0 ? 'Tot half vier. Met een bezem zeker? We hebben het er nog over.' : 'Wat attent van je!'}`); }
+      if (late) { lines.push('Je hoofd bonkt nog na van het feest.'); if (!slip) this.hud.say(`Sabina belt: Waar was je gisteravond? Je nam niet op.\nFrans: Ik heb Patricia nog geholpen met opruimen.\nSabina: ${s.secret.arg >= 35 || s.secret.sorry > 0 ? 'Tot half vier. Met een bezem zeker? We hebben het er nog over.' : 'Wat attent van je!'}`); }
       lines.push(...secret);
       if (earned) { lines.push(`De verkoopkist bracht ${earned} munten op.`); setTimeout(() => this.sound.sfx('coin'), 500); }
       if (s.eggs) lines.push(s.eggs === 1 ? 'Er ligt een ei in het kippenhok.' : 'De kippen hebben eieren gelegd.');
@@ -527,12 +527,12 @@ export class Game {
     const more = q.high ? 1 : this.high.munchies, energy = Math.round(q.energy * more);
     s.energy = Math.min(100, s.energy + energy); s.happy = Math.min(100, s.happy + Math.round(q.happy * more)); this.caves.eet(energy);
     this.sound.sfx('eat'); this._hearts(this.player.x, this.player.y - 34);
-    if (q.high) this.high.eat(q.high); else { this.high.snack(); this.hud.msg(more > 1 ? `Dit is het lekkerste wat Hans ooit heeft gegeten! Je krijgt er ${energy} energie van.` : `Smullen! Je krijgt er ${energy} energie van.`, more > 1 ? 3 : 2); }
+    if (q.high) this.high.eat(q.high); else { this.high.snack(); this.hud.msg(more > 1 ? `Dit is het lekkerste wat Frans ooit heeft gegeten! Je krijgt er ${energy} energie van.` : `Smullen! Je krijgt er ${energy} energie van.`, more > 1 ? 3 : 2); }
     this.prog.ev('eat');
   }
 
   // wat doet de A-knop nu?
-  // sta je bij een plantje of een moestuin, dan pakt Hans vanzelf wat hij daar nodig heeft
+  // sta je bij een plantje of een moestuin, dan pakt Frans vanzelf wat hij daar nodig heeft
   _magHier(k, tx, ty) { return !CROPS[k].veld || this.land.bed(tx, ty); } // mais, hop, tarwe en gerst: alleen op gekochte grond
   // heeft deze plant nu wat aan water? Zelfde regels als de gieter hieronder; rijpe groente niet, die mag je oogsten
   _dorst(t) {
@@ -577,7 +577,7 @@ export class Game {
     const [tx, ty] = this._tile(), t = this.farm.get(tx, ty), tool = this._toolFor(t, tx, ty);
     if (tool === 'seeds' && t && !t.crop && !(s.seeds[this.seedKind] > 0 && this._magHier(this.seedKind, tx, ty))) this.seedKind = CROP_KEYS.find((k) => s.seeds[k] > 0 && this._magHier(k, tx, ty)) || CROP_KEYS.find((k) => s.seeds[k] > 0) || this.seedKind;
     if (t && t.reus && (t.watered || t.wet || tool !== 'can')) return { label: cap(this.reus.naam(t)), tile: true, fn: () => this.reus.venster(t) };
-    if (!(t && t.reus) && this.farm.ready(tx, ty)) return { label: t.crop === 'wiet' ? 'Wiet oogsten' : 'Oogsten', tile: true, fn: () => this._work(0.35, 'pop', 'hand', () => { const big = t.big, k = this.farm.harvest(tx, ty); this._applyVisuals(); s.bag[k] = (s.bag[k] || 0) + (big ? 1 : 0) + (Math.random() < 0.04 * this.prog.skill('tuin') ? 2 : 1); s.happy = Math.min(100, s.happy + 2); this._pop(tx, ty, k); this._gain(4); this.prog.ev('harvest', 1, k); this.reus.oogst(k); if (k === 'wiet' && !s.sniff) { s.sniff = true; this.hud.say('Sabina appt: Wat staan er voor tomatenplanten op je foto, Hans? Zulke bladeren heb ik nog nooit gezien.\nHans: Eh... een oud ras.'); } if (k === 'wiet' && !s.jointTip) { s.jointTip = 1; this.hud.say('Van je eigen wiet kun je een joint draaien. En Manny koopt er elke dag hooguit drie zakjes van. Tik in je rugzak op Wiet.'); } }) };
+    if (!(t && t.reus) && this.farm.ready(tx, ty)) return { label: t.crop === 'wiet' ? 'Wiet oogsten' : 'Oogsten', tile: true, fn: () => this._work(0.35, 'pop', 'hand', () => { const big = t.big, k = this.farm.harvest(tx, ty); this._applyVisuals(); s.bag[k] = (s.bag[k] || 0) + (big ? 1 : 0) + (Math.random() < 0.04 * this.prog.skill('tuin') ? 2 : 1); s.happy = Math.min(100, s.happy + 2); this._pop(tx, ty, k); this._gain(4); this.prog.ev('harvest', 1, k); this.reus.oogst(k); if (k === 'wiet' && !s.sniff) { s.sniff = true; this.hud.say('Sabina appt: Wat staan er voor tomatenplanten op je foto, Frans? Zulke bladeren heb ik nog nooit gezien.\nFrans: Eh... een oud ras.'); } if (k === 'wiet' && !s.jointTip) { s.jointTip = 1; this.hud.say('Van je eigen wiet kun je een joint draaien. En Manny koopt er elke dag hooguit drie zakjes van. Tik in je rugzak op Wiet.'); } }) };
     if (t && t.crop === 'wiet' && !(tool === 'can' && !t.watered)) return { label: 'Wiet bekijken', tile: true, fn: () => this.hud.msg(t.age === 3 ? 'Wat is deze plant gegroeid! Maar plukken kan pas als de zon er een paar uur op heeft geschenen.' : 'Deze plant is nog klein en heeft vandaag al water gehad. Morgen kun je hem weer water geven, daarna moet de zon erop schijnen.', 5) };
     if (tool === 'hoe' && !t && !this._inRun(tx, ty) && this.farm.farmable(tx, ty)) return { tool, label: 'Schoffelen', tile: true, fn: () => this._work(0.4, 'hoe', 'hoe', () => { this.farm.till(tx, ty); if (s.level < 6) s.energy = Math.max(0, s.energy - 2); this._dirt(tx, ty); this._gain(1); this.prog.ev('hoe'); }) };
     if (tool === 'can' && t && !t.watered) return { tool, label: s.water > 0 ? (t.crop === 'wiet' ? 'Wiet water geven' : 'Water geven') : 'De gieter is leeg', tile: true, fn: () => {
@@ -585,7 +585,7 @@ export class Game {
       this._work(0.45, 'water', 'can', () => { this.farm.water(tx, ty); s.water--; s.energy = Math.max(0, s.energy - 1); this._splash(tx, ty); this._gain(1); this.prog.ev('water', 1, t.crop); });
     } };
     if (tool === 'seeds' && t && !t.crop) return { tool, label: (s.seeds[this.seedKind] || 0) > 0 ? `${CROPS[this.seedKind].sow} zaaien` : `Geen ${CROPS[this.seedKind].seeds}`, tile: true, fn: () => {
-      if (!(s.seeds[this.seedKind] > 0)) { this.sound.sfx('bad'); this.hud.menus.shop('seeds', this.seedKind); return; } // op? Dan pakt Hans zijn telefoon
+      if (!(s.seeds[this.seedKind] > 0)) { this.sound.sfx('bad'); this.hud.menus.shop('seeds', this.seedKind); return; } // op? Dan pakt Frans zijn telefoon
       if (!this._magHier(this.seedKind, tx, ty)) { this.sound.sfx('bad'); this.hud.msg(`${CROPS[this.seedKind].name} groeit alleen in een moestuin op de grond naast je tuin.`, 3.5); return; }
       this._work(0.3, 'plant', 'seeds', () => { this.farm.plant(tx, ty, this.seedKind); s.seeds[this.seedKind]--; this._gain(1); this._applyVisuals(); this.prog.ev('plant'); });
     } };
@@ -619,8 +619,8 @@ export class Game {
     this._work(1.6, 'eat', 'beer', () => {
       const lost = Math.min(s.happy, 10 * Math.min(3, n)); s.happy -= lost; s.energy = Math.max(0, s.energy - 10 - 8 * n); this.hud.ouch(); this.sound.sfx('burp');
       this.particles.push({ x: this.player.x, y: this.player.y - 36, vx: 0, vy: -12, t: 1.6, text: `-${(lost / 20).toLocaleString('nl')} ♥`, c: '#ff7088' }); this.tipsy = n > 1 ? 6 + n * 5 : 0;
-      this.hud.say(['Dat smaakt! Maar gezond is het niet.', 'Nog eentje dan. Hé, wie draait er aan de schuur?', 'Je begint tegen de gitaar te praten.', 'Je ligt bijna onder de bar, Hans.'][Math.min(3, n - 1)]);
-      this.hud.say(`Sabina appt: ${['Leuke foto, schat, maar bier is slecht voor je. En er liggen nog klusjes!', 'Je typt zo raar. Alweer een biertje? Denk aan je lijf, Hans. En aan de klusjes!', 'Drie hartjes en een tractor? Hans! Zo word je geen tachtig. Hup, naar buiten, er is werk te doen.', 'Nu is het klaar, Hans! Water drinken, en dan aan de slag.'][Math.min(3, n - 1)]}`); this.regina.soon();
+      this.hud.say(['Dat smaakt! Maar gezond is het niet.', 'Nog eentje dan. Hé, wie draait er aan de schuur?', 'Je begint tegen de gitaar te praten.', 'Je ligt bijna onder de bar, Frans.'][Math.min(3, n - 1)]);
+      this.hud.say(`Sabina appt: ${['Leuke foto, schat, maar bier is slecht voor je. En er liggen nog klusjes!', 'Je typt zo raar. Alweer een biertje? Denk aan je lijf, Frans. En aan de klusjes!', 'Drie hartjes en een tractor? Frans! Zo word je geen tachtig. Hup, naar buiten, er is werk te doen.', 'Nu is het klaar, Frans! Water drinken, en dan aan de slag.'][Math.min(3, n - 1)]}`); this.regina.soon();
     });
   }
   // op de bank ploffen; elke keer is er iets anders op tv
@@ -631,12 +631,12 @@ export class Game {
     this.sound.sfx('pop'); this.busy = 4.5; this.busyTool = null; this._busyDone = () => { this.tvOn = -1; p.sit = false; [p.x, p.y, p.dir] = back; done(); };
   }
   _work(sec, snd, tool, done) { this.state.energy = Math.max(0, this.state.energy - this.weather.toil()); this.busy = this.busyAll = sec; this.busyTool = tool; this.sound.sfx(snd); this._busyDone = done; }
-  // in bad: Hans ligt in het water met schuim en damp; daarna staat hij weer naast het bad
+  // in bad: Frans ligt in het water met schuim en damp; daarna staat hij weer naast het bad
   _bathe(done) {
     const e = this.floors[HUIS].props.bath, { img, x, y } = e, F = bathFrames(this.sheet, img); this._work(4.5, 'water', null, () => { this.player.row = null; e.img = img; e.x = x; e.y = y; done(); });
     e.x = x - BATH_X; e.y = y - BATH_TOP; this.player.row = () => { e.img = F[Math.floor((4.5 - this.busy) * 5) % BATH_FRAMES]; }; this.player.row();
   }
-  // op de roeitrainer: Hans zit op het bankje en roeit vier slagen
+  // op de roeitrainer: Frans zit op het bankje en roeit vier slagen
   _row(done) {
     const e = this.floors[ZOLDER].props.rower.e, idle = e.img, y = e.y, F = rowFrames(this.sheet === this.messy, this.kast.cur); let was = -1;
     this.busy = 5.6; this.busyTool = null; this.player.row = () => {
@@ -672,7 +672,7 @@ export class Game {
   _drawSter(ctx, x, y, t) { ctx.globalAlpha = Math.min(1, (2.2 - t) * 3); ster(ctx, 'klein', t < 0.9 ? Math.floor(t * 18) % 8 : 0, x, y, Math.min(1, t * 6)); if (t > 0.9) for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.785, d = 8 + (t - 0.9) * 12; if (t < 1.6) vonk(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d, t < 1.25 ? 2 : 1, '#ffe868'); } ctx.globalAlpha = 1; }
   _hearts(x, y) { for (let i = 0; i < 3; i++) this.particles.push({ x: x + (i - 1) * 5, y, vx: (i - 1) * 6, vy: -18, t: 1.0, heart: true }); }
 
-  // kopen kan overal, dus er kan iets groots precies op Hans terechtkomen: dan stapt hij naar de dichtstbijzijnde vrije plek
+  // kopen kan overal, dus er kan iets groots precies op Frans terechtkomen: dan stapt hij naar de dichtstbijzijnde vrije plek
   _opzij() {
     const p = this.player, f = this.floors[this.floorIdx]; if (p.sit || this._fits(f, p.x, p.y)) return;
     for (let r = 2; r < 90; r += 2) for (let i = 0; i < 24; i++) { const a = Math.PI / 2 + (i / 24) * Math.PI * 2, x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r; if (this._fits(f, x, y)) { p.x = x; p.y = y; return; } }
@@ -741,11 +741,11 @@ export class Game {
         // vrij sturen, maar bijna recht wordt helemaal recht: dan loop je makkelijk over een pad of door een deur
         let a = Math.atan2(my, mx); const quart = Math.PI / 2, axis = Math.round(a / quart) * quart;
         if (Math.abs(a - axis) < 0.26) a = axis;
-        if (this.tipsy > 0) a += Math.sin(this.t * 2.3) * 0.5; // een biertje te veel: Hans slingert
+        if (this.tipsy > 0) a += Math.sin(this.t * 2.3) * 0.5; // een biertje te veel: Frans slingert
         mx = Math.cos(a); my = Math.sin(a); if (Math.abs(mx) < 0.01) mx = 0; if (Math.abs(my) < 0.01) my = 0;
         const sp = SPEED * (len < 0.42 ? 0.55 : 1) * (this.caves.in ? this.caves.speed : s.energy <= 0 ? 0.6 : 1) * (s.level >= 4 ? 1.15 : 1) * this.score.speed * this.high.speed;
         const x0 = p.x, y0 = p.y;
-        if (this.caves.in && mx && my) { // schuin langs grillige rots: zit Hans klem, dan even maar één kant op tot hij los is
+        if (this.caves.in && mx && my) { // schuin langs grillige rots: zit Frans klem, dan even maar één kant op tot hij los is
           this._wil = [mx, my]; const zij = (k) => { this._wil = null; if (k) this._move(0, Math.sign(my) * sp * dt); else this._move(Math.sign(mx) * sp * dt, 0); };
           if (this._los > 0) { this._los -= dt; zij(this._as); } else { this._move(mx * sp * dt, 0); this._move(0, my * sp * dt); if (p.x === x0 && p.y === y0) for (const k of [1, 0]) { zij(k); if (p.x !== x0 || p.y !== y0) { this._as = k; this._los = 0.25; break; } } }
         } else { this._wil = null; if (mx) this._move(mx * sp * dt, 0); if (my) this._move(0, my * sp * dt); }
@@ -753,7 +753,7 @@ export class Game {
         // kijk naar de kant waar je het meest heen stuurt; schuin wisselt dat niet steeds
         const hor = mx > 0 ? 'right' : 'left', ver = my > 0 ? 'down' : 'up', ax = Math.abs(mx), ay = Math.abs(my);
         if (ax > ay + 0.15 || !my) p.dir = hor; else if (ay > ax + 0.15 || !mx) p.dir = ver; else if (p.dir !== hor && p.dir !== ver) p.dir = hor;
-        p.moving = true; // ook tegen een muur blijft Hans stappen, dan zie je dat je stuurt
+        p.moving = true; // ook tegen een muur blijft Frans stappen, dan zie je dat je stuurt
         if (!p.walking) p.u = 0.25;              // begin meteen met een opgetilde knie
         const half = Math.floor(p.u * 2);
         p.u += Math.max(moved, sp * dt * 0.5) / WALK_CYCLE;
@@ -802,7 +802,7 @@ export class Game {
 
     // tijdens het wakker worden ligt het poppetje wat hoger in beeld, boven het tekstvenster
     this._low = this.phase === 'play' ? Math.max(0, (this._low || 0) - dt * 1.2) : 1;
-    this._gesprek = Math.max(0, Math.min(1, (this._gesprek || 0) + (this.hud.menus.praat.v ? dt * 5 : -dt * 7))); // tijdens een gesprek staat Hans boven het venster
+    this._gesprek = Math.max(0, Math.min(1, (this._gesprek || 0) + (this.hud.menus.praat.v ? dt * 5 : -dt * 7))); // tijdens een gesprek staat Frans boven het venster
     this._snapCam();
     if (s.tel === undefined && s.day > 1 && !this.under && this.phase === 'play' && this.regina._calm()) { s.tel = 0; this.sound.sfx('app'); this.hud.say('Sabina appt: De Dorpswinkel zit nu op je telefoon! De knop zit linksboven, naast je rugzak. Bestel je iets, dan brengt Sem het meteen langs.'); }
     if (this.phase === 'play' && s.chores) { this.weather.update(dt); if (!this.under) this.bell.update(dt); } this.tipsy = Math.max(0, (this.tipsy || 0) - dt);
@@ -813,7 +813,7 @@ export class Game {
   }
 
   // De camera zit vast aan de speler: geen naloop, dus het poppetje trilt niet ten opzichte van het beeld.
-  // vast op Hans: geen naloop en geen meekijken, anders lijkt hij over het scherm te glijden
+  // vast op Frans: geen naloop en geen meekijken, anders lijkt hij over het scherm te glijden
   _snapCam() { const p = this.player; this.cam.x = p.x - this.vw / 2; this.cam.y = p.y - 16 - this.vh / 2 - (this.floorIdx === TUIN ? 8 : this.floorIdx >= STUDIO ? 26 : 0) + 34 * (this._low || 0) + Math.round(this.vh * 0.2) * (this._gesprek || 0); if (this.caves.in) { this.cam.y = p.y - 12 - this.vh / 2; return; } this._clampCam(this._gesprek); }
   _clampCam(k = 0) { // k = hoe ver een gesprek open is: dan mag het beeld onderaan verder door, want daar staat het venster
     const f = this.floor, fit = (v, view, size, pad) => (view > size + pad * 2 ? (size - view) / 2 : Math.max(-pad, Math.min(size + pad - view, v)));
@@ -835,7 +835,7 @@ export class Game {
     // om hoekjes heen stappen, nooit sneller dan de loopsnelheid (anders schokt het beeld)
     const st = Math.abs(dx + dy);
     for (let n = 1; n <= 7; n++) for (const sg of [-1, 1]) {
-      if (this.caves.in && this._wil && this._wil[dy !== 0 ? 0 : 1] * sg < 0) continue; // schuin tegen een rotshoek: niet terugduwen, anders blijft Hans hangen
+      if (this.caves.in && this._wil && this._wil[dy !== 0 ? 0 : 1] * sg < 0) continue; // schuin tegen een rotshoek: niet terugduwen, anders blijft Frans hangen
       const gx = dy !== 0 ? sg : 0, gy = dx !== 0 ? sg : 0;
       if (ok(nx + gx * n, ny + gy * n) && ok(p.x + gx * st, p.y + gy * st)) { p.x += gx * st; p.y += gy * st; return; }
     }
@@ -900,7 +900,7 @@ export class Game {
     if (c && this.floorIdx === HUIS) { const w = f.props.washer; w.e.img = c.laundry === 'washing' ? w.run[Math.floor(this.t * 12) % 2] : w.idle; const k = f.props.stove; if (this.state.stove) { k.e.img = k.lit[Math.floor(this.t * 11) % k.lit.length]; k.glow.img = k.glows[Math.round(1 + Math.sin(this.t * 5) * 0.7 + Math.sin(this.t * 13) * 0.6)] || k.glows[1]; } }
 
     if (p.row) p.row();
-    if (this.floorIdx === HUIS) f.props.vacuumSpot.e.alpha = this.tool === 'vacuum' ? 0 : 1; // de stofzuiger staat er niet als Hans hem vast heeft
+    if (this.floorIdx === HUIS) f.props.vacuumSpot.e.alpha = this.tool === 'vacuum' ? 0 : 1; // de stofzuiger staat er niet als Frans hem vast heeft
     if (this.floorIdx === STUDIO) {
       const a = f.props, on = this.tvOn >= 0; a.leef(this.t); a.tv.e.img = on ? a.tv.on[this.tvOn][Math.floor(this.t * 8) % 24] : a.tv.off; a.arcade.e.img = a.arcade.frames[Math.floor(this.t * 6) % 13]; if (a.arcade.e.burnt) a.arcade.e.img = this.drama.burntGame(a.arcade.frames[0]);
     }

@@ -55,7 +55,7 @@ export const lantern = (lit) => makeSprite(9, 12, (p) => {
   p.rect(3, 0, 3, 1, '#5c4438'); p.ellipse(4, 5, 4, 4, c[2]); p.ellipse(4, 5, 3, 4, c[1]); p.rect(3, 3, 3, 4, c[0]); for (const y of [3, 7]) p.rect(1, y, 7, 1, c[3]); p.rect(3, 10, 3, 1, '#5c4438'); p.px(4, 11, '#ffd860');
 });
 
-// ---------- gasten, even groot als Hans ----------
+// ---------- gasten, even groot als Frans ----------
 export const LOOKS = {
   patricia: { skin: '#f0aa78', dark: '#d08858', hair: '#e8b858', hi: '#fff0a0', hd: '#a87030', long: 1, dress: ['#f4e0a8', '#fff8dc', '#c89850'], dots: '#e85878', lip: '#e0184c', shoe: '#ffd840' },
   rood: { skin: '#f8ccac', dark: '#d89c7c', hair: '#b04428', hi: '#e07c48', hd: '#70281c', long: 1, dress: ['#2c8c84', '#54bcac', '#1c5c60'], lip: '#c03850', shoe: '#1c4c50' },

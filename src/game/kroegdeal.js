@@ -8,28 +8,28 @@ const zak = (n) => (n === 1 ? 'één zakje' : `${n} zakjes`);
 // waar Toon en Knor het over hebben als de kabouters genoeg wiet hebben
 export const NA = {
   Toon: [['De kelder ligt vol, dankzij jou. We hebben genoeg tot 1954. En ja, dat is al geweest. Knor heeft het uitgerekend.', [['Dan is het goed', 'Heel goed. Niemand weet waarom, maar heel goed.'], ['Koop je nog wat bij?', 'Nee jongen, er past niks meer bij. Manny wil vast nog wel.']]]],
-  Knor: [['Jouw wiet, Hans. Ik nam één trek en ik snapte mijn eigen zin. Toen was ik hem weer kwijt.', [['Wat jammer', 'Welnee. Ik heb er nu tijd en wiet genoeg voor.'], ['Schrijf hem dan op', 'Dat heb ik gedaan. Op een vloeitje.']]]],
+  Knor: [['Jouw wiet, Frans. Ik nam één trek en ik snapte mijn eigen zin. Toen was ik hem weer kwijt.', [['Wat jammer', 'Welnee. Ik heb er nu tijd en wiet genoeg voor.'], ['Schrijf hem dan op', 'Dat heb ik gedaan. Op een vloeitje.']]]],
 };
 
 // wat Toon zegt na elke verkoop: ze worden er steeds rustiger van
-const VERKOCHT = ['Jongens, er is weer wiet! Vanavond rookt iedereen Hans.', 'De jongens worden er wel erg rustig van. Jip telt al een uur zijn eigen vingers.', 'Eigenlijk hebben we bijna genoeg. Sjaan speelt al de hele avond dezelfde noot.', 'Maar nu is het klaar, Hans. Niemand komt nog van zijn kruk af, en ik moet alles zelf tappen.'];
+const VERKOCHT = ['Jongens, er is weer wiet! Vanavond rookt iedereen Frans.', 'De jongens worden er wel erg rustig van. Jip telt al een uur zijn eigen vingers.', 'Eigenlijk hebben we bijna genoeg. Sjaan speelt al de hele avond dezelfde noot.', 'Maar nu is het klaar, Frans. Niemand komt nog van zijn kruk af, en ik moet alles zelf tappen.'];
 
 export class KroegDeal {
   constructor(pub) { this.p = pub; this.g = pub.g; }
   get s() { const d = this.p.s.deal; if (d && d.klaar) { d.keer = 1; d.laatst = d.klaar; delete d.klaar; } return d; }
-  get keer() { return (this.s && this.s.keer) || 0; } // hoe vaak Hans al verkocht heeft
+  get keer() { return (this.s && this.s.keer) || 0; } // hoe vaak Frans al verkocht heeft
   get klaar() { return this.keer >= PRIJZEN.length; }
-  get open() { return !!this.s && !this.klaar; } // Hans kent het aanbod en ze willen nog
+  get open() { return !!this.s && !this.klaar; } // Frans kent het aanbod en ze willen nog
   get munt() { return PRIJZEN[this.keer]; }
   get wachten() { return this.keer ? Math.max(0, this.s.laatst + RUST - this.g.state.day) : 0; } // nog zoveel dagen voor ze weer kopen
   get heb() { return this.g.state.bag.wiet || 0; }
-  // hoeveel aandacht de voorraad per nacht trekt; alleen zolang Hans voor de kabouters spaart, want dan is hij gewaarschuwd
+  // hoeveel aandacht de voorraad per nacht trekt; alleen zolang Frans voor de kabouters spaart, want dan is hij gewaarschuwd
   geur() { return this.open && this.heb >= RUIKT ? 2 : 0; }
   ask(t, o) { this.p.ask('Toon', t, o); }
 
   // Toon begint er zelf over, de eerste keer dat je hem aanspreekt
   begin() {
-    const m = this.p.s, aanbod = () => this.ask('Zeg Hans, even iets ernstigs. Onze wiet is bijna op. Knor geeft de mollen de schuld. Maar het is gewoon Knor.', [{ label: 'Ik kweek zelf wiet', fn: () => this.prijs('Dat weten we. Bertus staat er de hele dag naast.') }, { label: 'Kan ik iets doen?', fn: () => this.prijs('Ja! Jij hebt boven een bak vol staan.') }]);
+    const m = this.p.s, aanbod = () => this.ask('Zeg Frans, even iets ernstigs. Onze wiet is bijna op. Knor geeft de mollen de schuld. Maar het is gewoon Knor.', [{ label: 'Ik kweek zelf wiet', fn: () => this.prijs('Dat weten we. Bertus staat er de hele dag naast.') }, { label: 'Kan ik iets doen?', fn: () => this.prijs('Ja! Jij hebt boven een bak vol staan.') }]);
     if (!m.job) return aanbod(); delete m.job; // oude spellen: de nachtklusjes zijn gestopt
     this.ask('Eerst slecht nieuws. De jongens stoppen met de nachtklusjes. Jip is in jullie afwasteil gevallen en Job moest er ook in.', [{ label: 'Arme jongens', fn: aanbod }]);
   }
@@ -42,12 +42,12 @@ export class KroegDeal {
   }
   keus() {
     const w = this.wachten, p = this.munt, n = Math.min(this.heb, MAX), geld = n * p, na = PRIJZEN[this.keer + 1];
-    if (w) { this.ask(`We hebben nog wiet van jou, Hans. Kom over ${w === 1 ? 'één dag' : `${w} dagen`} terug. Dan geven we ${p} munten per zakje.`, [{ label: 'Tot dan, Toon' }]); return; }
+    if (w) { this.ask(`We hebben nog wiet van jou, Frans. Kom over ${w === 1 ? 'één dag' : `${w} dagen`} terug. Dan geven we ${p} munten per zakje.`, [{ label: 'Tot dan, Toon' }]); return; }
     if (!n) { this.ask(`Je hebt nu geen wiet bij je. Kom terug als je geoogst hebt. We geven nu ${p} munten per zakje, voor hooguit ${MAX} zakjes.`, [{ label: 'Ik kom terug' }]); return; }
     this.ask(`${this.heb > MAX ? `Je hebt ${this.heb} zakjes. Wij nemen er ${MAX}` : `Je hebt ${zak(n)} bij je`}. Daar krijg je ${geld} munten voor. ${na ? `De keer daarna geven we ${na} per zakje.` : 'Dit is de laatste keer dat we kopen.'} Verkopen?`,
       [{ label: `Ja, voor ${geld} munten`, fn: () => this.verkoop() }, { label: n === MAX ? 'Nog even niet' : 'Ik spaar nog even door', fn: () => this.wacht() }]);
   }
-  wacht() { this.ask(this.heb >= RUIKT ? 'Dat mag. Maar ik ruik je rugzak van hier, Hans. Wacht niet te lang, anders is Wiersma ons voor.' : 'Dat mag. Wij lopen niet weg. Knor al helemaal niet, die heeft sinds dinsdag niet bewogen.', [{ label: 'Tot later, Toon' }]); }
+  wacht() { this.ask(this.heb >= RUIKT ? 'Dat mag. Maar ik ruik je rugzak van hier, Frans. Wacht niet te lang, anders is Wiersma ons voor.' : 'Dat mag. Wij lopen niet weg. Knor al helemaal niet, die heeft sinds dinsdag niet bewogen.', [{ label: 'Tot later, Toon' }]); }
   verkoop() {
     const g = this.g, s = g.state, d = this.s, n = Math.min(this.heb, MAX), geld = n * this.munt; if (!n || this.klaar || this.wachten) return;
     s.bag.wiet -= n; if (!s.bag.wiet) delete s.bag.wiet; s.coins += geld; d.keer = this.keer + 1; d.laatst = s.day; d.geld = (d.geld || 0) + geld; if (this.klaar) for (const k of Object.keys(NA)) this.p.volgende(k);

@@ -1,7 +1,7 @@
 // Raadslid Douwe Dommelstra van de Partij voor VERANDERING. Hij wil dat alles blijft zoals het is.
 // Milde dorpssatire: een saaie, wat behoudende politicus die alles eerst aan Vader Wijwater vraagt en overal in slaap valt.
 // Alles is verzonnen: geen echte politici, geen echte standpunten. De grap gaat altijd over hemzelf.
-// Hij sjokt om de dag in de ochtend achterom de tuin in, dommelt onder de perenboom in en wacht tot Hans hem wakker maakt. Hem laten slapen kost niks.
+// Hij sjokt om de dag in de ochtend achterom de tuin in, dommelt onder de perenboom in en wacht tot Frans hem wakker maakt. Hem laten slapen kost niks.
 import { PPM, rng } from './pix.js';
 import { Bezoeker } from './bezoeker.js';
 import { agenda, away, next } from './bezoek.js';
@@ -14,13 +14,13 @@ const STAY = 180;                                                       // drie 
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 export const WAKE_UP = `${SHORT} wakker maken`;
 
-// wat hij zegt, per antwoord van Hans wat hij terugzegt (en soms de uitslag), en soms een reactie van iemand anders
+// wat hij zegt, per antwoord van Frans wat hij terugzegt (en soms de uitslag), en soms een reactie van iemand anders
 const HELLO = [`Maar laat ik me even voorstellen. Ik ben ${FULL}, raadslid voor de ${PARTY}. Wij willen dat alles in het dorp blijft zoals het is.`, [
   ['Wat verandert er dan?', 'Alleen de naam van de partij. Vroeger heetten we Partij voor Zo Laten, maar daar kregen we te weinig stemmen mee.'],
   ['Dus afgekort is dat PVV?', 'Ja, daar kwam ik later ook achter. Maar toen hadden we al vierhonderd pennen laten drukken.']],
 `Sabina appt: Was dat ${SHORT}? Die viel ooit in slaap tijdens zijn eigen toespraak. Hij werd wakker van het applaus.`];
 const TALKS = [
-  [`Als raadslid neem ik mijn eigen beslissingen, Hans. Maar ik vraag altijd wel eerst even wat ${PASTOOR} ervan vindt.`, [
+  [`Als raadslid neem ik mijn eigen beslissingen, Frans. Maar ik vraag altijd wel eerst even wat ${PASTOOR} ervan vindt.`, [
     ['En als jullie het oneens zijn?', 'Dan denk ik er thuis nog eens rustig over na, net zo lang tot ik het toch met hem eens ben.'],
     ['Dan beslist hij toch?', 'Dat heb ik hem ook gevraagd. Hij vond van niet, en toen was ik gerustgesteld.']],
   `${PASTOOR}: ${SHORT} is een trouw schaap. Hij slaapt ook als een schaap, meestal tijdens mijn preek.`],
@@ -56,10 +56,10 @@ const TALKS = [
     ['En, wat schrijf je op?', 'Dat het haar eigen badjas is, en dat de gemeente daar niet over gaat. Ik ben er best tevreden over.'],
     ['Laat haar toch', 'Dat vind ik eigenlijk ook. Ze gaf me een kop thee en toen ben ik op haar bank in slaap gevallen.']],
   `Patricia: ${SHORT} viel op mijn bank in slaap, nog voordat ik iets kon uittrekken. Mijn regenjas, bedoel ik.`],
-  ['Ik moet je iets bekennen, Hans. Ik ben een beetje bang voor verandering. Vorige week hadden ze andere koffie op het gemeentehuis.', [
+  ['Ik moet je iets bekennen, Frans. Ik ben een beetje bang voor verandering. Vorige week hadden ze andere koffie op het gemeentehuis.', [
     ['Was die niet lekker?', 'Hij was juist heel lekker. Dat maakte het nog moeilijker, want nu weet ik niet meer wat ik moet kiezen.'],
     ['Waarom heet je partij dan zo?', 'Het bord was in de aanbieding, want het hing eerst bij een kapper. Pas later bedacht ik wat er eigenlijk op stond.']]],
-  ['Het is zover, Hans. Vandaag kiest Ezinge een nieuwe dorpsraad. Er is één stoel, en daar zit ik al twaalf jaar op. Op wie ga jij stemmen?', [
+  ['Het is zover, Frans. Vandaag kiest Ezinge een nieuwe dorpsraad. Er is één stoel, en daar zit ik al twaalf jaar op. Op wie ga jij stemmen?', [
     [`Op ${SHORT}`, 'Dank je wel, dat doet me goed. Met die van mijzelf erbij heb ik er dan al twee.', `De uitslag in Ezinge: ${SHORT} wint met twee stemmen. Hij belooft dat er niets verandert.`],
     ['Op boer Henk', 'Dat mag natuurlijk, daar zijn het verkiezingen voor. Ik vind het wel jammer, maar ik kan ertegen.', `De uitslag in Ezinge: Henk krijgt twee stemmen en wil een hertelling. Hij denkt dat er één van buiten komt. ${SHORT} blijft gewoon zitten.`],
     ['Op Henny de kip', 'Ik geloof niet dat ze op de lijst staat. Al is ze wel een stuk wakkerder dan ik.', `De uitslag in Ezinge: kip Henny wint met 61 stemmen. Toch blijft ${SHORT} zitten. Henny ook, op een ei.`]]],

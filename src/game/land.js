@@ -13,7 +13,7 @@ import { ground as inSeizoen } from './seizoen.js';
 import { isWinter } from './kalender.js';
 import { winkel } from './winkelart.js';
 
-const TUIN = 0, OPEN_NA = STORY.findIndex((q) => q.title === 'Het buurtfeest') + 1; // Henk verkoopt pas als Hans erbij hoort
+const TUIN = 0, OPEN_NA = STORY.findIndex((q) => q.title === 'Het buurtfeest') + 1; // Henk verkoopt pas als Frans erbij hoort
 export const PRIJS = [1200, 1800, 2400, 3000]; // het eerste stukje dat je koopt, het tweede, enzovoort
 const NAMEN = ['Linksboven', 'Rechtsboven', 'Linksonder', 'Rechtsonder'], VOL = 2; // dieren per wei
 // r = het stukje (m), bed = moestuin in hele tegels (x, y, breed, diep), kant = waar het hekje opengaat: 1 rechts, -1 links
@@ -33,7 +33,7 @@ export const DIER = {
   varken: { name: 'Varken', price: 450, text: 'Snuffelt in de grond en vindt na elke twee dagen voer een truffel.', namen: ['Snuitje', 'Rozemarijn', 'Modder', 'Babs', 'Krulstaart', 'Pietje', 'Toos', 'Gerrit'], geeft: 'truffel', n: 1, dagen: 2, doe: 'truffel', w: 12 },
 };
 const ZEGT = { koe: 'loeit tevreden', geit: 'mekkert en eet bijna je mouw op', schaap: 'duwt een zachte neus in je hand', varken: 'knort en laat zich op een zij vallen' };
-const STEIGER = ['Een kikker springt van een lelieblad. Verder gebeurt er niets. Heerlijk.', 'Hans laat zijn voeten in het water bungelen. Koud! Maar lekker.', 'De wolken drijven door de vijver. Je vergeet even dat er een afwas bestaat.', 'Een libel gaat op je knie zitten. Hans houdt zijn adem in.'];
+const STEIGER = ['Een kikker springt van een lelieblad. Verder gebeurt er niets. Heerlijk.', 'Frans laat zijn voeten in het water bungelen. Koud! Maar lekker.', 'De wolken drijven door de vijver. Je vergeet even dat er een afwas bestaat.', 'Een libel gaat op je knie zitten. Frans houdt zijn adem in.'];
 export const nieuwLand = () => ({ own: [0, 0, 0, 0], use: ['', '', '', ''], vol: [0, 0, 0, 0], honing: [0, 0, 0, 0], dieren: [] });
 
 // ---------- tekeningen ----------
@@ -166,7 +166,7 @@ export class Land {
       l.use[i] = ''; g._applyVisuals(); this._pasOp(); g.saver.soon(); weer();
     } }]);
   }
-  _pasOp() { const p = this.g.player, f = this.f, g = this.g; if (g.floorIdx !== TUIN || g._fits(f, p.x, p.y)) return; p.x = 26.85 * PPM; p.y = 27.8 * PPM; } // staat Hans ineens in een hek of een vijver, dan zet hij een stap opzij
+  _pasOp() { const p = this.g.player, f = this.f, g = this.g; if (g.floorIdx !== TUIN || g._fits(f, p.x, p.y)) return; p.x = 26.85 * PPM; p.y = 27.8 * PPM; } // staat Frans ineens in een hek of een vijver, dan zet hij een stap opzij
 
   // ---------- elke dag ----------
   night() {
@@ -209,7 +209,7 @@ export class Land {
     this.nacht = h >= 20.5 || h < 6;
     for (const d of l.dieren) {
       const a = this.plek(d), w = DIER[d.k].w; a.t += dt; a.gaat = false; if (this.nacht || (this.bezig && this.bezig.d === d)) { a.eet = 0; continue; }
-      if (Math.hypot(p.x - a.x, p.y - a.y) < 30) { a.eet = 0; a.wait = Math.max(a.wait, 0.6); continue; } // Hans is vlakbij: even blijven staan
+      if (Math.hypot(p.x - a.x, p.y - a.y) < 30) { a.eet = 0; a.wait = Math.max(a.wait, 0.6); continue; } // Frans is vlakbij: even blijven staan
       if (a.eet > 0) { a.eet -= dt; continue; } if (a.wait > 0) { a.wait -= dt; if (a.wait <= 0 && Math.random() < 0.6) a.eet = 2 + Math.random() * 3; continue; }
       if (!a.tx) this._doel(d, a, w);
       const dx = a.tx - a.x, dy = a.ty - a.y, m = Math.hypot(dx, dy); if (m < 2) { a.tx = 0; a.wait = 1.5 + Math.random() * 4; continue; } a.x += (dx / m) * 9 * dt; a.y += (dy / m) * 9 * dt; a.u += dt; a.gaat = true; if (Math.abs(dx) > 3) a.om = dx < 0;

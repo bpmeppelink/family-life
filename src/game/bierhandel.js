@@ -1,5 +1,5 @@
 // Vaste klanten voor je eigen bier. Raadslid Dommelstra begint met één flesje "voor zijn maag" en wil er steeds meer; dat loopt langzaam
-// uit de hand, tot Hans kan helpen minderen. Meneer Wong koopt in voor De Lachende Draak. Verkopen kan vanuit de rugzak of als ze langskomen.
+// uit de hand, tot Frans kan helpen minderen. Meneer Wong koopt in voor De Lachende Draak. Verkopen kan vanuit de rugzak of als ze langskomen.
 import { SHORT } from './politicusart.js';
 import { PASTOOR } from './portraits.js';
 import { stayAway, away } from './bezoek.js';
@@ -11,19 +11,19 @@ const WONG = { max: 3, om: 2, prijs: 25, kaart: 6, dank: 12 }; // hooguit drie f
 const TEL = ['nul', 'één', 'twee', 'drie', 'vier'], om = (l, n) => l[n % l.length];
 
 const D_VRAAG = [
-  ['Ezinger Goud, met de naam van ons eigen dorp! Als raadslid moet ik dat eigenlijk proeven. Eén flesje, voor mijn maag.', 'Dat bier was goed, Hans. Maar één keer proeven is geen onderzoek. Mag ik er nog een?'],
-  ['Dat flesje van laatst was heel goed voor mijn maag, Hans. Daarom wil mijn maag er graag nog een paar.', 'Ik heb een flesje nodig voor de vergadering. En een voor na de vergadering.'],
-  ['Heb je weer bier? Ik slaap er zo lekker op. Overdag ook, zegt mijn vrouw.', 'Het is voor een commissie, Hans. Ik ben de enige die erin zit, dus ik kan ze allemaal hebben.', 'Mijn vrouw denkt dat ik postzegels verzamel. Ze vraagt alleen wel waarom mijn postzegels zo rinkelen.'],
-  ['Daar ben je, Hans! Ik zat al bij de telefoon. Hoeveel heb je er? Doe ze maar allemaal.', 'Ik heb uitgerekend dat het goedkoper is als ik er meteen vier neem. Dan hoef ik vanavond niet nog een keer te komen.'],
+  ['Ezinger Goud, met de naam van ons eigen dorp! Als raadslid moet ik dat eigenlijk proeven. Eén flesje, voor mijn maag.', 'Dat bier was goed, Frans. Maar één keer proeven is geen onderzoek. Mag ik er nog een?'],
+  ['Dat flesje van laatst was heel goed voor mijn maag, Frans. Daarom wil mijn maag er graag nog een paar.', 'Ik heb een flesje nodig voor de vergadering. En een voor na de vergadering.'],
+  ['Heb je weer bier? Ik slaap er zo lekker op. Overdag ook, zegt mijn vrouw.', 'Het is voor een commissie, Frans. Ik ben de enige die erin zit, dus ik kan ze allemaal hebben.', 'Mijn vrouw denkt dat ik postzegels verzamel. Ze vraagt alleen wel waarom mijn postzegels zo rinkelen.'],
+  ['Daar ben je, Frans! Ik zat al bij de telefoon. Hoeveel heb je er? Doe ze maar allemaal.', 'Ik heb uitgerekend dat het goedkoper is als ik er meteen vier neem. Dan hoef ik vanavond niet nog een keer te komen.'],
 ];
-const D_DANK = [['Dank je. Ik neem heel kleine slokjes.'], ['Dank je wel. Ik zet ze achter de begroting, daar kijkt niemand.'], ['Dank je, Hans. Dit blijft onder ons, goed?', 'Fijn. Dan is mijn avond weer gevuld.'], ['Dank je, dank je. Tot morgen, Hans. Of tot straks.']];
+const D_DANK = [['Dank je. Ik neem heel kleine slokjes.'], ['Dank je wel. Ik zet ze achter de begroting, daar kijkt niemand.'], ['Dank je, Frans. Dit blijft onder ons, goed?', 'Fijn. Dan is mijn avond weer gevuld.'], ['Dank je, dank je. Tot morgen, Frans. Of tot straks.']];
 // wat het dorp ervan merkt als hij in een volgende fase komt
 const D_DORP = [null,
-  `${PASTOOR}: ${SHORT} zong gisteren mee in de kerk, Hans. Dat doet hij anders nooit. Er was ook geen dienst.`,
+  `${PASTOOR}: ${SHORT} zong gisteren mee in de kerk, Frans. Dat doet hij anders nooit. Er was ook geen dienst.`,
   `Anita: Ik kwam ${SHORT} tegen met zijn fiets aan de hand. Alleen was het niet zijn fiets, lieverd. Het was de mijne.`,
   `Sem: ${SHORT} heeft in de raad voorgesteld om álles te veranderen! Zelfs de pomp! Iedereen denkt dat hij ziek is.`];
-const MINDER = ['Eentje mag er, van mijn vrouw en van mezelf. We hebben erover gestemd en het was unaniem.', 'Ik drink nu meestal koffie, Hans. Maar een flesje op zijn tijd vind ik nog steeds een goed voorstel.'];
-const W_VRAAG = ['Mijn gasten willen weleens iets anders dan thee. Mag ik je bier proeven, Hans? Zo ja, dan wil ik ook meteen een prijs.', 'Je bier is op, Hans! Tafel vijf vroeg er drie keer naar. Heb je er nog een paar voor me?', 'Bij de babi pangang willen ze er allemaal een. Vroeger wilden ze alleen extra saus.', 'Een gast uit Groningen vroeg waar Ezinger Goud vandaan komt. Uit een schuur, zei ik. Hij schreef het op als een compliment.'];
+const MINDER = ['Eentje mag er, van mijn vrouw en van mezelf. We hebben erover gestemd en het was unaniem.', 'Ik drink nu meestal koffie, Frans. Maar een flesje op zijn tijd vind ik nog steeds een goed voorstel.'];
+const W_VRAAG = ['Mijn gasten willen weleens iets anders dan thee. Mag ik je bier proeven, Frans? Zo ja, dan wil ik ook meteen een prijs.', 'Je bier is op, Frans! Tafel vijf vroeg er drie keer naar. Heb je er nog een paar voor me?', 'Bij de babi pangang willen ze er allemaal een. Vroeger wilden ze alleen extra saus.', 'Een gast uit Groningen vroeg waar Ezinger Goud vandaan komt. Uit een schuur, zei ik. Hij schreef het op als een compliment.'];
 
 export class BierHandel {
   constructor(game) { this.g = game; }
@@ -38,7 +38,7 @@ export class BierHandel {
     const max = wie === 'w' ? (s.day - (t.wdag ?? -9) >= WONG.om || t.wdag === s.day ? WONG.max : 0) : away(s, 'politicus') ? 0 : t.minder ? 1 : FASE[this.fase].dag;
     return Math.max(0, Math.min(this.over, max - (s.today[`bier:${wie}`] || 0)));
   }
-  // knop voor als hij bij Hans staat; terug = waar het gesprek daarna verdergaat
+  // knop voor als hij bij Frans staat; terug = waar het gesprek daarna verdergaat
   knop(wie, terug) { return this.heb && this.wil(wie) ? [{ label: 'Bier verkopen', fn: () => this.bied(wie, terug) }] : []; }
 
   // vanuit de rugzak: wie bel je?
@@ -49,7 +49,7 @@ export class BierHandel {
     if (this.over <= 0) return nee('Je klanten hebben vandaag genoeg bier. Morgen weer!');
     const kan = [['d', `${SHORT} bellen`], ['w', 'Meneer Wong bellen']].filter(([k]) => this.wil(k) > 0);
     if (!kan.length) return nee((s.wong || {}).met || (s.politicus || {}).met ? 'Niemand heeft vandaag nog bier nodig. In de verkoopkist kan het altijd.' : 'Je kent nog niemand die bier wil kopen. In de verkoopkist kan het altijd.');
-    g.drama.ask('Hans', `Ik heb ${amount(this.heb, BIER)}. Wie zou er wat willen hebben?`, [...kan.map(([k, label]) => ({ label, fn: () => this.bied(k) })), { label: 'Toch niet' }]);
+    g.drama.ask('Frans', `Ik heb ${amount(this.heb, BIER)}. Wie zou er wat willen hebben?`, [...kan.map(([k, label]) => ({ label, fn: () => this.bied(k) })), { label: 'Toch niet' }]);
   }
   bied(wie, terug = () => {}) {
     const g = this.g, t = this.st, s = g.state, n = Math.min(this.wil(wie), this.heb), p = this.prijs(wie); if (n <= 0) { terug(); return; }
@@ -63,8 +63,8 @@ export class BierHandel {
     s.bag[BIER] -= n; if (!s.bag[BIER]) delete s.bag[BIER]; s.coins += geld; s.today.bierweg = (s.today.bierweg || 0) + n; s.today[`bier:${wie}`] = (s.today[`bier:${wie}`] || 0) + n; t[wie] += n; if (wie === 'w') t.wdag = s.day;
     g.sound.sfx('coin'); g._gain(2 * n); g.saver.soon(); const na = [`Je krijgt ${geld} munten voor ${amount(n, BIER)}.`];
     if (wie === 'w') {
-      const zeg = t.w === n ? 'Zacht, een beetje bitter, en een mooie schuimkraag. Net als mijn schoonvader. Ik wil er meer van!' : om(['Dank je, Hans. Ik zet ze koud, naast de sambal.', 'Uitstekend. Mijn vrouw telt ze even na. Dat doet ze ook bij mij.'], s.day); na.unshift(`Meneer Wong: ${zeg}`);
-      if (t.w >= WONG.kaart && !t.kaart) { t.kaart = true; na.push('Meneer Wong: Je staat op mijn kaart, Hans! Nummer 81: Ezinger Goud. Daar heb ik dertig jaar op gewacht. Nou ja, op nummer 81.'); s.happy = Math.min(100, s.happy + 8); }
+      const zeg = t.w === n ? 'Zacht, een beetje bitter, en een mooie schuimkraag. Net als mijn schoonvader. Ik wil er meer van!' : om(['Dank je, Frans. Ik zet ze koud, naast de sambal.', 'Uitstekend. Mijn vrouw telt ze even na. Dat doet ze ook bij mij.'], s.day); na.unshift(`Meneer Wong: ${zeg}`);
+      if (t.w >= WONG.kaart && !t.kaart) { t.kaart = true; na.push('Meneer Wong: Je staat op mijn kaart, Frans! Nummer 81: Ezinger Goud. Daar heb ik dertig jaar op gewacht. Nou ja, op nummer 81.'); s.happy = Math.min(100, s.happy + 8); }
       if (t.w >= WONG.dank && !t.dank) { t.dank = true; s.bag.babipangang = (s.bag.babipangang || 0) + 1; na.push('Meneer Wong: Je bent nu mijn vaste brouwer. Daar hoort een babi pangang bij. Die zit al in je rugzak.'); }
     } else {
       na.unshift(`${SHORT}: ${t.minder ? 'Dank je. Ik drink hem vanavond, met een glas water ernaast.' : om(D_DANK[was], s.day)}`); if (!t.minder && this.fase > was) na.push(D_DORP[this.fase]);
@@ -72,18 +72,18 @@ export class BierHandel {
     }
     terug(); for (const q of na) g.hud.say(q);
   }
-  // hij merkt het zelf, en Hans kan helpen
+  // hij merkt het zelf, en Frans kan helpen
   keerpunt(terug) {
     const g = this.g, t = this.st, s = g.state; t.keer = true; g.saver.soon(); const ask = (x, o) => g.drama.ask(SHORT, x, o);
-    ask('Wacht even, Hans. Ik wilde net bier kopen, maar ik moet je iets vertellen. Gisteren heb ik mijn eigen toespraak uitgejoeld.', [{ label: 'Drink je niet te veel?', fn: () =>
+    ask('Wacht even, Frans. Ik wilde net bier kopen, maar ik moet je iets vertellen. Gisteren heb ik mijn eigen toespraak uitgejoeld.', [{ label: 'Drink je niet te veel?', fn: () =>
       ask('Ik ben bang van wel. Het begon met één flesje, en nu wil ik er elke dag vier. Dat is een verandering, en daar was ik juist tegen.', [
         { label: 'Ik help je minderen', fn: () => { t.minder = true; g.drama.weet(SHORT, 'Je hielp hem om minder te drinken.'); s.happy = Math.min(100, s.happy + 15); g._gain(15); g._hearts(g.player.x, g.player.y - 34); g.saver.soon();
-          ask('Dank je wel, Hans. Jij verdient er minder aan, en toch zeg je het. Dat zou ik in de politiek eens moeten proberen.', [{ label: 'Hou je taai', fn: () => { terug(); g.hud.say(`${PASTOOR}: ${SHORT} was vanmorgen wakker tijdens mijn preek. De hele preek! Ik raakte er zelf van in de war. Goed gedaan, Hans.\nVoortaan koopt ${SHORT} nog één flesje per dag.`); } }]); } },
+          ask('Dank je wel, Frans. Jij verdient er minder aan, en toch zeg je het. Dat zou ik in de politiek eens moeten proberen.', [{ label: 'Hou je taai', fn: () => { terug(); g.hud.say(`${PASTOOR}: ${SHORT} was vanmorgen wakker tijdens mijn preek. De hele preek! Ik raakte er zelf van in de war. Goed gedaan, Frans.\nVoortaan koopt ${SHORT} nog één flesje per dag.`); } }]); } },
         { label: 'Dat moet je zelf weten', fn: () => { g.drama.weet(SHORT, 'Hij vertelde dat hij te veel drinkt. Je bleef hem bier verkopen.'); ask('Dat is ook zo. Dan zeg ik: nog even aankijken. Zo doen we dat in de raad ook altijd.', [{ label: 'Goed dan', fn: terug }]); } }]) }]);
   }
-  // Hans bleef verkopen: het gaat een keer mis, en daarna moet hij het rustig aan doen
+  // Frans bleef verkopen: het gaat een keer mis, en daarna moet hij het rustig aan doen
   val(na) {
     const g = this.g, s = g.state; this.st.minder = true; stayAway(s, 'politicus', 5); s.happy = Math.max(0, s.happy - 15); g.drama.weet(SHORT, 'Door jouw bier viel hij van het podium.');
-    na.push(`${PASTOOR}: ${SHORT} is van het podium gevallen, Hans. Midden in een zin over stoepranden. Hij heeft een dikke enkel en moet vijf dagen rusten.`, `Sabina appt: Was dat van jouw bier, Hans? Je had het kunnen zien aankomen. Ik heb hem namens ons beterschap gewenst.\n${SHORT} koopt voortaan nog één flesje per dag.`);
+    na.push(`${PASTOOR}: ${SHORT} is van het podium gevallen, Frans. Midden in een zin over stoepranden. Hij heeft een dikke enkel en moet vijf dagen rusten.`, `Sabina appt: Was dat van jouw bier, Frans? Je had het kunnen zien aankomen. Ik heb hem namens ons beterschap gewenst.\n${SHORT} koopt voortaan nog één flesje per dag.`);
   }
 }

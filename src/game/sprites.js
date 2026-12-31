@@ -36,7 +36,7 @@ export function birdFrames() {
 }
 
 // ---------- personage (16x30) ----------
-// Hans zoals op het plaatje van de maker (src/images/hans): bruine krullen met grijs aan de slapen, baard met grijs, blauw geruit
+// Frans zoals op het plaatje van de maker (src/images/hans): bruine krullen met grijs aan de slapen, baard met grijs, blauw geruit
 // overhemd met opgerolde mouwen dat over de broek hangt, zwart T-shirt, spijkerbroek, bruine schoenen en een horloge om zijn linkerpols.
 const SK = '#f4c09a', SKD = '#d4906e', HAIR = '#4a3428', HAIRL = '#7a5a42', HAIRD = '#32221c', GREY = '#b4b0ac', GREYD = '#8a8684', BEARD = '#5e4436', BEARDG = '#948a82', BEARDD = '#746a64', BROW = '#3a2820', WATCH = '#7a5020', DIAL = '#1c1820', OUT = '#1c1626';
 // de kleren (kleren.js); wear() zet ze klaar voor de tekening die volgt
@@ -232,7 +232,7 @@ export const CARRY = {
   laundry: { down: [-1, 15], up: [-1, 14, true], left: [-11, 13], right: [15, 13] },
 };
 
-// Hans op de roeitrainer, van inhaal (0) tot doorgetrokken (ROW_FRAMES - 1). Het toestel staat 14 px lager in het vak dan het losse meubel.
+// Frans op de roeitrainer, van inhaal (0) tot doorgetrokken (ROW_FRAMES - 1). Het toestel staat 14 px lager in het vak dan het losse meubel.
 export const ROW_FRAMES = 6, ROW_TOP = 14;
 export function rowFrames(messy = false, kit = 'blauw') {
   wear(kit); const [dij, dijD] = [JEANS, JEANSD];
@@ -257,7 +257,7 @@ export function rowFrames(messy = false, kit = 'blauw') {
   MESSY = false; wear('blauw'); return frames;
 }
 
-// Hans in bad: hoofd op de rand, een arm over de rand, schuim op het water en zijn tenen erbovenuit. tub = het lege bad;
+// Frans in bad: hoofd op de rand, een arm over de rand, schuim op het water en zijn tenen erbovenuit. tub = het lege bad;
 // het tekenvak is BATH_X breder aan beide kanten en BATH_TOP hoger, voor het hoofd en de damp.
 export const BATH_FRAMES = 16, BATH_X = 5, BATH_TOP = 20;
 export function bathFrames(sheet, tub) {
@@ -279,7 +279,7 @@ export function bathFrames(sheet, tub) {
   });
 }
 
-// Rode slee-stofzuiger: Hans houdt de zuigbuis vast, de slee rolt achter hem aan. Twee lagen: achter en voor het poppetje.
+// Rode slee-stofzuiger: Frans houdt de zuigbuis vast, de slee rolt achter hem aan. Twee lagen: achter en voor het poppetje.
 // Tekenvak 56 x 56 met het poppetje op (VAC, VAC); naar rechts is het spiegelbeeld van naar links.
 export const VAC = 20;
 const vacLayer = (draw) => makeSprite(56, 56, (p, w, h, x) => { x.translate(VAC - 1, VAC - 1); draw(p); });
@@ -296,7 +296,7 @@ export function vacuumLayers() {
   };
 }
 
-// De gieter in Hans zijn hand, per kijkrichting: loop = hangend aan zijn arm, giet = schuin naar voren, ook met een hand.
+// De gieter in Frans zijn hand, per kijkrichting: loop = hangend aan zijn arm, giet = schuin naar voren, ook met een hand.
 // tuit is de plek van de broes bij het gieten (in de maat van het poppetje), daar komt het water uit.
 const GI = '#2f78b4', GIL = '#5ca4d8', GIH = '#a4d4f0', GID = '#1f5484';
 export function canLayers() {
@@ -320,7 +320,7 @@ export function canLayers() {
   };
 }
 
-// rode paraplu voor in de regen; Hans houdt de steel vast
+// rode paraplu voor in de regen; Frans houdt de steel vast
 export const umbrella = () => makeSprite(28, 13, (p) => {
   for (let y = 0; y < 10; y++) { const w = Math.round(13 * Math.sqrt(1 - ((9 - y) / 10) ** 2)); for (let x = -w; x < w; x++) { const seg = Math.floor(((x / Math.max(1, w)) + 1) * 2.5); p.px(14 + x, 1 + y, y < 3 ? '#f07868' : seg % 2 ? (x > 4 ? '#a02030' : '#c83040') : (x > 4 ? '#b8a898' : '#f0e4d0')); } }
   for (const x of [3, 8, 14, 19, 24]) p.rect(x - 1, 11, 2, 1, '#782028'); p.rect(13, 0, 2, 1, '#f8d878');

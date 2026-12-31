@@ -21,7 +21,7 @@ export const drawGnome = (p, { look = 'open', talk = false, wave = false, c = BE
 };
 export const gnome = (o) => makeSprite(12, 16, (p) => drawGnome(p, o));
 
-// de gouden puntmuts op het hoofd van Hans
+// de gouden puntmuts op het hoofd van Frans
 export const goldHat = () => makeSprite(14, 12, (p) => { p.poly([[7, -1], [12, 10], [2, 10]], '#c88818'); p.poly([[7, 0], [10, 9], [2, 9]], '#f8c830'); p.line(6, 3, 4, 8, '#fff4b0'); p.rect(1, 9, 12, 2, '#e8a020'); p.rect(1, 9, 12, 1, '#fff0a0'); p.px(8, 5, '#ffffff'); });
 // schatkaart: n van de vijf stukken zijn al bekend, het stuk met het kruis komt als laatste (getekend door scripts/schatkaart.py)
 const KAART = import.meta.glob('../images/kaart/*.webp', { eager: true, import: 'default' });

@@ -1,5 +1,5 @@
 // Het grottenstelsel tussen het geheime luik in de studio en De Gouden Puntmuts: drie lagen met gangen, vijanden, poorten en een eindbaas.
-// Hans vindt beneden aan de eerste ladder een zwaard. Verslagen worden kost niks: je begint opnieuw bij de ladder van die laag,
+// Frans vindt beneden aan de eerste ladder een zwaard. Verslagen worden kost niks: je begint opnieuw bij de ladder van die laag,
 // en wat je al openmaakte blijft open. Wie er één keer door is, mag voortaan ook de korte weg naar de kroeg nemen.
 // De stand staat in state.grot. Net als in de kroeg staat de klok hier stil en is er geen bereik.
 import { PPM, canvas } from './pix.js';
@@ -14,7 +14,7 @@ export const GROT = 5; // verdieping van de eerste laag; daarna 6 en 7
 const MAX = 100, MUNTEN = 40, TELT = 40; // MUNTEN en TELT: hoeveel munten en verslagen vijanden per dag iets opleveren
 const SLAG = 0.24, RUST = 0.34, BEREIK = 27, KWETS = 0.95, HART = 18, HAAL = 38, VAL = 0.95; // zwaardslag en rust (s), bereik (px), even onkwetsbaar na een klap (s)
 const HOEK = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }, RICHT = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
-const SOORT = { // hp en pijn per laag; Hans heeft 100 (130 met de hartzwam) en slaat 10 (15 met de slijpsteen)
+const SOORT = { // hp en pijn per laag; Frans heeft 100 (130 met de hartzwam) en slaat 10 (15 met de slijpsteen)
   slijm: { hp: [34, 36, 40], pijn: [12, 13, 12], r: 8, h: 14 }, vleermuis: { hp: [18, 22, 24], pijn: [9, 9, 10], r: 7, h: 24 },
   kever: { hp: [42, 44, 46], pijn: [16, 17, 16], r: 10, h: 16 }, zwam: { hp: [32, 32, 36], pijn: [9, 9, 9], r: 9, h: 18 }, barend: { hp: [190, 190, 190], pijn: [12, 12, 12], r: 17, h: 46 },
 };
@@ -69,7 +69,7 @@ export class Caves {
   }
   past(f, x, y, r) { return f.isWalk(x - r, y) && f.isWalk(x + r, y) && f.isWalk(x, y - r * 0.6) && f.isWalk(x, y + 1) && f.isWalk(x, y); }
 
-  // elke keer dat Hans op een laag komt, en na het inladen van een spel
+  // elke keer dat Frans op een laag komt, en na het inladen van een spel
   enter() { // ook na een nederlaag: alle vijanden van deze laag zijn er dan weer, wat open was blijft open
     const g = this.g, el = g.hud && g.hud.el; if (el) el.classList.toggle('grot', this.in); if (!this.in) { this.mobs = []; this.schot = []; this.buit = []; this.poef = []; this.slaat = 0; this.slag.leeg(); return; }
     const f = g.floor, L = this.L, s = this.s, n = this.i; for (const fn of this.los || []) fn(); this.los = [];
@@ -100,7 +100,7 @@ export class Caves {
     if (s.diep > 0) { g.hud.menus.ask('Er hangt een touw naast de ladder. Hoe diep ga je?', [...LAGEN.map((L, n) => ({ label: L.naam, fn: naar(n) })).slice(0, s.diep + 1).reverse(), weg]); return; }
     g.hud.menus.ask(g.state.gnome.pub ? 'Het trapje naar de kroeg is ingestort! Onder het luik gaapt een diep gat, met een oude ladder. Beneden beweegt iets.' : 'Een oude ladder verdwijnt in het donker. Heel in de verte hoor je een accordeon. Dichterbij hoor je iets anders.', [{ label: 'Afdalen', fn: naar(0) }, weg]);
   }
-  daal(n) { const L = LAGEN[n]; this.s.hp = this.max; /* elke laag begint Hans fris */ this.g.sound.sfx('hoe'); this.g._goTo(GROT + n, L.start[0], L.start[1], 'down', true); }
+  daal(n) { const L = LAGEN[n]; this.s.hp = this.max; /* elke laag begint Frans fris */ this.g.sound.sfx('hoe'); this.g._goTo(GROT + n, L.start[0], L.start[1], 'down', true); }
   // een spel van voor de nieuwe plattegronden: wie midden in een laag stond, begint bij de ladder; sleutels, hendels en kisten blijven
   plek(q) { const s = this.g.state.grot; if (!s || s.kaart === KAART) return q; s.kaart = KAART; const L = q && LAGEN[q.floor - GROT]; return L ? { ...q, x: L.start[0] * PPM, y: L.start[1] * PPM, dir: 'down' } : q; }
   klim() { const g = this.g, n = this.i; if (!n) { g.pub.boven(); return; } const u = LAGEN[n - 1].uit; g._goTo(GROT + n - 1, u[0], u[1] + 0.7, 'down', true); }
@@ -138,7 +138,7 @@ export class Caves {
   tik() { if (this.in && !this.pauze && this.s.zwaard) this.sla(); } // tikken op het scherm slaat ook
   sla() {
     if (this.rust > 0 || !this.s.zwaard) return; const g = this.g, p = g.player; let best = null, bd = 46;
-    for (const m of this.mobs) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd && this.raakbaar(m)) { bd = d; best = m; } } // Hans draait zich naar de dichtstbijzijnde vijand
+    for (const m of this.mobs) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd && this.raakbaar(m)) { bd = d; best = m; } } // Frans draait zich naar de dichtstbijzijnde vijand
     if (!best) for (const q of this.ding) if (q.soort === 'licht' && !this.aan(q.id) && Math.hypot(q.x - p.x, q.y - p.y) < Math.min(bd, 36)) { best = q; bd = Math.hypot(q.x - p.x, q.y - p.y); } // of naar een slapende lichtzwam
     this.hoek = best ? Math.atan2(best.y - p.y, best.x - p.x) : HOEK[p.dir]; if (best) p.dir = RICHT(best.x - p.x, best.y - p.y);
     this.slaat = SLAG; this.rust = RUST; this.kant = -this.kant; this.geraakt = new Set(); this.slag.begin(this.hoek, this.kant); this.los1 = true; g.sound.klap(this.slag.rond ? 'zwaai-rond' : 'zwaai');
@@ -177,9 +177,9 @@ export class Caves {
   au(n, x, y) {
     const g = this.g, p = g.player, s = this.s; if (this.kwets > 0 || this.neer) return; s.hp = Math.max(0, s.hp - n); this.kwets = KWETS; const d = Math.hypot(p.x - x, p.y - y) || 1; this.duw = [(p.x - x) / d * 150, (p.y - y) / d * 150]; g.sound.sfx('au'); this.getal(p.x, p.y - 34, n, '#ff6058'); if (s.hp <= 0) this.om();
   }
-  // verslagen: de kabouters slepen Hans terug naar de ladder van deze laag
+  // verslagen: de kabouters slepen Frans terug naar de ladder van deze laag
   om() {
-    const g = this.g, L = this.L, bij = this.baas && this.baas.st !== 'slaap', plek = L.start; this.neer = true; g._switching = true; g.sound.sfx('sleep'); g.hud.fade(true, pick(['Hans ziet sterretjes. Kleine handjes slepen hem weg...', 'Au. Iemand trekt aan zijn schoenen...', 'Alles wordt zwart. Een stemmetje zegt: poeh, wat is hij zwaar...']));
+    const g = this.g, L = this.L, bij = this.baas && this.baas.st !== 'slaap', plek = L.start; this.neer = true; g._switching = true; g.sound.sfx('sleep'); g.hud.fade(true, pick(['Frans ziet sterretjes. Kleine handjes slepen hem weg...', 'Au. Iemand trekt aan zijn schoenen...', 'Alles wordt zwart. Een stemmetje zegt: poeh, wat is hij zwaar...']));
     setTimeout(() => { this.s.hp = this.max; g.player.x = plek[0] * PPM; g.player.y = plek[1] * PPM; g.player.dir = 'down'; this.enter(); this.neer = false; g.hud.fade(false); g._switching = false; g.saver.soon(); this.keer = (this.keer || 0) + !!bij; g.hud.msg(bij ? TIP[(this.keer - 1) % TIP.length] : 'Terug bij de ladder. De vijanden zijn er ook weer.', 2); }, 2600);
   }
   gewonnen(m) {
@@ -255,7 +255,7 @@ export class Caves {
     const op = [[1.55], [1.4, 0.7], [1.35, 0.7]][F][m.gooide]; if (m.bl && !m.schijn && op) { if (m.wacht < op + 0.3) m.f = 'gooi'; if (m.wacht < op) { m.gooide++; this.gooi(m, p, 'kluit', [3, 5, 5][F], [98, 104, 112][F]); g.sound.sfx('zwiep'); } }
     if (d < 20) this.au(Math.round(m.pijn * 0.7), m.x, m.y - 1); if (m.wacht <= 0) { m.st = 'onder'; m.wacht = m.schijn ? 0.7 : [1.9, 1.7, 1.5][F]; if (F && !m.schijn) this.stenen(p, 2 + F); g.sound.sfx('hoe'); }
   }
-  // stenen uit het plafond: eerst een schaduw die groeit, dan pas de klap. De eerste valt waar Hans nu staat
+  // stenen uit het plafond: eerst een schaduw die groeit, dan pas de klap. De eerste valt waar Frans nu staat
   stenen(p, n) { for (let i = 0, k = 0; i < n && k < 40; k++) { const a = Math.random() * 6.28, r = i ? 24 + Math.random() * 62 : 0, x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r * 0.8; if (this.past(this.g.floor, x, y, 4)) { this.val.push({ x, y, t: -i * 0.16 }); i++; } } }
   vallen(dt, p) {
     for (const q of this.val) { q.t += dt; if (q.t < VAL) continue; q.weg = true; const g = this.g; g.sound.klap('klap-kluit', 1.1, 0.8); for (let i = 0; i < 9; i++) g.particles.push({ x: q.x, y: q.y - 3, vx: (Math.random() - 0.5) * 110, vy: -20 - Math.random() * 60, t: 0.4, c: i % 2 ? '#745c8c' : '#b8a0cc' }); if (Math.hypot(p.x - q.x, (p.y - q.y) * 1.3) < 12) this.au(10, q.x, q.y - 1); if (this.neer) return; }
@@ -275,12 +275,12 @@ export class Caves {
   }
   // afstand tot die plek over de vloer, in vakjes van een halve meter
   spoor(f, at) {
-    const ruim = (x, y) => { for (let j = -8; j <= 8; j += 4) for (let i = -8; i <= 8; i += 4) if (!f.isWalk(x + i, y + j)) return false; return true; }; // ook langs losse stenen past Hans er ruim door
+    const ruim = (x, y) => { for (let j = -8; j <= 8; j += 4) for (let i = -8; i <= 8; i += 4) if (!f.isWalk(x + i, y + j)) return false; return true; }; // ook langs losse stenen past Frans er ruim door
     const st = 8, W = Math.ceil(f.w / st), H = Math.ceil(f.h / st), d = new Int16Array(W * H).fill(-1), q = [], x0 = at[0] * PPM, y0 = at[1] * PPM; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (Math.hypot(x * st - x0, y * st - y0) < 24 && this.past(f, x * st, y * st, 4)) { d[y * W + x] = 0; q.push(y * W + x); }
     for (let i = 0; i < q.length; i++) { const k = q[i], x = k % W, y = (k / W) | 0; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = x + u, b = y + v, m = b * W + a; if (a >= 0 && b >= 0 && a < W && b < H && d[m] < 0 && ruim(a * st, b * st)) { d[m] = d[k] + 1; q.push(m); } } }
     return { d, W, H, st };
   }
-  // de gele pijl om Hans heen wijst langs de gangen naar je doel
+  // de gele pijl om Frans heen wijst langs de gangen naar je doel
   wijs(ctx) {
     const g = this.g, at = this.plekNu(), p = g.player, f = g.floor; if (!at || this.neer || g.hud._dlgOpen || Math.hypot(at[0] * PPM - p.x, at[1] * PPM - p.y) < 40) return;
     const key = `${this.i}:${at}:${this.s.open[this.i] || 0}:${!!this.s.wortels}`; if (key !== this._sk) { this._sk = key; this._sp = this.spoor(f, at); this._hoek = null; }
@@ -335,10 +335,10 @@ export class Caves {
     c.fillStyle = '#0c0610'; c.fillRect(x - n / 2 - 1, y, n + 2, 6); c.fillStyle = '#4a2430'; c.fillRect(x - n / 2, y + 1, n, 4); c.fillStyle = '#ffe8b0'; c.fillRect(x - n / 2, y + 1, Math.round(n * na), 4);
     const w = Math.max(1, Math.round(n * v)); c.fillStyle = b; c.fillRect(x - n / 2, y + 1, w, 4); c.fillStyle = a; c.fillRect(x - n / 2, y + 1, w, 2);
   }
-  // Hans zijn eigen balkje, een paar tellen na elke klap en zolang hij er slecht aan toe is
+  // Frans zijn eigen balkje, een paar tellen na elke klap en zolang hij er slecht aan toe is
   mijnBalk(c) { const s = this.s, v = s.hp / this.max; if (!this.voet || this.neer || this.pauze || (this.baas && this.baas.st === 'klaar') || !(this.laat > 0 || v < 0.3)) return; const [x, y] = this.voet, laag = v < 0.3 && (this.g.time || performance.now() / 1000) * 5 % 2 < 1; this.balk(c, Math.round(x), Math.round(y) - 42, v, Math.max(v, this.toon / this.max), laag ? '#fff0a0' : v < 0.3 ? '#ff9040' : '#70e060', v < 0.3 ? '#c04020' : '#2c9040', 26); }
   wit(im) { const w = this._wit ||= new Map(); if (!w.has(im)) w.set(im, T.wit(im)); return w.get(im); }
-  // donker, met licht van Hans zijn lamp, de fakkels en alles wat gloeit
+  // donker, met licht van Frans zijn lamp, de fakkels en alles wat gloeit
   light(ctx, cx, cy) {
     if (!this.in) return; const g = this.g, W = g.vw + 2, H = g.vh + 2, s = this.s, f = g.floor, p = g.player, lm = this.lm ||= canvas(8, 8); if (lm.width !== W || lm.height !== H) { lm.width = W; lm.height = H; } const x = lm.getContext('2d'), G = this.gl ||= {};
     x.globalCompositeOperation = 'source-over'; x.fillStyle = `rgb(${this.L.licht})`; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter';

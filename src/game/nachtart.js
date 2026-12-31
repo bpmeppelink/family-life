@@ -27,7 +27,7 @@ export function halo(r) {
   halos.set(r, c); return c;
 }
 
-// het denkwolkje van Hans om tien uur: een opgemaakt bed onder de maan; f = 0..1, de z beweegt
+// het denkwolkje van Frans om tien uur: een opgemaakt bed onder de maan; f = 0..1, de z beweegt
 export const droom = (f) => makeSprite(44, 32, (p) => {
   for (const [c, d] of [['#3a4478', 1], ['#f4f6ff', 0]]) for (const [x, y, a, b] of [[22, 16, 19, 11], [10, 17, 8, 8], [34, 17, 8, 8], [15, 8, 9, 6], [28, 8, 10, 6], [16, 25, 10, 4], [29, 25, 10, 4]]) p.ellipse(x, y, a + d, b + d, c);
   // het bed: hoofdeind, kussen, dekbed, poten

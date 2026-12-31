@@ -1,4 +1,4 @@
-# Getekende hoofden van Hans, Sabina en Patricia op figuurmaat: dezelfde streek als huizen en dieren, geen verkleinde portretten.
+# Getekende hoofden van Frans, Sabina en Patricia op figuurmaat: dezelfde streek als huizen en dieren, geen verkleinde portretten.
 from startdelen import *
 HUID = '#e8a47c'
 def el(v, x, y, a, b, hoek=0.): c, s = math.cos(hoek), math.sin(hoek); X, Y = v.xx - x, v.yy - y; return ((X * c + Y * s) / a) ** 2 + ((-X * s + Y * c) / b) ** 2 < 1

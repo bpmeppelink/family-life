@@ -1,4 +1,4 @@
-// Een joint van je eigen wiet: draaien, aansteken, drie trekken nemen en grote wolken uitblazen. Daarna is Hans stoned (high.js).
+// Een joint van je eigen wiet: draaien, aansteken, drie trekken nemen en grote wolken uitblazen. Daarna is Frans stoned (high.js).
 // Knop in de rugzak bij Wiet. In de kroeg is roken gratis (pub.js), in de grotten kan het niet.
 import { canvas } from './pix.js';
 

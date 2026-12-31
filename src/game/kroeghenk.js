@@ -8,7 +8,7 @@ const AGAIN = 4, ROUNDS = 3;     // na zijn eerste avond komt hij om de vier dag
 
 // per rondje: wat Henk zegt en per antwoord wat erop volgt. Een regel met een naam erbij is van iemand anders
 const FIRST = [
-  ['Aha! Een geheim hol onder de grond, vol vreemd volk. Ik wist het! Dit ga ik melden, Hans.', [
+  ['Aha! Een geheim hol onder de grond, vol vreemd volk. Ik wist het! Dit ga ik melden, Frans.', [
     ['Bij wie dan?', ['Bij mijn partij. Dat ben ik zelf. Ik neem de klacht meteen in behandeling. Hebben ze hier bier?']],
     ['Biertje, Henk?', ['Eentje dan. Voor het bewijs.']]]],
   ['Dit bier smaakt naar vroeger. En vroeger was alles beter. Dus dit bier is, eh... goed.', [
@@ -17,18 +17,18 @@ const FIRST = [
   ['Zeg, die kleintjes. Hoe lang wonen die hier eigenlijk al? Ik zit hier al vier generaties.', [
     ['Vraag het Toon maar', [['Toon', 'Wij? Al sinds 1723. Vier generaties, zei je? O, wat leuk, dan ben je nieuw hier! Welkom, hoor.'], 'Nieuw? Ik?!']],
     ['Langer dan jij', [['Toon', 'Klopt. Ik heb je overgrootvader nog zien aankomen, op zijn fiets. Wij dachten: zo, import.'], 'Import? Mijn eigen overgrootvader?!']]]],
-  ['Ik ben import, Hans. Al die tijd al. Ik had mezelf allang moeten wegsturen.', [
+  ['Ik ben import, Frans. Al die tijd al. Ik had mezelf allang moeten wegsturen.', [
     ['Jij mag blijven, Henk', ['Echt? Op proef? Dat is het liefste wat iemand ooit tegen mij gezegd heeft.']],
     ['Eigen erf eerst, toch?', ['Maar dit is hún erf. En ze gaven me gewoon bier. Daar staat niks over in mijn folder.']]]],
-  ['Weet je wat het is, Hans? Ik ben helemaal niet boos. Ik ben vooral alleen. Als je hard genoeg roept, hoor je het verschil niet.', [
-    ['Kom eens koffie drinken', ['Koffie? Die komt uit... Nee. Ik zeg niks. Graag, Hans.']],
+  ['Weet je wat het is, Frans? Ik ben helemaal niet boos. Ik ben vooral alleen. Als je hard genoeg roept, hoor je het verschil niet.', [
+    ['Kom eens koffie drinken', ['Koffie? Die komt uit... Nee. Ik zeg niks. Graag, Frans.']],
     ['Kom hier, ouwe brompot', ['Niet knijpen! Nou, vooruit. Nog heel even dan.']]]],
   ['Jongens! Ik geef mijn partij een nieuwe naam. Vanaf nu heet hij: Eigen Erf Voor Iedereen!', [
     ['Hoeveel leden heb je nu?', ['Zeven! Vijf daarvan komen tot mijn knie, maar ze tellen gewoon mee.']],
     ['Zingen, Henk!', ['Ik ken alleen het Gronings volkslied. En alles van ABBA. Maar dat blijft onder ons.']]]],
 ];
 const LATER = [
-  ['Boven ken ik jou niet, Hans. Maar hier beneden ben je mijn beste vriend. Is dat duidelijk?', [
+  ['Boven ken ik jou niet, Frans. Maar hier beneden ben je mijn beste vriend. Is dat duidelijk?', [
     ['Heel duidelijk', ['Mooi. Kom hier, beste vriend. Nee, niet zó dichtbij.']],
     ['Neem Manny ook eens mee', ['Dat mag. Maar dan moet hij wel zijn eigen bank meenemen.']]]],
   ['Kees heeft mijn linkersok gepikt. Boven had ik de politie gebeld. Hier heb ik hem de rechter ook maar gegeven.', [
@@ -48,7 +48,7 @@ const LATER = [
     ['Wie mag er dan in?', ['Iedereen. Zelfs mensen uit Drenthe. Nou ja, eentje. Om te beginnen.']]]],
 ];
 // de volgende dag, boven op de oprit
-export const DROOM = ['Ik heb raar gedroomd, Hans. Van kleine mannetjes. Ze waren heel aardig, en ik was de import.', [
+export const DROOM = ['Ik heb raar gedroomd, Frans. Van kleine mannetjes. Ze waren heel aardig, en ik was de import.', [
   ['Er steekt een puntmuts uit je zak', 'Die is van de partij. En als je er met iemand over praat, dan ken ik jou niet.'],
   ['Heb je geen hoofdpijn?', 'Geen spat. Ik heb zelfs goeie zin. Dat vind ik nog het engste.']]];
 const NURSE = ['Boer Henk: Nog vijf minuutjes, mam.', 'Boer Henk: Eigen... bed... eerst...', 'Boer Henk mompelt iets over ABBA en slaapt verder.'];

@@ -1,5 +1,5 @@
-// Sabina werkt onregelmatig: 's ochtends is ze al vroeg weg en ze draait nachtdiensten. Ze is er dus nooit als Hans wakker is; ze appt en belt alleen.
-// Hans heeft geen baan, hij is huisman. Wat voor werk Sabina doet, staat nergens.
+// Sabina werkt onregelmatig: 's ochtends is ze al vroeg weg en ze draait nachtdiensten. Ze is er dus nooit als Frans wakker is; ze appt en belt alleen.
+// Frans heeft geen baan, hij is huisman. Wat voor werk Sabina doet, staat nergens.
 // Af en toe stuurt ze iets kleins om te doen, zodat je nooit doelloos rondloopt.
 // can = kan het nu, make = klaarzetten als het al gedaan was, undo = dat weer terugdraaien, find = waar het pijltje naar wijst.
 const hour = (g) => g.state.time / 60;
@@ -24,10 +24,10 @@ export const TASKS = [
   { id: 'boek', q: 'haar boek wil zoeken', tip: 'Bij de boekenkast in de woonkamer krijg je een tip van haar.', short: 'Boek zoeken', ev: 'book', find: /^Boek |Tip van Sabina/, can: (g, c) => c.home && c.home.boek.st !== 'terug' },
   { id: 'kachel', q: 'de kachel wil aansteken', tip: 'Dan blijft het huis lekker warm. Er ligt hout in het houthok bij de containers.', short: 'Kachel aansteken', ev: 'stove', find: /Kachel|Hout pakken/, can: (g) => !g.state.stove && hour(g) > 16 },
 ];
-// Sabina is de vriendin van Hans: lief, droog, en ze heeft Patricia allang door
-const THANKS = ['Dank je, schat! Daarom hou ik van je.', 'Mijn eigen klusheld! Kusje!', 'Wat lief! Bel je me vanavond nog even?', 'En ik hoefde het maar één keer te appen! Wie ben jij, en waar is Hans?', 'Heerlijk, lieverd. Ik zou zo weer voor je kiezen.', 'Zit Patricia weer voor het raam? Doe haar de groeten. Van een afstandje.'];
+// Sabina is de vriendin van Frans: lief, droog, en ze heeft Patricia allang door
+const THANKS = ['Dank je, schat! Daarom hou ik van je.', 'Mijn eigen klusheld! Kusje!', 'Wat lief! Bel je me vanavond nog even?', 'En ik hoefde het maar één keer te appen! Wie ben jij, en waar is Frans?', 'Heerlijk, lieverd. Ik zou zo weer voor je kiezen.', 'Zit Patricia weer voor het raam? Doe haar de groeten. Van een afstandje.'];
 const OWN = { vuilnis: 'Dank je, schat! Ik kon het hier bijna ruiken.', kippen: 'De dames zijn blij. En deze dame ook. Kusje!', afwas: 'Een man met afwashandschoenen... Stuur eens een foto!', bed: 'Netjes, hoor! Nu nog leren om er op tijd in te liggen.', kachel: 'Lekker warm, hè? Ik wou dat ik naast je zat, in plaats van op mijn werk.', bedden: 'Drie bedden! Zoek er vanavond wel eentje uit, hè?', vouwen: 'Op een nette stapel? Ik geloof het pas als ik een foto zie.', mail: 'Goed zo. En nu die laptop dicht, lieverd.', spiegel: 'En, zag je nog iets moois? Ik wel, elke dag.', wc: 'Een badeendje?! Dáár was hij dus gebleven!', boek: 'Nu weet ik eindelijk wie het gedaan heeft. De tuinman!', ramen: 'Mooi zo! Dan kun je tenminste weer naar buiten kijken.', planten: 'Leven ze nog? Ik ben trots op je, lieverd.' };
-const KORT = ['Oké.', 'Fijn. Tot later.', 'Ja. Dank je.', 'Mooi. Ik ga weer verder.']; // als Sabina Hans een onvoldoende geeft
+const KORT = ['Oké.', 'Fijn. Tot later.', 'Ja. Dank je.', 'Mooi. Ik ga weer verder.']; // als Sabina Frans een onvoldoende geeft
 // 's ochtends een appje over haar dienst: de eerste keer legt ze het uit, daarna om de paar dagen, om en om vroeg en nacht
 const DIENST = ['Ik ben al aan het werk, schat. Vandaag vroeg, en later deze week heb ik nachtdienst. Zorg jij voor het huis, lieve huisman van me?',
   'Mijn nachtdienst loopt uit, schat. Wacht maar niet op mij met de koffie. Drink de mijne ook maar op.', 'Ik ben om half zes weggegaan. Je snurkte zo mooi dat ik je maar liet liggen.',
@@ -39,7 +39,7 @@ const MADE_UP = ['Vooruit, ik vergeef het je. Dikke kus!', 'Zie je wel dat je he
 // hoeveel tijd je krijgt, in minuten op de klok van het spel (een uur duurt ongeveer 42 seconden)
 const LIMIT = { was: 240, boek: 300, bedden: 210, vuilnis: 150, onkruid: 150, stof: 180, kachel: 180, planten: 150 }, NORMAL = 120, WARN = 30, AGAIN = 90;
 const REMIND = ['Ik wil niet zeuren, maar denk je nog aan mijn klusje?', 'Tik, tak, lieverd. Je was het toch niet vergeten?', 'Hoe ver ben je? Ik vraag het voor een vriendin.', 'Je hebt nog een half uurtje. Je kunt het!'];
-const LATE = ['Is het al klaar? Nee? Dat dacht ik al.', '"Ik ga al", zei je. Waarheen precies?', 'Mijn moeder had je hiervoor gewaarschuwd, Hans.', 'De klok doet het toch nog wel, daar in Ezinge?', 'Ik had er een tientje op gezet dat je het zou vergeten. Gewonnen!', 'Laat me raden: je stond weer met de kippen te praten.', 'Zelfs een slak was nu klaar geweest, schat.'];
+const LATE = ['Is het al klaar? Nee? Dat dacht ik al.', '"Ik ga al", zei je. Waarheen precies?', 'Mijn moeder had je hiervoor gewaarschuwd, Frans.', 'De klok doet het toch nog wel, daar in Ezinge?', 'Ik had er een tientje op gezet dat je het zou vergeten. Gewonnen!', 'Laat me raden: je stond weer met de kippen te praten.', 'Zelfs een slak was nu klaar geweest, schat.'];
 const STILL = ['Ik zeg niks. Ik zucht alleen.', 'Het klusje is er nog steeds, hè? Klusjes lopen niet weg.', 'Zal ik er een liedje over schrijven? "Hij zou het nog doen..."'];
 const LATE_DONE = ['Beter laat dan nooit. Kom hier, dikke kus.', 'Kijk, het kan dus wel! Volgende keer op tijd, hè?', 'Eindelijk! Ik wilde net een zoekactie starten.'];
 export const clock = (m) => `${Math.floor(m / 60) % 24}:${String(Math.floor(m % 60)).padStart(2, '0')}`;

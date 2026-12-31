@@ -1,6 +1,6 @@
 // Iedereen die langskomt: in Ezinge loop je gewoon achterom. Bezoekers komen onder de oprit vandaan, lopen langs de containers en
 // de pergola de tuin in en gaan dezelfde weg terug. Af en toe (en vaker als het regent) bellen ze eerst netjes aan de voordeur;
-// doet Hans niet open, dan lopen ze alsnog achterom. Wie iemand toevoegt, maakt een klasse die hiervan erft.
+// doet Frans niet open, dan lopen ze alsnog achterom. Wie iemand toevoegt, maakt een klasse die hiervan erft.
 import { PPM, rng } from './pix.js';
 import { inPlot, inBed } from './garden.js';
 import { ACHTEROM, BRUG, VERHAAL, VRAGEN } from './verhalen.js';
@@ -11,7 +11,7 @@ import { portrait } from './portraits.js';
 const POORT = [13.1, 47.4], IN = [13.1, 45]; // waar ze vandaan komen, en het eerste punt op de oprit (m)
 const ST = 4;                                // het raster om een route te zoeken (px)
 const BEL = 0.3, BEL_NAT = 0.75;             // kans dat iemand aanbelt in plaats van achterom te lopen: droog, en als het regent
-const U = ['pastoor', 'wong'];              // tegen wie Hans u zegt
+const U = ['pastoor', 'wong'];              // tegen wie Frans u zegt
 const GEDULD = 75, PAUZE = 20;               // wie er staat, maakt na zoveel minuten op de klok plaats als er iemand wacht; zo lang is de tuin daarna even leeg
 const VRAAG = 2;                             // zoveel vragen kun je per bezoek stellen
 
@@ -46,7 +46,7 @@ export class Bezoeker {
   say(t, sec = 2.4) { this.word = t; this.wordT = sec; }
   night() { if (this.mode === 'deur') this.g.bell.ring = 0; this.mode = 'weg'; this.d = 0; this.wordT = 0; }
 
-  // belt hij vandaag aan? Alleen wie Hans al kent, en één keer per dag
+  // belt hij vandaag aan? Alleen wie Frans al kent, en één keer per dag
   belt() {
     const g = this.g, s = g.state, k = `deur:${this.key}`; if (!this.s.met || !this.s.tuin || s.today[k] || !this.bellen || g.floorIdx === 3 || g.floorIdx === 0) return false;
     const r = rng(s.day * 613 + this.key.length * 97 + this.key.charCodeAt(0)); for (let i = 0; i < 4; i++) r(); if (r() > (g.weather.k > 0.3 ? BEL_NAT : BEL)) return false;
@@ -68,7 +68,7 @@ export class Bezoeker {
   // lopen: due = hoort hij er nu te zijn? tekst = de melding als hij eraan komt
   loop(dt, due, tekst) {
     const g = this.g, garden = g.floorIdx === 0; if (this.bezig) g.state.today.bezoekT = g.state.time; if (this.mode !== 'staat') this.sinds = undefined;
-    if (this.mode === 'binnen') { if (!due) this.mode = 'weg'; return; } // hij staat bij Hans in de gang
+    if (this.mode === 'binnen') { if (!due) this.mode = 'weg'; return; } // hij staat bij Frans in de gang
     if (this.mode === 'deur') { if (g.bell.waiting) return; this.mode = 'weg'; }
     if (due) {
       if (this.mode === 'weg') {
@@ -89,10 +89,10 @@ export class Bezoeker {
   bubble(ctx) { if (this.wordT > 0 && this.zichtbaar && this.g.phase === 'play') { const [x, y] = this.at; this.g.high.bubble(ctx, this.word, x * PPM, y * PPM - this.hoog, this.wordT); } }
 
   // ---------- praten ----------
-  // Hans draait zich naar wie er praat
+  // Frans draait zich naar wie er praat
   kijk() { if (!this.here || this.g.floorIdx !== 0) return; const p = this.g.player, [x, y] = this.at, dx = x * PPM - p.x, dy = y * PPM - p.y; p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up'; }
   // Het gesprek van vandaag: de eerste keer over achterom lopen, daarna om en om een hoofdstuk van zijn verhaal en een praatje.
-  // praatje = [tekst, [[keuze, antwoord], ...]], klaar(soort) = na afloop, extra = wat Hans aan het eind nog kan doen
+  // praatje = [tekst, [[keuze, antwoord], ...]], klaar(soort) = na afloop, extra = wat Frans aan het eind nog kan doen
   bezoek({ praatje, voor = null, klaar, dag, extra = () => [] }) {
     const m = this.s, k = this.key, lijst = VERHAAL[k] || [], h = m.hfst || 0, nieuw = !m.met, wil = h < lijst.length && (m.beurt || 0) % 2 === 0;
     const soort = nieuw ? 'nieuw' : voor ? 'voor' : wil ? 'verhaal' : 'praatje', brug = !nieuw && BRUG[k][0], roep = !nieuw && m.tuin && !voor ? this.g.karakter.opmerking(k) : null, begin = roep ? [...knopen(roep), ...(brug ? [brug] : [])] : m.tuin ? [] : [...(ACHTEROM[k] || []), ...(brug ? [brug] : [])];
