@@ -7,7 +7,7 @@ export const HB = 224, STAP = 1 / 60;
 export const WAPEN = { // n = hoeveel schoten je krijgt, r = schoten per seconde
   K: { naam: 'Geweer', n: Infinity, r: 6 }, M: { naam: 'Mitrailleur', n: 200, r: 14 }, H: { naam: 'Hagelgeweer', n: 24, r: 1.9 }, V: { naam: 'Raketwerper', n: 30, r: 3.2 }, P: { naam: 'Vlammenwerper', n: 160, r: 20 },
 };
-const klem = (v, a, b) => Math.max(a, Math.min(b, v)), RICHT = { v: 0, s: -Math.PI / 4, o: -Math.PI / 2, n: Math.PI / 2 };
+const klem = (v, a, b) => Math.max(a, Math.min(b, v)), GR = Math.PI / 180;
 const HP = { sol: 1, gren: 1, baz: 2, schild: 1, rat: 1, kraai: 1, para: 1, nest: 8, tank: 55, vat: 3, mijn: 1, snip: 1, motor: 3, vlam: 3, jeep: 11 }, PUNT = { sol: 100, gren: 150, baz: 200, schild: 250, rat: 80, kraai: 120, para: 150, nest: 500, tank: 3000, vat: 50, mijn: 100, snip: 300, motor: 250, vlam: 300, jeep: 1500 };
 const VAK = { sol: [8, 34], gren: [8, 34], baz: [9, 28], schild: [9, 34], rat: [12, 14], kraai: [10, 10], para: [8, 34], nest: [18, 30], tank: [32, 34], vat: [9, 24], mijn: [6, 6], snip: [10, 27], motor: [23, 34], vlam: [9, 35], jeep: [42, 40] }; // halve breedte en hoogte
 export const LEUK = ['mais', 'peer', 'munt', 'bier'];
@@ -18,7 +18,7 @@ export class Spel {
   constructor(uit, nr = 0, { W = 440, zaad = 1, lvl = 0, niveau = 1 } = {}) {
     this.meld = uit; this.nr = nr; this.M = MISSIES[nr]; this.W = W; this.z = zaad >>> 0; this.lvl = lvl; this.t = 0; this.cx = 0; this.score = 0; this.N = NIVEAU[niveau]; this.levens = this.N.levens; this.vrij = []; this.totaal = this.M.komt.filter((k) => k[1] === 'gev').length; this.reeks = 0; this.reekst = 0; this.dood = 0; this.klok = this.M.tijd;
     this.V = []; this.kg = []; this.gr = []; this.items = []; this.gev = []; this.knal = []; this.wag = []; this.jets = []; this.lijst = [...this.M.komt].sort((a, b) => a[0] - b[0]); this.li = 0; this.sl = 0; this.lock = null; this.baas = null; this.einde = null; this.traag = 0; this.zwaar = (1 + lvl * 0.12) * this.N.zwaar; this.beste = 1; this.schoten = 0; this.raak = 0;
-    this.p = { x: 70, y: -20, vx: 0, vy: 0, kijk: 1, mik: 'v', wapen: 'K', ammo: Infinity, ei: 10, wacht: 0, val: 1, veilig: 3, t: 0, loop: 0, schoot: 9, gooit: 9, pikt: 9, grond: false }; this.in = { x: 0, y: 0, vuur: false, spring: false, gooi: false };
+    this.p = { x: 70, y: -20, vx: 0, vy: 0, kijk: 1, hoek: 0, wapen: 'K', ammo: Infinity, ei: 10, wacht: 0, val: 1, veilig: 3, t: 0, loop: 0, schoot: 9, gooit: 9, pikt: 9, grond: false }; this.in = { x: 0, y: 0, vuur: false, spring: false, gooi: false };
     this.meld('start', {});
   }
   r() { this.z = (Math.imul(this.z, 1664525) + 1013904223) >>> 0; return this.z / 4294967296; }
@@ -65,7 +65,7 @@ export class Spel {
       p.vy = 72; p.x = klem(p.x + i.x * 40 * dt, this.cx + 14, this.cx + this.W - 14); const y1 = p.y + p.vy * dt, g = this.vloer(p.x, p.y, y1); p.y = Math.min(y1, g); if (p.y >= g) { p.val = 0; p.vy = 0; p.grond = true; p.veilig = 1.6; this.meld('land', {}); } if (i.vuur || i.gooi) this.vuur(p, i); return;
     }
     if (p.wagen) { this.rijden(p.wagen, dt); return; }
-    if (i.x) p.kijk = Math.sign(i.x); p.buk = p.grond && i.y > 0.45 && !i.spring; p.mik = i.y < -0.4 ? (Math.abs(i.x) > 0.4 ? 's' : 'o') : i.y > 0.45 && !p.grond ? 'n' : 'v';
+    const k0 = p.kijk; if (i.x) p.kijk = Math.sign(i.x); else if (i.kant) p.kijk = i.kant; p.buk = p.grond && i.y > 0.45 && !i.spring; this.richt(p, i, dt, k0 !== p.kijk);
     const snel = p.buk ? 42 : 106, wil = Math.abs(i.x) > 0.25 ? Math.sign(i.x) * snel : 0; p.vx += klem(wil - p.vx, -1100 * dt, 1100 * dt); const o = p.x; p.x = klem(p.x + p.vx * dt, this.cx + 10, Math.min(this.cx + this.W - 10, this.M.lang - 10)); if (p.grond) p.loop = Math.abs(p.vx) > 12 ? p.loop + Math.abs(p.x - o) / (p.buk ? 29 : 56) : 0; // zo ver komt hij in een hele cyclus (GANG in leger.py), dan glijden de voeten niet
     if (i.spring) { if (p.grond && i.y > 0.45 && p.y < this.grond(p.x) - 4) { p.door = 0.22; p.grond = false; p.vy = 60; } else if (p.grond || p.lucht < 0.09) { p.vy = -304; p.grond = false; p.lucht = 9; p.hoog = true; this.meld('spring', {}); } else p.wil = 0.12; }
     p.wil = Math.max(0, (p.wil || 0) - dt); if (p.wil && p.grond) { p.wil = 0; p.vy = -304; p.grond = false; p.lucht = 9; p.hoog = true; this.meld('spring', {}); } if (p.hoog && !i.houd && p.vy < -130) p.vy = -130; p.door = Math.max(0, (p.door || 0) - dt);
@@ -74,12 +74,15 @@ export class Spel {
     for (const w of this.wag) if (!w.stuk && !w.weg && Math.abs(w.x - p.x) < 22 && (i.y > 0.45 || (p.vy > 0 && !p.grond && p.y > w.y - 40)) && (w.uit || 0) <= 0) { p.wagen = w; p.vx = 0; p.grond = true; w.hp = Math.max(w.hp, 3); this.meld('instap', {}); return; }
     this.vuur(p, i);
   }
-  loopmond(p) { const h = p.buk ? 20.4 : 25.4, a = RICHT[p.mik], l = p.wapen === 'K' ? 19 : 25, ox = p.mik === 'o' ? 7 : 1.5, oy = p.mik === 'o' ? -h + 2.4 : -h; return [p.x + p.kijk * (ox + Math.cos(a) * l), p.y + oy + Math.sin(a) * l, a]; }
+  // het geweer draait vloeiend mee, van recht omhoog (-90 graden) tot recht omlaag (90, alleen in de lucht); duim en muis geven zelf een hoek, toetsen alleen de hoofdrichtingen
+  mikpunt(p, i) { if (p.buk) return 0; const a = i.hoek !== undefined ? i.hoek : i.y < -0.4 ? (Math.abs(i.x) > 0.4 ? -45 : -90) * GR : i.y > 0.45 && !p.grond ? (Math.abs(i.x) > 0.4 ? 45 : 90) * GR : 0; return klem(a, -90 * GR, (p.grond ? 30 : 90) * GR); }
+  richt(p, i, dt, om) { const doel = this.mikpunt(p, i); if (om && Math.abs(p.hoek) > 0.5 && doel * p.hoek > 0) p.hoek = Math.sign(p.hoek) * 90 * GR; const v = (doel ? 600 : 900) * GR * dt; p.hoek += klem(doel - p.hoek, -v, v); } // wie zich omdraait, zwaait over zijn hoofd heen
+  loopmond(p) { const h = p.buk ? 21.2 : 26.2, a = p.hoek, l = p.wapen === 'K' ? 21.5 : 27.5, om = klem(-a / GR / 45 - 1, 0, 1), ox = 1.5 + 5.5 * om, oy = -h + 2.4 * om; return [p.x + p.kijk * (ox + Math.cos(a) * l), p.y + oy + Math.sin(a) * l, a]; }
   vuur(p, i) {
     if (i.gooi && p.gooit > 0.32) { if (p.ei > 0) { p.ei--; p.gooit = 0; this.gr.push({ s: 'ei', x: p.x + p.kijk * 8, y: p.y - 30, vx: p.kijk * 128 + p.vx * 0.55, vy: -205, van: 0, t: 0 }); this.meld('gooi', {}); } else if (i.gooi) this.meld('leeg', {}); }
     if (!i.vuur || p.wacht > 0) return;
-    const dicht = this.V.find((v) => !v.dood && ['sol', 'gren', 'baz', 'schild', 'rat', 'para', 'snip', 'vlam'].includes(v.s) && Math.abs(v.y - p.y) < 22 && (v.x - p.x) * p.kijk > -6 && (v.x - p.x) * p.kijk < 27); if (dicht && p.mik === 'v') { p.pikt = 0; p.wacht = 0.24; this.meld('pik', { x: dicht.x, y: dicht.y - 20 }); this.tref(dicht, 4, 'pik', p.kijk); return; }
-    const w = WAPEN[p.wapen], [x, y, a0] = this.loopmond(p), a = p.mik === 'v' ? this.bij(x, y, p.kijk) : a0; p.wacht = 1 / w.r; p.schoot = 0; this.schoten++; const D = (h, v, q) => this.kg.push({ x, y, vx: Math.cos(h) * v * p.kijk, vy: Math.sin(h) * v, van: 0, t: 0, a: h, k: p.kijk, ...q });
+    const dicht = this.V.find((v) => !v.dood && ['sol', 'gren', 'baz', 'schild', 'rat', 'para', 'snip', 'vlam'].includes(v.s) && Math.abs(v.y - p.y) < 22 && (v.x - p.x) * p.kijk > -6 && (v.x - p.x) * p.kijk < 27); if (dicht && Math.abs(p.hoek) < 0.35) { p.pikt = 0; p.wacht = 0.24; this.meld('pik', { x: dicht.x, y: dicht.y - 20 }); this.tref(dicht, 4, 'pik', p.kijk); return; }
+    const w = WAPEN[p.wapen], [x, y, a0] = this.loopmond(p), a = Math.abs(a0) < 0.09 ? this.bij(x, y, p.kijk) : this.zuig(x, y, p.kijk, a0); p.wacht = 1 / w.r; p.schoot = 0; this.schoten++; const D = (h, v, q) => this.kg.push({ x, y, vx: Math.cos(h) * v * p.kijk, vy: Math.sin(h) * v, van: 0, t: 0, a: h, k: p.kijk, ...q });
     if (p.wapen === 'K') D(a, 460, { s: 'kogel', d: 1 }); if (p.wapen === 'M') D(a + (this.r() - 0.5) * 0.09, 500, { s: 'korrel', d: 1 }); if (p.wapen === 'V') D(a + (this.r() - 0.5) * 0.3, 250, { s: 'pijl', d: 4 });
     if (p.wapen === 'P') D(a + (this.r() - 0.5) * 0.24, 230 + p.vx * p.kijk * 0.5, { s: 'peper', d: 0.6, duur: 0.5, door: 1, geraakt: new Set() });
     if (p.wapen === 'H') { this.kg.push({ s: 'hagel', x, y, vx: 0, vy: 0, a, k: p.kijk, van: 0, t: 0, d: 0, duur: 0.3 }); for (const v of [...this.V, ...(this.baas ? [this.baas] : [])]) { if (v.dood) continue; const vakken = v.vakken ? v.vakken() : [this.vak(v)]; for (const [bx, by, bw, bh] of vakken) { const mx = klem(x, bx, bx + bw) - x, my = klem(y, by, by + bh) - y, l = Math.hypot(mx, my), h = Math.atan2(my, mx * p.kijk); if (l < 92 && (l < 14 || Math.abs(Math.atan2(Math.sin(h - a), Math.cos(h - a))) < 0.42)) { if (v.vakken) v.raak(7, x + mx, y + my); else this.tref(v, 7, 'hagel', p.kijk); break; } } } for (const q of this.kg) if (q.van && q.s === 'raket' && Math.hypot(q.x - x, q.y - y) < 80) { q.weg = true; this.boem('klein', q.x, q.y); } }
@@ -87,7 +90,9 @@ export class Spel {
   }
   // op een helling zou je net over een vijand heen schieten: recht vooruit buigt het schot hooguit 14 graden mee
   bij(x, y, k) { let m = 999, h = 0; const V = this.V.filter((v) => !v.dood && v.s !== 'vat').map((v) => this.vak(v)); for (const [a, b, w, g] of V) { const d = (k > 0 ? a - x : x - a - w); if (d < 4 || d > 330 || d > m) continue; if (y > b + 2 && y < b + g - 2) { m = d; h = 0; continue; } const q = Math.atan2(b + g * 0.45 - y, d + w / 2); if (Math.abs(q) < 0.24) { m = d; h = q; } } return h; }
-  terug() { const p = this.p; Object.assign(p, { x: klem(p.x, this.cx + 30, this.cx + this.W * 0.6), y: -24, vx: 0, vy: 0, dood: 0, ligt: false, val: 1, veilig: 3.4, wapen: 'K', ammo: Infinity, ei: Math.max(10, p.ei), buk: false, mik: 'v', wagen: null, grond: false }); this.meld('terug', {}); }
+  // schuin helpt het spel ook een klein beetje: wie er tot 4 graden naast zit, raakt toch
+  zuig(x, y, k, a) { let m = 300, h = a; for (const v of this.V) { if (v.dood || v.s === 'vat') continue; const [bx, by, bw, bh] = this.vak(v), dx = (bx + bw / 2 - x) * k, dy = by + bh / 2 - y, l = Math.hypot(dx, dy); if (l > m || l < 24) continue; const q = Math.atan2(dy, dx), d = Math.abs(Math.atan2(Math.sin(q - a), Math.cos(q - a))); if (d < 0.07 + Math.min(bw, bh) * 0.35 / l) { m = l; h = d < 0.07 ? q : a; } } return h; }
+  terug() { const p = this.p; Object.assign(p, { x: klem(p.x, this.cx + 30, this.cx + this.W * 0.6), y: -24, vx: 0, vy: 0, dood: 0, ligt: false, val: 1, veilig: 3.4, wapen: 'K', ammo: Infinity, ei: Math.max(10, p.ei), buk: false, hoek: 0, wagen: null, grond: false }); this.meld('terug', {}); }
   raakSpeler(door) {
     const p = this.p; if (p.dood || p.veilig > 0 || this.einde) return false;
     if (p.wagen && door !== 'tijd') { const w = p.wagen; if (w.pijn > 0) return true; w.hp -= this.baas ? 2 : 1; w.pijn = 0.7; this.meld('wagenraak', { x: w.x, y: w.y - 24 }); if (w.hp <= 0) this.uitstap(true); return true; }
@@ -96,9 +101,9 @@ export class Spel {
   // ---------- de pantserwagen ----------
   rijden(w, dt) {
     const p = this.p, i = this.in; w.t += dt; w.wacht -= dt; w.terug = Math.max(0, w.terug - dt * 14); w.pijn = Math.max(0, (w.pijn || 0) - dt);
-    w.vx += klem((Math.abs(i.x) > 0.25 ? Math.sign(i.x) * 98 : 0) - w.vx, -420 * dt, 420 * dt); w.x = klem(w.x + w.vx * dt, this.cx + 34, this.cx + this.W - 34); w.rol += w.vx * dt / 26; if (i.x) p.kijk = Math.sign(i.x);
+    w.vx += klem((Math.abs(i.x) > 0.25 ? Math.sign(i.x) * 98 : 0) - w.vx, -420 * dt, 420 * dt); w.x = klem(w.x + w.vx * dt, this.cx + 34, this.cx + this.W - 34); w.rol += w.vx * dt / 26; if (i.x) p.kijk = Math.sign(i.x); else if (i.kant) p.kijk = i.kant;
     if (i.spring && i.y > 0.45) { this.uitstap(false); return; } if (i.spring && w.op !== false) { w.vy = -262; w.op = false; this.meld('wagenspring', {}); } if (w.op === false) { w.vy += 760 * dt; w.y += w.vy * dt; const g = this.grond(w.x); if (w.vy > 0 && w.y >= g) { w.y = g; w.op = true; w.vy = 0; this.meld('bonk', { x: w.x, y: g }); } } else w.y = this.grond(w.x);
-    const doel = i.y < -0.4 ? (Math.abs(i.x) > 0.4 ? (i.x > 0 ? 45 : 135) : 90) : p.kijk > 0 ? 0 : 180; w.kan += klem(doel - w.kan, -330 * dt, 330 * dt); p.x = w.x; p.y = w.y; p.grond = true; p.buk = false;
+    const op = klem(-(i.hoek !== undefined ? i.hoek / GR : i.y < -0.4 ? (Math.abs(i.x) > 0.4 ? -45 : -90) : 0), 0, 90), doel = p.kijk > 0 ? op : 180 - op; p.hoek = 0; w.kan += klem(doel - w.kan, -330 * dt, 330 * dt); p.x = w.x; p.y = w.y; p.grond = true; p.buk = false;
     const h = -w.kan * Math.PI / 180, mx = w.x - 9 + Math.cos(h) * 24, my = w.y - 37 + Math.sin(h) * 24;
     if (i.vuur && w.wacht <= 0) { w.wacht = 1 / 13; const q = h + (this.r() - 0.5) * 0.08; this.kg.push({ s: 'korrel', x: mx, y: my, vx: Math.cos(q) * 520, vy: Math.sin(q) * 520, a: q, k: 1, d: 1, van: 0, t: 0 }); w.terug = 1.5; p.schoot = 0; this.meld('schot', { w: 'T', x: mx, y: my, a: h, k: 1 }); }
     if (i.gooi && p.gooit > 0.7 && w.ammo > 0) { p.gooit = 0; w.ammo--; w.terug = 7; this.gr.push({ s: 'bom', x: mx, y: my, vx: Math.cos(h) * 270, vy: Math.sin(h) * 270 - 70, van: 0, t: 0, d: 14, r: 48 }); this.meld('kanon', { x: mx, y: my }); }

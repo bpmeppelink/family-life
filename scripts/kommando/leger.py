@@ -72,14 +72,14 @@ def bovenlijf(k, h, buik, st, vest, z=1.): # tors met kogelvrij vest, banden, ma
     k.doos(-3.6, 1.6, 4.2, 1.6, 2.1, 1.2, vest, rond=.5); k.doos(-3.6, .2, 4.8, 1.7, .6, 1, SCHOEN, rond=.2); k.bol(2.6, 1.8, 4.6, 1.1, 1.4, 1.1, KEVLAR); k.doos(2.6, .2, 4.6, .5, .5, .5, STAALD) # tas en handgranaat
     k.samen(.8).doos(-6.6, -8.2, 0, 2.4, 4.6, 4.2, vest, rond=1.2).doos(-8.4, -6.4, 0, 1.4, 2.4, 3.2, vest, rond=.8).apart(); k.buis((-6.6, -13.8, -4), (-6.6, -13.8, 4.2), 1.5, KEVLAR); [k.doos(-6.8, -10.4 + q * 4, 4.4, 2.4, .35, .3, SCHOEN, rond=.1) for q in (0, 1)]; k.doos(-4.6, -11.4, 4.4, .9, 1.9, .9, GEWEER, rond=.3); k.pil((-4.6, -13, 4.4), (-5.2, -20, 4), .3, .2, GEWEER); k.pop()
 def cromp(k, mik='v', wapen='p', terug=0, bob=0, arm=None, oog='open', lint=0, kopx=0):
-    h = -16.6 + bob; hoek = {'v': 0, 's': -45, 'o': -90, 'n': 90, 'x': 0}[mik]; buik = {'v': 4, 's': -5, 'o': -8, 'n': 10, 'x': 0}[mik]; bovenlijf(k, h, buik, KEVLAR, VEST)
-    kh = {'v': 4, 's': -24, 'o': -44, 'n': 28, 'x': 0}[mik]; ckop(k, 1.4 + kopx + math.sin(math.radians(buik)) * 14, h - 18.4 + abs(kopx) * .5, kh, oog, lint)
+    h = -16.6 + bob; hoek = 0 if isinstance(mik, str) else mik; tus = lambda *w: float(np.interp(hoek, (-90, -45, 0, 90), w)); buik = 0 if mik == 'x' else tus(-8, -5, 4, 10); om = min(1, max(0, -hoek / 45 - 1)); # mik: graden, -90 is recht omhoog bovenlijf(k, h, buik, KEVLAR, VEST)
+    kh = 0 if mik == 'x' else tus(-44, -24, 4, 28); ckop(k, 1.4 + kopx + math.sin(math.radians(buik)) * 14, h - 18.4 + abs(kopx) * .5, kh, oog, lint)
     A = lambda a, m, b, z: (k.samen(1.2).bol(a[0], a[1], z - .8, 2.8, 2.9, 2.5, KEVLAR).pil((*a, z - .4), (*m, z + .4), 2.4, 2.1, KEVLAR).apart(), k.samen(1).pil((*m, z + .5), (*b, z + 1.8), 2, 1.5, HUIDR).apart(), k.bol(b[0], b[1], z + 2, 1.8, 1.7, 1.7, SCHOEN))
     if arm:
         a = (-.4, h - 11); b = (a[0] + arm[0], a[1] + arm[1]); A(a, ((a[0] + b[0]) / 2 - 1.4, (a[1] + b[1]) / 2 + .6), b, 6)
         if len(arm) > 2 and arm[2]: k.bol(b[0] + 1, b[1] - 2.4, 8, 1.8, 2.3, 1.8, KEVLAR); k.doos(b[0] + 1, b[1] - 5, 8, .8, .8, .8, STAAL)
         if wapen == 'x': return
-    r = math.radians(hoek); cx, cy = (1.5, h - 7.4) if mik != 'o' else (6.4, h - 5); l = 5.6 - terug; gx, gy = cx + math.cos(r) * l, cy + math.sin(r) * l + (.2 if mik == 'v' else 0); z = 7.4 if not arm else 5
+    r = math.radians(hoek); cx, cy = (1.5 + 4.9 * om, h - 7.4 + 2.4 * om); l = 5.6 - terug; gx, gy = cx + math.cos(r) * l, cy + math.sin(r) * l + (.2 if hoek == 0 else 0); z = 7.4 if not arm else 5
     if not arm: # ver arm ondersteunt de loop
         fx, fy = gx + math.cos(r) * 7, gy + math.sin(r) * 7; k.samen(1).pil((1.4, h - 10.6, -3), (fx - 3, fy + 2.4, 2), 2.2, 1.8, KEVLAR).pil((fx - 3, fy + 2.4, 2), (fx, fy + .8, 6), 1.7, 1.5, HUIDR).apart(); k.bol(fx, fy + .8, 7, 1.7, 1.6, 1.7, SCHOEN)
     rifle(k, gx, gy, z, hoek, 'm4' if wapen == 'p' else 'mg')
@@ -90,7 +90,7 @@ def commando():
     def maak(n, fn, w=100, h=96, ox=50, oy=74): k = Klei(); k.duw(m=HM); fn(k); D[n] = (k.beeld(w, h, ox, oy, ss=3), ox, oy)
     maak('b_sta', lambda k: cbenen(k, 'sta')); [maak(f'b_{s}{i}', lambda k: cbenen(k, s, i / NG)) for s in ('ren', 'sluip') for i in range(NG)]; [maak(f'b_{s}', lambda k: cbenen(k, s)) for s in ('spring', 'val', 'buk')]
     for w in 'pm':
-        for m in 'vson': maak(f'r_{w}{m}0', lambda k: cromp(k, m, w)); maak(f'r_{w}{m}1', lambda k: cromp(k, m, w, 2, .4)); maak(f'r_{w}{m}2', lambda k: cromp(k, m, w, 1))
+        for i in range(25): m = i * 7.5 - 90; maak(f'r_{w}{i}_0', lambda k: cromp(k, m, w)); maak(f'r_{w}{i}_1', lambda k: cromp(k, m, w, 2, .4)); maak(f'r_{w}{i}_2', lambda k: cromp(k, m, w, 1)) # elke 7,5 graad een tekening
     for i, a in enumerate(((-7, -5, 1), (-1, -10, 1), (9, -3, 0))): maak(f'r_gooi{i}', lambda k: cromp(k, 'v', 'p', 3, arm=a))
     for i, q in enumerate((2, 6)): # messteek
         def steek(k): cromp(k, 'v', 'p', 4, arm=(4 + q, 3), kopx=q * .4); b = (3.6 + q, -16.6 - 8); k.pil((b[0] + 2, b[1], 9), (b[0] + 9, b[1] - 1, 9), 1.1, .4, IJZER); k.doos(b[0] + 1.6, b[1], 9, .6, 1.6, .8, GEWEER)

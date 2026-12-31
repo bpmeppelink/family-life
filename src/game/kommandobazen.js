@@ -34,7 +34,7 @@ class Tank extends Baas {
 // Raketten: een rode straal volgt je, dan komt er een salvo (je kunt raketten uit de lucht schieten). Strook: het neuskanon trekt een lijn kogels over de straat, onder hem
 // ben je veilig. Bommen: hij vliegt over en laat ze op de kruisjes vallen, met één gat. Duik: hij scheert laag over de straat, dan moet je bukken.
 class Heli extends Baas {
-  constructor(S) { super(S, 260); this.soort = 'heli'; this.kant = 1; this.dir = -1; this.x = S.M.lang + 170; this.y = 40; this.vx = 0; this.vy = 0; this.kan = 0; this.rijen = [['raket', 'strook', 'raket', 'bom'], ['duik', 'raket', 'bom', 'strook']]; }
+  constructor(S) { super(S, 330); this.soort = 'heli'; this.kant = 1; this.dir = -1; this.x = S.M.lang + 170; this.y = 40; this.vx = 0; this.vy = 0; this.kan = 0; this.rijen = [['raket', 'strook', 'raket', 'bom'], ['duik', 'raket', 'bom', 'strook']]; }
   vakken() { const d = this.dir, x = this.x, y = this.y, V = (a, b, c, e) => [d > 0 ? x + a : x - b, y + c, b - a, e - c]; return [V(-40, 74, -32, 16), V(-122, -40, -26, 2)]; }
   get loop() { return [this.x + this.dir * 84, this.y + 23]; }
   naar(tx, ty, v, dt) { const g = klem((tx - this.x) * 2.4, -v, v), h = klem((ty - this.y) * 2.4, -v * 0.8, v * 0.8); this.vx += klem(g - this.vx, -420 * dt, 420 * dt); this.vy += klem(h - this.vy, -300 * dt, 300 * dt); this.x += this.vx * dt; this.y += this.vy * dt; return Math.abs(tx - this.x) < 9 && Math.abs(ty - this.y) < 9; }
@@ -50,7 +50,7 @@ class Heli extends Baas {
     } else if (this.st === 'breek') { this.vx += klem(-this.vx, -300 * dt, 300 * dt); this.x += this.vx * dt; this.y += Math.sin(this.t * 22) * 40 * dt; kan = Math.sin(this.t * 9) * 0.2 * Math.max(0, 1 - this.t / 1.6); if (this.t > 1.6) { for (const f of [0.3, 0.65]) S.maak('para', S.cx + W * f, { golf: 1 }); this.zet('wacht'); } }
     else if (this.st === 'raket') {
       this.naar(plek(this.kant), hoog, 90, dt); const T = snel ? 0.95 : 1.15, n = snel ? 5 : 3; if (this.t < T - 0.38) this.mik = [p.x + p.vx * 0.12, p.y - 14]; else if (!this.vast) { this.vast = 1; S.meld('laad', { x: this.x, y: this.y }); }
-      if (this.t >= T && this.n < n && this.t > T + this.n * 0.17) { const x = this.x + this.dir * 12, y = this.y + 10, h = Math.atan2(this.mik[1] - y, this.mik[0] - x) + (this.n - (n - 1) / 2) * 0.13; this.n++; S.schiet(x + Math.cos(h) * 14, y + Math.sin(h) * 14, h, 130, 'raket', { hp: 1 }); S.meld('raket', { x, y }); } if (this.n >= n) this.mik = null; if (this.t > T + n * 0.17 + 0.5) { this.zet('wacht'); if (snel || this.i % 2 === 0) this.kant *= -1; }
+      if (this.t >= T && this.n < n && this.t > T + this.n * 0.17) { const x = this.x + this.dir * 12, y = this.y + 10, h = Math.atan2(this.mik[1] - y, this.mik[0] - x) + (this.n - (n - 1) / 2) * 0.19; this.n++; S.schiet(x + Math.cos(h) * 14, y + Math.sin(h) * 14, h, 130, 'raket', { hp: 1 }); S.meld('raket', { x, y }); } if (this.n >= n) this.mik = null; if (this.t > T + n * 0.17 + 0.5) { this.zet('wacht'); if (snel || this.i % 2 === 0) this.kant *= -1; }
     } else if (this.st === 'strook') { // van ver weg naar vlak voor zijn eigen neus
       this.naar(plek(this.kant), hoog, 60, dt); const [a, b] = this.loop, ver = this.kant > 0 ? S.cx + 8 : S.cx + W - 8, dicht = this.x + this.dir * 62, D = snel ? 1.5 : 1.9, u = klem((this.t - 0.85) / D, 0, 1), tx = ver + (dicht - ver) * u; this.mik = this.t < 0.85 + D ? [tx, g - 2] : null; this.vast = this.t > 0.55 ? 1 : 0;
       if (this.t > 0.85 && this.t < 0.85 + D && Math.floor(this.t * 13) > this.n) { this.n = Math.floor(this.t * 13); if (this.n % 7 < 5) { S.schiet(a, b, Math.atan2(g - b, tx - a), 300); S.meld('vschot', { x: a, y: b }); this.knal = 0.05; } } if (this.t > D + 1.4) this.zet('wacht');
@@ -61,6 +61,8 @@ class Heli extends Baas {
       const laag = g - 57, k = this.kant, uit = k > 0 ? S.cx + W + 150 : S.cx - 150; if (this.n === 0) { this.dir = -k; this.vy = 0; this.x += (uit - this.x > 0 ? 1 : -1) * Math.min(240 * dt, Math.abs(uit - this.x)); this.y += (laag - this.y) * dt * 2.6; if (Math.abs(uit - this.x) < 2) { this.n = 1; this.tk = this.t; S.meld('duik', {}); } }
       else if (this.t > this.tk + 0.95) { this.y = laag; this.vx = -k * 330; this.x += this.vx * dt; kan = 0.1; if ((this.x - (k > 0 ? S.cx - 170 : S.cx + W + 170)) * k < 0) { this.kant = -k; this.y = -30; this.vx = 0; this.x = plek(-k) - k * 60; this.zet('wacht'); } }
     }
+    // recht onder de helikopter blijven hangen is niet veilig: dan laten ze granaten uit de deur vallen
+    if (['wacht', 'raket', 'strook'].includes(this.st) && !p.dood && !p.val && Math.abs(p.x - this.x) < 46) { this.ond = (this.ond || 0) + dt; if (this.ond > (snel ? 0.9 : 1.2)) { this.ond = 0; S.gr.push({ s: 'valbom', x: p.x + p.vx * 0.2, y: this.y + 18, vx: 0, vy: 30, g: 330, wacht: 0.45, van: 1, t: 0, kruis: 1 }); S.meld('laad', { x: this.x, y: this.y }); } } else this.ond = Math.max(0, (this.ond || 0) - dt);
     this.kan += (kan - this.kan) * Math.min(1, dt * 6); this.knal = Math.max(0, (this.knal || 0) - dt); if (!['raket', 'strook'].includes(this.st)) this.mik = null;
     if (snel && Math.floor(this.tt * 5) !== Math.floor((this.tt - dt) * 5)) S.meld('rook', { x: this.x - this.dir * 20, y: this.y - 26 });
     if (!p.dood && !p.val && Math.abs(p.x - this.x) < (p.wagen ? 96 : 72) && p.y - (p.wagen ? 40 : p.buk ? 19 : 32) < this.y + (this.st === 'duik' && this.n ? 28 : 20) && p.y > this.y - 20) S.raakSpeler('baas');
@@ -69,7 +71,7 @@ class Heli extends Baas {
 // ---------- 3: de pantsertrein ----------
 // Vier wagons rollen een voor een voor je langs. Alleen het wapen op het dak is te raken. 1: twee koepels, 2: raketten op kruisjes, 3: groot kanon met straal, 4: de locomotief met stoom.
 class Trein extends Baas {
-  constructor(S) { super(S, 245); this.soort = 'trein'; this.nr = 0; this.trek = S.cx + S.W + 210; this.v = 0; this.hoek = Math.PI / 2; this.zones = []; this.fase = 1; S.meld('hoorn', {}); }
+  constructor(S) { super(S, 285); this.soort = 'trein'; this.nr = 0; this.trek = S.cx + S.W + 210; this.v = 0; this.hoek = Math.PI / 2; this.zones = []; this.fase = 1; S.meld('hoorn', {}); }
   plek(i) { return this.trek + i * 318 + (i === 3 ? 260 : 0); } // de locomotief rijdt los achter de rest aan
   get x() { return this.plek(this.nr); } get y() { return this.S.M.grond.at(-1)[1] - 6; }
   vakken() { const x = this.x, y = this.y; return [[[x - 84, y - 100, 44, 24], [x + 40, y - 100, 44, 24]], [[x - 64, y - 114, 126, 46]], [[x - 50, y - 122, 96, 44]], [[x - 126, y - 106, 68, 27], [x - 22, y - 104, 44, 24]]][this.nr]; }
