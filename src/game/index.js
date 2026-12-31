@@ -78,7 +78,7 @@ function newState() {
     seeds: { wortel: 6, sla: 6, tomaat: 3, aardbei: 0, pompoen: 0 },
     bag: {}, crate: {}, farm: [], chickens: [true, true], fed: false, eggs: 2, layAt: null, petted: [false, false],
     chores: null, layout: LAYOUT,
-    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0, stars: {}, high: null, baked: false, plan: {}, outfit: 'blauw', outfits: {}, gnome: {}, band: null, secret: newSecret(), lente: 1, land: nieuwLand(),
+    xp: 0, level: 1, quest: { i: 0, n: 0 }, orders: [], today: {}, decor: {}, wood: 0, stove: false, skills: {}, regina: null, pat: null, sulk: 0, helped: 0, stars: {}, high: null, baked: false, plan: {}, held: 'frans', outfit: 'blauw', outfits: {}, gnome: {}, band: null, secret: newSecret(), lente: 1, land: nieuwLand(),
   };
 }
 
@@ -167,7 +167,7 @@ export class Game {
   }
 
   // fresh = nieuw spel ; anders verder met een opgeslagen spel als dat er is
-  start({ fresh = true } = {}) {
+  start({ fresh = true, held = 'frans' } = {}) {
     this._sound();
     const saved = !fresh && this._load();
     if (saved) {
