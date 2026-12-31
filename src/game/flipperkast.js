@@ -8,6 +8,7 @@ import { TW, TH, FLIP, RUST, OP, KOE, KABOUTER, KIP, BUMPER, UFO, HOL, LAMPEN, B
 import { sterren, STERTIJD, VALT, LAND, REGEN, perfectTekst } from './ster.js';
 import { CROSS } from './ui.js';
 import { Staand } from './staand.js';
+import { RANG, wisselDeel, vraagWeg } from './ranglijst.js';
 import { toets, raakt, noteer, bord, tekenNaam, tekenBord } from './flippernaam.js';
 import P from './flipperdelen.js';
 import veld from '../images/flipper/veld.webp';
@@ -48,8 +49,10 @@ export class Flipperkast {
     let l = performance.now(); const run = (nu) => { if (!this.open) return; this.raf = requestAnimationFrame(run); if (this.hand) return; const dt = Math.max(0, Math.min(0.05, (nu - l) / 1000)); l = nu; this.beeld(dt); }; this.raf = requestAnimationFrame(run);
   }
   // eerst je naam, elke keer opnieuw leeg
-  kiesnaam() { this.begin(); this.kies = true; this.naam = ''; this.blad = 0; this.el.classList.add('naam'); }
+  kiesnaam() { this.begin(); this.kies = true; this.naam = ''; this.blad = 0; this.el.classList.add('naam'); RANG.haal('flipper'); }
+  stand() { const l = RANG.lijst('flipper'), u = this.uitslag; return l ? { l, plek: u ? RANG.plek('flipper', this.naam, u.n) : -1, samen: true } : { l: bord(this.g.state), plek: u ? u.plek : -1 }; } // alle spelers samen, of zonder internet het eigen bord
   tik(k) {
+    if (this.el.querySelector('.deelvraag')) return; if (k === 'deel') { wisselDeel(this.el, () => { this.g.klik('tik'); setTimeout(() => this.open && RANG.haal('flipper')); }); return; }
     if (k === 'speel') { this.naam = this.naam.trim(); if (!this.naam) return; this.g.klik('tik'); this.begin(); return; }
     if (k === 'blad') { this.blad = 1 - this.blad; this.g.klik('tik'); this.in = k; this.int = 0.12; return; }
     const n = toets(this.naam, k); if (n !== this.naam) { this.naam = n; this.g.klik('tik'); } this.in = k; this.int = 0.12;
@@ -59,10 +62,10 @@ export class Flipperkast {
     this.S = null; const wacht = []; this.S = new FlipSpel((n, d) => (this.S ? this.uit(n, d) : wacht.push([n, d])), zaad); wacht.forEach((w) => this.uit(...w)); this.muziek('nacht');
   }
   dicht() {
-    if (!this.open) return; if (this.S && !this.uitslag && this.S.score > 0) this.verwerk(); this.open = false; this.st.uit(); cancelAnimationFrame(this.raf); this.el.classList.remove('show', 'uit', 'naam'); this.kies = false; if (this.G) this.G.stop(); this.G = null; this.vingers.clear(); this.g.hud._dlgOpen = false; this.g.input.enabled = true; const u = this.uitslag; this.uitslag = null; this.cb(u);
+    if (!this.open) return; vraagWeg(this.el); if (this.S && !this.uitslag && this.S.score > 0) this.verwerk(); this.open = false; this.st.uit(); cancelAnimationFrame(this.raf); this.el.classList.remove('show', 'uit', 'naam'); this.kies = false; if (this.G) this.G.stop(); this.G = null; this.vingers.clear(); this.g.hud._dlgOpen = false; this.g.input.enabled = true; const u = this.uitslag; this.uitslag = null; this.cb(u);
   }
   verwerk() { // sterren, munten en record gaan door dezelfde molen als bij de andere spelletjes
-    const n = this.S.score, q = this.g.score, k = 1 + q.medals('flipper') * 0.15, st = STERREN.filter((s) => n >= s * k).length, w = q.look('flipper', st, n), oud = (q.rec('flipper').pts || 0), perfect = n >= PERFECT * k; q.award('flipper', st, n, false, perfect); const plek = noteer(this.g.state, this.naam, n); this.g.saver.soon(); this.uitslag = { plek, n, st, perfect, record: n > oud, eerste: !oud, munten: w.coins, t: 0, klonk: 0 }; return this.uitslag;
+    const n = this.S.score, q = this.g.score, k = 1 + q.medals('flipper') * 0.15, st = STERREN.filter((s) => n >= s * k).length, w = q.look('flipper', st, n), oud = (q.rec('flipper').pts || 0), perfect = n >= PERFECT * k; q.award('flipper', st, n, false, perfect); let plek = noteer(this.g.state, this.naam, n); RANG.meld('flipper', this.naam, n); if (RANG.lijst('flipper')) plek = RANG.plek('flipper', this.naam, n); this.g.saver.soon(); this.uitslag = { plek, n, st, perfect, record: n > oud, eerste: !oud, munten: w.coins, t: 0, klonk: 0 }; return this.uitslag;
   }
   maat() { // rechtop past de hele tafel in beeld, met het puntenscherm erboven; liggend schuift het beeld mee met de bal
     const { w, h } = this.st, st = this.rechtop = h > w, z = st ? Math.min(w / SB, h / (SK + ST)) : Math.min(w / MW, h / MH); this.W = Math.round(w / z); this.H = st ? Math.round(h / z) : Math.min(TH, Math.round(h / z)); this.cv.width = this.W * D; this.cv.height = this.H * D; this.kast = null;
@@ -112,7 +115,7 @@ export class Flipperkast {
     this.schok = Math.max(0, this.schok - dt * 22); const sx = Math.round(Math.sin(this.t * 71) * this.schok * 0.5), sy = Math.round(Math.cos(this.t * 83) * this.schok * 0.5);
     x.setTransform(D, 0, 0, D, 0, 0); x.imageSmoothingEnabled = false; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(this.kast ||= this.maakKast(), 0, 0);
     x.save(); x.beginPath(); x.rect(this.x0, this.top, TW, this.tH); x.clip(); x.translate(this.x0 + sx, this.top - Math.round(this.cam) + sy); this.tafel(x, dt); x.restore(); if (!this.rechtop) this.zijkant(x, dt); if (this.uitslag) this.eind(x, dt);
-    if (this.kies) { x.fillStyle = 'rgba(14,16,8,0.72)'; x.fillRect(this.x0, this.top, TW, this.tH); if ((this.int = (this.int || 0) - dt) <= 0) this.in = null; x.save(); x.translate(this.x0, this.ny); tekenNaam(x, this.naam, this.t, this.in, this.blad); x.restore(); }
+    if (this.kies) { x.fillStyle = 'rgba(14,16,8,0.72)'; x.fillRect(this.x0, this.top, TW, this.tH); if ((this.int = (this.int || 0) - dt) <= 0) this.in = null; x.save(); x.translate(this.x0, this.ny); tekenNaam(x, this.naam, this.t, this.in, this.blad, RANG.aan); x.restore(); }
     if (this.rechtop) this.zijkant(x, dt);
   }
   maakKast() { // het donker om de tafel heen, met neonlicht langs de rand
@@ -177,12 +180,12 @@ export class Flipperkast {
   // ---------- de achterwand rechts: de commando en de tank, puntenscherm en de stand ----------
   zijkant(x, dt) {
     if (this.rechtop) { this.bovenkant(x, dt); return; } const S = this.S, t = this.t, a = this.x0 + TW + 8, y = Math.max(0, Math.floor((this.H - MH) / 2)); this.dorp(x, a, y);
-    if (this.kies || this.uitslag) tekenBord(x, a, y + 6, this.g.state, this.uitslag ? this.uitslag.plek : -1, t);
+    if (this.kies || this.uitslag) { const b = this.stand(); tekenBord(x, a, y + 6, b.l, b.plek, t, b.samen); };
     this.lijst(x, dt, a, y + 157);
     // onderste strook: ballen, koeien en wat er brandt
     const sy = y + 251; x.fillStyle = '#1a1e14'; x.fillRect(a - 2, sy, 204, 33); x.fillStyle = '#6c7840'; x.fillRect(a - 2, sy, 204, 1); const T = (s, i, j, kl, kant = 'left') => { x.font = '15px "Jersey 15"'; x.textAlign = kant; x.fillStyle = kl; x.fillText(s, i, j); };
     T('BAL', a + 4, sy + 13, '#c8d090'); for (let i = 0; i < 3; i++) { x.fillStyle = i + 1 < S.bal ? '#38205c' : i + 1 === S.bal ? '#ffe058' : '#c8d0f0'; x.beginPath(); x.arc(a + 34 + i * 12, sy + 8, 4, 0, 7); x.fill(); } T('BEVRIJD', a + 78, sy + 13, '#c8d090'); for (let i = 0; i < Math.min(3, S.koeien); i++) this.deel(x, 'kooi', a + 120 + i * 18, sy + 1, 15, 15); if (S.koeien > 3) T(`+${S.koeien - 3}`, a + 180, sy + 13, '#ffe058');
-    const nog = this.kies ? [bord(this.g.state).length ? 'Zet jij een nieuwe topscore neer?' : 'Vul je naam in en speel!', '#ffe058'] : this.uitslag ? [this.uitslag.plek >= 0 ? `${this.naam} staat op plek ${this.uitslag.plek + 1}!` : 'Net niet op het bord. Nog eens?', '#ffe058'] : S.super ? ['Alles of niets: raak de tank!', '#ff8090'] : S.multi ? ['Schiet beide hellingen: jackpot!', '#ffb060'] : S.open ? ['De tank is open: schiet!', '#68ff80'] : S.koeien % 2 ? ['Nog een keer: luchtaanval!', '#ffe058'] : ['Raak T-N-T en open de tank', '#ffe898']; T(nog[0], a + 100, sy + 28, nog[1], 'center');
+    const nog = this.kies ? [this.stand().l.length ? 'Zet jij een nieuwe topscore neer?' : 'Vul je naam in en speel!', '#ffe058'] : this.uitslag ? [this.stand().plek >= 0 ? `${this.naam} staat op plek ${this.stand().plek + 1}!` : 'Net niet op het bord. Nog eens?', '#ffe058'] : S.super ? ['Alles of niets: raak de tank!', '#ff8090'] : S.multi ? ['Schiet beide hellingen: jackpot!', '#ffb060'] : S.open ? ['De tank is open: schiet!', '#68ff80'] : S.koeien % 2 ? ['Nog een keer: luchtaanval!', '#ffe058'] : ['Raak T-N-T en open de tank', '#ffe898']; T(nog[0], a + 100, sy + 28, nog[1], 'center');
   }
   dorp(x, a, y) { // de commando en de tank voor het brandende dorp
     const B = this.B, t = this.t; x.fillStyle = '#080a08'; x.fillRect(a - 2, y + 4, 204, 150); x.drawImage(B.achter, 0, 0, 200 * D, 146 * D, a, y + 6, 200, 146);
@@ -197,8 +200,8 @@ export class Flipperkast {
     const S = this.S, t = this.t, a = Math.round((this.W - 200) / 2), y = Math.max(0, this.top - SK); x.fillStyle = '#1a1e14'; x.fillRect(0, 0, this.W, this.top - 1); x.fillStyle = '#6c7840'; x.fillRect(0, this.top - 2, this.W, 2); this.lijst(x, dt, a, y);
     const m = Math.round((a - 2) / 2), T = (s, j, kl) => { x.font = '15px "Jersey 15"'; x.textAlign = 'center'; x.fillStyle = kl; x.fillText(s, m, j); }; T('BAL', y + 18, '#c8d090'); for (let i = 0; i < 3; i++) { x.fillStyle = i + 1 < S.bal ? '#38205c' : i + 1 === S.bal ? '#ffe058' : '#c8d0f0'; x.beginPath(); x.arc(m - 13 + i * 13, y + 28, 4, 0, 7); x.fill(); }
     T('BEVRIJD', y + 54, '#c8d090'); this.deel(x, 'kooi', m - 20, y + 59, 20, 20); T(`   ${S.koeien}`, y + 75, '#ffe058');
-    if (this.kies) { const b = Math.round(this.x0 + 46), k = this.top + 6; this.dorp(x, b, k - 6); x.save(); tekenBord(x, b, this.top + this.tH - 162, this.g.state, -1, t); x.restore(); }
-    else if (this.uitslag && this.uitslag.t > 0.05) tekenBord(x, Math.round(this.x0 + 46), this.top + 252, this.g.state, this.uitslag.plek, t);
+    if (this.kies) { const b = Math.round(this.x0 + 46), k = this.top + 6; this.dorp(x, b, k - 6); x.save(); { const q = this.stand(); tekenBord(x, b, this.top + this.tH - 162, q.l, -1, t, q.samen); } x.restore(); }
+    else if (this.uitslag && this.uitslag.t > 0.05) { const q = this.stand(); tekenBord(x, Math.round(this.x0 + 46), this.top + 252, q.l, q.plek, t, q.samen); }
   }
   eind(x, dt) {
     const u = this.uitslag, cx = this.x0 + TW / 2 - 12, cy = this.rechtop ? this.top + 108 : Math.round(this.H * 0.36); u.t += dt; x.fillStyle = `rgba(12,12,10,${Math.min(0.62, u.t * 2)})`; x.fillRect(this.x0, this.top, TW, this.tH); sterren(x, u.t, u.st, { cx, cy, straal: 170, perfect: u.perfect }); if (u.perfect) perfectTekst(x, u.t, cx, cy - 44, 34); if (u.perfect && !this.klok && !u.regen && u.t >= REGEN) { u.regen = true; this.g.sound.perfect(); } const s = this.g.sound; while (!this.klok && u.klonk < u.st * 2 && u.t >= (u.klonk % 2 ? LAND : VALT)(u.klonk >> 1)) { const i = u.klonk++; s[i % 2 ? 'ster' : 'val'](i >> 1, i === u.st * 2 - 1); }
