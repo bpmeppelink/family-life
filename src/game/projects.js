@@ -9,10 +9,10 @@ import { DECOR } from './items.js';
 
 const TUIN = 0, HUIS = 2, STUDIO = 3;
 export const PLANS = {
-  sproeier: { name: 'Tuinsproeier', price: 150, text: 'Voor een moestuin op je gekochte grond. Geeft die elke ochtend vanzelf water.', done: 'De sproeier staat bij de moestuin op je eigen grond, en hij doet het meteen. Daar hoef je geen water meer te geven!' },
   truus: { name: 'Kip Truus', price: 200, text: 'Een derde kip. Zo krijg je elke dag een ei extra.', done: 'Tok! Truus is ingetrokken bij Henny en Kakel. Ze is nog wat verlegen.' },
   maaier: { name: 'Robotmaaier', price: 400, text: 'Rijdt overdag door de tuin en haalt zelf het onkruid weg.', done: 'De robotmaaier rijdt! De kippen vertrouwen het nog niet helemaal.' },
   disco: { name: 'Lichtshow', price: 500, text: 'Een discobol in de studio. Van muziek maken word je twee keer zo blij.', done: 'Er hangt een discobol in je studio. Zet de buren maar vast oordoppen klaar!' },
+  sproeier: { name: 'Tuinsproeier', price: 600, text: 'Voor een moestuin op je gekochte grond. Geeft die elke ochtend vanzelf water.', done: 'De sproeier staat bij de moestuin op je eigen grond, en hij doet het meteen. Daar hoef je geen water meer te geven!' },
   oven: { name: 'Pizzaoven', price: 700, text: 'Voor op de oprit, naast je studio. Pizza geeft heel veel energie en geluk.', done: 'De pizzaoven staat links op de oprit, voor je studio. Je kunt er acht soorten pizza in bakken.' },
   kas: { name: 'Kas', price: 900, text: 'Komt over de tomatenbak. Alles groeit daar twee keer zo snel.', done: 'De kas staat over de tomatenbak. Alles groeit daar nu twee keer zo snel!' },
   keuken: { name: 'Nieuwe keuken', price: 1500, text: 'Een perfect gerecht is genoeg voor drie porties in plaats van twee.', done: 'Wat een keuken! Kook je perfect, dan heb je nu genoeg voor drie porties.' },
