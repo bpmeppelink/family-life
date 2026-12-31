@@ -87,7 +87,7 @@ export const amount = (n, k) => (n === 1 ? `een ${ONE[k] || ITEMS[k].name.toLowe
 
 // ---- versiering uit de schuur: plek (m) en tekening; elke versiering maakt je elke ochtend iets gelukkiger ----
 export const DECOR = {
-  kabouter: { name: 'Tuinkabouter', price: 40, extra: ' Kijkt hij je nou aan?', at: [19.15, 31.2], size: [12, 16], draw: (p) => drawGnome(p) },
+  kabouter: { name: 'Tuinkabouter', price: 40, extra: ' Kijkt hij je nou aan?', at: [14.2, 28.95], size: [12, 16], draw: (p) => drawGnome(p) },
   molentje: { name: 'Windmolentje', price: 35, at: [11.75, 33.7] },
   bloembak: { name: 'Bloembak', price: 60, at: [14.75, 27.65] },
   vogelbad: { name: 'Vogelbad', price: 80, at: [14.75, 34.3] },

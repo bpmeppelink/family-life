@@ -257,6 +257,7 @@ export class Game {
   // kan hier onkruid staan? Niet in of vlak achter een moestuin (daar groeien planten overheen), en niet achter de pergola, een struik of iets wat je kocht
   _weedSpot(x, y) {
     const f = this.floors[TUIN], tile = (v) => Math.floor(v / PPM); if (!this._fits(f, x, y)) return false;
+    if (this.state.decor.kabouter) { const [kx, ky] = DECOR.kabouter.at; if (Math.abs(x - kx * PPM) < 14 && Math.abs(y - ky * PPM) < 18) return false; } // niet achter of tegen de tuinkabouter
     for (const a of [x - 7, x, x + 7]) for (const b of [y - 2, y + 11]) if (inPlot(tile(a), tile(b)) || this.farm.get(tile(a), tile(b))) return false;
     return this._zicht(f, this.weedImg, x - 6, y - 10, y, this.projects.e.maaier) >= 0.85;
   }
