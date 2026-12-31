@@ -3,7 +3,8 @@ import { canvas, PPM } from './pix.js';
 import { ding } from './winkelart.js';
 import { BEDS, inPlot } from './garden.js';
 import { CAVE, Mancave } from './mancave.js';
-import { PRIJS, DOEL, DIER } from './land.js';
+import { PRIJS, DOEL, DIER, OPEN_NA } from './land.js';
+import { Sproeiers } from './sproeier.js';
 import { OUTFITS } from './kleren.js';
 import { DECOR } from './items.js';
 
@@ -11,8 +12,8 @@ const TUIN = 0, HUIS = 2, STUDIO = 3;
 export const PLANS = {
   truus: { name: 'Kip Truus', price: 200, text: 'Een derde kip. Zo krijg je elke dag een ei extra.', done: 'Tok! Truus is ingetrokken bij Henny en Kakel. Ze is nog wat verlegen.' },
   maaier: { name: 'Robotmaaier', price: 400, text: 'Rijdt overdag door de tuin en haalt zelf het onkruid weg.', done: 'De robotmaaier rijdt! De kippen vertrouwen het nog niet helemaal.' },
+  sproeier: { name: 'Tuinsproeier', price: 450, text: 'Geeft één moestuin elke ochtend vanzelf water. Je kunt er bij elke moestuin een zetten.', done: 'De sproeier staat er, en hij doet het meteen. Hier hoef je geen water meer te geven!' },
   disco: { name: 'Lichtshow', price: 500, text: 'Een discobol in de studio. Van muziek maken word je twee keer zo blij.', done: 'Er hangt een discobol in je studio. Zet de buren maar vast oordoppen klaar!' },
-  sproeier: { name: 'Tuinsproeier', price: 600, text: 'Voor een moestuin op je gekochte grond. Geeft die elke ochtend vanzelf water.', done: 'De sproeier staat bij de moestuin op je eigen grond, en hij doet het meteen. Daar hoef je geen water meer te geven!' },
   oven: { name: 'Pizzaoven', price: 700, text: 'Voor op de oprit, naast je studio. Pizza geeft heel veel energie en geluk.', done: 'De pizzaoven staat links op de oprit, voor je studio. Je kunt er acht soorten pizza in bakken.' },
   kas: { name: 'Kas', price: 900, text: 'Komt over de tomatenbak. Alles groeit daar twee keer zo snel.', done: 'De kas staat over de tomatenbak. Alles groeit daar nu twee keer zo snel!' },
   keuken: { name: 'Nieuwe keuken', price: 1500, text: 'Een perfect gerecht is genoeg voor drie porties in plaats van twee.', done: 'Wat een keuken! Kook je perfect, dan heb je nu genoeg voor drie porties.' },
@@ -22,7 +23,7 @@ export const PLANS = {
 // en voor dit ding bijna genoeg hebt gespaard), en een missie: nu = hoe ver je bent, n = zo ver moet je zijn. Hoe duurder, hoe later.
 const ster = (id) => (g) => g.prog.skill(id), verhaal = (g) => g.state.quest.i;
 export const EIS = {
-  sproeier: { geld: 0, wat: 'Moestuin op gekochte grond', nu: (g) => (g.land.akker ? 1 : 0), n: 1 },
+  sproeier: { geld: 0, wat: 'Opdrachten uit het verhaal', nu: (g) => (g.land.mag ? OPEN_NA : verhaal(g)), n: OPEN_NA }, // tegelijk met de grond
   flipperkast: { geld: 2500, wat: 'Opdrachten uit het verhaal', nu: verhaal, n: 10 },
   jukebox: { geld: 3100, wat: 'Oefenen met je band', nu: (g) => (g.state.band && g.state.band.n) || 0, n: 3 },
   kas: { geld: 3900, wat: 'Sterren voor tuinieren', nu: ster('tuin'), n: 4 },
@@ -44,7 +45,7 @@ const NAAM = { sproeier: 'een tuinsproeier', truus: 'een derde kip', maaier: 'ee
 
 export class Projects {
   constructor(game) {
-    this.g = game; const [f0, , f2, f3] = game.floors; this.cave = new Mancave(this);
+    this.g = game; const [f0, , f2, f3] = game.floors; this.cave = new Mancave(this); this.sproei = new Sproeiers(this);
     this.ovens = [0, 1, 2].map((i) => ding(`oven${i}`)); this.waters = [0, 1, 2, 3, 4, 5].map((i) => ding(`water${i}`)); this.balls = [0, 1, 2, 3].map((i) => ding(`bal${i}`)); this.mowers = [ding('maaier'), ding('maaierL')];
     this.e = {
       oven: [f0.add(this.ovens[0], OVEN[0], OVEN[1], { alpha: 0 })],
@@ -63,7 +64,8 @@ export class Projects {
     return (s.verdiend = Math.round(s.coins + uit * 0.85 + s.day * 15));
   }
   _tel() { const s = this.s; if (this._van !== s) { this._van = s; this._had = s.coins; } const d = s.coins - this._had; this._had = s.coins; const v = this.verdiend; if (d > 0) s.verdiend = v + d; }
-  opSlot(k) { const e = EIS[k]; return !this.has(k) && !!e && (e.nu(this.g) < e.n || this.verdiend < e.geld); } // nog niet te koop; wat je al hebt, blijft gewoon van jou
+  vol(k) { return k === 'sproeier' ? this.has(k) && !this.sproei.over.length : this.has(k); } // hier valt niets meer van te kopen
+  opSlot(k) { const e = EIS[k]; return (k === 'sproeier' || !this.has(k)) && !!e && (e.nu(this.g) < e.n || this.verdiend < e.geld); } // nog niet te koop; wat je al hebt, blijft gewoon van jou
   glass(t) { return this.has('kas') && inGlass(t.tx, t.ty); } // in de kas is het altijd het goede seizoen
   visuals() {
     for (const [k, l] of Object.entries(this.e)) for (const e of l) e.alpha = this.has(k) ? 1 : 0;
@@ -73,15 +75,16 @@ export class Projects {
     if (this.has('hottub') && !this.solidTub) { this.solidTub = true; f3.block([TUB[0] - 1.55, TUB[1] - 1.5, TUB[0] + 1.55, TUB[1]]); }
   }
   buy(k) {
+    if (k === 'sproeier') return this.sproei.kies();
     const g = this.g, s = this.s, q = PLANS[k], price = g.score.price(q.price); if (this.has(k) || this.opSlot(k) || s.coins < price) return;
-    s.coins -= price; s.plan = { ...s.plan, [k]: s.day }; if (k === 'sproeier') g.land.zetSproeier(); if (k === 'truus') { s.chickens = [s.chickens[0], s.chickens[1], true]; }
+    s.coins -= price; s.plan = { ...s.plan, [k]: s.day }; if (k === 'truus') { s.chickens = [s.chickens[0], s.chickens[1], true]; }
     g.sound.sfx('quest'); g._applyVisuals(); g._opzij(); g.hud.menus.close(); g._confetti(); g.hud.say(q.done); g._gain(40); g.saver.soon();
   }
   // 's nachts: de kas laat planten een dag extra groeien, de sproeier maakt zijn moestuin nat
   night() {
     for (const t of this.g.farm.tiles.values()) {
       if (this.has('kas') && t.crop && t.grew && inGlass(t.tx, t.ty)) t.age++;
-      if (this.g.land.besproeid(t.tx, t.ty)) t.wet = true;
+      if (this.sproei.nat(t.tx, t.ty)) t.wet = true;
     }
   }
   actions(add) {
@@ -108,7 +111,7 @@ export class Projects {
   }
   update(dt) {
     const g = this.g, s = this.s, t = g.t; if (g.phase !== 'play' || !s.chores) return;
-    this._tel(); this.cave.update(dt);
+    this._tel(); this.cave.update(dt); this.sproei.update(dt);
     if (this.has('oven')) this.e.oven[0].img = this.ovens[Math.floor(t * 7) % 3];
     if (this.has('disco')) this.e.disco[0].img = this.balls[Math.floor(t * 5) % 4];
     if (this.has('hottub')) { this.e.hottub[1].img = this.waters[Math.floor(t * 5) % 6]; if (g.floorIdx === STUDIO && Math.random() < dt * 5) g.particles.push({ x: (TUB[0] - 1.1 + Math.random() * 2.2) * PPM, y: (TUB[1] - 1.6) * PPM, vx: (Math.random() - 0.5) * 5, vy: -9 - Math.random() * 7, t: 1.1, c: '#e8f4ff' }); }
