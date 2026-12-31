@@ -14,13 +14,13 @@ const HELLO = ['Bertus: Psst. Hier beneden. Nee, lager. Ja, hallo. Ik ben Bertus
 const TALKS = [
   ['Ik sta hier al jaren, Frans. Jij bent degene die beweegt.', [['Ik heb je net gekocht', 'Dat denk jij. Ik heb jou uitgekozen.'], ['Wauw...', 'Ja hè? Ik had er ook acht jaar voor nodig.']]],
   ['Weet je wat Patricia doet als jij onkruid wiedt? Ze zet een stoel voor het raam. Met een kussentje.', [['Dat wist ik al', 'En toch buk je elke dag wat langer.'], ['Wat voor kussentje?', 'Roze. Met jouw naam erop geborduurd.']]],
-  ['Sabina weet meer dan je denkt. Zij heeft mij laatst gegroet.', [['Sabina is er nooit!', 'Precies. Knap, hè?'], ['Wat zei ze dan?', 'Dat jij de vuilnis nog moest buitenzetten.']]],
+  ['Ingrid weet meer dan je denkt. Zij heeft mij laatst gegroet.', [['Ingrid is er nooit!', 'Precies. Knap, hè?'], ['Wat zei ze dan?', 'Dat jij de vuilnis nog moest buitenzetten.']]],
   ['De kippen hebben een plan, Frans. Ik mag er niks over zeggen.', [['Vertel!', 'Het begint met tok. Meer kan ik niet zeggen.'], ['Laat ze maar', 'Dat is precies wat ze willen.']]],
   ['Heb jij wel eens naar een wortel geluisterd?', [['Nee, nooit', 'Geeft niks. Hij is zelf ook vrij stil.'], ['Ja, net nog', 'En? Begon hij weer over vroeger?']]],
   ['Als jij slaapt, wie weet dan of de tuin er nog is?', [['Jij toch?', 'Ik doe dan ook mijn ogen dicht. Spannend, hè?'], ['Daar moet ik van zitten', 'Rustig maar. Het gras vangt je wel op.']]],
   ['Buurman Manny groet mij elke avond. Hij denkt dat ik zijn oom ben.', [['En wat zeg jij dan?', 'Dag jongen. Wat moet ik anders?'], ['Je lijkt er wel op', 'Ik weet het. We hebben altijd allebei trek.']]],
   ['Waarom dragen mensen eigenlijk geen puntmuts? Jullie hoofd houdt zo raar op.', [['Voor in de auto', 'Kijk, daarom heb ik geen auto.'], ['Mag ik de jouwe passen?', 'Nee. Dan zie je wat eronder zit. Dat wil je niet.']]],
-  ['Onkruid bestaat niet, Frans. Het zijn plantjes die niemand heeft uitgenodigd.', [['Dat is mooi', 'Toch moet je ze wel wieden. Ik zie straks niks meer.'], ['Dan wied ik niet meer', 'Zeg dat maar tegen Sabina. Ik kijk wel, van een afstandje.']]],
+  ['Onkruid bestaat niet, Frans. Het zijn plantjes die niemand heeft uitgenodigd.', [['Dat is mooi', 'Toch moet je ze wel wieden. Ik zie straks niks meer.'], ['Dan wied ik niet meer', 'Zeg dat maar tegen Ingrid. Ik kijk wel, van een afstandje.']]],
   ['Ik heb vannacht met de maan gepraat. Hij vindt dat je te laat naar bed gaat.', [['Bemoeial', 'Dat zei de zon ook al over hem.'], ['Hij heeft gelijk', 'Natuurlijk. Hij ziet alles. Ook dat met die pyjama.']]],
   ['Anita gaf mij gisteren een compliment. Ze zei: wat een leuk ding. Een ding, Frans!', [['Jij bent geen ding', 'Dank je. Nu moet ik een beetje huilen. Van steen, dat duurt even.'], ['Je bent wel leuk', 'Dat hoorde ik ook. Maar het deed toch pijn.']]],
 ];
@@ -52,7 +52,7 @@ const RIGHT = ['Goed! Er zit dus toch iemand in dat hoofd.', 'Goed! Je hersens d
 export const HIDE = [
   [11.0, 24.2], [14.0, 25.6], [16.35, 25.0, 25.3, -8], [19.1, 23.75, 23.9], [18.75, 26.0], [14.0, 28.15], [12.75, 34.9], [18.9, 30.2], [16.75, 35.0], [18.75, 37.6, 37.8, -7], [17.95, 40.5], [13.75, 40.55], [15.5, 42.1], [11.0, 36.4], [12.3, 43.2],
 ];
-// waar hij de ochtend erna staat: verdieping, plek, sorteerlijn, hoogte in pixels, en wat Sabina bij de foto schrijft
+// waar hij de ochtend erna staat: verdieping, plek, sorteerlijn, hoogte in pixels, en wat Ingrid bij de foto schrijft
 export const PLACES = {
   keuken: { floor: HUIS, at: [6.6, 30.6], q: 'Waarom staat die kabouter in de keuken?', a: 'Hij had trek.' },
   wc: { floor: HUIS, at: [7.0, 17.4], q: 'Waarom staat die kabouter in de wc?', a: 'Ik heb nog geklopt, hoor.' },
@@ -199,7 +199,7 @@ export class Gnome {
   night(day) { // day = de dag die net voorbij is
     const g = this.g, m = this.s, out = []; this.hide = null; if (!this.owned) return out;
     if (m.cake === day) { let n = 0; for (const t of g.farm.tiles.values()) if (t.crop && g.farm.water(t.tx, t.ty)) n++; if (n) out.push('Je plantjes hebben al water gehad! In de modder staan heel kleine laarsafdrukken.'); }
-    if (m.met === day) { m.place = pick(Object.keys(PLACES).filter((k) => k !== m.place)); const q = PLACES[m.place]; out.push(`Sabina appt: Leuke foto, schat, zo midden in de nacht. ${q.q}\nFrans: ${q.a}`); }
+    if (m.met === day) { m.place = pick(Object.keys(PLACES).filter((k) => k !== m.place)); const q = PLACES[m.place]; out.push(`Ingrid appt: Leuke foto, schat, zo midden in de nacht. ${q.q}\nFrans: ${q.a}`); }
     return out;
   }
 

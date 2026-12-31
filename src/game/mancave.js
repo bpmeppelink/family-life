@@ -67,7 +67,7 @@ export class Mancave {
       if (s.today['cave:motor']) { say('Genoeg gesleuteld voor vandaag. Morgen weer verder.'); return; }
       g._work(2.4, 'hoe', 'hand', () => {
         this._fun('motor', 5); s.motor = n + 1; if (s.motor < 5) { say(`${SLEUTEL[n]} Nog ${5 - s.motor} ${s.motor === 4 ? 'dag' : 'dagen'} sleutelen.`, 4); return; }
-        this._vroem(); g._confetti(); g._gain(30); s.happy = 100; g.hud.say('Je trapt hem aan. Eén keer. Twee keer. En dan... VROEM!\nDe oude motor doet het weer! Je hebt hem helemaal zelf gemaakt.'); g.hud.say('Sabina appt: Patricia vraagt of ons huis ontploft is. Of heb jij die motor aan de praat gekregen?');
+        this._vroem(); g._confetti(); g._gain(30); s.happy = 100; g.hud.say('Je trapt hem aan. Eén keer. Twee keer. En dan... VROEM!\nDe oude motor doet het weer! Je hebt hem helemaal zelf gemaakt.'); g.hud.say('Ingrid appt: Patricia vraagt of ons huis ontploft is. Of heb jij die motor aan de praat gekregen?');
       });
     });
   }

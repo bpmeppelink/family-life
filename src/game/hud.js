@@ -1,5 +1,6 @@
 // Schermknoppen, balken en tekstvensters in de stijl van klassieke 16-bit avonturenspellen:
 // donkerblauwe vensters met een gouden sierrand en tekst die letter voor letter verschijnt. Alles eigen tekenwerk.
+import { vul } from './held.js';
 import { speaker, portrait } from './portraits.js';
 import { callPhone, appBadge } from './telefoon.js';
 import { clock } from './regina.js';
@@ -92,7 +93,7 @@ const css = () => `
 #l2tel { flex: none; pointer-events: auto; width: calc(var(--u) * 21); height: calc(var(--u) * 27); padding: 0; margin-left: calc(var(--u) * -2); } #l2tel img { width: calc(var(--u) * 12); height: calc(var(--u) * 19); }
 #l2tel.roept { animation: l2tel 1.5s ease-in-out infinite; } @keyframes l2tel { 0%, 40%, 100% { transform: none; filter: none; } 8%, 24% { transform: rotate(-7deg) scale(1.1); filter: brightness(1.15); } 16%, 32% { transform: rotate(7deg) scale(1.1); filter: brightness(1.15); } }
 #l2pat { width: calc(var(--u) * 152) !important; display: flex; align-items: center; gap: calc(var(--u) * 5); }
-/* appje van Sabina: schuift links in beeld, het midden blijft vrij */
+/* appje van Ingrid: schuift links in beeld, het midden blijft vrij */
 #l2saved { position: absolute; right: 1.6vw; top: calc(1.5vh + var(--u) * 36); display: flex; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 11); color: #fff8dc; opacity: 0; transition: opacity 0.3s; } #l2saved.show { opacity: 1; } #l2saved img { height: calc(var(--u) * 13); image-rendering: pixelated; }
 #l2pop, #l2pat { position: absolute; left: 1.6vw; top: calc(1.5vh + var(--u) * 34); width: calc(var(--u) * 122); box-sizing: border-box; padding: calc(var(--u) * 3) calc(var(--u) * 5) calc(var(--u) * 4); color: #5a2410; font-size: calc(var(--u) * 12); line-height: 1.05; transform: translateX(-130%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), visibility 0.35s; }
 #l2pop { width: calc(var(--u) * 142) !important; display: flex; flex-direction: column; } #l2pop b { order: -1; display: flex; align-items: center; gap: calc(var(--u) * 5); margin-bottom: calc(var(--u) * 2); } #l2pop b span { flex: 1; }
@@ -124,7 +125,7 @@ export class Hud {
       <div id="l2clock"><div class="box wood"><div class="d"><img class="szn" alt=""><span></span></div><div class="t"><canvas id="l2sky" width="13" height="11"></canvas><span></span></div><div id="l2hearts">${'<img alt="">'.repeat(5)}</div><div id="l2money"><img class="coin" alt=""><span class="coins"></span></div></div></div>
       <div id="l2tube" class="wood"><b>E</b><span><i id="l2en"></i></span></div>
       <div id="l2room" class="wood"></div><div id="l2saved"><img src="${floppy()}" alt="">Opgeslagen</div>
-      <div id="l2pop"><p></p><b>${appBadge('Sabina')}<span>Sabina ♥</span><small>nu</small></b><div><button class="wbtn go">Doe ik!</button><button class="wbtn">Straks<i>-0,5 ♥</i></button><button class="wbtn">Nee<i>-1 ♥</i></button></div></div>
+      <div id="l2pop"><p></p><b>${appBadge('Ingrid')}<span>Ingrid ♥</span><small>nu</small></b><div><button class="wbtn go">Doe ik!</button><button class="wbtn">Straks<i>-0,5 ♥</i></button><button class="wbtn">Nee<i>-1 ♥</i></button></div></div>
       <div id="l2pat">${appBadge('Patricia')}<div class="tx"><b>Patricia<small>nu</small></b><p></p></div></div>
       <div id="l2call" class="fl"></div><div id="l2msg" class="panel"></div>
       <div id="l2act" class="off"><button class="btn">A</button><div class="lbl wood"></div></div>
@@ -161,7 +162,7 @@ export class Hud {
     });
     const [yes, later, no] = this.$('#l2pop').querySelectorAll('button'), on = (b, fn) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
     on(this.$('#l2pop'), () => {}); on(yes, () => { this.g.sound.sfx('pop'); this.g.regina.accept(); const t = this.g.regina.cur; if (t) this.msg(t.tip, 2); }); on(later, () => this.g.regina.dismiss()); on(no, () => this.g.regina.refuse());
-    on(this.$('#l2reg'), () => { const t = this.g.regina.cur; if (t) this.g.klik('tik'); if (t) this.menus.ask(`Sabina vroeg je of je ${t.q}. ${t.tip}${this.g.state.regina.late ? ' Je bent al te laat, dus schiet op!' : this.g.state.regina.by ? ` Het moet voor ${clock(this.g.state.regina.by)} uur klaar zijn.` : ''}`, [{ label: 'Ik ga al!' }, { label: 'Toch niet (-1 ♥)', fn: () => this.g.regina.drop() }], portrait('Sabina')); });
+    on(this.$('#l2reg'), () => { const t = this.g.regina.cur; if (t) this.g.klik('tik'); if (t) this.menus.ask(`Ingrid vroeg je of je ${t.q}. ${t.tip}${this.g.state.regina.late ? ' Je bent al te laat, dus schiet op!' : this.g.state.regina.by ? ` Het moet voor ${clock(this.g.state.regina.by)} uur klaar zijn.` : ''}`, [{ label: 'Ik ga al!' }, { label: 'Toch niet (-1 ♥)', fn: () => this.g.regina.drop() }], portrait('Ingrid')); });
     const P = () => this.g.pat; on(this.$('#l2pat'), () => { this.g.klik('tik', 1); P().read(); });
     on(this.$('#l2patl'), () => { const t = P().cur; if (t) this.g.klik('tik'); if (t) this.menus.ask(`Patricia: ${t.q}`, [{ label: 'Ik ga al!' }, { label: 'Toch maar niet', fn: () => P().drop() }], portrait('Patricia')); });
     this.$('#l2quest').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); this.menus.book('quests', 'verhaal'); });
@@ -169,14 +170,14 @@ export class Hud {
   }
   ouch() { const el = this.$('#l2hearts'); el.classList.remove('ouch'); void el.offsetWidth; el.classList.add('ouch'); }
   msgOpen() { return this.$('#l2msg').classList.contains('show'); }
-  // appje van Sabina (offer) en de regel onder je opdracht (cur)
+  // appje van Ingrid (offer) en de regel onder je opdracht (cur)
   regina(offer, cur) {
     const el = this.$('#l2pop'), r = this.g.state.regina;
-    if (offer) { const t = `Sabina vroeg je of je ${offer.q}. Graag voor ${clock(this.g.regina.by(offer))} uur.`; if (el.firstChild.textContent !== t) { el.firstChild.textContent = t; } }
+    if (offer) { const t = `Ingrid vroeg je of je ${offer.q}. Graag voor ${clock(this.g.regina.by(offer))} uur.`; if (el.firstChild.textContent !== t) { el.firstChild.textContent = t; } }
     el.classList.toggle('show', !!offer);
     const n = cur ? this.g.regina.need(cur) : 1;
     const extra = cur ? [n > 1 ? `${Math.min(n, r.have)}/${n}` : '', r.late ? 'te laat!' : r.by ? `voor ${clock(r.by)}` : ''].filter(Boolean).join(', ') : '';
-    const b = this.$('#l2reg'); zetMissie(b, cur && this.g.phase === 'play' ? cur.short : '', extra, 'Sabina');
+    const b = this.$('#l2reg'); zetMissie(b, cur && this.g.phase === 'play' ? cur.short : '', extra, 'Ingrid');
     b.classList.toggle('late', !!(cur && r.late)); b.classList.toggle('soon', !!(cur && r.by && !r.late && r.by - this.g.state.time <= 30));
   }
   patricia(offer, cur) {
@@ -249,7 +250,7 @@ export class Hud {
       const m = /^[A-Z][A-Za-z ]{1,30}?(?: (appt|belt))?: */.exec(text), via = m && m[1]; text = m ? text.slice(m[0].length) : text; hz = stem(name); el.className = 'pr wood show';
       el.innerHTML = `<div class="tx">${viaLine(via)}<span></span><span class="rest"></span></div>${wie(face === portrait('Frans') ? this.menus.portrait() : face, name)}`; [a, b] = el.querySelectorAll('.tx > span:not(.via)');
     } else { a = document.createElement('span'); b = document.createElement('span'); b.className = 'rest'; el.replaceChildren(a, b); }
-    let n = 0; this._skip = false; this._step = () => { this._skip = true; step(); };
+    text = vul(text); let n = 0; this._skip = false; this._step = () => { this._skip = true; step(); };
     const step = () => {
       n = Math.min(text.length, this._skip ? text.length : n + 1); a.textContent = text.slice(0, n); b.textContent = text.slice(n);
       if (this.g.sound && hz && n % 3 === 1 && /[a-z0-9]/i.test(text[n - 1])) this.g.sound.stem(hz); else if (!hz && n % 3 === 1 && text[n - 1] !== ' ' && this.g.sound) this.g.sound.sfx('type');

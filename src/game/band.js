@@ -50,7 +50,7 @@ const AFTER = [
   ['Anita: Prachtig! Ik heb kippenvel tot in mijn steunkousen.', 'Manny: Wow. Dat waren wij, man. Wij met zijn drieën.'],
 ];
 const CHAT = {
-  manny: ['Ik tel altijd tot vier, man. Daarna weet ik het ook niet meer.', 'Sabina zei dat jij voorzichtig moet zijn met het drumstel. Over mij heeft ze niks gezegd.', 'Dit krukje zit zo lekker. Als je niks hoort, slaap ik.', 'Vroeger speelde ik in een band. Denk ik.'],
+  manny: ['Ik tel altijd tot vier, man. Daarna weet ik het ook niet meer.', 'Ingrid zei dat jij voorzichtig moet zijn met het drumstel. Over mij heeft ze niks gezegd.', 'Dit krukje zit zo lekker. Als je niks hoort, slaap ik.', 'Vroeger speelde ik in een band. Denk ik.'],
   anita: ['Ik heb vijftig jaar in het kerkkoor gezongen. Dit is veel leuker!', 'Neem een plakje cake, lieverd. Op een lege maag kun je geen gitaar spelen.', 'Let jij een beetje op Manny? Hij knikte net weg op de maat.', 'Mijn vingers zijn wat stijf, maar ze weten de weg nog.'],
 };
 const READY = ['Vanavond', 'Morgenavond', 'Overmorgen'], when = (n) => READY[n] || `Over ${n} dagen`;
@@ -75,7 +75,7 @@ export class Band {
   get ready() { return !!this.b && this.b.stars >= NEED; }
   get due() { return this.ready && !this.b.done; } // klaar, maar nog niet opgetreden
   get invite() { return this.due ? INVITE(this.name) : null; }
-  // over hoeveel dagen is het feest? Na ruzie met Sabina houdt Patricia zich even stil, dan duurt het langer
+  // over hoeveel dagen is het feest? Na ruzie met Ingrid houdt Patricia zich even stil, dan duurt het langer
   nextParty() { const s = this.s; let n = s.today.been ? 1 : 0; while ((s.day + n) % 3 !== 1 || s.day + n < s.secret.quiet) n++; return n; }
   visuals() { this.record.alpha = this.b && this.b.done ? 1 : 0; }
   update(dt) {
@@ -110,7 +110,7 @@ export class Band {
     const g = this.g, s = this.s, b = this.b, go = () => this.play(false);
     if (s.energy < 10) { g.sound.sfx('bad'); g.hud.msg('Je bent te moe om te oefenen. Eet iets of ga even in bad.', 3); return; }
     const ask = (who, text, opts) => g.hud.menus.ask(`${who}: ${text}`, opts, portrait(who)), then = (line) => g.hud.menus.ask(line, [{ label: 'Spelen!', fn: go }], portrait(line.split(/[ :]/)[0]));
-    if (!b.name) return ask('Anita', 'Joehoe! Ik heb bladmuziek mee, en cake. Maar een band heeft eerst een naam nodig. Hoe heten we?', NAMES.map((n) => ({ label: n, fn: () => { b.name = n; then(`Sabina appt: Een bandje? Met die naam? Ik wil een foto van ${n}! En niet te laat naar bed, hè.`); } })));
+    if (!b.name) return ask('Anita', 'Joehoe! Ik heb bladmuziek mee, en cake. Maar een band heeft eerst een naam nodig. Hoe heten we?', NAMES.map((n) => ({ label: n, fn: () => { b.name = n; then(`Ingrid appt: Een bandje? Met die naam? Ik wil een foto van ${n}! En niet te laat naar bed, hè.`); } })));
     if (b.n === 1) return ask('Anita', 'Wat gaan we eigenlijk spelen op het feest? Manny zegt dat hij alles kent, maar hij weet de titels niet meer.', STYLES.map((q, i) => ({ label: q.label, fn: () => { b.song = i; then(q.say); } })));
     if (b.n === 2) return ask('Anita', 'En wat trekken we aan op het podium? Manny wilde in zijn badjas, maar daar heb ik een stokje voor gestoken.', CLOTHES.map((q) => ({ label: q.label, fn: () => { b.wear = q.id; then(q.say); } })));
     if (b.n === 3 && !this.bonus) {

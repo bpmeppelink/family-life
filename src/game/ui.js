@@ -8,6 +8,7 @@ import { folkCss } from './dorpsboek.js';
 import { karakterCss } from './karakter.js';
 import { phoneCss, winkelCss } from './telefoon.js';
 import { gesprekCss } from './gesprek.js';
+import { heldCss } from './held.js';
 import { mailCss } from './mailcss.js';
 import { feedbackCss } from './feedback.js';
 
@@ -79,6 +80,7 @@ ${karakterCss}
 ${phoneCss}
 ${winkelCss}
 ${gesprekCss()}
+${heldCss()}
 ${mailCss}
 ${feedbackCss}
 #fmenu .qs .vk { height: calc(var(--u) * 25); } #fmenu .qs .vk span { line-height: 1; } #fmenu .qs .vk small { display: block; font-size: calc(var(--u) * 9); } #fmenu .qr { flex: 1; min-width: 0; padding-right: calc(var(--u) * 7); } #fmenu .qr .doe { color: #b01830; margin-top: calc(var(--u) * 2); } #fmenu .qr .vt { margin-top: calc(var(--u) * 4); } #fmenu .qr > .bar { margin-top: calc(var(--u) * 3); } #fmenu .qr .qb { margin: calc(var(--u) * 3) 0; }
@@ -103,7 +105,7 @@ ${feedbackCss}
 #fstart .cover.tik img { animation: klop 1.3s ease-in-out infinite; } @keyframes klop { 0%, 40%, 100% { transform: scale(1); } 12% { transform: scale(1.05); } 22% { transform: scale(1.01); } 30% { transform: scale(1.035); } }
 #fstart .btns .wbtn { box-sizing: border-box; width: calc(var(--u) * 77); height: calc(var(--u) * 36); padding: 0 calc(var(--u) * 5) calc(var(--u) * 2); font-size: calc(var(--u) * 12) !important; color: #fff2d0; text-shadow: 0 calc(var(--u) * 1) 0 #3c1410, 1px 0 0 #3c1410, -1px 0 0 #3c1410; border: 0; background: url(${bordNieuw}) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; justify-content: center; gap: calc(var(--u) * 3); text-align: left; line-height: 0.95; white-space: nowrap; }
 #fstart .btns .wbtn.go { width: calc(var(--u) * 111); font-size: calc(var(--u) * 14.5) !important; color: #4a1c10; text-shadow: 0 1px 0 #fff4b8; background-image: url(${bordVerder}); } #fstart .btns .wbtn img { height: calc(var(--u) * 17); flex: none; } #fstart .btns .wbtn:not(.go) img { margin: 0 calc(var(--u) * -4) 0 calc(var(--u) * -3); } #fstart .btns .wbtn:active { transform: translateY(var(--u)); filter: brightness(0.92); }
-@media (max-aspect-ratio: 19/10) { #fstart .btns { flex-direction: column; } #fstart .btns .wbtn:not(.go) { width: calc(var(--u) * 111); } } /* smal scherm: onder elkaar, zodat Frans en Sabina vrij blijven */
+@media (max-aspect-ratio: 19/10) { #fstart .btns { flex-direction: column; } #fstart .btns .wbtn:not(.go) { width: calc(var(--u) * 111); } } /* smal scherm: onder elkaar, zodat Frans en Ingrid vrij blijven */
 #fstart .btns .wbtn.oud { width: calc(var(--u) * 92); position: absolute; left: 0; bottom: calc(100% + var(--u) * 2); justify-content: flex-start; } #fstart .btns .wbtn.oud img { height: calc(var(--u) * 14); margin: 0; }
 #fmenu .stapel .row { flex-direction: column; align-items: stretch; }
 #fstart .btns small { display: block; font-size: 0.62em; opacity: 0.85; margin-top: calc(var(--u) * 1.5); }

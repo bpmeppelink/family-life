@@ -84,6 +84,6 @@ export class BierHandel {
   // Frans bleef verkopen: het gaat een keer mis, en daarna moet hij het rustig aan doen
   val(na) {
     const g = this.g, s = g.state; this.st.minder = true; stayAway(s, 'politicus', 5); s.happy = Math.max(0, s.happy - 15); g.drama.weet(SHORT, 'Door jouw bier viel hij van het podium.');
-    na.push(`${PASTOOR}: ${SHORT} is van het podium gevallen, Frans. Midden in een zin over stoepranden. Hij heeft een dikke enkel en moet vijf dagen rusten.`, `Sabina appt: Was dat van jouw bier, Frans? Je had het kunnen zien aankomen. Ik heb hem namens ons beterschap gewenst.\n${SHORT} koopt voortaan nog één flesje per dag.`);
+    na.push(`${PASTOOR}: ${SHORT} is van het podium gevallen, Frans. Midden in een zin over stoepranden. Hij heeft een dikke enkel en moet vijf dagen rusten.`, `Ingrid appt: Was dat van jouw bier, Frans? Je had het kunnen zien aankomen. Ik heb hem namens ons beterschap gewenst.\n${SHORT} koopt voortaan nog één flesje per dag.`);
   }
 }

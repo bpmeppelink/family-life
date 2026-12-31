@@ -6,7 +6,7 @@ export const GASTEN = [
   { k: 'henk', naam: 'Boer Henk', stijl: 'Stoot zo hard hij kan', laken: 'rood', nog: 3, fout: 1.9, ziet: 2, plaats: 0, effect: 0, zoekt: 0, tijd: 0.5, kracht: [0.72, 0.9] },
   { k: 'activist', naam: 'Robin', stijl: 'Vol vuur, zonder plan', laken: 'groen', nog: 3, fout: 1.5, ziet: 3, plaats: 0, effect: 0, zoekt: 4, tijd: 0.7 },
   { k: 'pastoor', naam: 'Wijwater', stijl: 'Hoopt op een wonder', laken: 'paars', nog: 2, fout: 1.2, ziet: 3, plaats: 0, effect: 0, zoekt: 10, tijd: 1.2 },
-  { k: 'sabine', naam: 'Sabina', stijl: 'Beter dan ze zegt', laken: 'blauw', nog: 2, fout: 0.95, ziet: 4, plaats: 0.3, effect: 0, zoekt: 10, tijd: 0.9 },
+  { k: 'sabine', naam: 'Ingrid', stijl: 'Beter dan ze zegt', laken: 'blauw', nog: 2, fout: 0.95, ziet: 4, plaats: 0.3, effect: 0, zoekt: 10, tijd: 0.9 },
   { k: 'manny', naam: 'Manny', stijl: 'Rustig en op gevoel', laken: 'groen', nog: 2, fout: 0.75, ziet: 4, plaats: 0.4, effect: 2, zoekt: 16, tijd: 1.3 },
   { k: 'kwame', naam: 'Kwame', stijl: 'Meet alles na', laken: 'blauw', nog: 1, fout: 0.62, ziet: 5, plaats: 0.6, effect: 2, zoekt: 24, tijd: 1.2 },
   { k: 'wong', naam: 'Meneer Wong', stijl: 'Speelt over de band', laken: 'rood', nog: 1, fout: 0.5, ziet: 5, plaats: 0.7, effect: 4, zoekt: 70, tijd: 0.8 },

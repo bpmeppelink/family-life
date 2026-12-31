@@ -26,7 +26,7 @@ export const EIS = {
   jukebox: { geld: 3100, wat: 'Oefenen met je band', nu: (g) => (g.state.band && g.state.band.n) || 0, n: 3 },
   kas: { geld: 3900, wat: 'Sterren voor tuinieren', nu: ster('tuin'), n: 4 },
   aquarium: { geld: 4700, wat: 'Sterren voor dieren', nu: ster('dieren'), n: 4 },
-  massagestoel: { geld: 5600, wat: 'Klusjes voor Sabina', nu: (g) => g.state.helped, n: 25 },
+  massagestoel: { geld: 5600, wat: 'Klusjes voor Ingrid', nu: (g) => g.state.helped, n: 25 },
   pooltafel: { geld: 6800, wat: 'Opdrachten uit het verhaal', nu: verhaal, n: 16 },
   keuken: { geld: 8000, wat: 'Sterren voor koken', nu: ster('koken'), n: 5 },
   motor: { geld: 9500, wat: 'Sterren voor burenhulp', nu: ster('buurt'), n: 5 },

@@ -3,9 +3,9 @@ import { Game } from './game/index.js';
 import { Title } from './game/title.js';
 import { Music } from './game/music.js';
 import { setCalendar } from './game/kalender.js';
-import { lastSave, oldGames, dropOld, keepGame, swapGame, MAX_OLD } from './game/save.js';
+import { lastSave, lastHeld, oldGames, dropOld, keepGame, swapGame, MAX_OLD } from './game/save.js';
 import hart from './images/start/hart.webp';
-import { kiesHeld } from './game/held.js';
+import { kiesHeld, volgNamen } from './game/held.js';
 import { envelop } from './game/feedback.js';
 import { homeHeart, seedIcon, bookIcon } from './game/icons.js';
 
@@ -15,6 +15,7 @@ let starting = false, running = false;
 const container = document.getElementById('game');
 const startEl = document.getElementById('fstart');
 
+volgNamen();
 const game = new Game(new Input(container));
 game.build();
 game.mount(container);
@@ -23,7 +24,7 @@ game.phase = 'title';
 // startscherm: getekend op een eigen canvas, met houten knoppen eronder
 const hasSave = Game.hasSave(), cv = document.createElement('canvas');
 Object.assign(cv.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', imageRendering: 'pixelated' });
-const title = new Title(cv), btns = document.createElement('div'); btns.className = 'btns';
+const title = new Title(cv, lastHeld()), btns = document.createElement('div'); btns.className = 'btns';
 startEl.append(cv, btns);
 const size = () => { const d = Math.min(window.devicePixelRatio || 1, 3), W = Math.round(innerWidth * d), H = Math.round(innerHeight * d); cv.width = W; cv.height = H; title.resize(W, H); };
 size(); window.addEventListener('resize', () => { if (!running) size(); });
@@ -39,7 +40,7 @@ function newGame() {
   menus.ask(`Er zijn al ${olds.length} oude spellen bewaard. Welk spel mag weg? Je huidige spel blijft bewaard.`, [{ label: 'Terug' }, ...olds.map((q) => ({ label: q.more, fn: () => menus.ask(`Dit spel voorgoed wissen?\n${q.more}`, [{ label: 'Terug', fn: newGame }, { label: 'Wissen en nieuw spel beginnen', fn: () => kies(q.raw) }]) }))], null, 'stapel');
 }
 // eerst kiezen wie je bent; pas daarna gaat er iets weg of naar de oude spellen
-function kies(drop = null) { kiesHeld(startEl, game, (held) => begin(true, null, drop, held)); }
+function kies(drop = null) { kiesHeld(startEl, game, (held, outfit) => begin(true, null, drop, held, outfit)); }
 function pickOld() {
   menus.ask(`Met welk spel wil je verder?${hasSave ? ` Je huidige spel (${lastSave()}) blijft bewaard.` : ''}`, [...olds.map((q) => ({ label: q.more, fn: () => begin(false, q.raw) })), { label: 'Terug' }], null, 'stapel');
 }
@@ -71,13 +72,13 @@ async function goFullscreenLandscape() {
 }
 
 // old = met dit oude spel verder; drop = dit oude spel mag weg
-async function begin(fresh, old = null, drop = null, held = 'frans') {
+async function begin(fresh, old = null, drop = null, held = 'frans', outfit = 'blauw') {
   if (starting) return;
   starting = true;
   await goFullscreenLandscape();
   if (old ? !swapGame(old) : fresh && !keepGame() && hasSave) { starting = false; menus.ask('Je huidige spel kon niet bewaard worden. Er is niets veranderd.', [{ label: 'Terug' }]); return; }
   if (drop) dropOld(drop);
-  game.start({ fresh, held }); if (fresh) game._save();
+  game.start({ fresh, held, outfit }); if (fresh) game._save();
   running = true;
   startEl.classList.add('hidden');
 }

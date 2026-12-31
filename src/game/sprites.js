@@ -2,6 +2,7 @@
 // makeSprite zet er automatisch een donkere contour omheen.
 import { makeSprite, shade, canvas, Pen } from './pix.js';
 import { KITS } from './kleren.js';
+import { HOOFDEN, hoofd } from './hoofden.js';
 
 export function crate(open = false) {
   return makeSprite(18, 14, (p) => {
@@ -38,10 +39,13 @@ export function birdFrames() {
 // ---------- personage (16x30) ----------
 // Frans zoals op het plaatje van de maker (src/images/hans): bruine krullen met grijs aan de slapen, baard met grijs, blauw geruit
 // overhemd met opgerolde mouwen dat over de broek hangt, zwart T-shirt, spijkerbroek, bruine schoenen en een horloge om zijn linkerpols.
-const SK = '#f4c09a', SKD = '#d4906e', HAIR = '#4a3428', HAIRL = '#7a5a42', HAIRD = '#32221c', GREY = '#b4b0ac', GREYD = '#8a8684', BEARD = '#5e4436', BEARDG = '#948a82', BEARDD = '#746a64', BROW = '#3a2820', WATCH = '#7a5020', DIAL = '#1c1820', OUT = '#1c1626';
+const HAIR = '#4a3428', HAIRL = '#7a5a42', HAIRD = '#32221c', GREY = '#b4b0ac', GREYD = '#8a8684', BEARD = '#5e4436', BEARDG = '#948a82', BEARDD = '#746a64', BROW = '#3a2820', WATCH = '#7a5020', DIAL = '#1c1820', OUT = '#1c1626';
 // de kleren (kleren.js); wear() zet ze klaar voor de tekening die volgt
+let SK = '#f4c09a', SKD = '#d4906e', HOOFD = null; // huid, en het hoofd van wie je bent (hoofden.js); null = Frans, die staat hieronder
 let KIT, BLUE, BLUED, LINE, CROSS, TEE, JEANS, JEANSD, SHOE, SHOEL, SOLE, ARM, ARMD, HAND, HANDD;
+export function setHoofd(id) { HOOFD = HOOFDEN[id] || null; [SK, SKD] = HOOFD ? HOOFD.huid : ['#f4c09a', '#d4906e']; wear('blauw'); }
 function wear(id) {
+  if (HOOFD && id === 'blauw') id = HOOFD.id; // eigen kleren
   KIT = KITS[id] || KITS.blauw; [BLUE, BLUED, LINE, CROSS] = KIT.stof; TEE = KIT.shirt; [JEANS, JEANSD] = KIT.broek; [SHOE, SHOEL, SOLE] = KIT.schoen;
   [HAND, HANDD] = KIT.hand || [SK, SKD]; [ARM, ARMD] = KIT.lang ? [BLUE, shade(BLUE, -0.24)] : [SK, SKD];
 }
@@ -54,7 +58,7 @@ function leg(rect, x, y, w, h, dark) { for (let j = y; j < y + h; j++) rect(x, j
 // rect tekent (eventueel gespiegeld); oy laat de ruit meebewegen met het lijf, dark is de schaduwkant.
 function plaid(rect, x, y, w, h, oy, dark = false) {
   for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) {
-    const u = i & 3, v = (j - oy) & 3, n = KIT.effen ? 0 : (u === 1 || (KIT.breed && u === 2) ? 1 : 0) + (v === 2 || (KIT.breed && v === 3) ? 1 : 0), c = [BLUE, LINE, CROSS][n];
+    const u = i & 3, v = (j - oy) & 3, n = KIT.effen ? 0 : (u === 1 || (KIT.breed && u === 2) ? 1 : 0) + (v === 2 || (KIT.breed && v === 3) ? 1 : 0), c = KIT.patroon ? KIT.patroon(i, j - oy) : [BLUE, LINE, CROSS][n];
     rect(i, j, 1, 1, dark ? shade(c, -0.24) : c);
   }
 }
@@ -84,7 +88,8 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
     if (hold === 2 && dir === 'down') { P(2, 16 + o, 2, 2, BLUED); P(12, 16 + o, 2, 2, BLUED); P(3, 17 + o, 2, 2, HAND); P(11, 17 + o, 2, 2, HANDD); }
     if (dir === 'down' && !KIT.romp) { P(5, 12 + o, 6, 1, SKD); P(6, 13 + o, 4, 1, TEE); P(7, 14 + o, 2, 1, TEE); P(4, 12 + o, 1, 2, BLUED); P(5, 13 + o, 1, 1, BLUE); P(11, 12 + o, 1, 2, BLUED); P(10, 13 + o, 1, 1, BLUE); P(8, 15 + o, 1, 5, BLUED); }
     P(3, 2 + o, 10, 10, SK); P(11, 3 + o, 2, 9, SKD);
-    if (dir === 'down') {
+    if (HOOFD) hoofd(P, dir, o, HOOFD, eyesClosed);
+    else if (dir === 'down') {
       // volle krullen met een scheiding, grijs aan de slapen
       P(4, 0 + o, 8, 1, HAIR); P(3, 1 + o, 10, 2, HAIR); P(2, 2 + o, 12, 1, HAIR); P(3, 3 + o, 4, 1, HAIR); P(9, 3 + o, 4, 1, HAIR); P(3, 4 + o, 2, 1, HAIR); P(11, 4 + o, 2, 1, HAIR);
       P(5, 0 + o, 2, 1, HAIRL); P(9, 0 + o, 2, 1, HAIRL); P(4, 1 + o, 1, 1, HAIRL); P(6, 2 + o, 1, 1, HAIRL); P(10, 1 + o, 1, 1, HAIRL); P(3, 3 + o, 1, 1, HAIRL); P(12, 3 + o, 1, 1, HAIRL); P(7, 1 + o, 1, 2, HAIRD); P(9, 2 + o, 1, 1, HAIRD);
@@ -120,6 +125,8 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
       R(x - 1, 13 + o + y, 1, 1, skin ? OUT : BLUED); R(x, 13 + o + y, 3, 1, watch ? WATCH : skin ? HAND : y === cuff ? BLUED : y === 1 ? LINE : BLUE); if (skin || y === 1) R(x + (y === 1 ? 1 : 2), 13 + o + y, 1, 1, watch ? DIAL : skin ? HANDD : CROSS); R(x + 3, 13 + o + y, 1, 1, skin ? OUT : BLUED);
     }
     R(3, 2 + o, 10, 10, SK); R(2, 7 + o, 1, 2, SK);
+    if (HOOFD) hoofd(R, 'left', o, HOOFD, eyesClosed);
+    else {
     // krullen tot in de nek, met een grijze pluk boven het oor
     R(4, 0 + o, 8, 1, HAIR); R(3, 1 + o, 11, 2, HAIR); R(3, 3 + o, 2, 1, HAIR); R(7, 3 + o, 8, 1, HAIR); R(9, 4 + o, 6, 5, HAIR); R(10, 9 + o, 4, 2, HAIR); R(11, 11 + o, 2, 1, HAIRD); R(13, 4 + o, 2, 4, HAIRD); R(12, 8 + o, 2, 2, HAIRD); R(2, 2 + o, 1, 1, HAIR);
     for (const [x, y] of [[5, 0], [9, 0], [3, 1], [7, 1], [11, 2], [8, 3], [12, 4], [11, 7], [13, 6], [11, 9]]) R(x, y + o, 2, 1, HAIRL);
@@ -129,6 +136,7 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
     if (!eyesClosed) R(4, 5 + o, 2, 1, BROW);
     if (eyesClosed) R(4, 7 + o, 2, 1, BROW); else { R(4, 6 + o, 2, 2, '#2a2030'); R(4, 6 + o, 1, 1, '#ffffff'); }
     R(8, 8 + o, 2, 2, BEARDG); R(3, 10 + o, 6, 1, BEARDG); R(3, 11 + o, 6, 1, BEARDD); R(3, 9 + o, 4, 1, BEARD); R(5, 10 + o, 1, 1, BEARD); R(3, 10 + o, 1, 1, '#d08470');
+    }
   }
   if (KIT.hoofd) KIT.hoofd((x, y, w, h, c) => p.rect(dir === 'right' ? 16 - x - w : x, y, w, h, c), dir === 'right' ? 'left' : dir, o); // baard of halsdoek
   if (MESSY) mess(p, dir, o);
@@ -136,7 +144,7 @@ export function drawChar(p, dir, walk = null, { eyesClosed = false, armUp = 0, h
 let MESSY = false;
 function mess(p, dir, o) { // haar in de war, overhemd scheef dicht, slip uit de broek en een kus op de wang
   const flip = dir === 'right', R = (x, y, w, h, c) => p.rect(flip ? 16 - x - w : x, y, w, h, c), LIP = '#ff2868';
-  for (const [x, y, w, h] of [[1, 1, 2, 1], [3, 0, 1, 1], [0, 4, 1, 2], [13, 0, 2, 1], [14, 2, 1, 1], [15, 5, 1, 2], [6, 0, 1, 1], [0, 2, 1, 1]]) R(x, y + o, w, h, HAIR);
+  for (const [x, y, w, h] of [[1, 1, 2, 1], [3, 0, 1, 1], [0, 4, 1, 2], [13, 0, 2, 1], [14, 2, 1, 1], [15, 5, 1, 2], [6, 0, 1, 1], [0, 2, 1, 1]]) R(x, y + o, w, h, HOOFD ? HOOFD.haar[0] : HAIR);
   if (dir === 'up') { if (!KIT.romp) plaid(R, 8, 21 + o, 4, 2, o, true); return; }
   if (KIT.romp) { R(3, 8 + o, 3, 1, LIP); R(3, 9 + o, 1, 1, LIP); R(5, 9 + o, 1, 1, LIP); return; }
   if (dir === 'down') { R(3, 8 + o, 3, 1, LIP); R(3, 9 + o, 1, 1, LIP); R(5, 9 + o, 1, 1, LIP); R(4, 10 + o, 1, 1, LIP); R(10, 12 + o, 2, 1, LIP); R(6, 14 + o, 3, 3, SK); R(6, 17 + o, 2, 3, TEE); plaid(R, 4, 20 + o, 4, 3, o); R(4, 23 + o, 3, 1, BLUED); }

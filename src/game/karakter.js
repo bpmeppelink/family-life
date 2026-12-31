@@ -1,5 +1,5 @@
 // Twee oordelen over Frans, allebei af te leiden uit wat je doet:
-// - het cijfer van Sabina: alleen wat zíj weet of vermoedt (klusjes, te laat, argwaan). Te zien in de rugzak, tabblad Sabina.
+// - het cijfer van Ingrid: alleen wat zíj weet of vermoedt (klusjes, te laat, argwaan). Te zien in de rugzak, tabblad Ingrid.
 // - de bijnaam in het dorp: wat Frans écht doet. Te zien bij Frans in het Dorpsboek, en dorpsgenoten beginnen er zelf over.
 // Een goede leugenaar kan dus een acht hebben. Het cijfer is geen aparte meter: het volgt uit de argwaan, het goedmaken en de klusjes.
 import { portrait, ACTIVIST, PASTOOR } from './portraits.js';
@@ -62,7 +62,7 @@ export class Karakter {
   // hoe betrouwbaar was je deze week? Aandelen van 0 tot 1, zodat wie veel doet niet slechter uitkomt; bij minder dan vier klusjes telt het minder zwaar
   get week() { const [tijd, laat, straks, nee] = ['tijd', 'laat', 'straks', 'nee'].map((w) => this.tel(w)), d = Math.max(4, tijd + laat + straks + nee); return { tijd: tijd / d, laat: laat / d, straks: straks / d, nee: nee / d }; }
 
-  // ---------- Sabina ----------
+  // ---------- Ingrid ----------
   get cijfer() {
     const s = this.g.state, q = s.secret, w = this.week;
     const n = klem(7 + w.tijd * 1.5 + Math.min(1.5, (s.helped || 0) * 0.1) - w.laat * 2.8 - w.straks * 1.4 - w.nee * 5.2 - q.arg * 0.045 - (q.sorry > 0 ? 1.5 + q.sorry * 0.2 : 0), 1, 10);
@@ -85,7 +85,7 @@ export class Karakter {
   }
   html(knop) {
     const r = rapport(this.cijfer);
-    return `<div class="cijf"><div class="rap"><div class="rond">${r.teken}</div><div><h3>Sabina geeft je een ${r.woord}</h3><p>"${this.zegt}"</p></div></div><div class="cut"></div>${this.redenen.map(([goed, t]) => `<div class="pm ${goed ? '' : 'min'}"><b>${goed ? '+' : '−'}</b><span>${t}</span></div>`).join('')}<p class="grow"></p>${knop}</div>`;
+    return `<div class="cijf"><div class="rap"><div class="rond">${r.teken}</div><div><h3>Ingrid geeft je een ${r.woord}</h3><p>"${this.zegt}"</p></div></div><div class="cut"></div>${this.redenen.map(([goed, t]) => `<div class="pm ${goed ? '' : 'min'}"><b>${goed ? '+' : '−'}</b><span>${t}</span></div>`).join('')}<p class="grow"></p>${knop}</div>`;
   }
 
   // ---------- het dorp ----------
@@ -109,8 +109,8 @@ export class Karakter {
     if (q.slips > 0) zeg(/charmante|leugenaar/, 'Patricia', q.slips === 1 ? 'Eén keer langs geweest. Tien minuten maar.' : `Al ${keer(q.slips)} langs geweest. Steeds tien minuten.`, 3);
     else if (k.nee >= 3) zeg(/trouwe/, 'Patricia', 'Hij zegt steeds nee. Zonde van die man.', 3);
     else if ((s.slips || 0) > 0) zeg(/geheimzinnige|brutale|eerlijke/, 'Patricia', 'Wat er was, blijft tussen ons. Het was wel leuk.', 2);
-    if (k.eind === 'biecht' || k.eind === 'betrapt') zeg(/eerlijke/, 'Sabina', 'Hij heeft het toegegeven. Dat telt ook.', 3); else if (k.eind === 'neus') zeg(/brutale|leugenaar/, 'Sabina', 'Wij hebben geen kat. Dat weet hij best.', 3);
-    if (this.tel('laat') + this.tel('straks') >= 2) zeg(/sloddervos/, 'Sabina', '"Straks" is bij hem een rekbaar begrip.', 2);
+    if (k.eind === 'biecht' || k.eind === 'betrapt') zeg(/eerlijke/, 'Ingrid', 'Hij heeft het toegegeven. Dat telt ook.', 3); else if (k.eind === 'neus') zeg(/brutale|leugenaar/, 'Ingrid', 'Wij hebben geen kat. Dat weet hij best.', 3);
+    if (this.tel('laat') + this.tel('straks') >= 2) zeg(/sloddervos/, 'Ingrid', '"Straks" is bij hem een rekbaar begrip.', 2);
     if (k.werk < 0.45) zeg(/sloddervos/, 'Marloes', 'Zijn huiswerk is zelden af. Zijn afwas ook niet.', 2); if (k.werk > 0.75) zeg(/klusser/, 'Joost', 'Die man zit nooit stil. Alles is altijd gedaan.', 2);
     if (k.fun >= 2.5) zeg(/levensgenieter/, 'Manny', 'Frans weet hoe je een dag rustig doorkomt, man.', 2);
     if (f.henk === 'vriend') zeg(/dorpsheld|behulpzame/, 'Henk', 'Hij haalde me uit de sloot. Midden in de nacht.', 3); else if (f.henk === 'fruit') zeg(/dorpsheld|behulpzame/, 'Henk', 'Hij kwam op bezoek. Met een banaan, maar toch.', 2); else if (f.henk === 'laten liggen') zeg(/sloddervos|levensgenieter/, 'Henk', 'Ik lag in de sloot en hij heeft me niet gevonden.', 2);
@@ -136,7 +136,7 @@ export class Karakter {
     const g = this.g, s = g.state, k = this.s, out = []; k.werk += (deel - k.werk) * 0.3; k.fun += (Math.min(5, lol) - k.fun) * 0.3;
     if (s.day % WEEK === 1 && !(s.secret.next || s.secret.arg >= 100)) {
       const c = this.cijfer, blij = c >= GOED; if (blij) s.happy = Math.min(100, s.happy + 20);
-      out.push(`Sabina appt: Tijd voor je weekrapport! Je krijgt van mij een ${rapport(c).woord}. ${this.zegt}${blij ? '\nJe krijgt een hartje.' : c < ONVOLDOENDE ? '\nIn je rugzak, bij Sabina, lees je waarom.' : ''}`);
+      out.push(`Ingrid appt: Tijd voor je weekrapport! Je krijgt van mij een ${rapport(c).woord}. ${this.zegt}${blij ? '\nJe krijgt een hartje.' : c < ONVOLDOENDE ? '\nIn je rugzak, bij Ingrid, lees je waarom.' : ''}`);
     }
     const nieuw = this.bepaal(); if (nieuw && nieuw !== k.naam && (!k.naam || s.day - k.sinds >= RUST)) {
       const eerst = !k.naam; k.naam = nieuw; k.sinds = s.day; out.push(`${eerst ? 'Het dorp heeft een bijnaam voor je bedacht' : 'Het dorp heeft een nieuwe bijnaam voor je'}: de ${nieuw}.\nIn je rugzak, in het Dorpsboek, lees je wie dat vindt.`);

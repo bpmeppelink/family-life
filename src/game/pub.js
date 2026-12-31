@@ -46,7 +46,7 @@ const TALK = {
   ],
 };
 const BEER = ['Een schuimkraag als een wolkje. Frans zucht van geluk.', 'En nog eentje. Niemand telt mee. Nou ja, de lei telt mee.', 'Frans legt Toon uit hoe het leven zit. Toon knikt en tapt.', 'Proost! De hele kroeg heft het glas.', 'Dit biertje smaakt nog beter dan het vorige. Hoe doen ze dat?', 'Frans zijn riem gaat een gaatje losser. Niemand kijkt ervan op.', 'Frans heeft een schuimsnor. Hij staat hem goed.'];
-const SMOKE = ['Knor geeft door. Frans blaast een kringetje. Knor blaast er een kabouter doorheen.', 'De lampen zingen zacht. Of is dat Sjaan?', 'Frans zakt achterover en is het met alles eens.', 'Lekker hoor. Sabina kan het hier niet ruiken. Alleen de mollen.', 'Frans kijkt heel lang naar het tafelkleed. Er staat een heel dorp op.'];
+const SMOKE = ['Knor geeft door. Frans blaast een kringetje. Knor blaast er een kabouter doorheen.', 'De lampen zingen zacht. Of is dat Sjaan?', 'Frans zakt achterover en is het met alles eens.', 'Lekker hoor. Ingrid kan het hier niet ruiken. Alleen de mollen.', 'Frans kijkt heel lang naar het tafelkleed. Er staat een heel dorp op.'];
 const SING = ['Frans zingt uit volle borst. Hij kent de woorden niet, maar dat geldt voor iedereen.', 'De hele kroeg haakt in. Frans moet wel bukken.', 'Daar in dat kleine café onder de boom! Er wordt gestampt en geklapt.', 'Frans zingt zo hard dat boven een peer uit de boom valt.'];
 const SNACK = ['Bitterballen! Ze zijn zo groot als een knikker, dus Frans neemt er twintig.', 'Nog een handje bitterballen. Er komen er vanzelf nieuwe bij.'];
 const IDLE = ['Proost!', 'Hé, Frans!', 'Haha!', 'Nog een rondje!', 'Gezellig hè?', 'Lalala...', 'Bukken, Frans!', 'Hik!'];

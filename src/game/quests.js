@@ -29,7 +29,7 @@ export const STORY = [
   { title: 'Wortelsoep', doe: 'Kook wortelsoep op het fornuis', who: 'Het kookboek', ev: 'cook:wortelsoep', n: 1, find: /Koken/, coins: 30, text: 'Twee wortels, een pan en een beetje liefde. Maak wortelsoep, net als vroeger.' },
   { title: 'Iets moois voor de tuin', doe: 'Koop iets moois op je telefoon', who: 'Buurjongen Sem', ev: 'decor', n: 1, coins: 20, text: 'Je tuin is netjes, maar er mag wel iets grappigs in. Pak je telefoon, linksboven in beeld. In de Dorpswinkel verkopen ze kabouters! Ik breng je bestelling meteen langs.' },
   { title: 'De kachel aan', doe: 'Steek de kachel aan met hout', who: 'Buurman Manny', ev: 'stove', n: 1, find: /Kachel|Hout pakken/, coins: 25, text: 'Er gaat niets boven een brandende kachel. Pak hout uit het houthok bij de containers en steek de kachel in de woonkamer aan.' },
-  { title: 'Spic en span', doe: 'Alle klusjes van vandaag', who: 'Buurvrouw Patricia', ev: 'alldone', n: 1, coins: 60, text: 'Een man die al zijn klusjes op één dag doet, daar krijg ik het heet van. De mijne komt niet eens van de bank. Lukt het jou wel? Ik kijk graag.', end: 'Buurvrouw Patricia: Poeh. Ik moet even gaan liggen. Kom je mee?\nFrans: Eh... ik geloof dat Sabina belt.' },
+  { title: 'Spic en span', doe: 'Alle klusjes van vandaag', who: 'Buurvrouw Patricia', ev: 'alldone', n: 1, coins: 60, text: 'Een man die al zijn klusjes op één dag doet, daar krijg ik het heet van. De mijne komt niet eens van de bank. Lukt het jou wel? Ik kijk graag.', end: 'Buurvrouw Patricia: Poeh. Ik moet even gaan liggen. Kom je mee?\nFrans: Eh... ik geloof dat Ingrid belt.' },
   { title: 'Het buurtfeest', doe: 'Kook vier gerechten', who: 'De hele buurt', ev: 'cook', n: 4, fresh: true, find: /Koken/, coins: 75, text: 'We geven een feest in jouw tuin! Kook vier gerechten, dan zorgen wij voor de slingers.', decor: 'vlaggetjes', end: 'Wat een feest! De buurt heeft een vlaggenlijn aan je gevel gehangen. Nu is dit echt jouw Happy Home. ♥' },
   { title: 'Frans in concert', doe: 'Speel drie nummers in de studio', who: 'Buurvrouw Patricia', ev: 'jam', n: 3, find: MUZIEK, coins: 60, text: 'Dus jij hebt een geluiddichte studio, stouterd? Handig, want ik kan nogal luid zijn. Speel eens drie nummers op de piano of het drumstel, of samen met je bandje.', end: 'Buurvrouw Patricia: Wat kun jij goed met je vingers, Frans! Mijn man raakt nooit de juiste snaar.\nFrans: Eh... biertje?' },
 ];
@@ -57,7 +57,7 @@ const PAT_ASK = [
   (w) => `Mijn man is tot zondag weg en het bed is zo groot. Breng jij me ${w}? Kom achterom, dan ziet niemand je.`,
   (w) => `Ik heb weer over ons gedroomd. Ik droeg alleen een schort en jij bracht ${w}. Kom je het afmaken?`,
   (w) => `Tegen mijn man zeg ik dat je ${w} komt brengen. Wat we daarna doen, hoeft hij niet te weten.`,
-  (w) => `Breng me ${w} en doe de deur achter je op slot. Sabina hoeft dit niet te weten.`,
+  (w) => `Breng me ${w} en doe de deur achter je op slot. Ingrid hoeft dit niet te weten.`,
   (w) => `Mijn lakens zijn net schoon. Zonde, eigenlijk. Breng me ${w} en blijf een nachtje plakken.`,
 ];
 const PAT_ITEM = {
@@ -78,7 +78,7 @@ const PAT_JOB = {
 };
 const PAT_THX = [
   'Jij weet precies wat een vrouw nodig heeft. De pantoffels van mijn man passen jou vast ook.\nFrans wordt zo rood als een tomaat.',
-  'Tweede deur, roze gordijntjes. De sleutel ligt onder de kabouter.\nFrans: Ja. Nee! Sabina gaat zo bellen!',
+  'Tweede deur, roze gordijntjes. De sleutel ligt onder de kabouter.\nFrans: Ja. Nee! Ingrid gaat zo bellen!',
   'Er zit lippenstift op je kraag, schat. Zeg maar dat het tomatensaus is.\nFrans begint driftig te boenen.',
   'Blijf je volgende keer iets langer? Mijn man is pas om zes uur thuis.\nFrans springt over de heg.',
 ];

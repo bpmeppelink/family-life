@@ -30,5 +30,5 @@ export function letterPic(b) {
   if (!b.weg && !b.second && !b.pat && b.n === PRIJS) return echt; if (!paper.naturalWidth) return leeg;
   if (b.weg) return paste(`IK ZAG JE WEL ZITTEN. NU ${b.n} MUNTEN. ZELFDE BOOM. MORGEN VOOR MIDDERNACHT. EN BLIJF BINNEN.`);
   if (b.second) return paste(`DAT GING MAKKELIJK. NU ${b.n} MUNTEN. ZELFDE BOOM. VOOR MIDDERNACHT.`);
-  return paste(`IK WEET ${b.pat ? 'VAN PATRICIA' : 'WAT ER ONDER JE PERENBOOM ZIT'}. ${b.n} MUNTEN ONDER DE PERENBOOM. VOOR MIDDERNACHT. ANDERS ${b.pat ? 'KRIJGT SABINA EEN FOTO' : 'HAAL IK DE SCHOP'}.`);
+  return paste(`IK WEET ${b.pat ? 'VAN PATRICIA' : 'WAT ER ONDER JE PERENBOOM ZIT'}. ${b.n} MUNTEN ONDER DE PERENBOOM. VOOR MIDDERNACHT. ANDERS ${b.pat ? 'KRIJGT INGRID EEN FOTO' : 'HAAL IK DE SCHOP'}.`);
 }

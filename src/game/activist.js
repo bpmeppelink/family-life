@@ -22,7 +22,7 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 const HELLO = [`Ik heb me nog niet eens voorgesteld! Ik ben ${P}, ik woon ook in het dorp. Je ziet me vaak met een bord of een vlag, want er is hier genoeg om voor op te komen.`, [
   ['Aangenaam, ik ben Frans', 'Leuk je te ontmoeten, Frans! Als je iets wilt weten over bijen of over je afval, dan moet je bij mij zijn.'],
   ['Waar demonstreer je voor?', 'Voor het klimaat, voor de bijen en voor de bus. Vooral die bus is belangrijk, want zonder bus komen veel ouderen het dorp niet meer uit.']],
-`Sabina appt: Heb je ${P} ontmoet? Leuk mens! Hij heeft vorig jaar in zijn eentje het bushokje gered. Zet je wel de bakken goed?`];
+`Ingrid appt: Heb je ${P} ontmoet? Leuk mens! Hij heeft vorig jaar in zijn eentje het bushokje gered. Zet je wel de bakken goed?`];
 const TALKS = [
   ['Ik heb gisteren gedemonstreerd op het dorpsplein, voor de bus. Er kwamen niet zo veel mensen als ik had gehoopt.', [
     ['Hoeveel kwamen er?', 'Eentje, en dat was ik. Maar de buschauffeur heeft wel naar me getoeterd, dus hij weet nu dat ik achter hem sta.'],
@@ -196,7 +196,7 @@ export class Activist extends Bezoeker {
   march() {
     const g = this.g, s = g.state, m = this.s, n = m.demos || 0; m.demos = n + 1; m.demo = s.day; g._switching = true; g.hud.fade(true, 'Een heel kleine demonstratie later...');
     setTimeout(() => {
-      s.time += MARCH; if (s.regina && s.regina.by) s.regina.by += MARCH; // Sabina rekent de demonstratie niet mee
+      s.time += MARCH; if (s.regina && s.regina.by) s.regina.by += MARCH; // Ingrid rekent de demonstratie niet mee
       s.happy = Math.min(100, s.happy + 10); s.energy = Math.max(4, s.energy - 5); g._gain(8); g._snapCam(); g.hud.fade(false); g._switching = false; g.saver.soon();
       g.hud.say(`${DEMO[n % DEMO.length]}\nJe wordt er moe maar gelukkig van.`); this.bye();
       if (!m.lid && m.demos >= JOIN) this.asks = true;
@@ -205,7 +205,7 @@ export class Activist extends Bezoeker {
   join() {
     const g = this.g, m = this.s;
     this.ask(`Je liep nu al ${m.demos} keer mee, Frans. Kom je bij Ezinge Kan Groener? We zijn nu met één lid en een vlag.`, [
-      { label: 'Ik doe mee', fn: () => { m.lid = true; g.sound.sfx('quest'); g._confetti(); g.state.happy = Math.min(100, g.state.happy + 20); g.prog.xp(20); g.saver.soon(); g.hud.say(`${P}: ${JOINED}`); g.hud.say('Sabina appt: Penningmeester! Van een knoop! Ik ben trots op je, schat.\nJe krijgt een hartje.'); } },
+      { label: 'Ik doe mee', fn: () => { m.lid = true; g.sound.sfx('quest'); g._confetti(); g.state.happy = Math.min(100, g.state.happy + 20); g.prog.xp(20); g.saver.soon(); g.hud.say(`${P}: ${JOINED}`); g.hud.say('Ingrid appt: Penningmeester! Van een knoop! Ik ben trots op je, schat.\nJe krijgt een hartje.'); } },
       { label: 'Ik loop liever los mee', fn: () => g.hud.say(`${P}: Snap ik. Druk van bovenaf werkt niet. Ik vraag het je gewoon de volgende keer weer!`) }]);
   }
 

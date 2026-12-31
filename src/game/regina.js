@@ -1,5 +1,5 @@
-// Sabina werkt onregelmatig: 's ochtends is ze al vroeg weg en ze draait nachtdiensten. Ze is er dus nooit als Frans wakker is; ze appt en belt alleen.
-// Frans heeft geen baan, hij is huisman. Wat voor werk Sabina doet, staat nergens.
+// Ingrid werkt onregelmatig: 's ochtends is ze al vroeg weg en ze draait nachtdiensten. Ze is er dus nooit als Frans wakker is; ze appt en belt alleen.
+// Frans heeft geen baan, hij is huisman. Wat voor werk Ingrid doet, staat nergens.
 // Af en toe stuurt ze iets kleins om te doen, zodat je nooit doelloos rondloopt.
 // can = kan het nu, make = klaarzetten als het al gedaan was, undo = dat weer terugdraaien, find = waar het pijltje naar wijst.
 const hour = (g) => g.state.time / 60;
@@ -21,13 +21,13 @@ export const TASKS = [
   { id: 'mail', q: 'je mail wil bijwerken', tip: 'De computer staat in de werkkamer. Je oude baas heeft vast al drie keer gemaild. Hij snapt nog steeds niet dat je weg bent.', short: 'Mailtjes lezen', ev: 'mail', find: /Mailtjes lezen/, can: (g, c) => c.home && c.home.mail },
   { id: 'spiegel', q: 'de spiegel wil poetsen', tip: 'Hij hangt in de badkamer.', short: 'Spiegel poetsen', ev: 'mirror', find: /Spiegel poetsen/, can: (g, c) => c.home && c.home.spiegel },
   { id: 'wc', q: 'de wc wil ontstoppen', tip: 'De plopper staat er al naast.', short: 'Wc ontstoppen', ev: 'plunge', find: /Wc ontstoppen/, can: (g, c) => c.home && c.home.wc },
-  { id: 'boek', q: 'haar boek wil zoeken', tip: 'Bij de boekenkast in de woonkamer krijg je een tip van haar.', short: 'Boek zoeken', ev: 'book', find: /^Boek |Tip van Sabina/, can: (g, c) => c.home && c.home.boek.st !== 'terug' },
+  { id: 'boek', q: 'haar boek wil zoeken', tip: 'Bij de boekenkast in de woonkamer krijg je een tip van haar.', short: 'Boek zoeken', ev: 'book', find: /^Boek |Tip van Ingrid/, can: (g, c) => c.home && c.home.boek.st !== 'terug' },
   { id: 'kachel', q: 'de kachel wil aansteken', tip: 'Dan blijft het huis lekker warm. Er ligt hout in het houthok bij de containers.', short: 'Kachel aansteken', ev: 'stove', find: /Kachel|Hout pakken/, can: (g) => !g.state.stove && hour(g) > 16 },
 ];
-// Sabina is de vriendin van Frans: lief, droog, en ze heeft Patricia allang door
+// Ingrid is de vriendin van Frans: lief, droog, en ze heeft Patricia allang door
 const THANKS = ['Dank je, schat! Daarom hou ik van je.', 'Mijn eigen klusheld! Kusje!', 'Wat lief! Bel je me vanavond nog even?', 'En ik hoefde het maar één keer te appen! Wie ben jij, en waar is Frans?', 'Heerlijk, lieverd. Ik zou zo weer voor je kiezen.', 'Zit Patricia weer voor het raam? Doe haar de groeten. Van een afstandje.'];
 const OWN = { vuilnis: 'Dank je, schat! Ik kon het hier bijna ruiken.', kippen: 'De dames zijn blij. En deze dame ook. Kusje!', afwas: 'Een man met afwashandschoenen... Stuur eens een foto!', bed: 'Netjes, hoor! Nu nog leren om er op tijd in te liggen.', kachel: 'Lekker warm, hè? Ik wou dat ik naast je zat, in plaats van op mijn werk.', bedden: 'Drie bedden! Zoek er vanavond wel eentje uit, hè?', vouwen: 'Op een nette stapel? Ik geloof het pas als ik een foto zie.', mail: 'Goed zo. En nu die laptop dicht, lieverd.', spiegel: 'En, zag je nog iets moois? Ik wel, elke dag.', wc: 'Een badeendje?! Dáár was hij dus gebleven!', boek: 'Nu weet ik eindelijk wie het gedaan heeft. De tuinman!', ramen: 'Mooi zo! Dan kun je tenminste weer naar buiten kijken.', planten: 'Leven ze nog? Ik ben trots op je, lieverd.' };
-const KORT = ['Oké.', 'Fijn. Tot later.', 'Ja. Dank je.', 'Mooi. Ik ga weer verder.']; // als Sabina Frans een onvoldoende geeft
+const KORT = ['Oké.', 'Fijn. Tot later.', 'Ja. Dank je.', 'Mooi. Ik ga weer verder.']; // als Ingrid Frans een onvoldoende geeft
 // 's ochtends een appje over haar dienst: de eerste keer legt ze het uit, daarna om de paar dagen, om en om vroeg en nacht
 const DIENST = ['Ik ben al aan het werk, schat. Vandaag vroeg, en later deze week heb ik nachtdienst. Zorg jij voor het huis, lieve huisman van me?',
   'Mijn nachtdienst loopt uit, schat. Wacht maar niet op mij met de koffie. Drink de mijne ook maar op.', 'Ik ben om half zes weggegaan. Je snurkte zo mooi dat ik je maar liet liggen.',
@@ -44,13 +44,13 @@ const STILL = ['Ik zeg niks. Ik zucht alleen.', 'Het klusje is er nog steeds, h�
 const LATE_DONE = ['Beter laat dan nooit. Kom hier, dikke kus.', 'Kijk, het kan dus wel! Volgende keer op tijd, hè?', 'Eindelijk! Ik wilde net een zoekactie starten.'];
 export const clock = (m) => `${Math.floor(m / 60) % 24}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
-// de studio en de biertap zijn meteen open; na zoveel klusjes voor Sabina komt er steeds iets bij
+// de studio en de biertap zijn meteen open; na zoveel klusjes voor Ingrid komt er steeds iets bij
 export const STUDIO_AT = 0, UNLOCK = { bier: 0, piano: 3, drums: 5, game: 7 };
 const GIFT = { 3: 'Ga maar lekker pianospelen, je hebt het verdiend.', 5: 'Je mag nu ook drummen. Denk je wel aan de buren?', 7: 'Je mag op de gamekast. Eén potje, hè?' };
 export const COST = { later: 10, no: 20 }; // geluk: 20 is een heel hartje
 const FIRST = 35, PAUSE = 50, SHOW = 14; // seconden: tot het eerste appje, tussen twee appjes, en hoelang het in beeld blijft
 
-export class Sabina {
+export class Ingrid {
   constructor(game) { this.g = game; this.wait = FIRST; this.show = 0; }
   get cur() { const r = this.g.state.regina; return r ? TASKS.find((t) => t.id === r.id) : null; }
   need(t) { return t.n || 1; }
@@ -62,8 +62,8 @@ export class Sabina {
     if (g.bell.away || g.party.in) { r.by += gone; return; }
     if (!calm) return;
     if (!r.late && s.time >= r.by) { r.late = true; r.nag = s.time + AGAIN; g.karakter.noteer('laat'); this._sulk(COST.later, [`${this._other(LATE)}\nDoe het alsnog, dan maak je het goed.`], 5); g.saver.soon(); }
-    else if (!r.late && !r.told && r.by - s.time <= WARN) { r.told = true; g.sound.sfx('app'); g.hud.msg(`Sabina appt: ${this._other(REMIND)}\n${t.short} voor ${clock(r.by)} uur.`, 4); }
-    else if (r.late && r.nag && s.time >= r.nag) { r.nag = 0; g.sound.sfx('app'); g.hud.msg(`Sabina appt: ${this._other(STILL)}`, 3.5); }
+    else if (!r.late && !r.told && r.by - s.time <= WARN) { r.told = true; g.sound.sfx('app'); g.hud.msg(`Ingrid appt: ${this._other(REMIND)}\n${t.short} voor ${clock(r.by)} uur.`, 4); }
+    else if (r.late && r.nag && s.time >= r.nag) { r.nag = 0; g.sound.sfx('app'); g.hud.msg(`Ingrid appt: ${this._other(STILL)}`, 3.5); }
   }
   // rustig moment: geen menu, tekstvenster, minigame of klusje bezig
   _calm() { const g = this.g, h = g.hud; return g.phase === 'play' && !h._dlgOpen && !h.mini.game && !h._queue.length && !h.msgOpen() && g.busy <= 0 && !g._sleeping && !g._switching && !g.drama.hot; }
@@ -86,11 +86,11 @@ export class Sabina {
   _sulk(n, lines, sec = 3.5) {
     const g = this.g, s = g.state, lost = Math.min(s.happy, n); s.happy -= lost; s.sulk = (s.sulk || 0) + lost;
     g.sound.sfx('bad'); g.hud.ouch(); g.particles.push({ x: g.player.x, y: g.player.y - 36, vx: 0, vy: -12, t: 1.6, text: n > 10 ? '-1 ♥' : '-0,5 ♥', c: '#ff7088' });
-    g.hud.msg(`Sabina appt: ${pick(lines)}`, sec);
+    g.hud.msg(`Ingrid appt: ${pick(lines)}`, sec);
   }
   dismiss() { if (!this.offer) return; this.again = this.offer; this.offer = null; this.wait = PAUSE * 0.8; this.g.karakter.noteer('straks'); this._sulk(COST.later, LATER); }
   refuse() { if (!this.offer) return; this.offer = null; this.wait = PAUSE * 0.7; this.g.karakter.noteer('nee'); this._sulk(COST.no, NO); }
-  drop() { // toch maar niet: wat Sabina extra klaarzette verdwijnt weer
+  drop() { // toch maar niet: wat Ingrid extra klaarzette verdwijnt weer
     const t = this.cur, r = this.g.state.regina; if (!t) return;
     if (r.made && t.undo) t.undo(this.g, this.g.state.chores); this.g.state.regina = null; this.wait = PAUSE * 0.7; this.g._applyVisuals(); this.g.karakter.noteer('nee'); this._sulk(COST.no, NO);
   }
@@ -98,7 +98,7 @@ export class Sabina {
   night() { const s = this.g.state, mad = s.sulk > 0; this.offer = this.again = null; s.regina = null; s.sulk = 0; return mad; }
   dienst() { // dag 2 of, in een ouder spel, de eerstvolgende ochtend: dan de uitleg
     const s = this.g.state, d = (s.dienst ||= { n: 0, day: 0 }); if (d.n && (s.day - d.day < ELKE || this.g.secret.cross || this.g.karakter.kortaf)) return [];
-    const t = DIENST[d.n ? 1 + ((d.n - 1) % (DIENST.length - 1)) : 0]; d.n++; d.day = s.day; return [`Sabina appt: ${t}`];
+    const t = DIENST[d.n ? 1 + ((d.n - 1) % (DIENST.length - 1)) : 0]; d.n++; d.day = s.day; return [`Ingrid appt: ${t}`];
   }
   soon() { if (!this.cur && !this.offer) this.wait = Math.min(this.wait, 1.5); } // ze heeft meteen iets voor je
   weedy() { if (!this.offer && !this.cur) { this.again = TASKS.find((t) => t.id === 'onkruid'); this.wait = Math.min(this.wait, 6); } }
@@ -110,6 +110,6 @@ export class Sabina {
     s.regina.have += n; if (s.regina.have < this.need(t)) return;
     const late = !!s.regina.late, pay = late ? 2 : 5, kort = g.karakter.kortaf; s.regina = null; if (!late) g.karakter.noteer('tijd'); s.coins += pay; const back = s.sulk || 0; s.happy = Math.min(100, s.happy + 3 + back); s.sulk = 0; this.wait = PAUSE; s.helped = (s.helped || 0) + 1; g._applyVisuals();
     const gift = GIFT[s.helped], next = Object.keys(GIFT).map(Number).find((n) => n > s.helped), what = { 3: 'mag je pianospelen', 5: 'mag je drummen', 7: 'mag je gamen' }[next];
-    g.hud.say(`Sabina appt: ${late ? pick(LATE_DONE) : kort || g.secret.cross ? pick(KORT) : back ? pick(MADE_UP) : OWN[t.id] && Math.random() < 0.5 ? OWN[t.id] : pick(THANKS)}\nJe krijgt ${back ? 'je geluk terug en ' : ''}${pay} munten${late ? ', want je was te laat' : ''}.${next && !gift ? `\nNog ${next - s.helped === 1 ? 'één klusje' : `${next - s.helped} klusjes`} en je mag ${what.replace('mag je ', '')}.` : ''}`); if (gift) { g.hud.say(`Sabina appt: ${gift}`); g.sound.sfx('quest'); g._confetti(); } g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8); g.secret.made();
+    g.hud.say(`Ingrid appt: ${late ? pick(LATE_DONE) : kort || g.secret.cross ? pick(KORT) : back ? pick(MADE_UP) : OWN[t.id] && Math.random() < 0.5 ? OWN[t.id] : pick(THANKS)}\nJe krijgt ${back ? 'je geluk terug en ' : ''}${pay} munten${late ? ', want je was te laat' : ''}.${next && !gift ? `\nNog ${next - s.helped === 1 ? 'één klusje' : `${next - s.helped} klusjes`} en je mag ${what.replace('mag je ', '')}.` : ''}`); if (gift) { g.hud.say(`Ingrid appt: ${gift}`); g.sound.sfx('quest'); g._confetti(); } g._hearts(g.player.x, g.player.y - 34); g.prog.xp(8); g.secret.made();
   }
 }

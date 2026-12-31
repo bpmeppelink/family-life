@@ -5,17 +5,18 @@
 import { makeSprite, canvas } from './pix.js';
 import { portrait, speaker, hansFace } from './portraits.js';
 import { FOLK } from './dorpsboek.js';
+import { vul } from './held.js';
 
 const TEMPO = 24; // milliseconden per letter
 // toonhoogte van de stem, per naam in het Dorpsboek (Hz)
-const STEM = { Frans: 210, Sabina: 390, Patricia: 340, Anita: 420, Manny: 150, 'Boer Henk': 125, 'Vader Wijwater': 165, 'Meneer Wong': 235, 'Agent Wiersma': 140, Bertus: 520, Sem: 560, 'Bakker Joost': 190, 'Juf Marloes': 440, 'Henny en Kakel': 760, Toon: 480, Knor: 300, Sjaan: 610, Kees: 500, Fenna: 580, Trui: 430, Noor: 520 };
+const STEM = { Frans: 210, Ingrid: 390, Patricia: 340, Anita: 420, Manny: 150, 'Boer Henk': 125, 'Vader Wijwater': 165, 'Meneer Wong': 235, 'Agent Wiersma': 140, Bertus: 520, Sem: 560, 'Bakker Joost': 190, 'Juf Marloes': 440, 'Henny en Kakel': 760, Toon: 480, Knor: 300, Sjaan: 610, Kees: 500, Fenna: 580, Trui: 430, Noor: 520 };
 export const stem = (name) => STEM[name] || (/Dommelstra/.test(name) ? 135 : /Mensah/.test(name) ? 175 : /Robin/.test(name) ? 270 : 260);
 
 // bij welk plaatje hoort welke naam? null = geen persoon (eten, een brief, een kaart)
-const LOS = [hansFace(false), hansFace(true)];
+const LOS = { includes: (src) => src === portrait('Frans') || src === hansFace(false) || src === hansFace(true) }; // de speler zelf, in wat hij nu draagt
 export function nameOf(src) { if (!src) return null; if (LOS.includes(src)) return 'Frans'; const f = FOLK.find((q) => portrait(q.id) === src); return f ? f.name : null; }
 
-const VOOR = /^[A-Z][A-Za-z ]{1,30}?(?: (appt|belt))?: */; // "Patricia: ", "Sabina appt: "
+const VOOR = /^[A-Z][A-Za-z ]{1,30}?(?: (appt|belt))?: */; // "Patricia: ", "Ingrid appt: "
 const VERTEL = /^(Je krijgt|Je wordt|Je hebt|Je haalt|En hij|[A-Z][a-z]+ (verslikt|knikt|mompelt))/;
 // een tekst met meer sprekers wordt een rijtje: elke spreker met zijn eigen gezicht. img = wie er praat als er geen naam voor staat
 export function pages(text, img = null) {
@@ -88,12 +89,12 @@ export class Gesprek {
   static view(text, opts, img) { return nameOf(img) ? { id: 'ask', ask: true, praat: pages(text, img), i: 0, opts, text, img } : null; }
   html(v) {
     const q = v.praat[v.i], last = v.i === v.praat.length - 1, o = last && !this.auto(v) ? v.opts : [];
-    return `<div class="pr wood"><div class="tx"><p>${viaLine(q.via)}<span class="a"></span><span class="rest"></span></p>${o.length ? `<div class="keus wacht"><div class="jij"><img src="${this.m.portrait()}" alt="">${o.length > 1 ? '<b>Jij</b>' : ''}</div><div class="zeg ${o.length > 3 ? 'duo' : ''}">${o.map((k, i) => `<button data-a="opt:${i}">${k.label}</button>`).join('')}</div></div>` : ''}</div>${wie(q.img, nameOf(q.img) || '')}</div>`;
+    return `<div class="pr wood"><div class="tx"><p>${viaLine(q.via)}<span class="a"></span><span class="rest"></span></p>${o.length ? `<div class="keus wacht"><div class="jij"><img src="${this.m.portrait()}" alt="">${o.length > 1 ? '<b>Jij</b>' : ''}</div><div class="zeg ${o.length > 3 ? 'duo' : ''}">${o.map((k, i) => `<button data-a="opt:${i}">${k.label}</button>`).join('')}</div></div>` : ''}</div>${wie(LOS.includes(q.img) ? this.m.portrait() : q.img, nameOf(q.img) || '')}</div>`;
   }
   auto(v) { return v.opts.length === 1 && v.opts[0].label === 'Verder'; }
   start() { // na het tekenen: laat de tekst van deze bladzijde verschijnen
     const v = this.v, el = this.m.el; clearInterval(this.t); this.sel = -1; if (!v) return;
-    const text = v.praat[v.i].text, a = el.querySelector('.a'), r = el.querySelector('.rest'), hz = stem(nameOf(v.praat[v.i].img) || ''); let n = 0; this.busy = true; r.textContent = text;
+    const text = vul(v.praat[v.i].text), a = el.querySelector('.a'), r = el.querySelector('.rest'), hz = stem(nameOf(v.praat[v.i].img) || ''); let n = 0; this.busy = true; r.textContent = text;
     const step = () => {
       n = this.busy === 'vol' ? text.length : n + 1; a.textContent = text.slice(0, n); r.textContent = text.slice(n);
       if (n % 3 === 1 && /[a-z0-9]/i.test(text[n - 1] || '') && this.m.g.sound) this.m.g.sound.stem(hz);

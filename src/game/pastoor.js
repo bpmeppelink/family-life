@@ -26,7 +26,7 @@ const TALKS = [
     ['Het zijn tomaten, vader', 'Tomaten. Juist. Dan heeft buurman Manny gisteren wel een heel vrolijke tomaat gerookt.'],
     ['Alles groeit toch van boven?', 'Hm. Daar heb je een punt. Dat neem ik mee naar mijn volgende gebed.']]],
   ['Ledigheid is des duivels oorkussen. Weet je wat dat betekent?', [
-    ['Dat ik moet werken', 'Heel goed! Je klinkt nu al als Sabina.'],
+    ['Dat ik moet werken', 'Heel goed! Je klinkt nu al als Ingrid.'],
     ['Dat de duivel goed slaapt', 'Eh... nee. Of ja. Zo had ik het nog nooit bekeken.']]],
   ['Heb je naaste lief, Frans. Zo staat het geschreven.', [
     ['Ook Patricia?', 'Liefhebben, ja. Maar wel met de deur open en je schoenen aan.'],
@@ -65,7 +65,7 @@ const CONFESS = {
   slip: 'Frans: Ik ben bij de buurvrouw geweest. Tien minuten.\nWe zwijgen allebei even. Ga in bad, mijn zoon. En vertel het aan de vrouw die je hartjes stuurt.',
   bier: 'Frans: Ik heb bier gedronken.\nIk weet het. Je ruikt als het buurthuis na carnaval. Drink een glas water en denk aan je lever, want die is ook geschapen.',
   wiet: 'Frans: Er zat wiet in mijn soep. Of in mijn vloeitje. Dat weet ik niet meer.\nDaarom sta je al vijf minuten tegen de regenton te praten. Ik vergeef het je. De regenton ook.',
-  niks: ['Frans: Ik heb een sok van Sabina bij het vuil gegooid.\nEén sok? Dan is er ook één eenzame sok achtergebleven. Denk daar maar eens over na.', 'Frans: Ik heb gezegd dat de afwas klaar was. De pan stond nog te weken.\nAch jongen. Zelfs de apostelen lieten weleens een pan weken.', 'Frans: Ik heb gelachen toen boer Henk in de sloot viel.\nIk ook. We houden het onder ons.', 'Frans: Ik heb een kip beloofd dat ze de liefste was. Allebei de kippen.\nDat is een lastige. Morgen aai je ze even lang.'],
+  niks: ['Frans: Ik heb een sok van Ingrid bij het vuil gegooid.\nEén sok? Dan is er ook één eenzame sok achtergebleven. Denk daar maar eens over na.', 'Frans: Ik heb gezegd dat de afwas klaar was. De pan stond nog te weken.\nAch jongen. Zelfs de apostelen lieten weleens een pan weken.', 'Frans: Ik heb gelachen toen boer Henk in de sloot viel.\nIk ook. We houden het onder ons.', 'Frans: Ik heb een kip beloofd dat ze de liefste was. Allebei de kippen.\nDat is een lastige. Morgen aai je ze even lang.'],
 };
 // hij merkt het meteen als er bier of wiet in het spel is; [waar, wat hij zegt]
 const DEVIL = {
@@ -187,7 +187,7 @@ export class Pastoor extends Bezoeker {
   // hij heeft aangebeld en Frans doet open (de deur zelf zit in doorbell.js)
   door() {
     const g = this.g, s = g.state, m = this.s, dak = g.dak.s, bye = (t) => { g.hud.say(`${PASTOOR}: ${t}`); g.saver.soon(); };
-    if (s.today.slip) { this.ask(KISS, [{ label: 'Dat is tomatensaus', fn: () => bye('Dan zou ik maar in bad gaan, voor de soep koud wordt. Ik heb niets gezien. Hij daarboven wel.') }, { label: 'Biechten, snel!', fn: () => { s.today.biecht = 1; s.happy = Math.min(100, s.happy + 3); bye('Dat dacht ik al. Ga in bad, mijn zoon, en vertel het aan Sabina voordat een ander het doet.'); } }]); return; }
+    if (s.today.slip) { this.ask(KISS, [{ label: 'Dat is tomatensaus', fn: () => bye('Dan zou ik maar in bad gaan, voor de soep koud wordt. Ik heb niets gezien. Hij daarboven wel.') }, { label: 'Biechten, snel!', fn: () => { s.today.biecht = 1; s.happy = Math.min(100, s.happy + 3); bye('Dat dacht ik al. Ga in bad, mijn zoon, en vertel het aan Ingrid voordat een ander het doet.'); } }]); return; }
     if (g.dak.vraagt('zelf')) { this.collecte((t) => bye(t)); return; }
     let i = m.deur || 0; if (dak && i % DOOR.length === 0) i++; // over het dak begint hij alleen nog als er echt gespaard wordt
     const [q, yes, no] = DOOR[i % DOOR.length]; m.deur = i + 1; const cost = yes[2] || 0, opts = [];
@@ -225,7 +225,7 @@ export class Pastoor extends Bezoeker {
   church() {
     const g = this.g, s = g.state, m = this.s, n = m.diensten || 0; m.diensten = n + 1; m.kerk = s.day; g._switching = true; g.hud.fade(true, 'Een heel lange preek later...', churchNow(s, true)); g.sound.sfx('klok');
     setTimeout(() => {
-      s.time += SERMON; if (s.regina && s.regina.by) s.regina.by += SERMON; // Sabina rekent de kerk niet mee
+      s.time += SERMON; if (s.regina && s.regina.by) s.regina.by += SERMON; // Ingrid rekent de kerk niet mee
       s.happy = Math.min(100, s.happy + 8); s.energy = Math.min(100, s.energy + 10); g._gain(8); g._snapCam(); g.hud.fade(false); g._switching = false; g.saver.soon();
       g.hud.say(`${CHURCH[n % CHURCH.length]}\nJe krijgt er geluk en energie van.`);
       if (!m.lid && m.diensten >= JOIN) this.asks = true; else g.hud.say(`${PASTOOR}: ${m.lid ? 'De koffie was weer heerlijk, Frans. Niemand heeft geslapen!' : 'Zie je wel dat het meeviel? Over een paar dagen weer!'}`);
@@ -234,7 +234,7 @@ export class Pastoor extends Bezoeker {
   join() {
     const g = this.g, m = this.s;
     this.ask(`Je bent nu al ${m.diensten} keer geweest, Frans. Hoor je dat? De klokken zeggen je naam. Kom je bij onze kerk?`, [
-      { label: 'Vooruit, ik doe mee', fn: () => { m.lid = true; g.sound.sfx('quest'); g._confetti(); g.state.happy = Math.min(100, g.state.happy + 20); g.prog.xp(20); g.saver.soon(); g.hud.say(`${PASTOOR}: ${JOINED}`); g.hud.say('Sabina appt: Jij? Koffie schenken in de kerk? Stuur een foto, anders geloof ik het niet.\nJe krijgt een hartje.'); } },
+      { label: 'Vooruit, ik doe mee', fn: () => { m.lid = true; g.sound.sfx('quest'); g._confetti(); g.state.happy = Math.min(100, g.state.happy + 20); g.prog.xp(20); g.saver.soon(); g.hud.say(`${PASTOOR}: ${JOINED}`); g.hud.say('Ingrid appt: Jij? Koffie schenken in de kerk? Stuur een foto, anders geloof ik het niet.\nJe krijgt een hartje.'); } },
       { label: 'Ik kom alleen voor de koek', fn: () => g.hud.say(`${PASTOOR}: Dat zei ik veertig jaar geleden ook. En kijk nu eens. Ik vraag het je gewoon de volgende keer weer!`) }]);
   }
 

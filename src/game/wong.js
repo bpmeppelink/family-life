@@ -51,9 +51,9 @@ const TALKS = [
 ];
 // zelfgeschreven spreuken; de helft is stiekem een tip
 const LUCK = [
-  'Een volle gieter is beter dan twee keer lopen.', 'Sabina weet het al.', 'Vandaag komt er geluk. Of een loempia. Vaak is dat hetzelfde.',
+  'Een volle gieter is beter dan twee keer lopen.', 'Ingrid weet het al.', 'Vandaag komt er geluk. Of een loempia. Vaak is dat hetzelfde.',
   'Van drie dezelfde krijg je het volle geld. Van de vierde nog maar de helft.', 'Wie zijn kippen voert, krijgt twee uur later een ei.', 'Wie met regen de kachel aansteekt, slaapt met een glimlach.',
-  'Een man met vier hartjes betaalt minder in de winkel.', 'Zeg nooit nee tegen Sabina. Zeg ook niet te vaak ja tegen Patricia.', 'Een ander koekje had meer geluk gebracht. Maar dit is het geworden.',
+  'Een man met vier hartjes betaalt minder in de winkel.', 'Zeg nooit nee tegen Ingrid. Zeg ook niet te vaak ja tegen Patricia.', 'Een ander koekje had meer geluk gebracht. Maar dit is het geworden.',
   'Bier geeft moed. De volgende ochtend neemt hij hem weer mee.', 'Wie zelf kookt, spaart sneller voor een hottub. Wie bestelt, heeft geen afwas.', 'Je hebt sla tussen je tanden.',
 ];
 const SHOUT = ['Eten!', 'Het is nog warm, Frans!', 'De kroepoek is nog heel!', 'Toet toet!'];
@@ -149,7 +149,7 @@ export class Wong extends Bezoeker {
     const g = this.g, s = g.state, q = TAKEOUT[k]; if (!q || this.why() || s.coins < q.cost) return;
     s.coins -= q.cost; s.today.wong = k; this.s.due = { k, at: s.time + RIDE }; g.sound.sfx('coin'); g.hud.menus.close(); g.saver.soon();
     g.hud.say(`Meneer Wong: Nummer ${q.nr}, komt eraan! ${pick(['Over drie kwartier sta ik in je tuin.', 'Zet de borden maar klaar. Drie kwartier!', 'Drie kwartier, Frans. Met de kroepoek op schoot.'])}`);
-    const re = { rijsttafel: 'Sabina appt: Een rijsttafel voor twee? Met wie eet jij, Frans?\nFrans: Met mezelf. Twee keer.' }[k] || (this.s.count ? null : 'Sabina appt: Eten van De Lachende Draak, zonder mij? Bewaar een loempia voor me, schat.');
+    const re = { rijsttafel: 'Ingrid appt: Een rijsttafel voor twee? Met wie eet jij, Frans?\nFrans: Met mezelf. Twee keer.' }[k] || (this.s.count ? null : 'Ingrid appt: Eten van De Lachende Draak, zonder mij? Bewaar een loempia voor me, schat.');
     if (re && !this.s[`re_${k}`]) { this.s[`re_${k}`] = 1; g.hud.say(re); }
   }
   // de menukaart (menus.js tekent de lijst eromheen)

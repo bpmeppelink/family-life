@@ -1,5 +1,5 @@
-# Portret van Sabina, zelf verzonnen gezicht. Eerst groot en glad geschilderd, daarna verkleind naar getrapte pixels zoals de andere portretten.
-# Gebruik: python3 scripts/sabine.py [uitvoer]. Het startscherm haalt hier met figuur() Sabina zonder kamer erachter op.
+# Portret van Ingrid, zelf verzonnen gezicht. Eerst groot en glad geschilderd, daarna verkleind naar getrapte pixels zoals de andere portretten.
+# Gebruik: python3 scripts/sabine.py [uitvoer]. Het startscherm haalt hier met figuur() Ingrid zonder kamer erachter op.
 import math, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -89,6 +89,6 @@ streek([(99, 50), (84, 65), (70, 79), (63, 95), (65, 106)], LIJN, 2.6, .8, .8); 
 for x, y in ((61, 131), (126, 129)): vlek(x, y, 2.2, 2.2, '#7c4c14', 1, .1); vlek(x - .3, y - .3, 1.5, 1.5, '#ffd860', 1, .1); vlek(x - .8, y - .8, .6, .6, '#fffbe0', 1, .1)
 w, h = 157, 184 # net zo groot van korrel als de andere portretten
 kl = img.resize((w, h), Image.BOX); a = np.asarray(kl, float); a = ((a - 128) * 1.1 + 130).clip(0, 255).astype('uint8'); kl = Image.fromarray(a); gez = (48, 34, 111, 131); g = kl.crop(gez).quantize(30, Image.MEDIANCUT, kmeans=4, dither=Image.NONE).convert('RGB'); lip = kl.crop((60, 104, 98, 120)).quantize(20, Image.MEDIANCUT, kmeans=3, dither=Image.NONE).convert('RGB'); kl = kl.quantize(80, Image.MEDIANCUT, dither=Image.NONE).convert('RGB'); kl.paste(g, gez[:2]); kl.paste(lip, (60, 104))
-if __name__ == '__main__': kl.resize((366, 429), Image.NEAREST).save(sys.argv[1] if len(sys.argv) > 1 else 'src/images/sabine.webp', quality=95)
+if __name__ == '__main__': kl.resize((366, 429), Image.NEAREST).save(sys.argv[1] if len(sys.argv) > 1 else 'src/images/ingrid.webp', quality=95)
 def figuur(b): # uitgeknipt, b pixels breed; geeft kleuren en dekking
     a = np.asarray(img, float); weg = (a[..., 0] > 200) & (a[..., 2] > 200) & (a[..., 1] < 90); q = np.dstack([a, np.where(weg, 0, 255)]).astype('uint8'); return Image.fromarray(q).convert('RGBa').resize((b, round(b * H / W)), Image.BOX).convert('RGBA')

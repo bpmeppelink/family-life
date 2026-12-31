@@ -1,6 +1,8 @@
 // Bewaren gaat altijd vanzelf: na alles wat meetelt, elke paar seconden, en als je van app wisselt of de pagina sluit.
 // Zo ga je met "Verder spelen" altijd verder waar je was. Midden in een gesprek, minigame of gebeurtenis wordt niet bewaard:
 // sluit je dan af, dan begin je er vlak voor. Zo raak je niets half kwijt en krijg je niets dubbel.
+import { heldNaam } from './held.js';
+import { OUTFITS } from './kleren.js';
 import { TOOLS } from './hud.js';
 import { TASKS as REGINA } from './regina.js';
 import { TASKS as PATRICIA } from './patricia.js';
@@ -13,6 +15,7 @@ const find = (l, id) => l.find((t) => t.id === id) || null;
 const parse = (raw) => { try { const s = JSON.parse(raw); return s && s.day ? s : null; } catch { return null; } };
 const when = (s) => { const m = Math.floor(s.time / 10) * 10; return `Dag ${s.day}, ${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')} uur`; };
 export function lastSave() { try { const s = parse(localStorage.getItem(SAVE_KEY)); return s ? when(s) : ''; } catch { return ''; } }
+export function lastHeld() { try { const s = parse(localStorage.getItem(SAVE_KEY)); return s ? `${s.held || 'frans'}${OUTFITS[s.outfit]?.van && OUTFITS[s.outfit].van === s.held ? `-${s.outfit}` : ''}` : 'kip'; } catch { return 'kip'; } } // wie er op het bankje van het startscherm zit
 
 // Oude spellen: begin je een nieuw spel, dan gaat het vorige hierheen en kun je er later mee verder. Het nieuwste staat vooraan.
 export const MAX_OLD = 3;
@@ -22,7 +25,7 @@ function readOld() {
 }
 const writeOld = (l) => localStorage.setItem(OLD_KEY, JSON.stringify(l));
 export function oldGames() {
-  try { return readOld().map((raw) => ({ raw, s: parse(raw) })).filter((q) => q.s).map(({ raw, s }) => ({ raw, label: when(s), more: `${when(s)}, ${s.coins} munten` })); } catch { return []; }
+  try { return readOld().map((raw) => ({ raw, s: parse(raw) })).filter((q) => q.s).map(({ raw, s }) => ({ raw, label: when(s), more: `${heldNaam(s.held)}: ${when(s)[0].toLowerCase()}${when(s).slice(1)}, ${s.coins} munten` })); } catch { return []; }
 }
 export function dropOld(raw) { try { writeOld(readOld().filter((q) => q !== raw)); } catch { /* geen opslag */ } }
 // legt het huidige spel bij de oude spellen; false als dat niet lukt, en dan mag er niets overheen

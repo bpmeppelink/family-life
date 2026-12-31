@@ -52,6 +52,30 @@ export const KITS = {
   },
 };
 
+// ---------- de eigen kleren van de andere karakters (held.js) ----------
+// patroon(i, j) = kleur van de stof per pixel. Ze staan op de plek van de blauwe ruit van Frans: altijd gratis, en alleen van hen.
+const open = (P, dir, o, jas, rand, hemd, hemdD) => { // open jas met een kraag of capuchon
+  if (dir === 'down') { P(6, 12 + o, 4, 8, hemd); P(9, 13 + o, 1, 7, hemdD); P(7, 12 + o, 2, 1, hemdD); P(5, 13 + o, 1, 8, rand); P(10, 13 + o, 1, 8, rand); P(4, 11 + o, 2, 2, jas); P(10, 11 + o, 2, 2, rand); }
+  else if (dir === 'left') { P(5, 13 + o, 1, 7, hemd); P(6, 13 + o, 1, 8, rand); }
+};
+const kap = (P, dir, o, a, b) => { if (dir === 'up') { P(4, 11 + o, 8, 1, b); P(4, 12 + o, 8, 3, a); P(5, 15 + o, 6, 1, b); P(4, 12 + o, 1, 3, b); P(11, 12 + o, 1, 3, b); } else if (dir === 'left') { P(9, 11 + o, 4, 3, a); P(12, 12 + o, 1, 3, b); P(9, 14 + o, 4, 1, b); } else { P(3, 11 + o, 2, 2, a); P(11, 11 + o, 2, 2, b); } };
+const VLEK = ['#1c5c78', '#a89060', '#ece4cc', '#5c4840', '#f07840', '#1c5c78', '#ece4cc', '#a89060'];
+Object.assign(KITS, {
+  bjorn: { stof: ['#64687a', '#34384a', '#9094a4', '#b0b4c0'], effen: true, lang: true, shirt: '#e4dccc', broek: ['#78a8cc', '#5480a4'], schoen: ['#30343c', '#8c94a0', '#20242a'],
+    patroon: (i, j) => { const y = ((j % 6) + 6) % 6; return y === 1 ? (i & 1 ? '#9094a4' : '#64687a') : y === 3 ? (i % 4 === 1 ? '#a0a4b4' : '#64687a') : y === 4 ? (i % 4 === 3 ? '#a0a4b4' : '#50546a') : '#64687a'; },
+    romp(P, dir, o) { open(P, dir, o, '#50546a', '#2c3040', '#e4dccc', '#bcb4a4'); if (dir === 'up') P(4, 11 + o, 8, 2, '#50546a'); if (dir === 'left') P(7, 11 + o, 5, 2, '#50546a'); } },
+  joey: { stof: ['#d4b888', '#94744c', '#dcc498', '#c4a474'], effen: true, lang: true, shirt: '#24222c', broek: ['#78a8cc', '#5480a4'], schoen: ['#f0f0ec', '#ffffff', '#b0b0ac'],
+    romp(P, dir, o) { kap(P, dir, o, '#dcc498', '#94744c'); if (dir === 'down') { P(6, 12 + o, 4, 1, '#24222c'); P(7, 13 + o, 2, 1, '#24222c'); P(8, 14 + o, 1, 7, '#94744c'); P(5, 18 + o, 1, 2, '#b08c5c'); P(10, 18 + o, 1, 2, '#94744c'); } } },
+  jordy: { stof: ['#ccb48c', '#8c7450', '#d8c4a0', '#b89c70'], effen: true, lang: true, shirt: '#28262e', broek: ['#5888b0', '#3c6488'], schoen: ['#ecece8', '#2c2c30', '#1c1c20'],
+    romp(P, dir, o) { open(P, dir, o, '#d8c4a0', '#8c7450', '#302e38', '#1c1a22'); kap(P, dir, o, '#d8c4a0', '#8c7450'); if (dir === 'down') { P(3, 11 + o, 1, 1, '#28262e'); P(4, 15 + o, 1, 2, '#a88c60'); P(11, 15 + o, 1, 2, '#a88c60'); } if (dir === 'up') P(5, 11 + o, 6, 1, '#28262e'); } },
+  maarten: { stof: ['#46483c', '#24261e', '#5c5e50', '#34362c'], effen: true, lang: true, shirt: '#4c7cb0', broek: ['#4c4c58', '#34343e'], schoen: ['#c04430', '#f0e8dc', '#8c2c20'],
+    romp(P, dir, o) { open(P, dir, o, '#5c5e50', '#1c1e18', '#5088bc', '#34608c'); kap(P, dir, o, '#54564a', '#24261e'); if (dir === 'down') { P(7, 15 + o, 1, 1, '#d8e8f4'); P(7, 18 + o, 1, 1, '#d8e8f4'); P(3, 18 + o, 2, 1, '#24261e'); P(11, 18 + o, 1, 1, '#24261e'); } } },
+  baspeter: { stof: ['#a89060', '#4c3c34', '#ece4cc', '#1c5c78'], effen: true, lang: true, shirt: '#e4dccc', broek: ['#808890', '#5c646c'], schoen: ['#c88430', '#e8ac58', '#6c3c18'], knip: 26, onder: ['#c88430', '#9c6020'],
+    patroon: (i, j) => VLEK[Math.floor(Math.abs(Math.sin(Math.floor((i + (j >> 1)) / 3) * 12.9 + Math.floor((j + 1) / 2) * 7.7) * 43.7)) & 7],
+    romp(P, dir, o) { const K = '#c8b488', D = '#3c302c'; if (dir === 'down') { P(5, 11 + o, 6, 2, K); P(5, 13 + o, 6, 1, D); P(8, 12 + o, 1, 5, D); P(4, 20 + o, 8, 1, D); } else if (dir === 'up') { P(4, 11 + o, 8, 2, K); P(4, 20 + o, 8, 1, D); } else { P(6, 11 + o, 6, 2, K); P(5, 20 + o, 7, 1, D); } } },
+});
+
+
 // ---------- hoeden: losse plaatjes over het hoofd heen, want ze steken boven het poppetje uit ----------
 // brim = hoe breed de rand is; getekend in een vak van 24 x 24 met het hoofd op (4, 9)
 const X0 = 4, Y0 = 9;
@@ -74,6 +98,19 @@ const HOED = {
     P(1, 1, 14, 3, W); P(1, 3, 14, 1, G); P(2, 0, 11, 1, W); if (dir === 'up') P(3, 4, 10, 1, G);
   },
 };
+KITS.bandshirt = { ...KITS.maarten, stof: ['#26262e', '#121216', '#34343e', '#34343e'], lang: false, // Maarten zonder jas
+  romp(P, dir, o) { const W = '#ecebe6'; if (dir === 'down') { P(5, 12 + o, 6, 1, '#3c3c48'); P(5, 14 + o, 6, 1, W); P(7, 16 + o, 2, 1, W); P(4, 18 + o, 8, 1, W); P(7, 14 + o, 1, 1, '#26262e'); P(8, 18 + o, 1, 1, '#26262e'); } else if (dir === 'up') P(4, 12 + o, 8, 1, '#3c3c48'); else { P(5, 12 + o, 4, 1, '#3c3c48'); P(5, 14 + o, 1, 1, W); P(5, 18 + o, 1, 1, W); } } };
+// de petten van Jordy: [stof, donker, licht, rand van het embleem, midden]; de grote plaatjes komen uit scripts/petten.py
+const PETTEN = { pet: ['#262a34', '#14161e', '#525868', '#c4ccd8', '#ffffff'], petrood: ['#6c1424', '#400a16', '#b04050', '#f4ead4', '#2c9c98'], petgroen: ['#16442c', '#0a2618', '#448460', '#e8d8a8', '#16442c'], petblauw: ['#1c2e60', '#101a3c', '#5070a8', '#f4f0e4', '#f09040'], petgeel: ['#c48c24', '#7c4c0c', '#f0c45c', '#ffffff', '#d02c28'] };
+export const PET_KEYS = Object.keys(PETTEN);
+for (const k of PET_KEYS) {
+  const [A, B, L, R, M] = PETTEN[k]; KITS[k] = KITS.jordy;
+  HOED[k] = (P, dir) => {
+    if (dir === 'left') { P(4, -1, 9, 5, A); P(5, -2, 7, 1, A); P(3, 1, 11, 4, A); P(5, -2, 3, 1, L); P(4, -1, 2, 1, L); P(12, 0, 2, 5, B); P(8, -3, 2, 1, L); P(0, 4, 6, 1, L); P(-1, 5, 7, 1, B); P(3, 1, 2, 2, R); P(12, 5, 2, 1, B); return; }
+    P(4, -2, 8, 1, A); P(3, -1, 10, 2, A); P(2, 1, 12, 4, A); P(4, -2, 3, 1, L); P(3, -1, 2, 1, L); P(2, 1, 1, 2, L); P(12, 0, 2, 5, B); P(7, -3, 2, 1, L);
+    if (dir === 'down') { P(6, 0, 4, 3, R); P(7, 1, 2, 1, M); P(1, 4, 14, 1, L); P(1, 5, 14, 1, B); } else { P(8, -1, 1, 5, B); P(2, 5, 12, 1, B); P(6, 4, 4, 1, '#94703c'); }
+  };
+}
 const bolHelm = (dir) => { // glazen bol: half doorzichtig, met een ring om de hals en een glimlicht
   const c = canvas(26, 26), x = c.getContext('2d'), p = new Pen(x), cx = 12.5, cy = 15.5;
   for (let j = 0; j < 26; j++) for (let i = 0; i < 26; i++) { const d = Math.hypot(i - cx, (j - cy) * 1.04); if (d < 9.6 && j < 23) p.px(i, j, d > 8.7 ? '#1c2438' : d > 7.7 ? '#e8f4ff' : dir === 'up' ? 'rgba(200,216,236,0.92)' : 'rgba(150,212,255,0.2)'); }
@@ -92,6 +129,12 @@ export function hatOf(kit, dir) {
 // level = vanaf welk niveau je het kunt kopen; sabine = wat ze appt als je het voor het eerst draagt
 export const OUTFITS = {
   blauw: { name: 'Blauwe ruit', price: 0, text: 'Je eigen vertrouwde overhemd. Zit als gegoten.' },
+  pet: { name: 'Zwarte pet', price: 0, text: 'Met een piraat erop. Geen schip, wel twee kippen als bemanning.', van: 'jordy' },
+  petrood: { name: 'Bordeauxrode pet', price: 0, text: 'Met een verentooi erop, veer voor veer geborduurd.', van: 'jordy' },
+  petgroen: { name: 'Donkergroene pet', price: 0, text: 'Met een hert erop. In de moestuin ben je bijna onzichtbaar.', van: 'jordy' },
+  petblauw: { name: 'Donkerblauwe pet', price: 0, text: 'Met een molen erop. Vooral niet dragen als het hard waait.', van: 'jordy' },
+  petgeel: { name: 'Okergele pet', price: 0, text: 'Met een kip erop. Jouw kippen vinden dat ze niet lijkt.', van: 'jordy' },
+  bandshirt: { name: 'Bandshirt', price: 0, text: 'Nick Grot & De Slechte Zaden. Gekocht bij het concert, en sindsdien elke week gewassen.', van: 'maarten' },
   rood: { name: 'Rood-zwarte ruit', price: 60, text: 'Stoer genoeg om een boom om te hakken. Dat hoeft niet, maar het kan.', sabine: 'Anita zegt dat er een houthakker in onze tuin staat. Een knappe.' },
   geel: { name: 'Geel-zwarte ruit', price: 60, text: 'Niemand loopt je meer voorbij. Bijen ook niet.', sabine: 'Is dat overhemd nieuw? Ik zie je hiervandaan bijna.' },
   zwart: { name: 'Zwarte blouse', price: 90, text: 'Voor als je er een beetje mysterieus uit wilt zien.', sabine: 'Een zwarte blouse? Gaan we uit, of is er iemand overleden?' },
@@ -100,4 +143,7 @@ export const OUTFITS = {
   kerst: { name: 'Kerstmanpak', price: 600, level: 5, text: 'Het hele jaar te dragen. Alleen in december kijkt niemand ervan op.', sabine: 'Frans, je hebt een baard OVER je baard. Ho ho ho.' },
   ruimte: { name: 'Ruimtepak', price: 1200, level: 6, text: 'Echt getest in de ruimte. Nou ja, in de bijkeuken.', sabine: 'Houston, we hebben een probleem. Mijn vriend wiedt onkruid in een ruimtepak.' },
 };
+// van = alleen van dit karakter. 'blauw' is voor iedereen de plek van zijn eigen kleren; de andere overhemden zijn alleen van Frans, de pakken zijn voor iedereen
+const VAN_FRANS = ['rood', 'geel', 'zwart'];
+export const mag = (k, wie) => !!OUTFITS[k] && (!OUTFITS[k].van || OUTFITS[k].van === wie) && (wie === 'frans' || !VAN_FRANS.includes(k));
 export const OUTFIT_KEYS = Object.keys(OUTFITS);
